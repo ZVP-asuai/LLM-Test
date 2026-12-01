@@ -1,0 +1,119 @@
+--- a/src/kernels/cuda/qsa_select.cu
++++ b/src/kernels/cuda/qsa_select.cu
+@@ -3290,21 +3290,26 @@
+ 
+ // The key norms (upper bounds): per pooled block |tf32(k)| and |tf32(k - tf32(k))|, the split block_scores_tc_kernel
+ // makes, in double with every operation rounded up; a non-finite norm becomes +inf (its blocks are never bounded).
++template<bool StoreHi>
+ __global__ void __launch_bounds__(256) tp_keys_kernel(const float* __restrict__ pooled, int64_t n_blocks,
+-                                                      float2* __restrict__ kn) {
++                                                      float2* __restrict__ kn,uint32_t* __restrict__ high_out) {
+     const int64_t b = (int64_t) blockIdx.x * 8 + (threadIdx.x >> 5);
+     if (b >= n_blocks) return;
+     const int lane = threadIdx.x & 31;
+     const float4 v = reinterpret_cast<const float4*>(pooled + b * IDX_DIM)[lane];
+     const float x[4] = {v.x, v.y, v.z, v.w};
+     double sh = 0.0, sl = 0.0;
++    uint32_t high[4];
+ #pragma unroll
+     for (int j = 0; j < 4; ++j) {
+         const float h = __uint_as_float(tf32_hi(x[j]));
++        if constexpr(StoreHi) high[j]=__float_as_uint(h);
+         const float l = __uint_as_float(tf32_hi(x[j] - h));
+         sh = __dadd_ru(sh, __dmul_ru((double) h, (double) h));
+         sl = __dadd_ru(sl, __dmul_ru((double) l, (double) l));
+     }
++    if constexpr(StoreHi)
++        reinterpret_cast<uint4*>(high_out+b*IDX_DIM)[lane]=make_uint4(high[0],high[1],high[2],high[3]);
+ #pragma unroll
+     for (int o = 16; o > 0; o >>= 1) {
+         sh = __dadd_ru(sh, __shfl_xor_sync(0xffffffffu, sh, o));
+@@ -3322,7 +3327,8 @@
+ // Warp h is head h and keeps its 16 steps of A fragments in registers; a CTA is one 16-query tile (blockIdx.x, so the
+ // CTAs that run together read the same keys) and TP1_ITER tiles of 32 blocks.  Blocks < n_bid only, as today; the
+ // tail block is block_scores_tail_kernel's.  Also clears the tile flags the band kernel sets.
+-__global__ void __launch_bounds__(128) tp_score1_kernel(const float* __restrict__ pooled,
++template<bool Preconverted>
++__global__ void __launch_bounds__(128) tp_score1_kernel(const float* __restrict__ pooled, const uint32_t* __restrict__ high,
+                                                         const float* __restrict__ q_idx,
+                                                         const int32_t* __restrict__ steps, int64_t nq,
+                                                         int64_t max_blocks, int64_t reach, float* __restrict__ out,
+@@ -3356,10 +3362,16 @@
+         __syncthreads();                              // the previous tile's sK and red reads are done
+         for (int i = t; i < TC_NB * IDX_DIM / 4; i += 128) {
+             const int r = i / (IDX_DIM / 4), c = i % (IDX_DIM / 4);
+-            float4 v = make_float4(0.f, 0.f, 0.f, 0.f);
+-            if (b0 + r < hi_nbid) v = reinterpret_cast<const float4*>(pooled + (b0 + r) * IDX_DIM)[c];
+-            *reinterpret_cast<uint4*>(sK + r * TC_KS + c * 4) =
+-                make_uint4(tf32_hi(v.x), tf32_hi(v.y), tf32_hi(v.z), tf32_hi(v.w));
++            if constexpr(Preconverted) {
++                uint4 v=make_uint4(0,0,0,0);
++                if (b0+r<hi_nbid) v=reinterpret_cast<const uint4*>(high+(b0+r)*IDX_DIM)[c];
++                *reinterpret_cast<uint4*>(sK+r*TC_KS+c*4)=v;
++            } else {
++                float4 v = make_float4(0.f, 0.f, 0.f, 0.f);
++                if (b0 + r < hi_nbid) v = reinterpret_cast<const float4*>(pooled + (b0 + r) * IDX_DIM)[c];
++                *reinterpret_cast<uint4*>(sK + r * TC_KS + c * 4) =
++                    make_uint4(tf32_hi(v.x), tf32_hi(v.y), tf32_hi(v.z), tf32_hi(v.w));
++            }
+         }
+         __syncthreads();
+         float acc[4][4];
+@@ -3916,7 +3928,30 @@
+     }();
+     return v;
+ }
+-uint64_t qsa_two_pass_scratch_bytes(int64_t nq_cap, int64_t max_blocks) { return two_pass::layout(nq_cap, max_blocks).total; }
++// Experimental SM86 key-high cache. Borrow the existing attention
++// scratch only when both key setup and scoring have room for it.
++static bool tp_preconvert_on() {
++    const char* v=std::getenv("STRATA_QSA_TP1_PRECONVERT");
++    if (!v || std::strcmp(v,"1")) return false;
++    static std::atomic<int> cc[64]{};
++    int dev=-1;
++    if(cudaGetDevice(&dev)!=cudaSuccess || dev<0 || dev>=64) return false;
++    int c=cc[dev].load(std::memory_order_relaxed);
++    if(c==0) {
++        int ma=0,mi=0;
++        if(cudaDeviceGetAttribute(&ma,cudaDevAttrComputeCapabilityMajor,dev)==cudaSuccess &&
++           cudaDeviceGetAttribute(&mi,cudaDevAttrComputeCapabilityMinor,dev)==cudaSuccess) c=ma*10+mi;
++        else c=-1;
++        cc[dev].store(c,std::memory_order_relaxed);
++    }
++    return c==86;
++}
++static uint64_t tp_high_bytes(int64_t max_blocks) {
++    return (uint64_t)max_blocks * IDX_DIM * sizeof(uint32_t);
++}
++uint64_t qsa_two_pass_scratch_bytes(int64_t nq_cap, int64_t max_blocks) {
++    return two_pass::layout(nq_cap,max_blocks).total + (tp_preconvert_on() ? tp_high_bytes(max_blocks) : 0);
++}
+ 
+ bool qsa_two_pass_keys(const float* pooled, int64_t n_blocks, int64_t nq_cap, int64_t max_blocks, void* scratch,
+                        uint64_t scratch_bytes, void* stream) {
+@@ -3925,7 +3960,10 @@
+     if (scratch == nullptr || scratch_bytes < L.total || (reinterpret_cast<uintptr_t>(scratch) & 15u) != 0) return false;
+     if (n_blocks <= 0) return true;
+     float2* kn = reinterpret_cast<float2*>(static_cast<uint8_t*>(scratch) + L.kn);
+-    tp_keys_kernel<<<(unsigned) ((n_blocks + 7) / 8), 256, 0, (cudaStream_t) stream>>>(pooled, n_blocks, kn);
++    const bool pre=tp_preconvert_on() && scratch_bytes-L.total>=tp_high_bytes(max_blocks);
++    uint32_t* high=pre ? reinterpret_cast<uint32_t*>(static_cast<uint8_t*>(scratch)+L.total) : nullptr;
++    if(pre) tp_keys_kernel<true><<<(unsigned)((n_blocks+7)/8),256,0,(cudaStream_t)stream>>>(pooled,n_blocks,kn,high);
++    else tp_keys_kernel<false><<<(unsigned)((n_blocks+7)/8),256,0,(cudaStream_t)stream>>>(pooled,n_blocks,kn,nullptr);
+     const cudaError_t e = cudaGetLastError();
+     if (e != cudaSuccess) { std::fprintf(stderr, "qsa two-pass keys: %s\n", cudaGetErrorString(e)); std::exit(1); }
+     return true;
+@@ -3956,8 +3994,11 @@
+                              "cut-off (the same cells as the 3xTF32 scorer)\n", (long long) qsa_two_pass_min_blocks());
+     const unsigned qtiles = (unsigned) ((nq + TC_QT - 1) / TC_QT);
+     const int64_t per = (int64_t) TC_NB * TP1_ITER;
+-    tp_score1_kernel<<<dim3(qtiles, (unsigned) ((reach + per - 1) / per)), 128, 0, st>>>(pooled, q_idx, steps, nq,
+-                                                                                         max_blocks, reach, scores, tiles);
++    const bool pre=tp_preconvert_on() && scratch_bytes-L.total>=tp_high_bytes(max_blocks);
++    const uint32_t* high=pre ? reinterpret_cast<const uint32_t*>(base+L.total) : nullptr;
++    const dim3 grid(qtiles,(unsigned)((reach+per-1)/per));
++    if(pre) tp_score1_kernel<true><<<grid,128,0,st>>>(pooled,high,q_idx,steps,nq,max_blocks,reach,scores,tiles);
++    else tp_score1_kernel<false><<<grid,128,0,st>>>(pooled,nullptr,q_idx,steps,nq,max_blocks,reach,scores,tiles);
+     block_scores_tail_kernel<<<(unsigned) nq, 32, 0, st>>>(dead, q_idx, steps, max_blocks, scores);
+     tp_band_kernel<<<(unsigned) nq, TPB_T, (size_t) two_pass::kCandCap * 8, st>>>(scores, q_idx, steps, max_blocks, kn, qc,
+                                                                                  mode, cnt, ids, tiles);

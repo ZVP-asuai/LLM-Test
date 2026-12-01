@@ -1,0 +1,54 @@
+#!/bin/bash
+set -eu
+test "$(hostname)" = CT128; test "$(systemd-detect-virt)" = lxc
+D=<STRATA_DATA>/ct128-lab-20261130/qwen-256k
+C=<STRATA_DATA>/ct128-lab-20261201/qsa-tp1-tiles-sm86
+P="$D/rebase-0223/port-legacy"
+S="$P/source/engine";B="$P/build";CUDA=/usr/local/cuda-13.0
+exec >> "$C/run.log" 2>&1
+exec 8><LAB_HOME>/ab-20261124/autotune-ct128.lock
+flock -w 60 8
+sha256sum -c "$P/binary.sha256"
+ready=0
+for i in $(seq 1 120);do
+ if raw=$(timeout 10 nvidia-smi --query-gpu=temperature.gpu,memory.used,power.limit --format=csv,noheader,nounits);then
+  if printf '%s\n' "$raw" | awk -F, 'function num(v){return v ~ /^[[:space:]]*[0-9]+([.][0-9]+)?[[:space:]]*$/} NF==3 && num($1) && num($2) && num($3) && $1+0<48 && $2+0<64 && $3+0==300 {ok=1} END{exit !ok}';then ready=1;break;fi
+ fi
+ sleep 2
+done
+test "$ready" = 1 || { echo "GPU idle precondition not met";exit 1; }
+echo "ISOLATED BUILD $(date -Is)"
+sha256sum -c "$D/final-qualified-20261130/SHA256SUMS" > "$C/frozen-verification.log"
+/usr/sbin/runuser -u strata -- python3 "$C/build.py" > "$C/build.log" 2>&1
+echo "BUILD COMPLETE $(date -Is)"
+sha256sum -c "$C/sha256sums"
+ready=0
+for i in $(seq 1 120);do
+ if raw=$(timeout 10 nvidia-smi --query-gpu=temperature.gpu,memory.used,power.limit --format=csv,noheader,nounits);then
+  if printf '%s\n' "$raw" | awk -F, 'NF==3 && $1+0<48 && $2+0<64 && $3+0==300 {ok=1} END{exit !ok}';then ready=1;break;fi
+ fi
+ sleep 2
+done
+test "$ready" = 1
+exec 3< <(stdbuf -oL nvidia-smi --query-gpu=temperature.gpu,temperature.memory,power.limit,memory.used,memory.total,power.draw --format=csv,noheader,nounits -lms 500)
+sensor=$!
+UNIT=ct128-qwen-qsa-tp1-tiles-engine-lab
+trap 'systemctl stop "$UNIT" >/dev/null 2>&1 || true; kill "$sensor" 2>/dev/null || true' EXIT
+valid() { printf '%s\n' "$1" | awk -F, 'function num(v){return v ~ /^[[:space:]]*[0-9]+([.][0-9]+)?[[:space:]]*$/} NF==6 && num($1) && num($3) && num($4) && num($5) && num($6) && $1+0<68 && ((num($2) && $2+0<68) || $2 ~ /^[[:space:]]*(N\/A|\[N\/A\]|\[Not Supported\]|Not Supported)[[:space:]]*$/) && $3+0==300 && $4+512<$5 && $6+0<=305 {ok=1} END{exit !ok}'; }
+IFS= read -r -t 3 -u 3 sample && valid "$sample" || exit 90
+printf '%s,%s\n' "$(date +%s.%N)" "$sample" >> "$C/telemetry.csv"
+systemd-run --wait --unit="$UNIT" --collect -E LD_LIBRARY_PATH=/opt/nvidia-host -p User=strata -p Group=strata -p RuntimeMaxSec=480 -p TimeoutStopSec=5 -p StandardOutput=append:"$C/bench.log" -p StandardError=append:"$C/bench.log" /bin/bash "$C/bench.sh" &
+job=$!
+guard=ok
+while kill -0 "$job" 2>/dev/null;do
+ if ! IFS= read -r -t 3 -u 3 sample;then guard=sensor-stale;break;fi
+ printf '%s,%s\n' "$(date +%s.%N)" "$sample" >> "$C/telemetry.csv"
+ if ! valid "$sample";then guard=thermal-power-vram;break;fi
+done
+if [ "$guard" != ok ];then systemctl stop "$UNIT" || true;fi
+rc=0
+wait "$job" || rc=$?
+printf 'client_exit=%s\nguard=%s\n' "$rc" "$guard" > "$C/status.txt"
+test "$guard" = ok && test "$rc" = 0
+python3 "$C/summarize.py" "$C"
+echo "QSA TP1 TILE SERIES END $(date -Is)"

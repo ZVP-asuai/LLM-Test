@@ -1,0 +1,62 @@
+--- a/src/kernels/cuda/qsa_select.cu
++++ b/src/kernels/cuda/qsa_select.cu
+@@ -3322,6 +3322,7 @@
+ // Warp h is head h and keeps its 16 steps of A fragments in registers; a CTA is one 16-query tile (blockIdx.x, so the
+ // CTAs that run together read the same keys) and TP1_ITER tiles of 32 blocks.  Blocks < n_bid only, as today; the
+ // tail block is block_scores_tail_kernel's.  Also clears the tile flags the band kernel sets.
++template<int Tiles>
+ __global__ void __launch_bounds__(128) tp_score1_kernel(const float* __restrict__ pooled,
+                                                         const float* __restrict__ q_idx,
+                                                         const int32_t* __restrict__ steps, int64_t nq,
+@@ -3350,8 +3351,8 @@
+     __syncthreads();
+     int hi_nbid = 0;
+     for (int i = 0; i < TC_QT; ++i) hi_nbid = max(hi_nbid, s_nbid[i]);
+-    for (int it = 0; it < TP1_ITER; ++it) {
+-        const int64_t b0 = ((int64_t) blockIdx.y * TP1_ITER + it) * TC_NB;
++    for (int it = 0; it < Tiles; ++it) {
++        const int64_t b0 = ((int64_t) blockIdx.y * Tiles + it) * TC_NB;
+         if (b0 >= reach || b0 >= hi_nbid) break;
+         __syncthreads();                              // the previous tile's sK and red reads are done
+         for (int i = t; i < TC_NB * IDX_DIM / 4; i += 128) {
+@@ -3955,9 +3956,37 @@
+                              "blocks score every block in single-pass TF32 and again in 3xTF32 where the bound reaches the "
+                              "cut-off (the same cells as the 3xTF32 scorer)\n", (long long) qsa_two_pass_min_blocks());
+     const unsigned qtiles = (unsigned) ((nq + TC_QT - 1) / TC_QT);
+-    const int64_t per = (int64_t) TC_NB * TP1_ITER;
+-    tp_score1_kernel<<<dim3(qtiles, (unsigned) ((reach + per - 1) / per)), 128, 0, st>>>(pooled, q_idx, steps, nq,
+-                                                                                         max_blocks, reach, scores, tiles);
++    // SM86-only opt-in. The same 32-block tile is scored by the
++    // same MMA chain; change only CTA scheduling and A-fragment reuse.
++    int ntiles = TP1_ITER;
++    if (const char* v = std::getenv("STRATA_QSA_TP1_TILES"); v && *v) {
++        int dev = -1;
++        static std::atomic<int> cc[64]{};
++        if (cudaGetDevice(&dev) == cudaSuccess && dev >= 0 && dev < 64) {
++            int c = cc[dev].load(std::memory_order_relaxed);
++            if (c == 0) {
++                int ma=0,mi=0;
++                if(cudaDeviceGetAttribute(&ma,cudaDevAttrComputeCapabilityMajor,dev)==cudaSuccess &&
++                   cudaDeviceGetAttribute(&mi,cudaDevAttrComputeCapabilityMinor,dev)==cudaSuccess) c=ma*10+mi;
++                else c=-1;
++                cc[dev].store(c,std::memory_order_relaxed);
++            }
++            if (c == 86) {
++                int n=std::atoi(v);
++                if (n==4 || n==16 || n==32) ntiles=n;
++            }
++        }
++    }
++    const int64_t per = (int64_t) TC_NB * ntiles;
++    const dim3 grid(qtiles,(unsigned)((reach+per-1)/per));
++#define STRATA_TP1_LAUNCH(N) tp_score1_kernel<N><<<grid,128,0,st>>>(pooled,q_idx,steps,nq,max_blocks,reach,scores,tiles)
++    switch(ntiles) {
++        case 4: STRATA_TP1_LAUNCH(4); break;
++        case 16: STRATA_TP1_LAUNCH(16); break;
++        case 32: STRATA_TP1_LAUNCH(32); break;
++        default: STRATA_TP1_LAUNCH(TP1_ITER); break;
++    }
++#undef STRATA_TP1_LAUNCH
+     block_scores_tail_kernel<<<(unsigned) nq, 32, 0, st>>>(dead, q_idx, steps, max_blocks, scores);
+     tp_band_kernel<<<(unsigned) nq, TPB_T, (size_t) two_pass::kCandCap * 8, st>>>(scores, q_idx, steps, max_blocks, kn, qc,
+                                                                                  mode, cnt, ids, tiles);

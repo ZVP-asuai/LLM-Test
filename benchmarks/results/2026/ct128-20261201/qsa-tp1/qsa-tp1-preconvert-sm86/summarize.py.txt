@@ -1,0 +1,19 @@
+import json,re,statistics,sys
+from pathlib import Path
+p=Path(sys.argv[1]);s=(p/'bench.log').read_text()
+par=[tuple(map(int,r)) for r in re.findall(r'PARITY ctx=(\d+) q=(\d+) kind=(\d+) tiles=(\d+) arm=(\d+) pass=(\d+) ids=(\d+) rescore=(\d+) kept=(\d+)',s)]
+assert len(par)==96 and all(r[5]==1 for r in par)
+rows={}
+for ctx,q,k,t,a,ms,lo,hi,key in re.findall(r'TIMING ctx=(\d+) q=(\d+) kind=(\d+) tiles=(\d+) arm=(\d+) ms=([\d.]+) min=([\d.]+) max=([\d.]+) key_ms=([\d.]+)',s):
+ rows.setdefault((int(ctx),int(q),int(k),int(t)),[]).append(dict(arm=int(a),ms=float(ms),min=float(lo),max=float(hi),key_ms=float(key)))
+assert len(rows)==14 and all(len(v)==4 for v in rows.values())
+out=[]
+for k,v in sorted(rows.items()):
+ if k[-1]!=1:continue
+ base=rows[k[:3]+(0,)];a=statistics.mean(r['ms'] for r in base);b=statistics.mean(r['ms'] for r in v)
+ ka=statistics.mean(r['key_ms'] for r in base);kb=statistics.mean(r['key_ms'] for r in v)
+ out.append(dict(ctx=k[0],queries=k[1],kind=k[2],base_ms=a,ms=b,gain_pct=100*(a/b-1),base_key_ms=ka,key_ms=kb,amortized_32_calls_gain_pct=100*((32*a+ka)/(32*b+kb)-1),strict_speed=max(r['ms'] for r in v)<min(r['ms'] for r in base),base_arms=base,candidate_arms=v))
+res=dict(parity_cases=len(par),ids_compared=sum(r[6] for r in par),rescored_compared=sum(r[7] for r in par),kept_compared=sum(r[8] for r in par),rows=out,mean_gain_pct=statistics.mean(r['gain_pct'] for r in out),advance=all(r['gain_pct']>=5 and r['strict_speed'] and r['amortized_32_calls_gain_pct']>=5 for r in out),extra_scratch_bytes=65538*128*4,scope='Actual GPU two-pass scorer+topk; synthetic queries, fixed stride65538, ABBA BAAB, key setup separately. Extra scratch from existing attention arena; full-model fit not established. Exact IDs, rescored bits, kept bound. No model quality or speed claim.')
+(p/'summary.json').write_text(json.dumps(res,indent=2))
+for r in out:print(r['ctx'],r['kind'],round(r['base_ms'],4),round(r['ms'],4),round(r['gain_pct'],2),round(r['amortized_32_calls_gain_pct'],2),r['strict_speed'])
+print('advance',res['advance'],'mean gain',res['mean_gain_pct'])

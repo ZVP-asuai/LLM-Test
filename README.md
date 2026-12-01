@@ -20,7 +20,7 @@
 - [Инвентаризация](inventory/)
 
 ## Текущий статус RTX 3090
-В CT128 обнаружена одна NVIDIA GeForce RTX 3090. Inkling 2 Mini SQ-20 работает через Strata 0.2.21 / engine 0.1.67. Контекст 262144 настроен с Auto Host KV Offload. Предварительные запросы ~8K и ~32K дали 2028.1 / 1834.9 tok/s prefill и 78.3 / 70.1 tok/s decode соответственно. Все данные пока exploratory.
+На 01.12.2026: в CT128 доступна одна RTX 3090, PL300W. Лабораторная контрольная точка Qwen3.8 Flash Next UD-Q4_K_XL + DFlash2, Strata v0.2.23 / engine 0.1.70 / CUDA 13.0.88, контекст 262144, xhigh. Независимые задания 6/6 PASS: 8203 токена — 2443.9/126.6 tok/s prefill/decode, 32779 — 2799.4/122.3, 260011 — 2376.5/115.1. Пик 66.69 °C. Это ограниченная квалификация, не разрешение на перенос в production и не аппаратный предел. Цели 3500/150 tok/s пока не достигнуты. Старые Inkling smoke-тесты остаются exploratory.
 
 ## Действующий регламент (24.11.2026)
 Для всех моделей три обязательных точки: 32 768, 131 072 и верхняя цель 362 000 токенов при штатной поддержке; до уточнения верхней цели модели с нативным пределом 262 144 тестировать в пределах 262 144. Главный приоритет — ускорение на 128K и выше: конфигурации, новые версии, оптимизация prefill/decode и патчи движков с A/B проверкой качества. См. [методику](docs/experiment-protocol.md).
@@ -54,5 +54,8 @@ GitHub Settings → Pages → Build and deployment → Source: GitHub Actions. W
 7. Не коммитить секреты, токены, приватные дампы и веса моделей.
 
 ## Последние отчёты
+- [Qwen3.8 — контрольная квалификация 30.11.2026](benchmarks/results/2026/ct128-20261201/baseline/REPORT-RU.md)
+- [Архив экспериментов 30.11–01.12.2026](benchmarks/results/2026/ct128-20261201/README.md)
+- [QSA Select — TP1 CUDA-патчи и результаты](benchmarks/results/2026/ct128-20261201/qsa-tp1/README.md)
 - [Inkling 2 Mini SQ-20 — smoke](docs/reports/2026/2026-11-24-inkling2mini-sq20-smoke-001.html)
 - [Inkling 2 Mini SQ-20 — context baseline 8K/32K](docs/reports/2026/2026-11-24-inkling2mini-sq20-context-baseline.html)

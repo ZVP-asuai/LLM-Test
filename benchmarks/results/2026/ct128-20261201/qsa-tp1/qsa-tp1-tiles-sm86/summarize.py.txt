@@ -1,0 +1,21 @@
+import json,re,statistics,sys
+from pathlib import Path
+p=Path(sys.argv[1]);s=(p/'bench.log').read_text()
+par=[tuple(map(int,r)) for r in re.findall(r'PARITY ctx=(\d+) q=(\d+) kind=(\d+) tiles=(\d+) arm=(\d+) pass=(\d+) ids=(\d+) rescore=(\d+) kept=(\d+)',s)]
+assert len(par)==96 and all(r[5]==1 for r in par)
+rows={}
+for ctx,q,k,t,a,ms,lo,hi in re.findall(r'TIMING ctx=(\d+) q=(\d+) kind=(\d+) tiles=(\d+) arm=(\d+) ms=([\d.]+) min=([\d.]+) max=([\d.]+)',s):
+ rows.setdefault((int(ctx),int(q),int(k),int(t)),[]).append(dict(arm=int(a),ms=float(ms),min=float(lo),max=float(hi)))
+assert len(rows)==28 and all(len(v)==2 for v in rows.values())
+out=[]
+for k,v in sorted(rows.items()):
+ base=rows[k[:3]+(8,)];a=statistics.mean(r['ms'] for r in base);b=statistics.mean(r['ms'] for r in v)
+ out.append(dict(ctx=k[0],queries=k[1],kind=k[2],tiles=k[3],base_ms=a,ms=b,gain_pct=100*(a/b-1),strict_speed=max(r['ms'] for r in v)<min(r['ms'] for r in base),arms=v))
+gates={}
+for n in (4,16,32):
+ cells=[r for r in out if r['tiles']==n]
+ gates[n]=dict(worst=min(r['gain_pct'] for r in cells),mean=statistics.mean(r['gain_pct'] for r in cells),advance=all(r['gain_pct']>=5 and r['strict_speed'] for r in cells))
+res=dict(parity_cases=len(par),ids_compared=sum(r[6] for r in par),rescored_compared=sum(r[7] for r in par),kept_compared=sum(r[8] for r in par),rows=out,gates=gates,scope='Synthetic normal/indexer/duplicates/wide/near/ties; actual QSA two-pass GPU scorer+topk, fixed score stride 65538, baseline template8 vs opt-in4/16/32. Reference exact IDs, rescored bitwise and kept enclosure; 7 timed medians of 3 calls per arm. No model quality or speed claim.')
+(p/'summary.json').write_text(json.dumps(res,indent=2))
+for k,v in gates.items():print(k,v)
+for r in out:print(r['ctx'],r['kind'],r['tiles'],round(r['ms'],3),round(r['gain_pct'],2),r['strict_speed'])

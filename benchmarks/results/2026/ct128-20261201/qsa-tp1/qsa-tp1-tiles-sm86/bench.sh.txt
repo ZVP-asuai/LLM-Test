@@ -1,0 +1,4 @@
+#!/bin/bash
+set -eu
+C=<STRATA_DATA>/ct128-lab-20261201/qsa-tp1-tiles-sm86
+timeout 400 env STRATA_SELECT_TWO_PASS=1 "$C/bench"

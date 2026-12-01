@@ -1,0 +1,39 @@
+import pathlib,subprocess as sp,shlex,json,hashlib,shutil
+c=pathlib.Path(__file__).parent
+p=pathlib.Path('<STRATA_DATA>/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy')
+b=p/'build'
+def sha(f):return hashlib.file_digest(open(f,'rb'),'sha256').hexdigest()
+original=sha(b/'strata')
+assert original=='b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2'
+src=p/'source/engine/src/kernels/cuda/qsa_select.cu'
+cmds=sp.check_output(['ninja','-C',str(b),'-t','commands','strata_kernels'],text=True).splitlines()
+q=[shlex.split(x) for x in cmds if ' -c ' in x and str(src) in x]
+assert len(q)==1
+q=q[0];q[q.index(str(src))]=str(c/'qsa_select.cu');q.insert(1,'-I'+str(src.parent))
+obj=c/'qsa_select.cu.o'
+for f,v in (('-o',str(obj)),('-MT',str(obj)),('-MF',str(obj)+'.d')):q[q.index(f)+1]=v
+arc=c/'libstrata_kernels.a'
+assert not arc.exists()
+orig_arc=sha(b/arc.name)
+shutil.copyfile(b/arc.name,arc)
+link=shlex.split(sp.check_output(['ninja','-C',str(b),'-t','commands','strata'],text=True).splitlines()[-1])
+assert link[:2]==[':','&&'] and link[-2:]==['&&',':']
+link=link[2:-2]
+link[link.index('-o')+1]=str(c/'strata')
+for i,x in enumerate(link):
+ if x==arc.name:link[i]=str(arc)
+ elif x.startswith('CMakeFiles/') or x.startswith('libstrata_'):link[i]=str(b/x)
+manifest={'original_sha256':original,'original_archive_sha256':orig_arc,'source_sha256':sha(src),'compile':q,'link':link,'patch_sha256':sha(c/'tp1-tiles.patch'),'candidate_source_sha256':sha(c/'qsa_select.cu'),'scope':'SM86 opt-in TP1 tiles4/16/32, same arithmetic, original default8. Exact original CUDA compile flags.'}
+(c/'build-manifest.json').write_text(json.dumps(manifest,indent=2))
+for cmd in (q,['ar','r',str(arc),str(obj)],['ranlib',str(arc)],link):
+ print(shlex.join(cmd),flush=True);sp.run(cmd,cwd=c,check=True,timeout=240)
+assert sha(b/'strata')==original and sha(b/arc.name)==orig_arc
+manifest.update(candidate_sha256=sha(c/'strata'),candidate_archive_sha256=sha(arc),candidate_object_sha256=sha(obj))
+(c/'build-manifest.json').write_text(json.dumps(manifest,indent=2))
+(c/'binary.sha256').write_text(f"{manifest['candidate_sha256']}  {c/'strata'}\n")
+print('BUILD PASS',manifest['candidate_sha256'],flush=True)
+
+C='/usr/local/cuda-13.0/targets/x86_64-linux'
+bench=['c++','-O3','-DNDEBUG','-std=c++20','-I'+str(p/'source/engine/include'),'-I'+C+'/include',str(c/'bench.cpp'),'-Wl,--start-group',str(arc),str(b/'libstrata_core.a'),str(b/'libstrata_quant.a'),'-Wl,--end-group','-L'+C+'/lib','-Wl,-rpath,'+C+'/lib','-lcudart','-lcublas','-lcublasLt','-pthread','-ldl','-o',str(c/'bench')]
+sp.run(bench,check=True,timeout=120)
+(c/'sha256sums').write_text(''.join(f'{sha(x)}  {x}\n' for x in (c/'strata',c/'bench',c/'tp1-tiles.patch',c/'bench.cpp',arc)))
