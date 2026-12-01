@@ -1,0 +1,57 @@
+{
+  "cases": [
+    {
+      "case": "32k",
+      "tokens": 32779,
+      "cached": 0,
+      "base_prefill": 2817.3,
+      "candidate_prefill": 2821.4,
+      "gain_pct": 0.14460195729077974,
+      "base_decode": 126.1,
+      "candidate_decode": 115.1,
+      "base_ttft": 11.706,
+      "candidate_ttft": 11.687,
+      "base_pass": true,
+      "candidate_pass": true,
+      "answer_sha_equal": true,
+      "base_prompt_ms": 11634.9,
+      "candidate_prompt_ms": 11618.1
+    },
+    {
+      "case": "128k",
+      "tokens": 131083,
+      "cached": 0,
+      "base_prefill": 2690.2,
+      "candidate_prefill": 2699.9,
+      "gain_pct": 0.36333302437667747,
+      "base_decode": 113.4,
+      "candidate_decode": 110.6,
+      "base_ttft": 48.841,
+      "candidate_ttft": 50.35,
+      "base_pass": true,
+      "candidate_pass": true,
+      "answer_sha_equal": true,
+      "base_prompt_ms": 48726.9,
+      "candidate_prompt_ms": 48550.5
+    }
+  ],
+  "weighted_gain_pct": 0.3210977154196826,
+  "advance": false,
+  "metrics": {
+    "1": {
+      "peak_core": 59.69,
+      "peak_power": 301.2,
+      "peak_vram": 22400,
+      "engine_argv_sha": "a5a3dd35bc12c46358e3155f9de4038a0a2ab35637ab603559658c8b751642fc",
+      "swap_after": "0"
+    },
+    "0": {
+      "peak_core": 61.31,
+      "peak_power": 301.24,
+      "peak_vram": 22400,
+      "engine_argv_sha": "a5a3dd35bc12c46358e3155f9de4038a0a2ab35637ab603559658c8b751642fc",
+      "swap_after": "0"
+    }
+  },
+  "limitations": "One B/A comparison on same patched binary, opt1 versus opt0, distinct heldout prompts, no forced replay, not ABBA or full-context qualification. CPU scheduler variation not observed. No promotion."
+}
