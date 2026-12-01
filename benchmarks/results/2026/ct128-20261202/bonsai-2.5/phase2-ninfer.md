@@ -27,4 +27,11 @@ PrismML optimization outputs exactly identical to stock in 3/3 tests. NInfer out
 ```bash
 ninfer-serve Ternary-Bonsai-2.5-27B-PQ2_0-ninfer-v3.ninfer --model-id bonsai2.5-27b --max-context 262144 --kv-capacity 262144 --kv-dtype rk8v4 --gdn-state-fp16 --max-concurrency 1 --prefill-chunk 1024 --spec mtp --draft-tokens 3 --default-reasoning-effort xhigh --host 127.0.0.1 --port 18830
 ```
-Full 260000-token multi-needle qualification running at time of initial record. Not production promoted. Further quality tests including FP32 state and KV precision, parallel throughput, Vision/tools and PL sweep remain.
+Full 260000-token multi-needle qualification passed; see below. Not production promoted. Further quality tests including FP32 state and KV precision, parallel throughput, Vision/tools and PL sweep remain.
+
+## Full-context result and launch validation
+
+- Exact 260000 input tokens, 34 generated, cache_n=0. All three identifiers correct: TEST-ALPHA-81739, TEST-BRAVO-62481, TEST-CHARLIE-95327.
+- Prefill 237.307 s / 1095.63 tok/s; TTFT 237.393 s; wall 237.761 s; decode 94.14 tok/s over 34 generated tokens. Draft accepted 22/39. Versus phase1 prefill 553.30, decode 69.92, TTFT 470.003: +98.0%, +34.6%, -49.5%. Peak 15048 MiB, 64.66 C, 299.94 W. No alarms.
+- Guarded launch-ninfer.sh validated: /props ready and chat API answered 56 with default thinking, 235.83 tok/s over 51 tokens (not a sustained benchmark). Runtime stopped after validation. GPU core temperature only; memory temperature N/A. No power changes.
+- Candidate is faster, not yet quality-equivalent in broad tasks. Vision/tools, parallelism and sustained long-context decode untested. No production promotion.
