@@ -35,4 +35,12 @@ All formatted screen cells retrieved LAB-814739 exactly. Short greedy responses 
 llama-server -m Ternary-Bonsai-2.5-27B-PTQ1_0-mtp.gguf -ngl 99 -fa on -c 262144 -np 1 -b 2048 -ub 512 -ctk q8_0 -ctv q8_0 --fit off --spec-type draft-mtp --spec-draft-n-min 0 --spec-draft-n-max 2 --spec-draft-p-min 0.1 --reasoning on --reasoning-effort xhigh --reasoning-effort-allow xhigh,medium,low --reasoning-effort-fallback xhigh --reasoning-budget -1 --host 127.0.0.1 --cache-ram 0
 ```
 
-Candidate only, not production promoted. MTP2 narrowly leads the tested MTP3 at 256K allocation; repeat and long-generation measurements are needed. 260000-token multi-needle test was started, result pending at the time of this initial record. Additional potential: NInfer-all with PQ2_0 MTP, compare identical prompts and contexts before any promotion.
+Candidate only, not production promoted. MTP2 narrowly leads the tested MTP3 at 256K allocation; repeat and long-generation measurements are needed. 260000-token multi-needle test completed successfully; see below. Additional potential: NInfer-all with PQ2_0 MTP, compare identical prompts and contexts before any promotion.
+
+## Full-context qualification
+
+- 260000 input tokens, 34 generated, no truncation; cache_n=0. All three markers exact: TEST-ALPHA-81739, TEST-BRAVO-62481, TEST-CHARLIE-95327 (positions approx. 26k, 130k, 234k).
+- Prefill 469.904 s / 553.30 tok/s, TTFT 470.003 s, wall 470.498 s; decode 69.92 tok/s (short 34-token output, not sustained decode).
+- Draft acceptance 22/22 on this retrieval response. Peak VRAM 16944 MiB, peak GPU core 63.97 C, sampled peak board power 301.1 W. No thermal alarm or CUDA error.
+- Guarded launch-optimal.sh tested: HTTP health OK, default xhigh reasoning enabled, 7*8 answer 56 with reasoning; server stopped after validation to free GPU. No auto-start or production changes.
+- Still provisional: no multi-run statistics, broad quality parity, vision/function-calling, parallelism, or PL sweep. Initial raw non-chat benchmark invalid and excluded.
