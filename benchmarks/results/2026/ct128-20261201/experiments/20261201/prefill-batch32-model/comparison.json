@@ -1,0 +1,74 @@
+{
+  "cases": [
+    {
+      "case": "8k",
+      "tokens": 8203,
+      "cached": 0,
+      "base_prefill": 2432.7,
+      "candidate_prefill": 2358.8,
+      "gain_pct": -3.0365769496204287,
+      "base_decode": 131.2,
+      "candidate_decode": 118.6,
+      "base_ttft": 3.427,
+      "candidate_ttft": 3.539,
+      "base_pass": true,
+      "candidate_pass": true,
+      "answer_sha_equal": true,
+      "base_prompt_ms": 3372.0,
+      "candidate_prompt_ms": 3477.6
+    },
+    {
+      "case": "32k",
+      "tokens": 32779,
+      "cached": 0,
+      "base_prefill": 2819.8,
+      "candidate_prefill": 2757.5,
+      "gain_pct": -2.212426602957751,
+      "base_decode": 124.6,
+      "candidate_decode": 124.1,
+      "base_ttft": 11.673,
+      "candidate_ttft": 11.946,
+      "base_pass": true,
+      "candidate_pass": true,
+      "answer_sha_equal": true,
+      "base_prompt_ms": 11624.4,
+      "candidate_prompt_ms": 11887.4
+    },
+    {
+      "case": "64k",
+      "tokens": 65547,
+      "cached": 0,
+      "base_prefill": 2802.1,
+      "candidate_prefill": 2747.7,
+      "gain_pct": -1.9408766222878016,
+      "base_decode": 121.3,
+      "candidate_decode": 123.4,
+      "base_ttft": 23.464,
+      "candidate_ttft": 23.931,
+      "base_pass": true,
+      "candidate_pass": true,
+      "answer_sha_equal": true,
+      "base_prompt_ms": 23392.2,
+      "candidate_prompt_ms": 23855.2
+    }
+  ],
+  "weighted_gain_pct": -2.1203359493322305,
+  "advance": false,
+  "metrics": {
+    "32": {
+      "peak_core": 60.06,
+      "peak_power": 301.23,
+      "peak_vram": 22400,
+      "engine_argv_sha": "a5a3dd35bc12c46358e3155f9de4038a0a2ab35637ab603559658c8b751642fc",
+      "swap_after": "0"
+    },
+    "128": {
+      "peak_core": 60.94,
+      "peak_power": 300.71,
+      "peak_vram": 22400,
+      "engine_argv_sha": "a5a3dd35bc12c46358e3155f9de4038a0a2ab35637ab603559658c8b751642fc",
+      "swap_after": "0"
+    }
+  },
+  "limitations": "One B/A comparison, distinct heldout prompts, no forced replay, not ABBA or full-context qualification. CPU scheduler variation not observed. No promotion."
+}

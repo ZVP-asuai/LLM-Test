@@ -1,0 +1,28 @@
+--- a/src/prefill/moe_fused_iq.cu
++++ b/src/prefill/moe_fused_iq.cu
+@@ -1112,7 +1112,24 @@
+             if constexpr (SWT) {
+                 if constexpr (WT == T_Q5_K) sw_q5(s, w);
+                 else if constexpr (WT == T_Q6_K) sw_q6(s, w);
+-                else if constexpr (WT == T_Q4_K && GU) kq_lean_load<WT>(sw_unit(s), sub(s), uj, w);   // (K-quant gate/up: the lean words from the slot, as the unstaged path reads them from the block)
++                else if constexpr (WT == T_Q4_K && GU) {
++                    const uint8_t* bp = sw_unit(s);
++                    const int ib = sub(s);
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 860
++                    if (((uintptr_t) bp & 15u) == 0) {
++                        const uint8_t* q = bp + 16 + 32 * (ib >> 1) + 16 * uj;
++                        const unsigned addr = (unsigned) __cvta_generic_to_shared(q);
++                        const unsigned hd = (unsigned) __cvta_generic_to_shared(bp);
++                        asm volatile("ld.shared.v4.u32 {%0,%1,%2,%3}, [%4];" : "=r"(w[0]), "=r"(w[1]), "=r"(w[2]), "=r"(w[3]) : "r"(addr) : "memory");
++                        asm volatile("ld.shared.u32 %0, [%1];" : "=r"(w[4]) : "r"(hd) : "memory");
++                        const uint8_t* sc = bp + 4;
++                        w[5] = ib < 4 ? (uint32_t) sc[ib] | ((uint32_t) sc[ib + 4] << 8)
++                                      : (uint32_t) sc[ib + 4] | ((uint32_t) sc[ib - 4] << 8) | ((uint32_t) sc[ib] << 16);
++                        w[5] |= (uint32_t) ib << 24;
++                    } else
++#endif
++                    kq_lean_load<WT>(bp, ib, uj, w);
++                }
+                 else load_unit<WT>(sw_unit(s), sub(s), w);
+             }
+         };

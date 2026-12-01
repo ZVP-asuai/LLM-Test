@@ -1,0 +1,141 @@
+--- a/src/prefill/prefill.cpp
++++ b/src/prefill/prefill.cpp
+@@ -4794,6 +4794,98 @@
+                              routed_stream::held_off(issuer_on, m.pp != nullptr, copy_event_every, copy_wait_dedupe));
+             }
+         }
++        // Experimental SM86 native K-quant prompt route snapshot.
++        // Mode 1 observes only; mode 2 skips a proven-unused pinned expert.
++        // Keep the normal issuer ring/depth and record a copied event even
++        // for a skipped entry. A batch can wait on its last slot as before.
++        static const int route_shadow_mode = [] {
++            const char* v = std::getenv("STRATA_PF_ROUTE_SHADOW");
++            return v && (std::atoi(v) == 1 || std::atoi(v) == 2) ? std::atoi(v) : 0;
++        }();
++        struct RouteShadow {
++            struct Layer {
++                std::atomic<bool> submitted{false};
++                cudaEvent_t event = nullptr;
++                bool ready = false, invalid = false;  // issuer thread only
++                uint64_t issued = 0, known = 0, zero = 0, skipped = 0, bytes = 0, skip_bytes = 0;
++            };
++            std::unique_ptr<Layer[]> layers;
++            int32_t* counts = nullptr;
++            int nl = 0, ne = 0;
++            int64_t rows = 0;
++            cudaStream_t compute = nullptr;
++            bool pending = false;
++            ~RouteShadow() {
++                // IssuerJoin is declared later and has already joined.
++                // On an early error or cancel, wait before freeing pinned destinations.
++                if (pending) (void) cudaStreamSynchronize(compute);
++                if (layers) for (int i = 0; i < nl; ++i)
++                    if (layers[i].event) (void) cudaEventDestroy(layers[i].event);
++                if (counts) (void) cudaFreeHost(counts);
++            }
++            bool init(int l, int e, int64_t r, cudaStream_t cs) {
++                nl=l; ne=e; rows=r; compute=cs;
++                layers=std::make_unique<Layer[]>((size_t)nl);
++                if (cudaMallocHost((void**)&counts,(size_t)nl*ne*sizeof(int32_t)) != cudaSuccess) return false;
++                for (int i=0;i<nl;++i)
++                    if (cudaEventCreateWithFlags(&layers[i].event,cudaEventDisableTiming)!=cudaSuccess) return false;
++                return true;
++            }
++            bool submit(int l, const void* src) {
++                if (!layers || l<0 || l>=nl || layers[l].submitted.load(std::memory_order_relaxed)) return false;
++                // fused::group has its count array at the start of scratch.
++                if (cudaMemcpyAsync(counts+(size_t)l*ne,src,(size_t)ne*sizeof(int32_t),cudaMemcpyDeviceToHost,compute)!=cudaSuccess) return false;
++                pending=true;
++                if (cudaEventRecord(layers[l].event,compute)!=cudaSuccess) return false;
++                layers[l].submitted.store(true,std::memory_order_release);
++                return true;
++            }
++            bool unused(int l,int e,size_t bytes,bool pinned) {
++                if (!layers || l<0 || l>=nl || e<0 || e>=ne) return false;
++                Layer& x=layers[l]; ++x.issued;
++                if (!pinned || !x.submitted.load(std::memory_order_acquire) || x.invalid) return false;
++                const int32_t* c=counts+(size_t)l*ne;
++                if (!x.ready) {
++                    const cudaError_t q=cudaEventQuery(x.event);
++                    if (q==cudaErrorNotReady) return false;
++                    if (q!=cudaSuccess) { x.invalid=true; return false; }
++                    int64_t sum=0;
++                    for(int i=0;i<ne;++i) {
++                        if(c[i]<0 || c[i]>rows) { x.invalid=true; return false; }
++                        sum+=c[i];
++                    }
++                    if(sum!=rows) { x.invalid=true; return false; }
++                    x.ready=true;
++                }
++                ++x.known;
++                if(c[e]!=0) return false;
++                ++x.zero; x.bytes+=bytes;
++                return true;
++            }
++            void report(int64_t p,int64_t t,int mode) {
++                if (!layers) return;
++                uint64_t issued=0,known=0,zero=0,skipped=0,bytes=0,skip_bytes=0;
++                int submitted=0,ready=0,invalid=0;
++                for(int l=0;l<nl;++l) {
++                    const Layer& x=layers[l];
++                    if(!x.submitted.load(std::memory_order_acquire)) continue;
++                    ++submitted; ready+=x.ready; invalid+=x.invalid;
++                    issued+=x.issued; known+=x.known; zero+=x.zero; skipped+=x.skipped; bytes+=x.bytes; skip_bytes+=x.skip_bytes;
++                }
++                std::fprintf(stderr,"strata route-shadow: pos=%lld T=%lld mode=%d layers=%d ready=%d invalid=%d issued=%llu known=%llu zero=%llu skipped=%llu bytes=%llu skip_bytes=%llu\n",
++                  (long long)p,(long long)t,mode,submitted,ready,invalid,(unsigned long long)issued,(unsigned long long)known,(unsigned long long)zero,(unsigned long long)skipped,(unsigned long long)bytes,(unsigned long long)skip_bytes);
++                std::fflush(stderr);
++            }
++        } shadow;
++        int sm_major=0,sm_minor=0;
++        if (route_shadow_mode && rs_on && lay0.native && m.g->n_expert==512 &&
++            cudaDeviceGetAttribute(&sm_major,cudaDevAttrComputeCapabilityMajor,m.device)==cudaSuccess &&
++            cudaDeviceGetAttribute(&sm_minor,cudaDevAttrComputeCapabilityMinor,m.device)==cudaSuccess &&
++            sm_major==8 && sm_minor==6) {
++            if(!shadow.init((int)g.n_layers,(int)m.g->n_expert,T*K,m.cs)) {
++                err="route-shadow: pinned counts/events allocation failed"; return false;
++            }
++        }
+         std::atomic<size_t> a_issued{0}, a_consumed{0};
+         std::atomic<bool> a_stop{false};
+         double iss_ms = 0;
+@@ -4842,7 +4934,18 @@
+                             const StreamEntry& en = seq[idx];
+                             const auto th = Clock::now();
+                             const size_t bytes = (size_t) lay0.blob_bytes(en.l);
++                            const bool unused = shadow.unused(en.l,en.e,bytes,en.job<0);
+                             if (m.stage_live[sl]) cudaStreamWaitEvent(m.copy, m.used[m.used_of[sl]], 0);
++                            if (unused && route_shadow_mode==2) {
++                                // No transfer, but retain the slot's ordering fence and the
++                                // issue_walk depth accounting. Native kernels have no tile
++                                // for a zero-count expert, hence never dereference its blob.
++                                if (cudaEventRecord(m.copied[sl],m.copy)!=cudaSuccess) std::abort();
++                                m.stage_live[sl]=true;
++                                auto& x=shadow.layers[en.l]; ++x.skipped; x.skip_bytes+=bytes;
++                                iss_ms+=ms_since(th);
++                                return;
++                            }
+                             if (en.job < 0) {
+                                 cudaMemcpyAsync(m.stage_dev[sl], en.blob, bytes, cudaMemcpyHostToDevice, m.copy);
+                                 ++iss_dma;
+@@ -5775,6 +5878,12 @@
+                         if (fused_nat && !fp4_nat && !fp8_nat) fused::p1a_input(had_gu ? nullptr : m.mixed_h, m.H_bytes);
+                         bool p1a_layer = false;
+                         fused::group(m.ids, T * K, (int) K, (int) m.g->n_expert, m.GU, m.slot_dev, m.src_dev, m.cs);
++                        // Only the native K-quant pair on the audited SM86 path.
++                        // Submit on the same compute stream, before any scratch reuse.
++                        if (shadow.layers && fused_nat && !fp4_nat && !fp8_nat && !had_gu && !had_d &&
++                            (mmq_gt==12 || mmq_gt==13) && (mmq_dt==7 || mmq_dt==8)) {
++                            if(!shadow.submit((int)l,m.GU)) { err="route-shadow: counts submission failed"; return false; }
++                        }
+                         // launches over the experts in id order, each at most kMaxBatch experts (STRATA_PF_BATCH: below)
+                         // of which at most a third of the ring streamed: the next batch's blobs arrive while one computes.
+                         // An expert the routing did not pick has no tiles; its ring slot is given back with its batch.
+@@ -7729,6 +7838,7 @@
+         if (!ple_land()) return false;   // a stage that ends before layer 1: the rows land anyway, the next gather starts
+         if (issuer.joinable()) {
+             issuer.join();
++            shadow.report(p0,T,route_shadow_mode);
+             stats_.ms_experts_host += iss_ms;
+             stats_.experts_streamed += iss_streamed;
+             stats_.experts_dma += iss_dma;

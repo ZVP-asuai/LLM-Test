@@ -1,0 +1,140 @@
+{
+  "timestamp": "2026-12-01T23:39:18.549887+03:00",
+  "decision": "Reject skip-only optimization with current lookahead. Mode 1 diagnostic completed; mode 2 compiled but NOT run, never deployed.",
+  "cases": [
+    {
+      "case": "8k",
+      "tokens": 8203,
+      "baseline_prefill": 2432.7,
+      "diagnostic_prefill": 2451.2,
+      "baseline_decode": 131.2,
+      "diagnostic_decode": 129.4,
+      "answer_sha_equal": true,
+      "pass_": true
+    },
+    {
+      "case": "32k",
+      "tokens": 32779,
+      "baseline_prefill": 2819.8,
+      "diagnostic_prefill": 2832.7,
+      "baseline_decode": 124.6,
+      "diagnostic_decode": 108.3,
+      "answer_sha_equal": true,
+      "pass_": true
+    },
+    {
+      "case": "64k",
+      "tokens": 65547,
+      "baseline_prefill": 2802.1,
+      "diagnostic_prefill": 2814.6,
+      "baseline_decode": 121.3,
+      "diagnostic_decode": 124.8,
+      "answer_sha_equal": true,
+      "pass_": true
+    }
+  ],
+  "chunks": [
+    {
+      "pos": 0,
+      "T": 8198,
+      "mode": 1,
+      "layers": 48,
+      "ready": 9,
+      "invalid": 0,
+      "issued": 21337,
+      "known": 401,
+      "zero": 49,
+      "skipped": 0,
+      "bytes": 164147200,
+      "skip_bytes": 0
+    },
+    {
+      "pos": 0,
+      "T": 16387,
+      "mode": 1,
+      "layers": 48,
+      "ready": 0,
+      "invalid": 0,
+      "issued": 22067,
+      "known": 0,
+      "zero": 0,
+      "skipped": 0,
+      "bytes": 0,
+      "skip_bytes": 0
+    },
+    {
+      "pos": 16387,
+      "T": 16387,
+      "mode": 1,
+      "layers": 48,
+      "ready": 0,
+      "invalid": 0,
+      "issued": 22067,
+      "known": 0,
+      "zero": 0,
+      "skipped": 0,
+      "bytes": 0,
+      "skip_bytes": 0
+    },
+    {
+      "pos": 0,
+      "T": 21848,
+      "mode": 1,
+      "layers": 48,
+      "ready": 0,
+      "invalid": 0,
+      "issued": 22569,
+      "known": 0,
+      "zero": 0,
+      "skipped": 0,
+      "bytes": 0,
+      "skip_bytes": 0
+    },
+    {
+      "pos": 21848,
+      "T": 21848,
+      "mode": 1,
+      "layers": 48,
+      "ready": 0,
+      "invalid": 0,
+      "issued": 22569,
+      "known": 0,
+      "zero": 0,
+      "skipped": 0,
+      "bytes": 0,
+      "skip_bytes": 0
+    },
+    {
+      "pos": 43696,
+      "T": 21846,
+      "mode": 1,
+      "layers": 48,
+      "ready": 0,
+      "invalid": 0,
+      "issued": 22569,
+      "known": 0,
+      "zero": 0,
+      "skipped": 0,
+      "bytes": 0,
+      "skip_bytes": 0
+    }
+  ],
+  "totals": {
+    "issued": 133178,
+    "known": 401,
+    "zero": 49,
+    "bytes": 164147200,
+    "skipped": 0,
+    "skip_bytes": 0
+  },
+  "eligible_pct": 0.036792863686194416,
+  "observed_eligible_bytes": 164147200,
+  "ideal_transfer_time_ms": 6.618838709677419,
+  "peak": {
+    "core": 58.41,
+    "power": 300.88,
+    "vram": 22400
+  },
+  "limitations": "One diagnostic arm compared to earlier control. No forced replay, no ABBA, no proof of speedup or full-context qualification. Snapshot submitted in compute stream and queried by issuer; instrumentation adds synchronization and allocation. Counters only count entries eligible at issue time, not total unused experts. No real DMA eliminated in mode1. Earlier/later timing and mode2 feedback may change eligibility.",
+  "next": "Focus QSA Select exact arithmetic and GDN/HC kernels; do not reduce prefetch depth blindly, since prefetch overlap is already effective."
+}

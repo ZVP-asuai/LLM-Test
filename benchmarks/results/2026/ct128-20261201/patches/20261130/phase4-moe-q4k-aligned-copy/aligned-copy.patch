@@ -1,0 +1,25 @@
+--- a/src/prefill/moe_fused_iq.cu
++++ b/src/prefill/moe_fused_iq.cu
+@@ -1029,6 +1029,22 @@
+             if constexpr (SWT) {
+                 if (j >= NS / SW_SPB) return;
+                 uint8_t* d = sraw + (j & 1) * (WR * SW_ROW);
++                // SM86 Q4_K GU: exact 144-byte aligned blocks, four copy lanes per row.
++                // Keep the original padded ring and unaligned fallback. No decode changes.
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ == 860
++                if constexpr (WT == T_Q4_K && GU && WR == 128 && NT == 512 && SW_SB == 144) {
++                    if ((((uintptr_t) blob | geo.gu_row | geo.up_off) & 15u) == 0) {
++                        const int rr = tid >> 2, k = tid & 3;
++                        const uint8_t* rp = blob + ((rr & 8) ? geo.up_off : 0) +
++                            (size_t) (fb * (WR / 2) + 8 * (rr >> 4) + (rr & 7)) * geo.gu_row + (size_t) j * SW_SB;
++                        uint8_t* dst = d + rr * SW_ROW;
++                        cp16(dst + 16 * k, rp + 16 * k);
++                        cp16(dst + 16 * (k + 4), rp + 16 * (k + 4));
++                        if (k == 0) cp16(dst + 128, rp + 128);
++                        return;
++                    }
++                }
++#endif
+                 for (int c = tid; c < WR * SW_NCH; c += NT) {
+                     const int rr = c / SW_NCH, k = c - SW_NCH * rr;       // weight row rr of the item (the numbering of ur above)
+                     const uint8_t* rp = GU ? blob + ((rr & 8) ? geo.up_off : 0) + (size_t) (fb * (WR / 2) + 8 * (rr >> 4) + (rr & 7)) * geo.gu_row

@@ -1,0 +1,69 @@
+--- a/src/prefill/moe_fused_iq.cu
++++ b/src/prefill/moe_fused_iq.cu
+@@ -935,7 +935,7 @@
+ template <int WT, bool GU, int WW, int NT = THREADS, bool F16 = false>
+ __global__ void __launch_bounds__(NT, NT == THREADS ? 1 : 2)
+ native_kernel(const BatchOf<NT> b, const NativeGeom geo, const Tables tb, const uint8_t* __restrict__ act,
+-              const int32_t* __restrict__ src, uint8_t* __restrict__ out, float* __restrict__ dm) {
++              const int32_t* __restrict__ src, uint8_t* __restrict__ out, float* __restrict__ dm, int tail_mode) {
+ #if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 750
+     constexpr int TR = tile_rows(WW, NT), WR = weight_rows(WW);
+     static_assert(2 * WR <= NT, "every decode unit is a thread of the block");
+@@ -998,6 +998,13 @@
+         const int fb = w % NFB, e = tl.x, row0 = tl.y;
+         if ((row0 - tb.off[e]) % TR != 0) continue;              // a 64-row tile inside an earlier item's TR rows
+         const int nrows = min(TR, tb.off[e + 1] - row0);
++        // Hybrid Q4_K GU: partition the exact same routed rows into 128-row
++        // main tiles and one 64-row tile for each final tail of at most 64.
++        // Predicates are CTA-uniform, and the two launches write disjoint H rows.
++        if constexpr (WT == T_Q4_K && GU && NT == THREADS && !F16) {
++            if (tail_mode == 1 && nrows <= 64) continue;
++            if (tail_mode == 2 && (((row0 - tb.off[e]) % 128 != 0) || tb.off[e+1] - row0 > 64)) continue;
++        }
+         const uint8_t* blob = b.blob[e - b.e0];
+         const int rbase = fb * WR;
+         // NVFP4: the expert's weight_scale_2 values, the blob's 16-byte tail {s_gate, s_up, s_down, 0} behind the down matrix (cpu::NativeFmt::tail_off = down_off + d_row n_embd), go on the
+@@ -3275,11 +3282,11 @@
+ #endif
+ template <int T, bool GU>
+ void launch(int ww, unsigned grid, const Batch& b, const NativeGeom& g, const Tables& tb, const void* act,
+-            const int32_t* src, void* out, float* dm, cudaStream_t s) {
++            const int32_t* src, void* out, float* dm, cudaStream_t s, int tail_mode = 0) {
+     const uint8_t* a = (const uint8_t*) act;
+     uint8_t* o = (uint8_t*) out;
+-    if (ww == 4) native_kernel<T, GU, 4><<<grid, THREADS, smem_bytes(T, 4, host_astages(), THREADS, false, GU), s>>>(b, g, tb, a, src, o, dm);
+-    else native_kernel<T, GU, 2><<<grid, THREADS, smem_bytes(T, 2, host_astages(), THREADS, false, GU), s>>>(b, g, tb, a, src, o, dm);
++    if (ww == 4) native_kernel<T, GU, 4><<<grid, THREADS, smem_bytes(T, 4, host_astages(), THREADS, false, GU), s>>>(b, g, tb, a, src, o, dm, tail_mode);
++    else native_kernel<T, GU, 2><<<grid, THREADS, smem_bytes(T, 2, host_astages(), THREADS, false, GU), s>>>(b, g, tb, a, src, o, dm, tail_mode);
+ }
+ // the NT = 256 kernels (WW 2), their F16 form (STRATA_PF_FUSED_F16) or the warp-specialized kernel (ws:
+ // STRATA_PF_FUSED_WS)
+@@ -3293,12 +3300,12 @@
+     if (ws)
+         native_ws_kernel<T, GU><<<grid, WS_THREADS, ws_smem_bytes(T), s>>>(b, g, tb, a, src, o, dm);
+     else if (f16c_requested())
+-        native_kernel<T, GU, 2, 256, true><<<grid, 256, smem_bytes(T, 2, host_astages(), 256, true, GU), s>>>(b, g, tb, a, src, o, dm);
++        native_kernel<T, GU, 2, 256, true><<<grid, 256, smem_bytes(T, 2, host_astages(), 256, true, GU), s>>>(b, g, tb, a, src, o, dm, 0);
+     else
+ #else
+     (void) ws;
+ #endif
+-    native_kernel<T, GU, 2, 256><<<grid, 256, smem_bytes(T, 2, host_astages(), 256, false, GU), s>>>(b, g, tb, a, src, o, dm);
++    native_kernel<T, GU, 2, 256><<<grid, 256, smem_bytes(T, 2, host_astages(), 256, false, GU), s>>>(b, g, tb, a, src, o, dm, 0);
+ #else   // (never reached: setup_nt / setup_ws report the wide kernels unavailable)
+     (void) ws; (void) grid; (void) b; (void) g; (void) tb; (void) a; (void) src; (void) o; (void) dm; (void) s;
+ #endif
+@@ -3922,7 +3929,12 @@
+             std::fprintf(stderr, "prefill fused experts (native): K-quant gate/up with down type %d is not covered here\n", g.d_type);
+             std::exit(1);
+         }
+-        if (g.gu_type == T_Q4_K) launch<T_Q4_K, true>(ww, k_gu, b, g, tb, xa, src, ha, nullptr, s);
++        static const bool tail64 = [] { const char* v = std::getenv("STRATA_PF_Q4K_TAIL64"); return v != nullptr && v[0] == '1'; }();
++        if (g.gu_type == T_Q4_K && ww == 2 && d.s86 && tail64) {
++            launch<T_Q4_K, true>(2, k_gu, b, g, tb, xa, src, ha, nullptr, s, 1);
++            const unsigned tg = (unsigned) std::min<int64_t>(tiles * (GU_ROWS_N / weight_rows(4)), (int64_t) d.sms * d.occ_kq);
++            launch<T_Q4_K, true>(4, tg, b, g, tb, xa, src, ha, nullptr, s, 2);
++        } else if (g.gu_type == T_Q4_K) launch<T_Q4_K, true>(ww, k_gu, b, g, tb, xa, src, ha, nullptr, s);
+         else launch<T_Q5_K, true>(ww, k_gu, b, g, tb, xa, src, ha, nullptr, s);
+         dbg_sync(s, "gate/up", b, g.gu_type, g.d_type, n, n_expert, ww, k_gu);
+         if (g.d_type == T_Q8_0) {   // (A2) its own occupancy
