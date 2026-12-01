@@ -1,0 +1,124 @@
+--- a/src/kernels/cuda/qsa_select.cu
++++ b/src/kernels/cuda/qsa_select.cu
+@@ -856,7 +856,7 @@
+ // reach > fit, i.e. the deep contexts where the ref radix was the only option on AMD).
+ constexpr int TS_MAXQ = 4096;
+ __device__ int g_tk_fail[TS_MAXQ];   // block_topk_sample_kernel: 1 = the query is block_topk_wide_kernel<true>'s
+-template <bool ONLY_FAILED = false>
++template <bool ONLY_FAILED = false, int Opt = 0>
+ __global__ void __launch_bounds__(TK_T) block_topk_wide_kernel(const float* __restrict__ scores,
+                                                                const int32_t* __restrict__ steps, int64_t max_blocks,
+                                                                int64_t cap, int32_t* __restrict__ ids) {
+@@ -883,12 +883,29 @@
+         for (int i = lane; i < 256; i += 32) hist[warp][i] = 0;
+         __syncwarp();
+         const uint32_t hi_mask = shift == 24 ? 0u : (0xffffffffu << (shift + 8));
++#if defined(__CUDA_ARCH__) && __CUDA_ARCH__ >= 700
++        if ((Opt & 2) && shift == 24) {
++            // All lanes execute each iteration, including the final partial row.
++            // One atomic per warp/digit, with an exact tail-weight correction.
++            for (int64_t b0 = 0; b0 < nb; b0 += TK_T) {
++                const int64_t b = b0 + t;
++                const int w = b < nb ? weight(b) : 0;
++                const int d = w ? (int)((order_key(sc[b]) >> 24) & 255u) : 256;
++                const unsigned group = __match_any_sync(0xffffffffu,d);
++                if (d < 256 && lane == __ffs(group)-1)
++                    atomicAdd(&hist[warp][d], R*__popc(group));
++                if (d < 256 && w != R) atomicAdd(&hist[warp][d], w-R);
++            }
++        } else
++#endif
++        {
+         for (int64_t b = t; b < nb; b += TK_T) {
+             const int w = weight(b);
+             if (w == 0) continue;
+             const uint32_t k = order_key(sc[b]);
+             if ((k & hi_mask) == (prefix & hi_mask)) atomicAdd(&hist[warp][(k >> shift) & 255], w);
+         }
++        }
+         __syncthreads();
+         if (t < 256) {                                // fold the warps' histograms into warp 0's
+             int sum = 0;
+@@ -896,6 +913,35 @@
+             hist[0][t] = sum;
+         }
+         __syncthreads();
++        if constexpr (Opt & 1) {
++            // Same integer digit rule as the serial scan, parallel suffix
++            // across one warp. No changes to scores, ties or emission.
++            if (warp == 0) {
++                int v[8], local = 0;
++#pragma unroll
++                for (int j=0;j<8;++j) { v[j]=hist[0][lane*8+j]; local+=v[j]; }
++                int suf=local;
++#pragma unroll
++                for (int o=1;o<32;o<<=1) {
++                    const int z=__shfl_down_sync(0xffffffffu,suf,o);
++                    if(lane+o<32) suf+=z;
++                }
++                int cum=above+suf-local,best=-1,best_cum=0;
++#pragma unroll
++                for(int j=7;j>=0;--j) {
++                    const int d=lane*8+j;
++                    if(best<0 && d>=1 && cum+v[j]>=width) {best=d;best_cum=cum;}
++                    cum+=v[j];
++                }
++                const unsigned hit=__ballot_sync(0xffffffffu,best>=0);
++                const int top=hit ? 31-__clz(hit) : 0;
++                const int d=__shfl_sync(0xffffffffu,best,top);
++                const int c=__shfl_sync(0xffffffffu,best_cum,top);
++                const int all=__shfl_sync(0xffffffffu,suf,0);
++                const int h0=__shfl_sync(0xffffffffu,v[0],0);
++                if(lane==0) {s_digit=hit?d:0;s_above=hit?c:above+all-h0;}
++            }
++        } else {
+         if (t == 0) {
+             int cum = above, d = 255;
+             for (; d > 0; --d) {
+@@ -904,6 +950,7 @@
+             }
+             s_digit = d;
+             s_above = cum;
++        }
+         }
+         __syncthreads();
+         prefix |= (uint32_t) s_digit << shift;
+@@ -3095,7 +3142,37 @@
+             block_topk_wide_kernel<true><<<(unsigned) nq, TK_T, 0, (cudaStream_t) stream>>>(scores, steps, max_blocks, cap, ids);
+         } else
+ #endif
+-        block_topk_wide_kernel<false><<<(unsigned) nq, TK_T, 0, (cudaStream_t) stream>>>(scores, steps, max_blocks, cap, ids);
++        {
++            // SM86 prompt only; preserve decode, other architectures,
++            // sample fallback and all existing dispatch by default.
++            int opt=0;
++            if(active_blocks>0 && nq>=32) {
++                const char* v=std::getenv("STRATA_QSA_WIDE_OPT");
++                if(v && *v) {
++                    int dev=-1;
++                    static std::atomic<int> cc[64]{};
++                    if(cudaGetDevice(&dev)==cudaSuccess && dev>=0 && dev<64) {
++                        int c=cc[dev].load(std::memory_order_relaxed);
++                        if(c==0) {
++                            int ma=0,mi=0;
++                            if(cudaDeviceGetAttribute(&ma,cudaDevAttrComputeCapabilityMajor,dev)==cudaSuccess &&
++                               cudaDeviceGetAttribute(&mi,cudaDevAttrComputeCapabilityMinor,dev)==cudaSuccess) c=ma*10+mi;
++                            else c=-1;
++                            cc[dev].store(c,std::memory_order_relaxed);
++                        }
++                        if(c==86) {int n=std::atoi(v);if(n>=1&&n<=3)opt=n;}
++                    }
++                }
++            }
++#define STRATA_WIDE_LAUNCH(N) block_topk_wide_kernel<false,N><<<(unsigned)nq,TK_T,0,(cudaStream_t)stream>>>(scores,steps,max_blocks,cap,ids)
++            switch(opt) {
++                case 1: STRATA_WIDE_LAUNCH(1);break;
++                case 2: STRATA_WIDE_LAUNCH(2);break;
++                case 3: STRATA_WIDE_LAUNCH(3);break;
++                default: STRATA_WIDE_LAUNCH(0);break;
++            }
++#undef STRATA_WIDE_LAUNCH
++        }
+     } else
+     if (reach <= (int64_t) TK_T * TK_PER)
+         block_topk_reg_kernel<TK_PER><<<(unsigned) nq, TK_T, 0, (cudaStream_t) stream>>>(scores, steps, max_blocks, cap, ids);

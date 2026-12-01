@@ -1,0 +1,33 @@
+--- a/src/kernels/cuda/qsa_select.cu
++++ b/src/kernels/cuda/qsa_select.cu
+@@ -3956,17 +3956,30 @@
+                              "cut-off (the same cells as the 3xTF32 scorer)\n", (long long) qsa_two_pass_min_blocks());
+     const unsigned qtiles = (unsigned) ((nq + TC_QT - 1) / TC_QT);
+     const int64_t per = (int64_t) TC_NB * TP1_ITER;
++    cudaEvent_t pe[6];
++    for(auto& ev:pe) if(cudaEventCreate(&ev)!=cudaSuccess) std::abort();
++    cudaEventRecord(pe[0],st);
+     tp_score1_kernel<<<dim3(qtiles, (unsigned) ((reach + per - 1) / per)), 128, 0, st>>>(pooled, q_idx, steps, nq,
+                                                                                          max_blocks, reach, scores, tiles);
++    cudaEventRecord(pe[1],st);
+     block_scores_tail_kernel<<<(unsigned) nq, 32, 0, st>>>(dead, q_idx, steps, max_blocks, scores);
++    cudaEventRecord(pe[2],st);
+     tp_band_kernel<<<(unsigned) nq, TPB_T, (size_t) two_pass::kCandCap * 8, st>>>(scores, q_idx, steps, max_blocks, kn, qc,
+                                                                                  mode, cnt, ids, tiles);
++    cudaEventRecord(pe[3],st);
+     tp_rescore_kernel<<<(unsigned) nq, 128, 0, st>>>(pooled, q_idx, max_blocks, mode, cnt, ids, tiles, scores);
++    cudaEventRecord(pe[4],st);
+     const int64_t ranges = (reach + (int64_t) TC_NB * TC_ITER - 1) / ((int64_t) TC_NB * TC_ITER);
+     const int bytes = (TC_QT * TC_QS + TC_NB * TC_KS) * (int) sizeof(float);
+     tp_full_kernel<<<dim3((unsigned) (ranges < 32 ? ranges : 32), qtiles), 128, bytes, st>>>(pooled, q_idx, steps, nq,
+                                                                                              max_blocks, reach, tiles,
+                                                                                              scores);
++    cudaEventRecord(pe[5],st);
++    if(cudaEventSynchronize(pe[5])!=cudaSuccess) std::abort();
++    float ms[5];
++    for(int i=0;i<5;++i) if(cudaEventElapsedTime(&ms[i],pe[i],pe[i+1])!=cudaSuccess) std::abort();
++    std::fprintf(stderr,"STAGES reach=%lld nq=%lld score1=%.8f tail=%.8f band=%.8f rescore=%.8f full=%.8f\n",(long long)reach,(long long)nq,ms[0],ms[1],ms[2],ms[3],ms[4]);
++    for(auto ev:pe) cudaEventDestroy(ev);
+     const cudaError_t e = cudaGetLastError();
+     if (e != cudaSuccess) { std::fprintf(stderr, "qsa two-pass scores: %s\n", cudaGetErrorString(e)); std::exit(1); }
+     return true;
