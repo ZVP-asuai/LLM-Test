@@ -34,4 +34,11 @@ Same two 512-token generation requests and cold 32435-token needle retrieval; ad
 | Q8 R2 fixed11 | 173.12 | 2251.61 | 391.68 | 2/2 | 17524 | 61.50 |
 | Original Qwen DSpine fixed7 | 199.27 | 2251.22 | 324.95 | 2/2 | 17512 | 61.38 |
 
-All six passed retrieval. Q8 adaptive7 is best balanced measured arm: +11.8% ordinary decode, +50.8% tool decode versus MTP3. Q8 fixed11 highest short tool rates (449.22 and 334.15 tok/s), but poor ordinary Russian decode (132.72). Q4mid adaptive7 strongest tool-focused adaptive arm. No claim that these short synthetic tools generalize to every coding agent. Full 260K + warm cache test of Q8 adaptive7 launched, no production promotion.
+All six passed retrieval. Q8 adaptive7 is best balanced measured arm: +11.8% ordinary decode, +50.8% tool decode versus MTP3. Q8 fixed11 highest short tool rates (449.22 and 334.15 tok/s), but poor ordinary Russian decode (132.72). Q4mid adaptive7 strongest tool-focused adaptive arm. No claim that these short synthetic tools generalize to every coding agent. Full 260K + warm cache test of Q8 adaptive7 passed, no production promotion.
+
+## Full-context and warm-cache qualification
+Q8 R2 adaptive7, repeat ordinary decode 228.46/215.17 tok/s and 2255.27 tok/s prefill at 32435 tokens. Both synthetic xhigh checks passed, both tool calls correct. Exact 260000-token test returned all three identifiers (TEST-ALPHA-81739, TEST-BRAVO-62481, TEST-CHARLIE-95327).
+- Cold: prefill 230.181 s, 1129.55 tok/s; TTFT 230.274 s; wall 230.718 s; decode 86.83 tok/s for 34 tokens; drafts accepted 23/77.
+- Warm exact repeat: cache_n 259999, prompt_n 1; TTFT 0.336473 s, wall 0.769607 s, decode 79.39 tok/s for 34 tokens; all three IDs identical. This is prefix reuse, not a cold prefill rate or proof of arbitrary long-context retrieval.
+- Peak 17566 MiB, core 64.12 C, 299.98 W; zero alarms. SW power cap active during long prefill; no HW/SW thermal slowdown. PL remains 300 W. Memory junction sensor unavailable.
+- Compared to phase2 MTP3 cold 260K: prefill +3.1%, short 34-token decode -7.8%. Keep MTP3 fallback for long context; DSpine is workload-specific, not universally faster. Different greedy outputs on 512-token prompts, broad quality parity not established. No sustained long-context decode, Vision, parallel request or local profile calibration measured in this phase. 
