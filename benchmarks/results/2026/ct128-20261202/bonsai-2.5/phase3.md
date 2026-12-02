@@ -19,4 +19,19 @@ All 10 arms recovered LAB-814739. Different generation text under MTP2/4, FP32 G
 
 ## Additional drafter investigation
 Qwen3.8 DSpine b16 (WaveCut revision 7c1ef96fd09983f45c94b9bf5a2a19af88c77403, SHA256 7bba5df74fc26f5171f49da8248509ea42a1f5b1caa9d16deed6ccc1a7101fbb).
-Bonsai-specific DSpine R2 by Developers13 revision 07d554ccec2492ea98ff33f4927815e5cfed6727, Q4mid SHA256 e9e67177bd0bde1e81399d0dc366d2d2b27a975093681ee685c109a848515da0, Q8 SHA256 903858fa4f83a35e11fe5bc12d8e33650fd4b6d670005b1b3bb7d559433d2503. All downloaded to isolated draft subdirectory; SHA256 verified. Target weights unchanged. Source: https://huggingface.co/Developers13/Ternary-Bonsai-2.5-27B-DSpine-NInfer-v3. Inference comparisons underway at time of initial record.
+Bonsai-specific DSpine R2 by Developers13 revision 07d554ccec2492ea98ff33f4927815e5cfed6727, Q4mid SHA256 e9e67177bd0bde1e81399d0dc366d2d2b27a975093681ee685c109a848515da0, Q8 SHA256 903858fa4f83a35e11fe5bc12d8e33650fd4b6d670005b1b3bb7d559433d2503. All downloaded to isolated draft subdirectory; SHA256 verified. Target weights unchanged. Source: https://huggingface.co/Developers13/Ternary-Bonsai-2.5-27B-DSpine-NInfer-v3. All six DSpine screen arms completed; see below.
+
+## DSpine screen, 262144 allocated context
+
+Same two 512-token generation requests and cold 32435-token needle retrieval; add two synthetic Modbus tool calls (English and Russian, explicit xhigh, greedy, no actual tool execution). Tool decode rates include reasoning; output counts 89 and 97, not sustained general-generation throughput. Second call reuses 147 prompt tokens in every arm.
+
+| Backend | Mean ordinary decode | Prefill | Mean tool decode | Correct tools | Peak MiB | Peak C |
+|---|---:|---:|---:|---:|---:|---:|
+| MTP3 | 198.03 | 2242.06 | 223.66 | 2/2 | 15048 | 60.91 |
+| Q4mid R2 adaptive7 | 196.55 | 2252.21 | 360.99 | 2/2 | 16886 | 60.84 |
+| Q8 R2 adaptive7 | 221.39 | 2251.45 | 337.32 | 2/2 | 17564 | 61.22 |
+| Q4mid R2 fixed11 | 169.09 | 2249.51 | 357.53 | 2/2 | 16844 | 61.50 |
+| Q8 R2 fixed11 | 173.12 | 2251.61 | 391.68 | 2/2 | 17524 | 61.50 |
+| Original Qwen DSpine fixed7 | 199.27 | 2251.22 | 324.95 | 2/2 | 17512 | 61.38 |
+
+All six passed retrieval. Q8 adaptive7 is best balanced measured arm: +11.8% ordinary decode, +50.8% tool decode versus MTP3. Q8 fixed11 highest short tool rates (449.22 and 334.15 tok/s), but poor ordinary Russian decode (132.72). Q4mid adaptive7 strongest tool-focused adaptive arm. No claim that these short synthetic tools generalize to every coding agent. Full 260K + warm cache test of Q8 adaptive7 launched, no production promotion.
