@@ -1,0 +1,22 @@
+# Phase 3 — Bonsai 2.5, 2026-12-02
+
+CT128, RTX 3090, PL 300 W unchanged. NInfer 2026-12-01.4 CUDA 13.4, same PQ2_0 target as phase 2. Context/KV capacity 262144, concurrency 1. Identical short Python and Russian prompts (512 tokens each, greedy, thinking off) and cold 32435-token needle retrieval. Single run per row; do not infer statistically significant differences below a few percent.
+
+| Arm | Mean decode tok/s | Prefill tok/s | Peak MiB | Peak C |
+|---|---:|---:|---:|---:|
+| MTP3 RK8V4 chunk1024 FP16 GDN | 198.54 | 2270.37 | 15048 | 53.94 |
+| MTP2 | 179.62 | 2257.64 | 15048 | 56.44 |
+| MTP4 | 195.08 | 2252.51 | 15048 | 57.97 |
+| chunk512 | 198.21 | 2169.83 | 14924 | 59.75 |
+| chunk4096 | 198.43 | 1935.82 | 15512 | 59.03 |
+| GDN FP32 | 189.91 | 2245.16 | 15336 | 60.34 |
+| INT8 KV + FP32 GDN | 193.80 | 2247.56 | 17376 | 60.44 |
+| BF16P KV + FP32 GDN | 187.28 | 1750.49 | 21714 | 60.94 |
+| Device profile off | 186.29 | 2042.66 | 15048 | 60.72 |
+| cuBLAS, no cuBLAS projections, chunk4096 | 198.07 | 1922.84 | 15512 | 60.12 |
+
+All 10 arms recovered LAB-814739. Different generation text under MTP2/4, FP32 GDN and alternative KV; no broad quality parity proof. BF16P is lossless BF16 storage and provides a useful higher-precision reference; allocation and 32K request tested, not filled 260K under BF16P. Chunk512/4096 produced identical three outputs to base. MTP3/chunk1024 remains balanced. No promotion of lossy cuBLAS option.
+
+## Additional drafter investigation
+Qwen3.8 DSpine b16 (WaveCut revision 7c1ef96fd09983f45c94b9bf5a2a19af88c77403, SHA256 7bba5df74fc26f5171f49da8248509ea42a1f5b1caa9d16deed6ccc1a7101fbb).
+Bonsai-specific DSpine R2 by Developers13 revision 07d554ccec2492ea98ff33f4927815e5cfed6727, Q4mid SHA256 e9e67177bd0bde1e81399d0dc366d2d2b27a975093681ee685c109a848515da0, Q8 SHA256 903858fa4f83a35e11fe5bc12d8e33650fd4b6d670005b1b3bb7d559433d2503. All downloaded to isolated draft subdirectory; SHA256 verified. Target weights unchanged. Source: https://huggingface.co/Developers13/Ternary-Bonsai-2.5-27B-DSpine-NInfer-v3. Inference comparisons underway at time of initial record.
