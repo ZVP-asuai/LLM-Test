@@ -1,0 +1,82 @@
+{
+  "id": "2026-12-03-qwen-gpu-matrix-stock-pair-32k",
+  "date": "2026-12-03",
+  "status": "exploratory",
+  "test_type": "single_request",
+  "model": {
+    "name": "Qwen3.8 Flash Next",
+    "variant": "Unsloth UD-Q4_K_XL",
+    "speculative_draft": "DFlash2 Q4_0"
+  },
+  "engine": {
+    "name": "Strata",
+    "package_version": "0.2.23",
+    "component_version": "0.1.70",
+    "cuda": "13.0.88",
+    "driver": "620.70.06",
+    "binary_sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+  },
+  "hardware": {
+    "gpu": "RTX 3080 + RTX 3080",
+    "slots": [
+      5,
+      6
+    ],
+    "pci_bus_ids": [
+      "c1:00.0",
+      "01:00.0"
+    ],
+    "nominal_vram_gib": 40,
+    "power_limit_per_gpu_w": [
+      290,
+      290
+    ]
+  },
+  "runtime": {
+    "configured_context_tokens": 262144,
+    "actual_prompt_tokens": 32779,
+    "actual_completion_tokens": 1047,
+    "reasoning_effort": "xhigh",
+    "reasoning_tokens": 814,
+    "concurrency": 1,
+    "max_output_tokens": 2048,
+    "temperature": 0,
+    "kv_dtype": "int8",
+    "kv_resident_tokens": 32768,
+    "prefix_cached_tokens": 0,
+    "distribution": "layer split 0–23/24–47",
+    "cuda_peer_access": false
+  },
+  "metrics": {
+    "prefill_tps": 2551.6,
+    "decode_tps": 112.3,
+    "ttft_s": 12.898,
+    "first_visible_s": 19.997,
+    "total_s": 22.203,
+    "core_peak_c_by_slot": {
+      "5": 46.72,
+      "6": 50.62
+    },
+    "peak_vram_mib_by_slot": {
+      "5": 18263,
+      "6": 18403
+    },
+    "peak_power_w_by_slot": {
+      "5": 262.18,
+      "6": 288.81
+    },
+    "memory_junction_c": null,
+    "hotspot_c": null,
+    "temperature_scope": "whole arm"
+  },
+  "correctness": {
+    "pass": true,
+    "fixture_sha256": "7b7465eaf14bb0877f2d5224f5553eb1d4ddbb1b52e360762a66800690e59586",
+    "answer_sha256": "5a12d93d8c146978a48c4d1cae2423fef6b1546dc5cab914247f77ece939735b",
+    "draft_proposed": 920,
+    "draft_accepted": 831
+  },
+  "notes": [
+    "Single observation per cell; the results are an exploratory stock baseline."
+  ]
+}

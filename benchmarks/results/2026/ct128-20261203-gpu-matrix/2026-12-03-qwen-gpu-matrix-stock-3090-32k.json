@@ -1,0 +1,76 @@
+{
+  "id": "2026-12-03-qwen-gpu-matrix-stock-3090-32k",
+  "date": "2026-12-03",
+  "status": "exploratory",
+  "test_type": "single_request",
+  "model": {
+    "name": "Qwen3.8 Flash Next",
+    "variant": "Unsloth UD-Q4_K_XL",
+    "speculative_draft": "DFlash2 Q4_0"
+  },
+  "engine": {
+    "name": "Strata",
+    "package_version": "0.2.23",
+    "component_version": "0.1.70",
+    "cuda": "13.0.88",
+    "driver": "620.70.06",
+    "binary_sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+  },
+  "hardware": {
+    "gpu": "RTX 3090",
+    "slots": [
+      1
+    ],
+    "pci_bus_ids": [
+      "82:00.0"
+    ],
+    "nominal_vram_gib": 24,
+    "power_limit_per_gpu_w": [
+      300
+    ]
+  },
+  "runtime": {
+    "configured_context_tokens": 262144,
+    "actual_prompt_tokens": 32779,
+    "actual_completion_tokens": 1144,
+    "reasoning_effort": "xhigh",
+    "reasoning_tokens": 911,
+    "concurrency": 1,
+    "max_output_tokens": 2048,
+    "temperature": 0,
+    "kv_dtype": "int8",
+    "kv_resident_tokens": 32768,
+    "prefix_cached_tokens": 0,
+    "distribution": "single GPU",
+    "cuda_peer_access": false
+  },
+  "metrics": {
+    "prefill_tps": 2822.8,
+    "decode_tps": 125.1,
+    "ttft_s": 11.668,
+    "first_visible_s": 18.918,
+    "total_s": 20.798,
+    "core_peak_c_by_slot": {
+      "1": 62.69
+    },
+    "peak_vram_mib_by_slot": {
+      "1": 22400
+    },
+    "peak_power_w_by_slot": {
+      "1": 301.25
+    },
+    "memory_junction_c": null,
+    "hotspot_c": null,
+    "temperature_scope": "whole arm"
+  },
+  "correctness": {
+    "pass": true,
+    "fixture_sha256": "7b7465eaf14bb0877f2d5224f5553eb1d4ddbb1b52e360762a66800690e59586",
+    "answer_sha256": "5a12d93d8c146978a48c4d1cae2423fef6b1546dc5cab914247f77ece939735b",
+    "draft_proposed": 1039,
+    "draft_accepted": 916
+  },
+  "notes": [
+    "Single observation per cell; the results are an exploratory stock baseline."
+  ]
+}

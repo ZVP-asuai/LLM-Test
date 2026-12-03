@@ -1,0 +1,76 @@
+{
+  "id": "2026-12-03-qwen-gpu-matrix-stock-3080-253k",
+  "date": "2026-12-03",
+  "status": "exploratory",
+  "test_type": "single_request",
+  "model": {
+    "name": "Qwen3.8 Flash Next",
+    "variant": "Unsloth UD-Q4_K_XL",
+    "speculative_draft": "DFlash2 Q4_0"
+  },
+  "engine": {
+    "name": "Strata",
+    "package_version": "0.2.23",
+    "component_version": "0.1.70",
+    "cuda": "13.0.88",
+    "driver": "620.70.06",
+    "binary_sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+  },
+  "hardware": {
+    "gpu": "RTX 3080",
+    "slots": [
+      5
+    ],
+    "pci_bus_ids": [
+      "c1:00.0"
+    ],
+    "nominal_vram_gib": 20,
+    "power_limit_per_gpu_w": [
+      290
+    ]
+  },
+  "runtime": {
+    "configured_context_tokens": 262144,
+    "actual_prompt_tokens": 260011,
+    "actual_completion_tokens": 1157,
+    "reasoning_effort": "xhigh",
+    "reasoning_tokens": 924,
+    "concurrency": 1,
+    "max_output_tokens": 2048,
+    "temperature": 0,
+    "kv_dtype": "int8",
+    "kv_resident_tokens": 32768,
+    "prefix_cached_tokens": 0,
+    "distribution": "single GPU",
+    "cuda_peer_access": false
+  },
+  "metrics": {
+    "prefill_tps": 2058.3,
+    "decode_tps": 97.2,
+    "ttft_s": 126.546,
+    "first_visible_s": 135.933,
+    "total_s": 138.429,
+    "core_peak_c_by_slot": {
+      "5": 52.09
+    },
+    "peak_vram_mib_by_slot": {
+      "5": 18317
+    },
+    "peak_power_w_by_slot": {
+      "5": 290.39
+    },
+    "memory_junction_c": null,
+    "hotspot_c": null,
+    "temperature_scope": "whole arm"
+  },
+  "correctness": {
+    "pass": true,
+    "fixture_sha256": "e7ef9c4cf587c0f5582ed331d145b77cafd016f75f95cb7f1ceb515a36b62b96",
+    "answer_sha256": "51bdcaa4d51c6e21a40f5a4ce9885650ec2202e018f03da902ff491cb01c8085",
+    "draft_proposed": 995,
+    "draft_accepted": 936
+  },
+  "notes": [
+    "Single observation per cell; the results are an exploratory stock baseline."
+  ]
+}

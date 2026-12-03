@@ -1,0 +1,63 @@
+{
+  "id": "2026-12-03-qwen-gpu-matrix-stock-parallel-two-instances",
+  "date": "2026-12-03",
+  "status": "incomplete",
+  "test_type": "two_independent_instances",
+  "model": {
+    "name": "Qwen3.8 Flash Next",
+    "variant": "Unsloth UD-Q4_K_XL",
+    "speculative_draft": "DFlash2 Q4_0"
+  },
+  "engine": {
+    "name": "Strata",
+    "package_version": "0.2.23",
+    "component_version": "0.1.70",
+    "cuda": "13.0.88",
+    "driver": "620.70.06",
+    "binary_sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+  },
+  "hardware": {
+    "slots": [
+      1,
+      5
+    ],
+    "gpus": [
+      "RTX 3090",
+      "RTX 3080"
+    ],
+    "power_limits_w": [
+      300,
+      290
+    ]
+  },
+  "runtime": {
+    "reasoning_effort": "xhigh",
+    "configured_context_tokens": 262144,
+    "concurrency_per_instance": 1,
+    "launch": "simultaneous"
+  },
+  "metrics": {
+    "verified_cases": [
+      {
+        "slot": 1,
+        "input_tokens": 32779,
+        "prefill_tps": 2781.2,
+        "decode_tps": 33.9
+      },
+      {
+        "slot": 5,
+        "input_tokens": 32779,
+        "prefill_tps": 2283.9,
+        "decode_tps": 34.5
+      },
+      {
+        "slot": 1,
+        "input_tokens": 131083,
+        "prefill_tps": 2677.3,
+        "decode_tps": 101.6
+      }
+    ],
+    "stop": "RAM guard below 10 GiB available",
+    "memory_junction_c": null
+  }
+}

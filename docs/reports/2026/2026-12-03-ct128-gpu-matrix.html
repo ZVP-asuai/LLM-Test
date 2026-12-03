@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Qwen 3.8 Flash Next — штатная матрица GPU</title>
+<style>body{font:16px/1.55 system-ui;max-width:980px;margin:2rem auto;padding:0 1rem;background:#fff;color:#172135}table{border-collapse:collapse;min-width:620px}th,td{border-bottom:1px solid #d5dfec;padding:.55rem .8rem;text-align:right}th:first-child,td:first-child{text-align:left}header p{color:#40516d}.table{overflow:auto}a{color:#1758b6}</style>
+<header><h1>Qwen 3.8 Flash Next — штатная матрица GPU</h1><p>CT128 · 3 декабря 2026 · Qwen UD-Q4_K_XL · окно 262 144 · xhigh</p></header>
+<p>Один свежий запуск на ячейку, префикс без кэша. В ячейках prefill / decode, ток/с.</p>
+<div class="table"><table><thead><tr><th>Конфигурация</th><th>32 779 токенов</th><th>131 083 токена</th><th>260 011 токенов</th><th>Пик ядра</th></tr></thead><tbody>
+<tr><th scope="row">RTX 3090 · слот 1</th><td>2822.8 / 125.1</td><td>2688.3 / 114.6</td><td>2432.1 / 118.7</td><td>62.69 °C</td></tr>
+<tr><th scope="row">RTX 3080 · слот 5</th><td>2325.5 / 99.9</td><td>2245 / 101</td><td>2058.3 / 97.2</td><td>52.09 °C</td></tr>
+<tr><th scope="row">Две RTX 3080 · слоты 5+6</th><td>2551.6 / 112.3</td><td>2710.2 / 110</td><td>2570.8 / 109</td><td>50.62 °C</td></tr>
+</tbody></table></div><p>Все девять ответов прошли проверку. RTX 3090 — 300 Вт, RTX 3080 — 290 Вт на карту. Пара прошла длинный запрос при штатном драйвере, с распределением слоёв по двум картам.</p>
+<p>Параллельная работа двух независимых экземпляров ограничена свободной RAM. Температура памяти и hotspot не измерены.</p></html>
