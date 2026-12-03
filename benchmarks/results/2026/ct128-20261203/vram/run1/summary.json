@@ -1,0 +1,135 @@
+{
+  "started": "2026-12-03T23:15:04.344291+03:00",
+  "stress_s": 600,
+  "binary_sha256": "e525af8189fd10a82fcbb54f0fa8d499fd124380ce142ef2d6756df9c01d5c3a",
+  "slots": [
+    {
+      "slot": 5,
+      "uuid": "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+      "bus": "00000000:C1:00.0",
+      "cooldown": {
+        "target_c": 40,
+        "reached": true,
+        "final_c": 26.09,
+        "wait_s": 0.1
+      },
+      "exit_code": 0,
+      "wall_s": 629.7,
+      "stop_reason": null,
+      "result": "PASS",
+      "check": {
+        "result": "PASS",
+        "exit_code": 0,
+        "note": "all checks passed",
+        "uuid": "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+        "name": "NVIDIA GeForce RTX 3080",
+        "vram_total_mib": 20073,
+        "vram_tested_mib": 19658,
+        "vram_tested_pct": 97.9,
+        "pattern_errors": 0,
+        "gemm_iters": 12800,
+        "gemm_bad_iters": 0,
+        "gemm_spot_errors": 0,
+        "host_full_checks": 6,
+        "sweeps": 256,
+        "sweep_errors": 0,
+        "gemm_tflops_avg": 25.3,
+        "stress_s": 606.6,
+        "max_temp_c": 56,
+        "max_power_w": 289.7,
+        "thermal_pauses": 0
+      },
+      "peak": {
+        "core_c": 57.0,
+        "power_w": 290.64,
+        "mem_used_mib": 19883.0
+      },
+      "links_under_load": {
+        "x8 gen1": 1,
+        "x8 gen4": 1049
+      },
+      "throttle_masks": {
+        "0x0000000000000004": 1002,
+        "0x0000000000000400": 14,
+        "0x0000000000000000": 29,
+        "0x0000000000000404": 5
+      },
+      "telemetry_samples": 1050,
+      "replays_before": null,
+      "replays_after": null,
+      "after": {
+        "core_c": 49.19,
+        "mem_used_mib": 1.0
+      },
+      "ram_available_mib_after": 204527
+    },
+    {
+      "slot": 6,
+      "uuid": "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2",
+      "bus": "00000000:01:00.0",
+      "cooldown": {
+        "target_c": 40,
+        "reached": true,
+        "final_c": 30.16,
+        "wait_s": 0.1
+      },
+      "exit_code": 0,
+      "wall_s": 629.0,
+      "stop_reason": null,
+      "result": "PASS",
+      "check": {
+        "result": "PASS",
+        "exit_code": 0,
+        "note": "all checks passed",
+        "uuid": "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2",
+        "name": "NVIDIA GeForce RTX 3080",
+        "vram_total_mib": 20073,
+        "vram_tested_mib": 19658,
+        "vram_tested_pct": 97.9,
+        "pattern_errors": 0,
+        "gemm_iters": 12600,
+        "gemm_bad_iters": 0,
+        "gemm_spot_errors": 0,
+        "host_full_checks": 6,
+        "sweeps": 252,
+        "sweep_errors": 0,
+        "gemm_tflops_avg": 24.9,
+        "stress_s": 605.6,
+        "max_temp_c": 59,
+        "max_power_w": 289.6,
+        "thermal_pauses": 0
+      },
+      "peak": {
+        "core_c": 59.66,
+        "power_w": 291.76,
+        "mem_used_mib": 19883.0
+      },
+      "links_under_load": {
+        "x16 gen1": 1,
+        "x16 gen4": 1048
+      },
+      "throttle_masks": {
+        "0x0000000000000004": 1008,
+        "0x0000000000000000": 29,
+        "0x0000000000000400": 9,
+        "0x0000000000000604": 2,
+        "0x0000000000000600": 1
+      },
+      "telemetry_samples": 1049,
+      "replays_before": null,
+      "replays_after": null,
+      "after": {
+        "core_c": 51.84,
+        "mem_used_mib": 1.0
+      },
+      "ram_available_mib_after": 204527
+    },
+    {
+      "slot": 1,
+      "result": "ERROR",
+      "error": "RuntimeError('slot 6: too warm 50.62 C')"
+    }
+  ],
+  "finished": "2026-12-03T23:36:10.027639+03:00",
+  "pass": false
+}
