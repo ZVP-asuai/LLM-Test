@@ -1,0 +1,537 @@
+{
+  "method": "synchronous copies via page-locked host memory",
+  "repeats": 21,
+  "warmup_repeats": 4,
+  "sizes_bytes": [
+    4096,
+    1048576,
+    67108864
+  ],
+  "telemetry": {
+    "before": {
+      "1": {
+        "core_c": 33.69,
+        "memory_c": null,
+        "limit_w": 300.0,
+        "power_w": 35.83,
+        "utilization_pct": 0
+      },
+      "5": {
+        "core_c": 26.78,
+        "memory_c": null,
+        "limit_w": 290.0,
+        "power_w": 28.85,
+        "utilization_pct": 0
+      },
+      "6": {
+        "core_c": 27.62,
+        "memory_c": null,
+        "limit_w": 290.0,
+        "power_w": 31.79,
+        "utilization_pct": 0
+      }
+    },
+    "max_core_c": {
+      "1": 42.75,
+      "5": 29.62,
+      "6": 29.78
+    },
+    "after": {
+      "1": {
+        "core_c": 41.75,
+        "memory_c": null,
+        "limit_w": 300.0,
+        "power_w": 132.4,
+        "utilization_pct": 0
+      },
+      "5": {
+        "core_c": 29.72,
+        "memory_c": null,
+        "limit_w": 290.0,
+        "power_w": 114.11,
+        "utilization_pct": 5
+      },
+      "6": {
+        "core_c": 29.75,
+        "memory_c": null,
+        "limit_w": 290.0,
+        "power_w": 104.41,
+        "utilization_pct": 0
+      }
+    }
+  },
+  "peer": [
+    {
+      "src_slot": 1,
+      "dst_slot": 5,
+      "can_access_peer": false,
+      "performance_rank": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "access_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "native_atomic_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "staged_integrity_64mib": true
+    },
+    {
+      "src_slot": 1,
+      "dst_slot": 6,
+      "can_access_peer": false,
+      "performance_rank": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "access_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "native_atomic_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "staged_integrity_64mib": true
+    },
+    {
+      "src_slot": 5,
+      "dst_slot": 1,
+      "can_access_peer": false,
+      "performance_rank": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "access_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "native_atomic_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "staged_integrity_64mib": true
+    },
+    {
+      "src_slot": 5,
+      "dst_slot": 6,
+      "can_access_peer": false,
+      "performance_rank": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "access_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "native_atomic_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "staged_integrity_64mib": true
+    },
+    {
+      "src_slot": 6,
+      "dst_slot": 1,
+      "can_access_peer": false,
+      "performance_rank": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "access_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "native_atomic_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "staged_integrity_64mib": true
+    },
+    {
+      "src_slot": 6,
+      "dst_slot": 5,
+      "can_access_peer": false,
+      "performance_rank": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "access_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "native_atomic_supported": {
+        "value": 0,
+        "cuda_status": 0
+      },
+      "staged_integrity_64mib": true
+    }
+  ],
+  "transfers": [
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 1,
+      "bytes": 4096,
+      "median_us": 8.76,
+      "p10_us": 8.62,
+      "p90_us": 9.08,
+      "gbps": 0.468
+    },
+    {
+      "route": "D2H",
+      "src_slot": 1,
+      "dst_slot": null,
+      "bytes": 4096,
+      "median_us": 8.86,
+      "p10_us": 8.77,
+      "p90_us": 9.26,
+      "gbps": 0.462
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 1,
+      "bytes": 1048576,
+      "median_us": 64.101,
+      "p10_us": 63.891,
+      "p90_us": 64.481,
+      "gbps": 16.358
+    },
+    {
+      "route": "D2H",
+      "src_slot": 1,
+      "dst_slot": null,
+      "bytes": 1048576,
+      "median_us": 63.301,
+      "p10_us": 63.191,
+      "p90_us": 63.461,
+      "gbps": 16.565
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 1,
+      "bytes": 67108864,
+      "median_us": 2594.259,
+      "p10_us": 2592.919,
+      "p90_us": 2603.399,
+      "gbps": 25.868
+    },
+    {
+      "route": "D2H",
+      "src_slot": 1,
+      "dst_slot": null,
+      "bytes": 67108864,
+      "median_us": 2894.503,
+      "p10_us": 2664.4,
+      "p90_us": 2904.034,
+      "gbps": 23.185
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 5,
+      "bytes": 4096,
+      "median_us": 8.551,
+      "p10_us": 8.48,
+      "p90_us": 8.79,
+      "gbps": 0.479
+    },
+    {
+      "route": "D2H",
+      "src_slot": 5,
+      "dst_slot": null,
+      "bytes": 4096,
+      "median_us": 8.71,
+      "p10_us": 8.57,
+      "p90_us": 8.891,
+      "gbps": 0.47
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 5,
+      "bytes": 1048576,
+      "median_us": 89.522,
+      "p10_us": 89.082,
+      "p90_us": 89.991,
+      "gbps": 11.713
+    },
+    {
+      "route": "D2H",
+      "src_slot": 5,
+      "dst_slot": null,
+      "bytes": 1048576,
+      "median_us": 88.091,
+      "p10_us": 87.611,
+      "p90_us": 88.621,
+      "gbps": 11.903
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 5,
+      "bytes": 67108864,
+      "median_us": 5155.788,
+      "p10_us": 5154.617,
+      "p90_us": 5158.278,
+      "gbps": 13.016
+    },
+    {
+      "route": "D2H",
+      "src_slot": 5,
+      "dst_slot": null,
+      "bytes": 67108864,
+      "median_us": 5086.716,
+      "p10_us": 5086.456,
+      "p90_us": 5087.377,
+      "gbps": 13.193
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 6,
+      "bytes": 4096,
+      "median_us": 8.39,
+      "p10_us": 8.31,
+      "p90_us": 8.72,
+      "gbps": 0.488
+    },
+    {
+      "route": "D2H",
+      "src_slot": 6,
+      "dst_slot": null,
+      "bytes": 4096,
+      "median_us": 8.52,
+      "p10_us": 8.48,
+      "p90_us": 8.67,
+      "gbps": 0.481
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 6,
+      "bytes": 1048576,
+      "median_us": 63.841,
+      "p10_us": 63.691,
+      "p90_us": 64.171,
+      "gbps": 16.425
+    },
+    {
+      "route": "D2H",
+      "src_slot": 6,
+      "dst_slot": null,
+      "bytes": 1048576,
+      "median_us": 63.08,
+      "p10_us": 62.99,
+      "p90_us": 63.411,
+      "gbps": 16.623
+    },
+    {
+      "route": "H2D",
+      "src_slot": null,
+      "dst_slot": 6,
+      "bytes": 67108864,
+      "median_us": 2588.389,
+      "p10_us": 2585.839,
+      "p90_us": 2599.579,
+      "gbps": 25.927
+    },
+    {
+      "route": "D2H",
+      "src_slot": 6,
+      "dst_slot": null,
+      "bytes": 67108864,
+      "median_us": 2935.355,
+      "p10_us": 2933.944,
+      "p90_us": 2938.584,
+      "gbps": 22.862
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 1,
+      "dst_slot": 5,
+      "bytes": 4096,
+      "median_us": 17.351,
+      "p10_us": 17.191,
+      "p90_us": 17.83,
+      "gbps": 0.236
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 1,
+      "dst_slot": 5,
+      "bytes": 1048576,
+      "median_us": 152.332,
+      "p10_us": 137.132,
+      "p90_us": 152.662,
+      "gbps": 6.883
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 1,
+      "dst_slot": 5,
+      "bytes": 67108864,
+      "median_us": 8162.343,
+      "p10_us": 8157.762,
+      "p90_us": 8176.674,
+      "gbps": 8.222
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 1,
+      "dst_slot": 6,
+      "bytes": 4096,
+      "median_us": 17.201,
+      "p10_us": 16.97,
+      "p90_us": 17.55,
+      "gbps": 0.238
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 1,
+      "dst_slot": 6,
+      "bytes": 1048576,
+      "median_us": 112.622,
+      "p10_us": 98.131,
+      "p90_us": 127.352,
+      "gbps": 9.311
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 1,
+      "dst_slot": 6,
+      "bytes": 67108864,
+      "median_us": 5904.389,
+      "p10_us": 5896.459,
+      "p90_us": 5920.889,
+      "gbps": 11.366
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 5,
+      "dst_slot": 1,
+      "bytes": 4096,
+      "median_us": 17.411,
+      "p10_us": 17.32,
+      "p90_us": 18.22,
+      "gbps": 0.235
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 5,
+      "dst_slot": 1,
+      "bytes": 1048576,
+      "median_us": 151.973,
+      "p10_us": 136.202,
+      "p90_us": 152.692,
+      "gbps": 6.9
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 5,
+      "dst_slot": 1,
+      "bytes": 67108864,
+      "median_us": 7781.168,
+      "p10_us": 7777.867,
+      "p90_us": 7785.117,
+      "gbps": 8.625
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 5,
+      "dst_slot": 6,
+      "bytes": 4096,
+      "median_us": 17.24,
+      "p10_us": 16.93,
+      "p90_us": 17.791,
+      "gbps": 0.238
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 5,
+      "dst_slot": 6,
+      "bytes": 1048576,
+      "median_us": 151.632,
+      "p10_us": 135.952,
+      "p90_us": 152.072,
+      "gbps": 6.915
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 5,
+      "dst_slot": 6,
+      "bytes": 67108864,
+      "median_us": 7978.3,
+      "p10_us": 7968.93,
+      "p90_us": 7991.0,
+      "gbps": 8.411
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 6,
+      "dst_slot": 1,
+      "bytes": 4096,
+      "median_us": 17.411,
+      "p10_us": 17.181,
+      "p90_us": 17.76,
+      "gbps": 0.235
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 6,
+      "dst_slot": 1,
+      "bytes": 1048576,
+      "median_us": 126.932,
+      "p10_us": 97.971,
+      "p90_us": 128.512,
+      "gbps": 8.261
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 6,
+      "dst_slot": 1,
+      "bytes": 67108864,
+      "median_us": 5940.079,
+      "p10_us": 5935.97,
+      "p90_us": 5946.279,
+      "gbps": 11.298
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 6,
+      "dst_slot": 5,
+      "bytes": 4096,
+      "median_us": 17.22,
+      "p10_us": 17.051,
+      "p90_us": 17.5,
+      "gbps": 0.238
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 6,
+      "dst_slot": 5,
+      "bytes": 1048576,
+      "median_us": 152.312,
+      "p10_us": 138.662,
+      "p90_us": 153.103,
+      "gbps": 6.884
+    },
+    {
+      "route": "D2H+H2D",
+      "src_slot": 6,
+      "dst_slot": 5,
+      "bytes": 67108864,
+      "median_us": 8208.674,
+      "p10_us": 8198.354,
+      "p90_us": 8262.354,
+      "gbps": 8.175
+    }
+  ],
+  "cuda_driver_api": 13050,
+  "completed": true
+}
