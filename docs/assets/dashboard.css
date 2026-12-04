@@ -1,0 +1,58 @@
+/* GPU LAB — интерактивная панель (MASTER TASK п. 16). Дополняет style.css; внешних ресурсов нет. */
+:root{--red:#ff7a8a;--amber:#f5c56b;--control:#55657f}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;padding:16px;background:#0e1625;border:1px solid var(--line);border-radius:var(--radius)}
+.filter label{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.filter select{width:100%;padding:8px 10px;background:#0b1322;color:var(--text);border:1px solid #2b3b55;border-radius:10px;font:13px Inter,system-ui,sans-serif}
+.btn{padding:8px 14px;background:#102538;border:1px solid #477b91;color:var(--cyan);border-radius:12px;font-weight:700;cursor:pointer}
+.btn:focus,.filter select:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.card{padding:16px;background:linear-gradient(145deg,#131e31,#0f1727);border:1px solid var(--line);border-radius:var(--radius);margin-top:14px}
+.cards .card{margin-top:0}
+.card h3{margin:0 0 10px;font-size:15px}
+.card h3 small{color:var(--muted);font-weight:400}
+.kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:12px;margin:0}
+.kv span{color:var(--muted)}
+.kv b{font-weight:600;text-align:right;white-space:nowrap}
+.kv b em{font-style:normal;font-size:10px;color:#8b9bb3}
+.kv small{grid-column:1/-1;text-align:right;color:#75859f;font-size:10px;margin-top:-3px}
+.missing{color:#5d6c84;border-bottom:1px dotted #5d6c84;cursor:help}
+.pill.gain,.pill.validated{color:var(--green);border-color:#2f6b55}
+.pill.loss,.pill.failed{color:var(--red);border-color:#7a3543}
+.pill.neutral{color:#a9b7cb}
+.pill.control{color:#c3a6ff;border-color:#5b4a7a}
+.pill.blocked,.pill.incomplete{color:var(--amber);border-color:#725a35}
+.d-gain{color:var(--green)}.d-loss{color:var(--red)}.d-neutral{color:#a9b7cb}
+.chart-card{padding:16px;background:#0e1625;border:1px solid var(--line);border-radius:var(--radius);margin-top:14px}
+.chart-card h3{margin:0;font-size:15px}
+.chart-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.chart-tabs button{padding:5px 11px;background:#0b1322;border:1px solid #2b3b55;color:#a9b7cb;border-radius:30px;font-size:12px;cursor:pointer}
+.chart-tabs button.on{color:var(--cyan);border-color:#477b91}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:#a9b7cb;font-size:11px}
+.chart .v{fill:var(--text);font-weight:700}
+.chart .wl{stroke:#a9b7cb;stroke-width:1.5}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hyp{color:var(--muted);font-size:12px;margin:6px 0}
+.changes{margin:6px 0;font-size:12px}
+.changes code{color:#c3d3ea}
+.empty{padding:14px 16px;color:var(--amber);background:#33281770;border:1px solid #725a35;border-radius:12px;font-size:13px;margin-top:14px}
+.ok{color:var(--green)}.bad{color:var(--red)}.none{color:#5d6c84}
+.qgrid{display:grid;grid-template-columns:minmax(150px,1.3fr) repeat(var(--n),minmax(90px,1fr));font-size:12px;min-width:520px}
+.qgrid div{padding:7px 10px;border-bottom:1px solid #202c40}
+.qgrid .h{color:#8293ad;font-size:10px;text-transform:uppercase}
+ul.tight{margin:6px 0;padding-left:18px;font-size:13px}
+ul.tight li{margin:5px 0}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;align-items:start}
+.two .info-panel,.two .card{margin-top:0}
+.info-panel h3{margin:4px 0 10px}
+.src{font-size:12px;max-height:340px;overflow:auto}
+.src div{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px solid #202c40}
+.src code{color:#c3d3ea;word-break:break-all}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+td.num{text-align:right;white-space:nowrap}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.card table,.plain{min-width:0}
+.card table{margin-top:6px}
+#variants .card table{font-size:11px}
+.two .info-panel{margin-top:0}

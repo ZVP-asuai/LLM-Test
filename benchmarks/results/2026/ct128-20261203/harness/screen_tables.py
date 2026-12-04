@@ -6,6 +6,8 @@
 min…max контроля. Повтор контроля (variant.effective == false) помечен в первом столбце.
 
     python3 -I screen_tables.py <каталог_скрининга> <порядок_пунктов_через_запятую>
+    python3 -I screen_tables.py <каталог_скрининга> <порядок_пунктов_через_запятую> --readme <README.md>
+        (переписать блок между маркерами `<!-- screen-tables:begin -->` … `<!-- screen-tables:end -->`)
 """
 import json
 import sys
@@ -60,11 +62,38 @@ def table(sdir, order):
     return chr(10).join(out)
 
 
+BEGIN, END = '<!-- screen-tables:begin -->', '<!-- screen-tables:end -->'
+
+
+def in_readme(text, block):
+    """Текст README с заменённым блоком таблицы; вне блока — ни байта не меняется."""
+    if text.count(BEGIN) != 1 or text.count(END) != 1:
+        raise ValueError(f'нужен ровно один блок {BEGIN} … {END}')
+    a, rest = text.split(BEGIN)
+    _, b = rest.split(END)
+    return a + BEGIN + '\n' + block + '\n' + END + b
+
+
+def in_place(readme, sdir, order):
+    text = readme.read_text(encoding='utf-8')
+    new = in_readme(text, table(sdir, order))
+    if new != text:
+        readme.write_text(new, encoding='utf-8', newline='\n')
+    return new != text
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    readme = None
+    if len(argv) == 4 and argv[2] == '--readme':
+        readme, argv = Path(argv[3]), argv[:2]
     if len(argv) != 2:
         raise SystemExit(__doc__)
-    print(table(argv[0], [x for x in argv[1].split(',') if x]))
+    order = [x for x in argv[1].split(',') if x]
+    if readme is None:
+        print(table(argv[0], order))
+    else:
+        print('README updated' if in_place(readme, argv[0], order) else 'README unchanged')
     return 0
 
 

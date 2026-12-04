@@ -1,0 +1,18 @@
+VARIANT vram-reserve-1024: {"id": "vram-reserve-1024", "hypothesis": "резерв VRAM 2048 -> 1024 МиБ: освободившаяся память уходит слотам кэша экспертов (auto) — выше доля попаданий, меньше работы у CPU-пула", "args": [{"flag": "--vram-reserve-mib", "old": "2048", "new": "1024"}], "env": [], "config": [], "engine": [], "user_args_synced": [], "effective": true, "file": "vram-reserve-1024.json", "file_sha256": "aa4c9207ba1674e4a37a9bd1ab20dc49d3386da20815c4f3408e3ca636c07d1d", "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-04T21:09:30.401976+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 1982cb0b2d88416d9a3553f031982f4f
+3090 api up after 1.54 s
+3090 ready context=262144 cold_start=60.82 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/2.0s prefill=2797.7 decode=131.1 ttft=11.763 total=20.534 core_max=[61.62]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2798.0 decode=128.8 ttft=11.771 total=20.965 core_max=[62.69]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2796.4 decode=125.4 ttft=11.771 total=22.761 core_max=[62.59]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2793.0 decode=128.4 ttft=11.786 total=19.864 core_max=[62.28]
+RESULT 3090 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/6.0s prefill=2675.5 decode=120.2 ttft=49.111 total=60.687 core_max=[63.59]
+RESULT 3090 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/8.0s prefill=2631.1 decode=123.0 ttft=49.937 total=58.786 core_max=[64.22]
+RESULT 3090 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/8.0s prefill=2527.7 decode=127.3 ttft=51.974 total=60.704 core_max=[64.19]
+RESULT 3090 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/8.0s prefill=2628.8 decode=105.5 ttft=49.981 total=60.602 core_max=[63.69]
+RESULT 3090 253k r0 valid=True reasons=[] quality=True prompt=260011 cached=0 engine_reused=0 cool=True/8.0s prefill=2402.8 decode=109.7 ttft=108.422 total=120.098 core_max=[64.75]
+RESULT 3090 253k r1 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=2374.6 decode=115.9 ttft=109.712 total=120.483 core_max=[64.16]
+RESULT 3090 253k r2 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=2337.1 decode=120.1 ttft=111.457 total=121.537 core_max=[64.91]
+RESULT 3090 253k r3 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=2385.1 decode=121.2 ttft=109.219 total=119.026 core_max=[64.69]
+COMPLETE modes=3090

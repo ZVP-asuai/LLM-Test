@@ -1955,6 +1955,149 @@ class P2PCeiling(unittest.TestCase):
         self.assertEqual(pc.pair_bandwidths({}), {})
 
 
+class ScreenTables(unittest.TestCase):
+    """screen_tables.py: таблица README скрининга строится только из compare-*.json; режим --readme меняет только блок
+    между маркерами (04.12: числа первой таблицы набирались вручную и разошлись с JSON)."""
+
+    def setUp(self):
+        self.st = load('screen_tables')
+        self.d = tempfile.TemporaryDirectory()
+        self.addCleanup(self.d.cleanup)
+        root = Path(self.d.name)
+
+        def metric(cm, vm, d):
+            return {'control_median': cm, 'variant_median': vm, 'delta_pct': d, 'reproducible': True, 'separated': False}
+
+        for vid, eff, mode, prefill in (('b-variant', True, '3090', -18.4), ('a-variant', False, 'pair', 15.5)):
+            cells = {'32k': {'control_valid': 8, 'variant_valid': 3, 'verdict': 'loss', 'verdict_strict': 'gain',
+                             'metrics': {'prefill_tok_s': metric(2618.0, 2136.4, prefill), 'decode_tok_s': metric(120.05, 121.8, 1.46),
+                                         'ttft_s': metric(50.19, 61.481, 22.5), 'total_s': metric(59.8, 71.9, 20.3)}}}
+            (root / f'compare-{vid}.json').write_text(json.dumps(
+                {'variant': {'effective': eff}, 'modes': {mode: cells}}), encoding='utf-8')
+        self.root = root
+
+    def test_rows_follow_item_order_and_come_from_json(self):
+        rows = self.st.rows(self.root, ['a-variant', 'b-variant', 'missing'])
+        self.assertEqual([r[0] for r in rows], ['`a-variant` (повтор контроля)', '`b-variant`'])
+        self.assertEqual([r[1] for r in rows], ['C', 'A'])                          # режим — буквой матрицы
+        self.assertEqual(rows[1][4], '−18,4 %* 2136,4')
+        self.assertEqual(rows[0][8], 'ухудшение (прирост)')                          # строгий итог отличается — в скобках
+
+    def test_readme_block_is_replaced_and_rest_is_untouched(self):
+        readme = self.root / 'README.md'
+        before, after = '## Результаты\n\n' + self.st.BEGIN + '\n| старая |\n' + self.st.END + '\n\n### 1. Текст\n', ''
+        readme.write_text(before, encoding='utf-8')
+        self.assertTrue(self.st.in_place(readme, self.root, ['b-variant']))
+        text = readme.read_text(encoding='utf-8')
+        self.assertNotIn('старая', text)
+        self.assertIn('| `b-variant` | A | 32K | 3 / 8 |', text)
+        self.assertTrue(text.startswith('## Результаты\n\n' + self.st.BEGIN + '\n| Пункт |'))
+        self.assertTrue(text.endswith(self.st.END + '\n\n### 1. Текст\n'))
+        self.assertFalse(self.st.in_place(readme, self.root, ['b-variant']))         # повтор — без записи
+        self.assertEqual(text, readme.read_text(encoding='utf-8'))
+
+    def test_readme_needs_exactly_one_block(self):
+        for bad in ('без маркеров', self.st.BEGIN + '\n' + self.st.BEGIN + '\n' + self.st.END):
+            with self.assertRaises(ValueError):
+                self.st.in_readme(bad, '| x |\n')
+
+
+class ScreenEntry(unittest.TestCase):
+    """screen_entry.py: публикация пункта скрининга меняет README, файл состояния, status.json и журнал только целиком
+    (каждый якорь найден ровно один раз — иначе ни один файл не записан). 04.12: в status.json остался сам шаблон
+    поиска «[Сс]крининг» — такие записи исправляются при следующей публикации."""
+
+    def setUp(self):
+        self.se = load('screen_entry')
+        self.st = load('screen_tables')
+        self.d = tempfile.TemporaryDirectory()
+        self.addCleanup(self.d.cleanup)
+        self.repo = Path(self.d.name)
+        rel = self.rel = 'benchmarks/results/2026/ct128-20261203'
+        scr = self.repo / rel / 'screen-20261204a'
+        scr.mkdir(parents=True)
+        metric = lambda cm, vm, d: {'control_median': cm, 'variant_median': vm, 'delta_pct': d, 'reproducible': False, 'separated': False}
+        (scr / 'compare-x.json').write_text(json.dumps({'variant': {'effective': True}, 'modes': {'3090': {'32k': {
+            'control_valid': 8, 'variant_valid': 3, 'verdict': 'gain', 'verdict_strict': 'gain',
+            'metrics': {'prefill_tok_s': metric(2781.05, 2796.4, 0.55), 'decode_tok_s': metric(121.05, 128.4, 6.07),
+                        'ttft_s': metric(11.84, 11.771, -0.58), 'total_s': metric(21.379, 20.965, -1.94)}}}}}), encoding='utf-8')
+        readme = scr / 'README-RU.md'
+        readme.write_text('## Результаты\n\n' + self.st.BEGIN + '\n| старая |\n' + self.st.END + '\n\n## Файлы\n', encoding='utf-8')
+        state = self.repo / 'docs/plans/state.md'
+        state.parent.mkdir(parents=True)
+        state.write_text(
+            '# Состояние\n\n> **Последняя проверка: 2026-12-04 21:30 MSK** — текст (`screen-20261204a`, обработаны пункты 1–7: старая сводка).\n\n'
+            '| Когда | Что | Итог |\n|---|---|---|\n'
+            '| 04.12 21:01:48–21:09:30 | Скрининг вариантов, пункт 7: A, штатный — [compare-7.json](../../' + rel + '/screen-20261204a/compare-7.json) |\n'
+            '| 04.12 с 21:09:30 | Скрининг вариантов, пункты 8–18 — на A (run `screen-20261204a`) | выполняется; конец ориентировочно 23:15 |\n\n'
+            '| 04.12 21:30 | Публикация: пункты скрининга 6–7 — сырьё | [журнал](../../journal/j.md), коммит этого этапа |\n\n'
+            '## 12. Итоги\n\n- скрининг вариантов `screen-20261204a` — с 19:47:12, обработаны пункты 1–7 (старая сводка)\n', encoding='utf-8')
+        status = self.repo / rel / 'status.json'
+        status.write_text(json.dumps({
+            'updated': '2026-12-04', 'updated_time_msk': '21:30',
+            'stages': [{'id': '3–10', 'summary': 'старый текст',
+                        'open': 'Завершить [Сс]крининг screen-20261204a (пункты 5–18, на A) → второй пакет'}],
+            'next_actions': ['[Сс]крининг screen-20261204a (пункты 5–18): выгрузка', 'Другое действие'],
+            'not_measured': ['Эффект вариантов оптимизации: обработаны пункты 1–7 (старая сводка)'],
+            'sources': [['journal/j.md', 'журнал'], ['x', 'y']], 'dashboard_note': 'старая заметка'}, ensure_ascii=False), encoding='utf-8')
+        journal = self.repo / 'journal/j.md'
+        journal.parent.mkdir(parents=True)
+        journal.write_text('# Журнал\n\n## Скрининг вариантов: результаты по пунктам\n\n| № | Время | Режим | Вариант | Итог |\n|---|---|---|---|---|\n'
+                           '| 7 | 21:01:48–21:09:30 | A | `prefill-32768` | штатное |\n\n'
+                           '## Что дальше\n\n1. Скрининг `screen-20261204a` (пункты 8–18, на A).\n', encoding='utf-8')
+        self.files = [readme, state, status, journal]
+        self.spec = {'repo': str(self.repo), 'results_rel': rel, 'state_file': 'docs/plans/state.md', 'journal_file': 'journal/j.md',
+                     'id': 'x', 'n': 8, 'title': 'заголовок', 'readme': 'Текст пункта.', 'table_order': ['x'],
+                     'start': '21:09:30', 'end': '21:25:41', 'time_msk': '21:35', 'next_n': 9, 'next_start': '21:25:41', 'eta': '23:15',
+                     'pub_range': '8', 'tests': 118, 'prev_commit': 'abc1234 (21:00)',
+                     'summary_short': 'новая сводка', 'state_row': 'A, резерв', 'status_line': 'Пункт 8: текст.',
+                     'processed_short': 'один кандидат', 'journal_row': '| 8 | 21:09:30–21:25:41 | A | `x` | прирост |',
+                     'dashboard': 'новая заметка панели'}
+
+    def test_all_four_files_follow_the_spec(self):
+        out = self.se.apply(self.spec, write=False)
+        self.assertEqual(sorted(out), sorted(self.files))
+        readme, state, status, journal = (out[q] for q in self.files)
+        self.assertLess(readme.index('### 8. `x` — заголовок (21:09:30–21:25:41)\n\nТекст пункта.'), readme.index('## Файлы'))
+        self.assertIn('| `x` | A | 32K | 3 / 8 |', readme)
+        self.assertNotIn('старая', readme)
+        link = '[compare-x.json](../../' + self.rel + '/screen-20261204a/compare-x.json)'
+        for needle in ('Последняя проверка: 2026-12-04 21:35 MSK**', 'обработаны пункты 1–8: новая сводка)', 'пункт 8: A, резерв — ' + link,
+                       'пункты 9–18 — на A (run `screen-20261204a`) | выполняется; конец ориентировочно 23:15 |',
+                       'обработаны пункты 1–8 (новая сводка)', 'Публикация: пункты скрининга 6–7 — сырьё | [журнал](../../journal/j.md), коммит `abc1234 (21:00)` |',
+                       '| 04.12 21:35 | Публикация: пункты скрининга 8 — сырьё с манифестами SHA-256, сверки, README скрининга, `status.json`, страница, панель; 118 тестов | '
+                       '[журнал](../../journal/j.md), коммит этого этапа |'):
+            self.assertIn(needle, state)
+        self.assertNotIn('пункты 8–18 — на A', state)
+        d = json.loads(status)
+        stage = d['stages'][0]
+        self.assertEqual(stage['open'], 'Завершить скрининг screen-20261204a (пункты 9–18, на A) → второй пакет')
+        self.assertEqual(stage['summary'], 'старый текст Пункт 8: текст.')
+        self.assertEqual(d['next_actions'][:2], ['скрининг screen-20261204a (пункты 9–18): выгрузка', 'Другое действие'])
+        self.assertEqual(d['not_measured'], ['Эффект вариантов оптимизации: обработаны пункты 1–8 (один кандидат)'])
+        self.assertIn([self.rel + '/screen-20261204a/compare-x.json', 'Скрининг: x против контроля'], d['sources'])
+        self.assertEqual(d['sources'][-1], ['x', 'y'])                        # вставка перед журналом, остальное на месте
+        self.assertEqual((d['dashboard_note'], d['updated_time_msk']), ('новая заметка панели', '21:35'))
+        self.assertIn('| 7 | 21:01:48–21:09:30 | A | `prefill-32768` | штатное |\n| 8 | 21:09:30–21:25:41 | A | `x` | прирост |\n', journal)
+        self.assertIn('(пункты 9–18, на A)', journal)
+
+    def test_broken_anchor_writes_nothing(self):
+        p = self.files[1]
+        p.write_text(p.read_text(encoding='utf-8').replace('21:30 | Публикация', '21:30 | Запись'), encoding='utf-8')
+        before = [q.read_text(encoding='utf-8') for q in self.files]
+        with self.assertRaises(SystemExit):
+            self.se.apply(self.spec)
+        self.assertEqual([q.read_text(encoding='utf-8') for q in self.files], before)
+
+    def test_last_item_drops_running_row_and_keeps_numbering(self):
+        spec = dict(self.spec, n=18, next_n=None, no_pub_row=True)
+        state, status = (self.se.apply(spec, write=False)[q] for q in self.files[1:3])
+        self.assertNotIn('пункты 18–18', state)
+        self.assertIn('| 04.12 21:09:30–21:25:41 | Скрининг вариантов, пункт 18: A, резерв — ', state)
+        self.assertNotIn('| выполняется; конец ориентировочно', state)
+        self.assertEqual(json.loads(status)['stages'][0]['open'], 'Завершить скрининг screen-20261204a (пункты 5–18, на A) → второй пакет')
+
+
 class PageBuild(unittest.TestCase):
     """build_page.py на реальном корне результатов (только внутри репозитория): сборка должна проходить целиком.
     04.12 два дефекта собрались бы в упавшую страницу: раздел скрининга затирал список ячеек baseline (`cells`),
