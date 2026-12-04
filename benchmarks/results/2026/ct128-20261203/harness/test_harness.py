@@ -1980,5 +1980,22 @@ class PageBuild(unittest.TestCase):
                 self.assertIn(f'{sdir}/{p.name}', page)
 
 
+class EvidenceTracked(unittest.TestCase):
+    """Сырьё в репозитории не должно оставаться вне git. До 04.12 20:45 правило `*.log` в .gitignore исключало журналы
+    движка и стенда из всех опубликованных прогонов, а README ссылались на строки этих журналов."""
+
+    def test_no_ignored_files_under_results(self):
+        root = repo_file('benchmarks', 'results', '2026', 'ct128-20261203')
+        if root is None or not (root / 'status.json').exists():
+            self.skipTest('корня результатов нет (стенд)')
+        r = subprocess.run(['git', 'status', '--ignored', '--short', '--', str(root)], cwd=str(root),
+                           capture_output=True, text=True, encoding='utf-8', errors='replace')
+        if r.returncode != 0:
+            self.skipTest('git недоступен')
+        ignored = [line[3:] for line in r.stdout.splitlines() if line.startswith('!! ')]
+        allowed = ('__pycache__/', '.tmp')                                     # не данные: артефакты интерпретатора и атомарной записи
+        self.assertEqual([x for x in ignored if not x.endswith(allowed)], [])
+
+
 if __name__ == '__main__':
     unittest.main()

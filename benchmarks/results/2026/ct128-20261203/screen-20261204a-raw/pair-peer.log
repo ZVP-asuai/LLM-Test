@@ -1,0 +1,18 @@
+VARIANT pair-peer: {"id": "pair-peer", "hypothesis": "вторая карта конфигурации C — этаж адаптивного кэша экспертов вместо разбиения слоёв (--peer-device 1): эксперты кэша второй карты читаются из её VRAM, она же считает строки промпта своих экспертов; цель — prefill и decode конфигурации C", "args": [{"flag": "--peer-device", "old": null, "new": "1"}], "env": [], "config": [], "engine": [], "user_args_synced": [], "effective": true, "file": "pair-peer.json", "file_sha256": "f19a78636811277693ed5fcfcb63129d196378ee314609cfc30084273aaf579d", "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE pair start 2026-12-04T19:47:23.407825+03:00
+Running as unit: ct128-gpulab-pair.service; invocation ID: 3b01131a26314df98d274749b1a6b819
+pair api up after 1.02 s
+pair ready context=262144 cold_start=64.33 s
+RESULT pair 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2532.3 decode=129.6 ttft=13.001 total=22.234 core_max=[47.75, 37.78]
+RESULT pair 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/0.0s prefill=2531.3 decode=131.1 ttft=12.997 total=21.936 core_max=[51.59, 38.12]
+RESULT pair 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2545.2 decode=138.5 ttft=12.925 total=21.504 core_max=[53.25, 38.72]
+RESULT pair 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2541.8 decode=133.3 ttft=12.943 total=22.692 core_max=[54.66, 39.41]
+RESULT pair 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/2.0s prefill=2360.6 decode=129.6 ttft=55.644 total=65.723 core_max=[57.72, 37.59]
+RESULT pair 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/4.0s prefill=2321.8 decode=129.0 ttft=56.57 total=64.205 core_max=[58.34, 35.91]
+RESULT pair 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2319.2 decode=136.4 ttft=56.636 total=68.424 core_max=[58.69, 37.28]
+RESULT pair 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2232.6 decode=112.5 ttft=58.83 total=69.592 core_max=[58.97, 37.03]
+RESULT pair 253k r0 valid=True reasons=[] quality=True prompt=260011 cached=0 engine_reused=0 cool=True/6.0s prefill=2093.4 decode=128.5 ttft=124.411 total=133.493 core_max=[60.09, 36.62]
+RESULT pair 253k r1 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=2119.8 decode=123.9 ttft=122.864 total=132.565 core_max=[60.28, 36.5]
+RESULT pair 253k r2 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/10.0s prefill=2091.7 decode=128.9 ttft=124.509 total=133.729 core_max=[60.28, 36.5]
+RESULT pair 253k r3 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/10.0s prefill=2127.9 decode=131.8 ttft=123.314 total=132.076 core_max=[59.84, 36.41]
+COMPLETE modes=pair

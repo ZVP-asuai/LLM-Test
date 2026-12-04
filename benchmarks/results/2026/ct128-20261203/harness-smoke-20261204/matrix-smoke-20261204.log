@@ -1,0 +1,5 @@
+MODE 3090 start 2026-12-04T14:14:19.068326+03:00
+Failed to start transient service unit: Path runs/matrix-smoke-20261204/3090/server.log is not absolute
+MODE_ERROR 3090 CalledProcessError(1, ['systemd-run', '--unit=ct128-gpulab-3090', '--collect', '-p', 'User=strata', '-p', 'Group=strata', '-p', 'LimitMEMLOCK=infinity', '-p', 'RuntimeMaxSec=43200', '-p', 'TimeoutStopSec=6', '-p', 'WorkingDirectory=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64', '-p', 'StandardOutput=append:runs/matrix-smoke-20261204/3090/server.log', '-p', 'StandardError=append:runs/matrix-smoke-20261204/3090/server.log', '-E', 'HOME=/opt/strata-0221', '-E', 'CUDA_DEVICE_ORDER=PCI_BUS_ID', '/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12', '-m', 'serve.server', '--engine', 'strata', '--config', 'runs/matrix-smoke-20261204/3090/config.json', '--tokenizer', '/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer', '--host', '127.0.0.1', '--port', '18201', '--parallel', '1', '--lazy', '--offline', '--no-fit-max-tokens'])
+STOP: session error, the remaining modes are not run
+COMPLETE modes=3090

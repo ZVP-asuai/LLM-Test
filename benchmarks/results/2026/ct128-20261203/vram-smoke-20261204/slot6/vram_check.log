@@ -1,0 +1,31 @@
+DEVICE NVIDIA GeForce RTX 3080 cc=8.6 sm=68 total=20073 MiB alloc=19658 MiB (97.9% of total)
+SMI_BEFORE temp_c=21 power_w=24.83
+PATTERN zeros       salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN ones        salt=0xffffffffffffffff errors=0 time_s=0.06
+PATTERN 0x55        salt=0x5555555555555555 errors=0 time_s=0.06
+PATTERN 0xAA        salt=0xaaaaaaaaaaaaaaaa errors=0 time_s=0.06
+PATTERN seed-solid  salt=0xbfa103a1987822b0 errors=0 time_s=0.06
+PATTERN walk1       salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN walk0       salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN checker1k   salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN blocks32k   salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN hash-1      salt=0x0000000001352959 errors=0 time_s=0.06
+PATTERN hash-2      salt=0x000000000135295a errors=0 time_s=0.06
+PATTERN hash-3      salt=0x000000000135295b errors=0 time_s=0.06
+PATTERN host-full-check errors=0 time_s=17.41
+GEMM reference: first run 48.2 ms (22.8 TFLOPS), spot-check 256 entries errors=0
+PROGRESS t=9s round=0 gemm_iters=200 sweeps=4 temp_c=38 power_w=308.48
+PROGRESS t=19s round=1 gemm_iters=400 sweeps=8 temp_c=41 power_w=310.51
+PROGRESS t=28s round=2 gemm_iters=600 sweeps=12 temp_c=44 power_w=308.28
+PROGRESS t=37s round=3 gemm_iters=800 sweeps=16 temp_c=46 power_w=313.44
+PROGRESS t=47s round=4 gemm_iters=1000 sweeps=20 temp_c=48 power_w=313.20
+PROGRESS t=56s round=5 gemm_iters=1200 sweeps=24 temp_c=49 power_w=314.17
+PROGRESS t=65s round=6 gemm_iters=1400 sweeps=28 temp_c=50 power_w=315.57
+PROGRESS t=75s round=7 gemm_iters=1600 sweeps=32 temp_c=51 power_w=314.48
+PROGRESS t=84s round=8 gemm_iters=1800 sweeps=36 temp_c=52 power_w=314.85
+PROGRESS t=93s round=9 gemm_iters=2000 sweeps=40 temp_c=53 power_w=315.25
+PROGRESS t=103s round=10 gemm_iters=2200 sweeps=44 temp_c=53 power_w=315.28
+PROGRESS t=112s round=11 gemm_iters=2400 sweeps=48 temp_c=54 power_w=316.46
+PROGRESS t=121s round=12 gemm_iters=2600 sweeps=52 temp_c=54 power_w=317.22
+SMI_AFTER temp_c=49 power_w=247.28
+RESULT {"result":"PASS","exit_code":0,"note":"all checks passed","uuid":"GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2","name":"NVIDIA GeForce RTX 3080","vram_total_mib":20073,"vram_tested_mib":19658,"vram_tested_pct":97.9,"pattern_errors":0,"gemm_iters":2600,"gemm_bad_iters":0,"gemm_spot_errors":0,"host_full_checks":1,"sweeps":52,"sweep_errors":0,"gemm_tflops_avg":25.8,"stress_s":121.2,"max_temp_c":54,"max_power_w":317.2,"thermal_pauses":0}

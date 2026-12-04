@@ -1,0 +1,418 @@
+the vision encoder starts with the first picture (elastic) ...
+model unloaded; the first request loads it ...
+[strata] running on GPU GPU-b7699725-1a85-e056-dfc3-74c6495187b6 (as nvidia-smi numbers it); the engine's log calls it GPU 0 / CUDA0
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+[strata] drafting: draft vocabulary: draft_vocab.bin (set by you)
+[strata] images: the image encoder starts with the first picture and stops after 120 s without one
+ready: http://127.0.0.1:18205/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 262144 tokens, images on)
+       open http://127.0.0.1:18205/ in a browser to chat; close this window to stop the model
+[strata] loading the model again (it was unloaded) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] still starting (20 s) - please wait ...
+[strata] loading the experts into RAM (tens of GB) and locking part of them for the GPU.
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] still starting (44 s) - please wait ...
+[strata] still starting (64 s) - please wait ...
+[strata] experts loaded: 71.73 GiB at 8.54 GiB/s (72 s so far)
+[strata] filling the GPU's expert cache (3579 experts, 10.43 GiB of VRAM) ...
+[strata] almost ready ...
+[strata] the engine is running again
+[strata] done: 3 tokens in 0 s (25.7 tok/s) (stop, cancel=False), expert cache 16.3% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 16,387 of 32,779 tokens, 6 s so far
+[strata] reading the prompt: 32,774 of 32,779 tokens, 12 s so far
+[strata] thinking: 52 of budget 1536 (max 2048) tokens, 79.1 tok/s, 13 s
+[strata] thinking: 137 of budget 1536 (max 2048) tokens, 80.1 tok/s, 15 s
+[strata] thinking: 243 of budget 1536 (max 2048) tokens, 87.3 tok/s, 16 s
+[strata] thinking: 351 of budget 1536 (max 2048) tokens, 92.1 tok/s, 17 s
+[strata] thinking: 439 of budget 1536 (max 2048) tokens, 91.2 tok/s, 18 s
+[strata] thinking: 563 of budget 1536 (max 2048) tokens, 96.1 tok/s, 19 s
+[strata] thinking: 679 of budget 1536 (max 2048) tokens, 98.7 tok/s, 20 s
+[strata] thinking: 795 of budget 1536 (max 2048) tokens, 100.2 tok/s, 21 s
+[strata] thinking: 894 of budget 1536 (max 2048) tokens, 99.9 tok/s, 22 s
+[strata] answering: 981 of max 2048 tokens, 97.8 tok/s, 23 s
+[strata] answering: 1054 of max 2048 tokens, 95.0 tok/s, 24 s
+[strata] done: 1144 tokens in 25 s (96.0 tok/s) (stop, cancel=False), expert cache 54.5% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 16,391 of 32,786 tokens, 6 s so far
+[strata] reading the prompt: 32,781 of 32,786 tokens, 13 s so far
+[strata] thinking: 49 of budget 1536 (max 2048) tokens, 73.5 tok/s, 14 s
+[strata] thinking: 137 of budget 1536 (max 2048) tokens, 81.9 tok/s, 15 s
+[strata] thinking: 247 of budget 1536 (max 2048) tokens, 91.5 tok/s, 16 s
+[strata] thinking: 361 of budget 1536 (max 2048) tokens, 96.6 tok/s, 17 s
+[strata] thinking: 473 of budget 1536 (max 2048) tokens, 99.6 tok/s, 18 s
+[strata] thinking: 603 of budget 1536 (max 2048) tokens, 104.0 tok/s, 19 s
+[strata] thinking: 738 of budget 1536 (max 2048) tokens, 107.8 tok/s, 20 s
+[strata] thinking: 817 of budget 1536 (max 2048) tokens, 103.8 tok/s, 21 s
+[strata] answering: 896 of max 2048 tokens, 100.7 tok/s, 22 s
+[strata] answering: 993 of max 2048 tokens, 99.6 tok/s, 23 s
+[strata] answering: 1093 of max 2048 tokens, 99.6 tok/s, 24 s
+[strata] done: 1121 tokens in 24 s (100.0 tok/s) (stop, cancel=False), expert cache 57.5% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 16,391 of 32,786 tokens, 6 s so far
+[strata] reading the prompt: 32,781 of 32,786 tokens, 12 s so far
+[strata] thinking: 49 of budget 1536 (max 2048) tokens, 72.6 tok/s, 14 s
+[strata] thinking: 146 of budget 1536 (max 2048) tokens, 84.0 tok/s, 15 s
+[strata] thinking: 252 of budget 1536 (max 2048) tokens, 91.6 tok/s, 16 s
+[strata] thinking: 376 of budget 1536 (max 2048) tokens, 99.0 tok/s, 17 s
+[strata] thinking: 490 of budget 1536 (max 2048) tokens, 101.8 tok/s, 18 s
+[strata] thinking: 617 of budget 1536 (max 2048) tokens, 105.8 tok/s, 19 s
+[strata] thinking: 752 of budget 1536 (max 2048) tokens, 109.9 tok/s, 20 s
+[strata] thinking: 828 of budget 1536 (max 2048) tokens, 105.6 tok/s, 21 s
+[strata] thinking: 945 of budget 1536 (max 2048) tokens, 106.9 tok/s, 22 s
+[strata] answering: 1026 of max 2048 tokens, 103.9 tok/s, 23 s
+[strata] answering: 1126 of max 2048 tokens, 103.3 tok/s, 24 s
+[strata] done: 1189 tokens in 24 s (102.7 tok/s) (stop, cancel=False), expert cache 58.8% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 16,391 of 32,786 tokens, 6 s so far
+[strata] reading the prompt: 32,781 of 32,786 tokens, 12 s so far
+[strata] thinking: 43 of budget 1536 (max 2048) tokens, 66.4 tok/s, 14 s
+[strata] thinking: 135 of budget 1536 (max 2048) tokens, 81.9 tok/s, 15 s
+[strata] thinking: 249 of budget 1536 (max 2048) tokens, 92.6 tok/s, 16 s
+[strata] thinking: 379 of budget 1536 (max 2048) tokens, 102.5 tok/s, 17 s
+[strata] thinking: 503 of budget 1536 (max 2048) tokens, 106.8 tok/s, 18 s
+[strata] thinking: 637 of budget 1536 (max 2048) tokens, 110.4 tok/s, 19 s
+[strata] thinking: 762 of budget 1536 (max 2048) tokens, 112.4 tok/s, 20 s
+[strata] thinking: 853 of budget 1536 (max 2048) tokens, 109.1 tok/s, 21 s
+[strata] thinking: 964 of budget 1536 (max 2048) tokens, 109.1 tok/s, 22 s
+[strata] thinking: 1099 of budget 1536 (max 2048) tokens, 111.6 tok/s, 23 s
+[strata] answering: 1196 of max 2048 tokens, 109.8 tok/s, 24 s
+[strata] answering: 1293 of max 2048 tokens, 108.5 tok/s, 25 s
+[strata] answering: 1401 of max 2048 tokens, 107.8 tok/s, 26 s
+[strata] done: 1421 tokens in 26 s (108.0 tok/s) (stop, cancel=False), expert cache 60.1% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 16,391 of 32,786 tokens, 6 s so far
+[strata] reading the prompt: 32,781 of 32,786 tokens, 12 s so far
+[strata] thinking: 41 of budget 1536 (max 2048) tokens, 63.8 tok/s, 14 s
+[strata] thinking: 137 of budget 1536 (max 2048) tokens, 80.9 tok/s, 15 s
+[strata] thinking: 259 of budget 1536 (max 2048) tokens, 94.8 tok/s, 16 s
+[strata] thinking: 379 of budget 1536 (max 2048) tokens, 100.6 tok/s, 17 s
+[strata] thinking: 505 of budget 1536 (max 2048) tokens, 105.4 tok/s, 18 s
+[strata] thinking: 627 of budget 1536 (max 2048) tokens, 108.1 tok/s, 19 s
+[strata] thinking: 751 of budget 1536 (max 2048) tokens, 110.4 tok/s, 20 s
+[strata] thinking: 877 of budget 1536 (max 2048) tokens, 112.2 tok/s, 21 s
+[strata] answering: 966 of max 2048 tokens, 109.0 tok/s, 22 s
+[strata] answering: 1063 of max 2048 tokens, 107.6 tok/s, 23 s
+[strata] answering: 1157 of max 2048 tokens, 106.3 tok/s, 24 s
+[strata] done: 1191 tokens in 24 s (105.7 tok/s) (stop, cancel=False), expert cache 59.4% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 16,391 of 32,786 tokens, 6 s so far
+[strata] reading the prompt: 32,781 of 32,786 tokens, 13 s so far
+[strata] thinking: 41 of budget 1536 (max 2048) tokens, 66.3 tok/s, 14 s
+[strata] thinking: 138 of budget 1536 (max 2048) tokens, 83.1 tok/s, 15 s
+[strata] thinking: 252 of budget 1536 (max 2048) tokens, 94.4 tok/s, 16 s
+[strata] thinking: 372 of budget 1536 (max 2048) tokens, 101.1 tok/s, 17 s
+[strata] thinking: 496 of budget 1536 (max 2048) tokens, 105.0 tok/s, 18 s
+[strata] thinking: 625 of budget 1536 (max 2048) tokens, 108.5 tok/s, 19 s
+[strata] thinking: 758 of budget 1536 (max 2048) tokens, 111.7 tok/s, 20 s
+[strata] answering: 824 of max 2048 tokens, 105.1 tok/s, 21 s
+[strata] answering: 913 of max 2048 tokens, 102.4 tok/s, 22 s
+[strata] answering: 1013 of max 2048 tokens, 102.0 tok/s, 23 s
+[strata] done: 1048 tokens in 23 s (102.0 tok/s) (stop, cancel=False), expert cache 56.9% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 21,847 of 131,083 tokens, 8 s so far
+[strata] reading the prompt: 43,694 of 131,083 tokens, 17 s so far
+[strata] reading the prompt: 65,541 of 131,083 tokens, 26 s so far
+[strata] reading the prompt: 87,388 of 131,083 tokens, 35 s so far
+[strata] reading the prompt: 109,235 of 131,083 tokens, 44 s so far
+[strata] reading the prompt: 131,078 of 131,083 tokens, 54 s so far
+[strata] thinking: 34 of budget 1536 (max 2048) tokens, 68.3 tok/s, 55 s
+[strata] thinking: 128 of budget 1536 (max 2048) tokens, 83.2 tok/s, 56 s
+[strata] thinking: 242 of budget 1536 (max 2048) tokens, 93.4 tok/s, 57 s
+[strata] thinking: 362 of budget 1536 (max 2048) tokens, 99.4 tok/s, 58 s
+[strata] thinking: 475 of budget 1536 (max 2048) tokens, 102.2 tok/s, 59 s
+[strata] thinking: 585 of budget 1536 (max 2048) tokens, 102.7 tok/s, 60 s
+[strata] thinking: 707 of budget 1536 (max 2048) tokens, 105.0 tok/s, 61 s
+[strata] thinking: 817 of budget 1536 (max 2048) tokens, 105.3 tok/s, 62 s
+[strata] thinking: 904 of budget 1536 (max 2048) tokens, 103.0 tok/s, 63 s
+[strata] thinking: 996 of budget 1536 (max 2048) tokens, 101.8 tok/s, 64 s
+[strata] thinking: 1115 of budget 1536 (max 2048) tokens, 103.3 tok/s, 66 s
+[strata] thinking: 1180 of budget 1536 (max 2048) tokens, 100.0 tok/s, 67 s
+[strata] answering: 1280 of max 2048 tokens, 99.7 tok/s, 68 s
+[strata] answering: 1361 of max 2048 tokens, 98.0 tok/s, 69 s
+[strata] answering: 1442 of max 2048 tokens, 96.4 tok/s, 70 s
+[strata] done: 1496 tokens in 70 s (96.5 tok/s) (stop, cancel=False), expert cache 59.3% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 21,848 of 131,090 tokens, 9 s so far
+[strata] reading the prompt: 43,696 of 131,090 tokens, 18 s so far
+[strata] reading the prompt: 65,544 of 131,090 tokens, 27 s so far
+[strata] reading the prompt: 87,392 of 131,090 tokens, 36 s so far
+[strata] reading the prompt: 109,240 of 131,090 tokens, 45 s so far
+[strata] reading the prompt: 109,240 of 131,090 tokens, 55 s so far
+[strata] reading the prompt: 131,089 of 131,090 tokens, 56 s so far
+[strata] thinking: 73 of budget 1536 (max 2048) tokens, 72.2 tok/s, 57 s
+[strata] thinking: 169 of budget 1536 (max 2048) tokens, 82.2 tok/s, 58 s
+[strata] thinking: 290 of budget 1536 (max 2048) tokens, 94.7 tok/s, 59 s
+[strata] thinking: 392 of budget 1536 (max 2048) tokens, 96.2 tok/s, 60 s
+[strata] thinking: 508 of budget 1536 (max 2048) tokens, 100.1 tok/s, 61 s
+[strata] thinking: 633 of budget 1536 (max 2048) tokens, 103.3 tok/s, 62 s
+[strata] thinking: 761 of budget 1536 (max 2048) tokens, 106.6 tok/s, 63 s
+[strata] thinking: 849 of budget 1536 (max 2048) tokens, 104.0 tok/s, 64 s
+[strata] thinking: 975 of budget 1536 (max 2048) tokens, 106.3 tok/s, 65 s
+[strata] answering: 1055 of max 2048 tokens, 103.7 tok/s, 66 s
+[strata] answering: 1155 of max 2048 tokens, 102.7 tok/s, 67 s
+[strata] answering: 1262 of max 2048 tokens, 102.8 tok/s, 68 s
+[strata] done: 1264 tokens in 68 s (102.7 tok/s) (stop, cancel=False), expert cache 60.7% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 21,848 of 131,090 tokens, 9 s so far
+[strata] reading the prompt: 43,696 of 131,090 tokens, 18 s so far
+[strata] reading the prompt: 65,544 of 131,090 tokens, 27 s so far
+[strata] reading the prompt: 87,392 of 131,090 tokens, 36 s so far
+[strata] reading the prompt: 109,240 of 131,090 tokens, 45 s so far
+[strata] reading the prompt: 131,085 of 131,090 tokens, 55 s so far
+[strata] thinking: 31 of budget 1536 (max 2048) tokens, 63.3 tok/s, 56 s
+[strata] thinking: 121 of budget 1536 (max 2048) tokens, 80.8 tok/s, 57 s
+[strata] thinking: 227 of budget 1536 (max 2048) tokens, 89.0 tok/s, 58 s
+[strata] thinking: 346 of budget 1536 (max 2048) tokens, 96.1 tok/s, 59 s
+[strata] thinking: 464 of budget 1536 (max 2048) tokens, 100.7 tok/s, 60 s
+[strata] thinking: 589 of budget 1536 (max 2048) tokens, 104.2 tok/s, 61 s
+[strata] thinking: 678 of budget 1536 (max 2048) tokens, 101.6 tok/s, 62 s
+[strata] thinking: 767 of budget 1536 (max 2048) tokens, 99.5 tok/s, 63 s
+[strata] thinking: 887 of budget 1536 (max 2048) tokens, 101.6 tok/s, 64 s
+[strata] thinking: 979 of budget 1536 (max 2048) tokens, 100.6 tok/s, 65 s
+[strata] answering: 1053 of max 2048 tokens, 97.6 tok/s, 66 s
+[strata] answering: 1150 of max 2048 tokens, 97.4 tok/s, 67 s
+[strata] done: 1243 tokens in 68 s (97.2 tok/s) (stop, cancel=False), expert cache 57.1% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 21,848 of 131,090 tokens, 9 s so far
+[strata] reading the prompt: 43,696 of 131,090 tokens, 18 s so far
+[strata] reading the prompt: 65,544 of 131,090 tokens, 27 s so far
+[strata] reading the prompt: 87,392 of 131,090 tokens, 36 s so far
+[strata] reading the prompt: 109,240 of 131,090 tokens, 45 s so far
+[strata] reading the prompt: 131,085 of 131,090 tokens, 55 s so far
+[strata] thinking: 37 of budget 1536 (max 2048) tokens, 73.7 tok/s, 56 s
+[strata] thinking: 114 of budget 1536 (max 2048) tokens, 75.5 tok/s, 57 s
+[strata] thinking: 232 of budget 1536 (max 2048) tokens, 91.2 tok/s, 58 s
+[strata] thinking: 357 of budget 1536 (max 2048) tokens, 99.1 tok/s, 59 s
+[strata] thinking: 477 of budget 1536 (max 2048) tokens, 103.2 tok/s, 60 s
+[strata] thinking: 591 of budget 1536 (max 2048) tokens, 104.2 tok/s, 61 s
+[strata] thinking: 707 of budget 1536 (max 2048) tokens, 105.7 tok/s, 62 s
+[strata] thinking: 839 of budget 1536 (max 2048) tokens, 109.0 tok/s, 63 s
+[strata] answering: 906 of max 2048 tokens, 104.1 tok/s, 64 s
+[strata] answering: 987 of max 2048 tokens, 101.6 tok/s, 65 s
+[strata] answering: 1087 of max 2048 tokens, 101.0 tok/s, 66 s
+[strata] done: 1107 tokens in 67 s (101.3 tok/s) (stop, cancel=False), expert cache 59.4% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 21,848 of 131,090 tokens, 9 s so far
+[strata] reading the prompt: 43,696 of 131,090 tokens, 18 s so far
+[strata] reading the prompt: 65,544 of 131,090 tokens, 27 s so far
+[strata] reading the prompt: 87,392 of 131,090 tokens, 36 s so far
+[strata] reading the prompt: 109,240 of 131,090 tokens, 45 s so far
+[strata] reading the prompt: 131,085 of 131,090 tokens, 55 s so far
+[strata] thinking: 35 of budget 1536 (max 2048) tokens, 70.7 tok/s, 56 s
+[strata] thinking: 115 of budget 1536 (max 2048) tokens, 75.8 tok/s, 57 s
+[strata] thinking: 233 of budget 1536 (max 2048) tokens, 91.4 tok/s, 58 s
+[strata] thinking: 356 of budget 1536 (max 2048) tokens, 99.9 tok/s, 59 s
+[strata] thinking: 468 of budget 1536 (max 2048) tokens, 101.9 tok/s, 60 s
+[strata] thinking: 584 of budget 1536 (max 2048) tokens, 103.4 tok/s, 61 s
+[strata] thinking: 691 of budget 1536 (max 2048) tokens, 103.2 tok/s, 62 s
+[strata] thinking: 766 of budget 1536 (max 2048) tokens, 99.4 tok/s, 63 s
+[strata] thinking: 865 of budget 1536 (max 2048) tokens, 99.2 tok/s, 64 s
+[strata] thinking: 988 of budget 1536 (max 2048) tokens, 101.6 tok/s, 65 s
+[strata] answering: 1073 of max 2048 tokens, 99.8 tok/s, 66 s
+[strata] answering: 1165 of max 2048 tokens, 98.9 tok/s, 67 s
+[strata] done: 1255 tokens in 68 s (99.2 tok/s) (stop, cancel=False), expert cache 58.8% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 21,848 of 131,090 tokens, 10 s so far
+[strata] reading the prompt: 43,696 of 131,090 tokens, 18 s so far
+[strata] reading the prompt: 65,544 of 131,090 tokens, 27 s so far
+[strata] reading the prompt: 87,392 of 131,090 tokens, 36 s so far
+[strata] reading the prompt: 109,240 of 131,090 tokens, 45 s so far
+[strata] reading the prompt: 131,085 of 131,090 tokens, 55 s so far
+[strata] thinking: 34 of budget 1536 (max 2048) tokens, 68.6 tok/s, 56 s
+[strata] thinking: 107 of budget 1536 (max 2048) tokens, 71.5 tok/s, 57 s
+[strata] thinking: 226 of budget 1536 (max 2048) tokens, 88.8 tok/s, 58 s
+[strata] thinking: 355 of budget 1536 (max 2048) tokens, 99.3 tok/s, 59 s
+[strata] thinking: 465 of budget 1536 (max 2048) tokens, 101.6 tok/s, 60 s
+[strata] thinking: 581 of budget 1536 (max 2048) tokens, 104.0 tok/s, 61 s
+[strata] thinking: 699 of budget 1536 (max 2048) tokens, 105.4 tok/s, 62 s
+[strata] thinking: 824 of budget 1536 (max 2048) tokens, 107.8 tok/s, 63 s
+[strata] thinking: 934 of budget 1536 (max 2048) tokens, 107.5 tok/s, 65 s
+[strata] thinking: 1000 of budget 1536 (max 2048) tokens, 103.0 tok/s, 66 s
+[strata] answering: 1089 of max 2048 tokens, 101.0 tok/s, 67 s
+[strata] answering: 1186 of max 2048 tokens, 100.4 tok/s, 68 s
+[strata] done: 1252 tokens in 68 s (100.3 tok/s) (stop, cancel=False), expert cache 57.7% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 23,637 of 260,011 tokens, 11 s so far
+[strata] reading the prompt: 47,274 of 260,011 tokens, 20 s so far
+[strata] reading the prompt: 70,911 of 260,011 tokens, 30 s so far
+[strata] reading the prompt: 70,911 of 260,011 tokens, 40 s so far
+[strata] reading the prompt: 94,548 of 260,011 tokens, 50 s so far
+[strata] reading the prompt: 118,185 of 260,011 tokens, 60 s so far
+[strata] reading the prompt: 141,822 of 260,011 tokens, 71 s so far
+[strata] reading the prompt: 165,459 of 260,011 tokens, 73 s so far
+[strata] reading the prompt: 165,459 of 260,011 tokens, 83 s so far
+[strata] reading the prompt: 189,096 of 260,011 tokens, 84 s so far
+[strata] reading the prompt: 189,096 of 260,011 tokens, 94 s so far
+[strata] reading the prompt: 212,733 of 260,011 tokens, 96 s so far
+[strata] reading the prompt: 212,733 of 260,011 tokens, 106 s so far
+[strata] reading the prompt: 236,370 of 260,011 tokens, 109 s so far
+[strata] reading the prompt: 236,370 of 260,011 tokens, 119 s so far
+[strata] reading the prompt: 260,006 of 260,011 tokens, 121 s so far
+[strata] thinking: 37 of budget 1536 (max 2048) tokens, 69.5 tok/s, 122 s
+[strata] thinking: 123 of budget 1536 (max 2048) tokens, 78.4 tok/s, 123 s
+[strata] thinking: 227 of budget 1536 (max 2048) tokens, 86.7 tok/s, 124 s
+[strata] thinking: 344 of budget 1536 (max 2048) tokens, 94.6 tok/s, 125 s
+[strata] thinking: 455 of budget 1536 (max 2048) tokens, 97.5 tok/s, 126 s
+[strata] thinking: 562 of budget 1536 (max 2048) tokens, 98.7 tok/s, 128 s
+[strata] thinking: 673 of budget 1536 (max 2048) tokens, 100.3 tok/s, 129 s
+[strata] thinking: 783 of budget 1536 (max 2048) tokens, 101.0 tok/s, 130 s
+[strata] thinking: 863 of budget 1536 (max 2048) tokens, 97.0 tok/s, 131 s
+[strata] thinking: 951 of budget 1536 (max 2048) tokens, 95.9 tok/s, 132 s
+[strata] answering: 1037 of max 2048 tokens, 94.8 tok/s, 133 s
+[strata] answering: 1123 of max 2048 tokens, 93.8 tok/s, 134 s
+[strata] answering: 1212 of max 2048 tokens, 92.8 tok/s, 135 s
+[strata] done: 1267 tokens in 135 s (93.3 tok/s) (stop, cancel=False), expert cache 59.2% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 23,638 of 260,018 tokens, 12 s so far
+[strata] reading the prompt: 47,276 of 260,018 tokens, 21 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 31 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 41 s so far
+[strata] reading the prompt: 94,552 of 260,018 tokens, 51 s so far
+[strata] reading the prompt: 118,190 of 260,018 tokens, 61 s so far
+[strata] reading the prompt: 141,828 of 260,018 tokens, 72 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 73 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 83 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 85 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 95 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 97 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 107 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 109 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 119 s so far
+[strata] reading the prompt: 260,013 of 260,018 tokens, 122 s so far
+[strata] thinking: 37 of budget 1536 (max 2048) tokens, 67.7 tok/s, 123 s
+[strata] thinking: 124 of budget 1536 (max 2048) tokens, 77.1 tok/s, 124 s
+[strata] thinking: 232 of budget 1536 (max 2048) tokens, 88.0 tok/s, 125 s
+[strata] thinking: 346 of budget 1536 (max 2048) tokens, 94.5 tok/s, 126 s
+[strata] thinking: 458 of budget 1536 (max 2048) tokens, 97.8 tok/s, 127 s
+[strata] thinking: 568 of budget 1536 (max 2048) tokens, 99.5 tok/s, 128 s
+[strata] thinking: 683 of budget 1536 (max 2048) tokens, 101.3 tok/s, 129 s
+[strata] thinking: 803 of budget 1536 (max 2048) tokens, 103.3 tok/s, 130 s
+[strata] thinking: 916 of budget 1536 (max 2048) tokens, 104.4 tok/s, 131 s
+[strata] answering: 995 of max 2048 tokens, 101.6 tok/s, 132 s
+[strata] answering: 1076 of max 2048 tokens, 99.7 tok/s, 133 s
+[strata] done: 1166 tokens in 134 s (99.8 tok/s) (stop, cancel=False), expert cache 59.3% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 23,638 of 260,018 tokens, 10 s so far
+[strata] reading the prompt: 47,276 of 260,018 tokens, 19 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 29 s so far
+[strata] reading the prompt: 94,552 of 260,018 tokens, 39 s so far
+[strata] reading the prompt: 94,552 of 260,018 tokens, 49 s so far
+[strata] reading the prompt: 118,190 of 260,018 tokens, 59 s so far
+[strata] reading the prompt: 141,828 of 260,018 tokens, 70 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 71 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 81 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 83 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 93 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 95 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 105 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 107 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 117 s so far
+[strata] reading the prompt: 260,013 of 260,018 tokens, 120 s so far
+[strata] thinking: 34 of budget 1536 (max 2048) tokens, 62.4 tok/s, 121 s
+[strata] thinking: 115 of budget 1536 (max 2048) tokens, 73.5 tok/s, 122 s
+[strata] thinking: 222 of budget 1536 (max 2048) tokens, 84.5 tok/s, 123 s
+[strata] thinking: 344 of budget 1536 (max 2048) tokens, 93.6 tok/s, 124 s
+[strata] thinking: 457 of budget 1536 (max 2048) tokens, 96.9 tok/s, 125 s
+[strata] thinking: 566 of budget 1536 (max 2048) tokens, 98.9 tok/s, 126 s
+[strata] thinking: 676 of budget 1536 (max 2048) tokens, 100.5 tok/s, 127 s
+[strata] thinking: 786 of budget 1536 (max 2048) tokens, 101.0 tok/s, 128 s
+[strata] thinking: 906 of budget 1536 (max 2048) tokens, 102.7 tok/s, 129 s
+[strata] answering: 994 of max 2048 tokens, 100.4 tok/s, 130 s
+[strata] answering: 1094 of max 2048 tokens, 99.7 tok/s, 132 s
+[strata] done: 1176 tokens in 132 s (99.3 tok/s) (stop, cancel=False), expert cache 60.2% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 23,638 of 260,018 tokens, 10 s so far
+[strata] reading the prompt: 47,276 of 260,018 tokens, 19 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 29 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 39 s so far
+[strata] reading the prompt: 94,552 of 260,018 tokens, 49 s so far
+[strata] reading the prompt: 118,190 of 260,018 tokens, 59 s so far
+[strata] reading the prompt: 141,828 of 260,018 tokens, 61 s so far
+[strata] reading the prompt: 141,828 of 260,018 tokens, 71 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 72 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 82 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 83 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 93 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 95 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 105 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 108 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 118 s so far
+[strata] reading the prompt: 260,013 of 260,018 tokens, 121 s so far
+[strata] thinking: 34 of budget 1536 (max 2048) tokens, 64.6 tok/s, 122 s
+[strata] thinking: 114 of budget 1536 (max 2048) tokens, 73.3 tok/s, 123 s
+[strata] thinking: 217 of budget 1536 (max 2048) tokens, 84.9 tok/s, 124 s
+[strata] thinking: 338 of budget 1536 (max 2048) tokens, 94.3 tok/s, 125 s
+[strata] thinking: 442 of budget 1536 (max 2048) tokens, 96.0 tok/s, 126 s
+[strata] thinking: 553 of budget 1536 (max 2048) tokens, 97.6 tok/s, 127 s
+[strata] thinking: 665 of budget 1536 (max 2048) tokens, 99.4 tok/s, 128 s
+[strata] thinking: 789 of budget 1536 (max 2048) tokens, 102.3 tok/s, 129 s
+[strata] thinking: 877 of budget 1536 (max 2048) tokens, 99.7 tok/s, 130 s
+[strata] thinking: 963 of budget 1536 (max 2048) tokens, 97.9 tok/s, 131 s
+[strata] thinking: 1075 of budget 1536 (max 2048) tokens, 99.1 tok/s, 132 s
+[strata] thinking: 1195 of budget 1536 (max 2048) tokens, 100.4 tok/s, 133 s
+[strata] answering: 1278 of max 2048 tokens, 98.9 tok/s, 134 s
+[strata] answering: 1370 of max 2048 tokens, 98.3 tok/s, 135 s
+[strata] done: 1460 tokens in 136 s (98.4 tok/s) (stop, cancel=False), expert cache 60.5% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 23,638 of 260,018 tokens, 11 s so far
+[strata] reading the prompt: 47,276 of 260,018 tokens, 20 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 30 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 40 s so far
+[strata] reading the prompt: 94,552 of 260,018 tokens, 50 s so far
+[strata] reading the prompt: 118,190 of 260,018 tokens, 60 s so far
+[strata] reading the prompt: 141,828 of 260,018 tokens, 71 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 72 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 82 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 84 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 94 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 96 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 106 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 108 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 118 s so far
+[strata] reading the prompt: 260,013 of 260,018 tokens, 121 s so far
+[strata] thinking: 31 of budget 1536 (max 2048) tokens, 56.4 tok/s, 122 s
+[strata] thinking: 112 of budget 1536 (max 2048) tokens, 70.8 tok/s, 123 s
+[strata] thinking: 220 of budget 1536 (max 2048) tokens, 84.6 tok/s, 124 s
+[strata] thinking: 344 of budget 1536 (max 2048) tokens, 95.4 tok/s, 125 s
+[strata] thinking: 452 of budget 1536 (max 2048) tokens, 97.3 tok/s, 126 s
+[strata] thinking: 557 of budget 1536 (max 2048) tokens, 98.2 tok/s, 127 s
+[strata] thinking: 662 of budget 1536 (max 2048) tokens, 99.1 tok/s, 128 s
+[strata] thinking: 770 of budget 1536 (max 2048) tokens, 99.9 tok/s, 129 s
+[strata] thinking: 898 of budget 1536 (max 2048) tokens, 102.6 tok/s, 130 s
+[strata] thinking: 968 of budget 1536 (max 2048) tokens, 99.2 tok/s, 131 s
+[strata] thinking: 1034 of budget 1536 (max 2048) tokens, 96.1 tok/s, 132 s
+[strata] answering: 1114 of max 2048 tokens, 94.3 tok/s, 133 s
+[strata] answering: 1195 of max 2048 tokens, 92.7 tok/s, 135 s
+[strata] done: 1285 tokens in 135 s (92.7 tok/s) (stop, cancel=False), expert cache 57.4% hit
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 23,638 of 260,018 tokens, 11 s so far
+[strata] reading the prompt: 47,276 of 260,018 tokens, 20 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 30 s so far
+[strata] reading the prompt: 70,914 of 260,018 tokens, 40 s so far
+[strata] reading the prompt: 94,552 of 260,018 tokens, 50 s so far
+[strata] reading the prompt: 118,190 of 260,018 tokens, 60 s so far
+[strata] reading the prompt: 141,828 of 260,018 tokens, 71 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 72 s so far
+[strata] reading the prompt: 165,466 of 260,018 tokens, 82 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 84 s so far
+[strata] reading the prompt: 189,104 of 260,018 tokens, 94 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 96 s so far
+[strata] reading the prompt: 212,742 of 260,018 tokens, 106 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 108 s so far
+[strata] reading the prompt: 236,380 of 260,018 tokens, 118 s so far
+[strata] reading the prompt: 260,013 of 260,018 tokens, 121 s so far
+[strata] thinking: 36 of budget 1536 (max 2048) tokens, 61.7 tok/s, 122 s
+[strata] thinking: 140 of budget 1536 (max 2048) tokens, 86.1 tok/s, 123 s
+[strata] thinking: 260 of budget 1536 (max 2048) tokens, 97.5 tok/s, 124 s
+[strata] thinking: 382 of budget 1536 (max 2048) tokens, 103.8 tok/s, 125 s
+[strata] thinking: 489 of budget 1536 (max 2048) tokens, 104.4 tok/s, 126 s
+[strata] thinking: 608 of budget 1536 (max 2048) tokens, 106.7 tok/s, 127 s
+[strata] thinking: 687 of budget 1536 (max 2048) tokens, 102.3 tok/s, 128 s
+[strata] answering: 762 of max 2048 tokens, 98.4 tok/s, 129 s
+[strata] answering: 847 of max 2048 tokens, 95.7 tok/s, 130 s
+[strata] answering: 928 of max 2048 tokens, 94.2 tok/s, 131 s
+[strata] done: 990 tokens in 132 s (93.8 tok/s) (stop, cancel=False), expert cache 56.7% hit
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...

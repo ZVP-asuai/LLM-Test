@@ -1,0 +1,34 @@
+DEVICE NVIDIA GeForce RTX 3090 cc=8.6 sm=82 total=24145 MiB alloc=23688 MiB (98.1% of total)
+SMI_BEFORE temp_c=27 power_w=35.80
+PATTERN zeros       salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN ones        salt=0xffffffffffffffff errors=0 time_s=0.06
+PATTERN 0x55        salt=0x5555555555555555 errors=0 time_s=0.06
+PATTERN 0xAA        salt=0xaaaaaaaaaaaaaaaa errors=0 time_s=0.06
+PATTERN seed-solid  salt=0x2682fef26192d425 errors=0 time_s=0.06
+PATTERN walk1       salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN walk0       salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN checker1k   salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN blocks32k   salt=0x0000000000000000 errors=0 time_s=0.06
+PATTERN hash-1      salt=0x0000000001352954 errors=0 time_s=0.06
+PATTERN hash-2      salt=0x0000000001352955 errors=0 time_s=0.06
+PATTERN hash-3      salt=0x0000000001352956 errors=0 time_s=0.06
+PATTERN host-full-check errors=0 time_s=21.01
+GEMM reference: first run 35.9 ms (30.6 TFLOPS), spot-check 256 entries errors=0
+PROGRESS t=8s round=0 gemm_iters=200 sweeps=4 temp_c=53 power_w=299.20
+PROGRESS t=16s round=1 gemm_iters=400 sweeps=8 temp_c=54 power_w=299.50
+PROGRESS t=24s round=2 gemm_iters=600 sweeps=12 temp_c=55 power_w=299.46
+PROGRESS t=32s round=3 gemm_iters=800 sweeps=16 temp_c=57 power_w=299.25
+PROGRESS t=40s round=4 gemm_iters=1000 sweeps=20 temp_c=58 power_w=299.21
+PROGRESS t=47s round=5 gemm_iters=1200 sweeps=24 temp_c=58 power_w=299.47
+PROGRESS t=55s round=6 gemm_iters=1400 sweeps=28 temp_c=59 power_w=298.94
+PROGRESS t=63s round=7 gemm_iters=1600 sweeps=32 temp_c=60 power_w=299.08
+PROGRESS t=71s round=8 gemm_iters=1800 sweeps=36 temp_c=60 power_w=299.34
+PROGRESS t=79s round=9 gemm_iters=2000 sweeps=40 temp_c=60 power_w=298.94
+PROGRESS t=87s round=10 gemm_iters=2200 sweeps=44 temp_c=61 power_w=299.45
+PROGRESS t=95s round=11 gemm_iters=2400 sweeps=48 temp_c=61 power_w=298.62
+PROGRESS t=103s round=12 gemm_iters=2600 sweeps=52 temp_c=61 power_w=298.83
+PROGRESS t=111s round=13 gemm_iters=2800 sweeps=56 temp_c=61 power_w=298.70
+PROGRESS t=119s round=14 gemm_iters=3000 sweeps=60 temp_c=61 power_w=299.47
+PROGRESS t=127s round=15 gemm_iters=3200 sweeps=64 temp_c=61 power_w=298.37
+SMI_AFTER temp_c=56 power_w=274.73
+RESULT {"result":"PASS","exit_code":0,"note":"all checks passed","uuid":"GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2","name":"NVIDIA GeForce RTX 3090","vram_total_mib":24145,"vram_tested_mib":23688,"vram_tested_pct":98.1,"pattern_errors":0,"gemm_iters":3200,"gemm_bad_iters":0,"gemm_spot_errors":0,"host_full_checks":1,"sweeps":64,"sweep_errors":0,"gemm_tflops_avg":30.4,"stress_s":127.2,"max_temp_c":61,"max_power_w":299.5,"thermal_pauses":0}

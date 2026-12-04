@@ -1,0 +1,14 @@
+VARIANT cpu-share-max-32768: {"id": "cpu-share-max-32768", "hypothesis": "доля CPU в prefill для кусков до 32768 токенов вместо 4864 (STRATA_PREFILL_CPU_SHARE_MAX): пул из 18 воркеров в prefill загружен на 3–6 % (run-facts baseline), ширина эксперта — штатная для sm_86 (NT=32)", "args": [], "env": [{"name": "STRATA_PREFILL_CPU_SHARE_MAX", "old": null, "new": "32768"}], "config": [], "engine": [], "user_args_synced": [], "effective": true, "file": "cpu-share-max-32768.json", "file_sha256": "62499c80a2ee09d4f8f511b8dea6b21504201ebe9a1cc44d68850817924b665a", "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-04T20:20:43.046500+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: d4f9657389ce41bca1eb0db799a141b1
+3090 api up after 1.57 s
+3090 ready context=262144 cold_start=64.08 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/2.0s prefill=2542.4 decode=122.3 ttft=12.94 total=21.44 core_max=[62.38]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2554.4 decode=111.4 ttft=12.885 total=24.209 core_max=[62.72]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2568.2 decode=126.4 ttft=12.816 total=20.947 core_max=[63.22]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2563.2 decode=130.2 ttft=12.84 total=23.73 core_max=[63.12]
+RESULT 3090 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/6.0s prefill=2541.4 decode=104.4 ttft=51.695 total=66.236 core_max=[64.56]
+RESULT 3090 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/8.0s prefill=2488.8 decode=120.6 ttft=52.788 total=64.251 core_max=[64.72]
+RESULT 3090 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/8.0s prefill=2488.4 decode=124.8 ttft=52.795 total=61.748 core_max=[64.59]
+RESULT 3090 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/10.0s prefill=2486.7 decode=119.6 ttft=52.829 total=62.319 core_max=[64.59]
+COMPLETE modes=3090

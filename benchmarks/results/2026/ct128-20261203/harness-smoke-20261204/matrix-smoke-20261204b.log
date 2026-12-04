@@ -1,0 +1,13 @@
+MODE 3090 start 2026-12-04T14:16:21.536391+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 9141e325517f4b6491f4bc1f15e70540
+3090 api up after 1.56 s
+3090 ready context=262144 cold_start=100.75 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2811.4 decode=119.0 ttft=11.709 total=21.953 core_max=[55.84]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2812.9 decode=123.7 ttft=11.704 total=20.456 core_max=[57.78]
+MODE pair start 2026-12-04T14:18:51.672814+03:00
+Running as unit: ct128-gpulab-pair.service; invocation ID: 513861d8921841958cf19473743cc5e6
+pair api up after 1.62 s
+pair ready context=262144 cold_start=89.29 s
+RESULT pair 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2559.8 decode=119.1 ttft=12.859 total=22.442 core_max=[36.25, 37.16]
+RESULT pair 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/0.0s prefill=2481.3 decode=116.8 ttft=13.266 total=23.917 core_max=[38.38, 40.66]
+COMPLETE modes=3090,pair

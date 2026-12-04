@@ -1,0 +1,27 @@
+MODE 3090 start 2026-12-04T16:07:47.103878+03:00
+Running as unit: ct128-gpulab-q-3090.service; invocation ID: 19ad7de4fdf04d3d8ff8e8300401d11b
+3090 api up after 1.55 s
+REQUEST 3090 warmup r0 step 1 finish=stop prompt=17 reused=0 completion=3 reasoning_chars=0 cool=True/0.0s total=65.632 core_max=[48.69]
+3090 ready context=262144 cold_start=67.2 s
+REQUEST 3090 code-rules r0 step 1 finish=stop prompt=190 reused=0 completion=337 reasoning_chars=895 cool=True/0.0s total=4.288 core_max=[59.75]
+QUALITY 3090 code-rules r0 passed=True requests=1 total=4.3s
+REQUEST 3090 arithmetic r0 step 1 finish=stop prompt=201 reused=0 completion=541 reasoning_chars=1593 cool=True/4.0s total=6.083 core_max=[61.31]
+QUALITY 3090 arithmetic r0 passed=False requests=1 total=10.1s
+REQUEST 3090 tool-call r0 step 1 finish=tool_calls prompt=346 reused=0 completion=114 reasoning_chars=261 cool=True/4.0s total=2.205 core_max=[60.12]
+REQUEST 3090 tool-call r0 step 2 finish=stop prompt=189 reused=0 completion=102 reasoning_chars=296 cool=True/4.0s total=1.496 core_max=[59.09]
+QUALITY 3090 tool-call r0 passed=True requests=2 total=11.7s
+REQUEST 3090 extract r0 step 1 finish=stop prompt=242 reused=0 completion=1281 reasoning_chars=3060 cool=True/4.0s total=13.113 core_max=[62.5]
+QUALITY 3090 extract r0 passed=True requests=1 total=17.1s
+REQUEST 3090 format r0 step 1 finish=stop prompt=200 reused=0 completion=200 reasoning_chars=374 cool=True/10.0s total=2.505 core_max=[60.66]
+QUALITY 3090 format r0 passed=True requests=1 total=12.5s
+REQUEST 3090 logic-order r0 step 1 finish=stop prompt=195 reused=0 completion=796 reasoning_chars=2177 cool=True/6.0s total=8.955 core_max=[62.53]
+QUALITY 3090 logic-order r0 passed=True requests=1 total=15.0s
+REQUEST 3090 table r0 step 1 finish=stop prompt=351 reused=0 completion=522 reasoning_chars=935 cool=True/10.0s total=5.123 core_max=[62.06]
+QUALITY 3090 table r0 passed=True requests=1 total=15.1s
+REQUEST 3090 long-multihop r0 step 1 finish=stop prompt=130891 reused=0 completion=372 reasoning_chars=588 cool=True/8.0s total=49.698 core_max=[65.03]
+QUALITY 3090 long-multihop r0 passed=True requests=1 total=57.7s
+REQUEST 3090 long-order r0 step 1 finish=stop prompt=130870 reused=0 completion=1143 reasoning_chars=3043 cool=True/20.0s total=58.102 core_max=[65.75]
+QUALITY 3090 long-order r0 passed=True requests=1 total=78.1s
+SESSION_INTERRUPTED 3090
+STOP: session error, the remaining modes are not run
+COMPLETE modes=3090
