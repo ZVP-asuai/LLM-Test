@@ -1,0 +1,18 @@
+VARIANT kv-resident-65536: {"id": "kv-resident-65536", "hypothesis": "резидентных ячеек KV 32768 -> 65536: меньше чтения KV из RAM на длинном контексте; обмен — меньше слотов экспертов", "args": [{"flag": "--kv-resident", "old": "32768", "new": "65536"}], "env": [], "config": [], "engine": [], "user_args_synced": [], "effective": true, "file": "kv-resident-65536.json", "file_sha256": "afa0a8ef7eae7d1db95ae26b057a113134fa10e0f348229563b9dbf7510edc42", "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-04T21:42:13.856318+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 7da50c92c7574dbd9257cc61e95f18e7
+3090 api up after 1.54 s
+3090 ready context=262144 cold_start=78.93 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2791.9 decode=111.9 ttft=11.799 total=22.677 core_max=[61.31]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2790.2 decode=130.9 ttft=11.801 total=20.673 core_max=[62.22]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2788.7 decode=121.0 ttft=11.806 total=21.355 core_max=[62.0]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/6.0s prefill=2699.3 decode=132.0 ttft=12.848 total=23.611 core_max=[62.06]
+RESULT 3090 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/6.0s prefill=2676.6 decode=118.5 ttft=49.093 total=61.688 core_max=[63.5]
+RESULT 3090 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2629.7 decode=127.1 ttft=49.966 total=59.465 core_max=[64.06]
+RESULT 3090 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2626.3 decode=122.4 ttft=50.03 total=59.109 core_max=[64.0]
+RESULT 3090 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/8.0s prefill=2626.6 decode=118.4 ttft=50.022 total=59.807 core_max=[64.12]
+RESULT 3090 253k r0 valid=True reasons=[] quality=True prompt=260011 cached=0 engine_reused=0 cool=True/8.0s prefill=2367.1 decode=121.2 ttft=110.049 total=119.812 core_max=[64.38]
+RESULT 3090 253k r1 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/6.0s prefill=2363.3 decode=120.5 ttft=110.227 total=117.614 core_max=[64.25]
+RESULT 3090 253k r2 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=2362.4 decode=115.4 ttft=110.267 total=120.758 core_max=[64.44]
+RESULT 3090 253k r3 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=2385.7 decode=118.0 ttft=109.196 total=121.756 core_max=[64.44]
+COMPLETE modes=3090
