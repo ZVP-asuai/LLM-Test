@@ -584,35 +584,51 @@ for sdir in status.get('screening_dirs') or []:                     # results-ro
     if not files:
         continue
     VRU = {'gain': ('pill ok', 'прирост'), 'loss': ('pill bad', 'ухудшение'), 'neutral': ('pill', 'в пределах 3 %')}
-    rows, summary = [], []
+    rows, summary, controls = [], [], []
     for p in files:
         c = json.loads(p.read_text(encoding='utf-8'))
-        vid = (c.get('variant') or {}).get('id') or p.stem[len('compare-'):]
-        cls, txt = VRU.get(c.get('verdict'), VRU['neutral'])
+        described = c.get('variant') or {}
+        vid = described.get('id') or p.stem[len('compare-'):]
+        controls.append(c.get('control_run'))
+        if described.get('effective') is False:                       # повтор контроля без изменений: показывает разброс между запусками
+            cls, txt = VRU['neutral'][0], 'повтор контроля без изменений — показывает разброс между запусками'
+        else:
+            cls, txt = VRU.get(c.get('verdict'), VRU['neutral'])
+            if c.get('verdict_strict') and c['verdict_strict'] != c.get('verdict'):
+                txt += f'; строгий итог — {VRU.get(c["verdict_strict"], VRU["neutral"])[1]}'
         summary.append(f'<code>{e(vid)}</code> <span class="{cls}">{txt}</span> ' + link(REL + f'{sdir}/{p.name}', 'сверка ↗'))
         for mode, vmodes in (c.get('modes') or {}).items():
             for case, cell in vmodes.items():
                 if not (isinstance(cell, dict) and 'metrics' in cell):
                     continue
                 m = cell['metrics']
-                dlt = lambda n: '—' if m[n]['delta_pct'] is None else sgn(m[n]['delta_pct']) + ' %' + ('*' if m[n].get('reproducible') else '')   # noqa: E731
+                dlt = lambda n: '—' if m[n]['delta_pct'] is None else sgn(m[n]['delta_pct']) + ' %' + (
+                    '†' if m[n].get('separated') else '*' if m[n].get('reproducible') else '')                    # noqa: E731
+                noise = m['decode_tok_s'].get('noise_pct')
                 rows.append(([f'<code>{e(vid)}</code>', LABEL.get(mode, e(mode)), WINDOW.get(case, e(case)),
                              f'{cell["variant_valid"]} / {cell["control_valid"]}',
                              f'{dlt("prefill_tok_s")} <span class="dim">{f1(m["prefill_tok_s"]["variant_median"])}</span>',
                              f'{dlt("decode_tok_s")} <span class="dim">{f1(m["decode_tok_s"]["variant_median"])}</span>',
-                             f'{dlt("ttft_s")} <span class="dim">{f1(m["ttft_s"]["variant_median"])}</span> с',
-                             f'{dlt("total_s")} <span class="dim">{f1(m["total_s"]["variant_median"])}</span> с'],
+                             f'{dlt("ttft_s")} <span class="dim">{f1(m["ttft_s"]["variant_median"])} с</span>',
+                             f'{dlt("total_s")} <span class="dim">{f1(m["total_s"]["variant_median"])} с</span>',
+                             '—' if noise is None else f'±{f1(noise)}'],
                             (list(LABEL).index(mode) if mode in LABEL else 99, CASES.index(case) if case in CASES else 99)))   # режим и окно — в порядке матрицы
     rows = [r for r, _ in sorted(rows, key=lambda x: x[1])]
     if rows:
-        control = next(iter((json.loads(p.read_text(encoding='utf-8')).get('control_run') for p in files)), None)
+        sreadme = status.get('screening_readme')                       # results-root-relative; отчёт скрининга — README-RU.md каталога
+        snotice = (f'<div class="notice"><b>Что здесь считается изменением.</b> {e(status["screening_noise_note"])}</div>'
+                   if status.get('screening_noise_note') else '')
         parts.append(section(f'Скрининг вариантов — по одному фактору против контроля (<code>{e(sdir)}</code>)',
-                             '<p class="muted">' + ' · '.join(summary) + '</p>' +
-                             table(['Вариант', 'Режим', 'Окно', 'Действит. (вариант / контроль)', 'Prefill, ток/с', 'Decode, ток/с', 'TTFT, с', 'Запрос, с'],
+                             snotice + '<p class="muted">' + ' · '.join(summary) + (' · ' + link(REL + sreadme, 'README ↗') if sreadme else '') + '</p>' +
+                             table(['Вариант', 'Режим', 'Окно', 'Действит. (вариант / контроль)', 'Prefill, ток/с', 'Decode, ток/с', 'TTFT, с', 'Запрос, с',
+                                    'Разброс контроля, decode, %'],
                                    rows, num=set()),
-                             'Контроль — <code>' + e(str(control)) + '</code>; порог решения — 3 %. В колонках — изменение медианы варианта к медиане контроля '
-                             '(для TTFT и времени запроса положительное значение — хуже); '
-                             'серым — медиана варианта; * — все действительные повторы варианта по одну сторону от медианы контроля в направлении изменения. '
+                             'Контроль — <code>' + e(', '.join(dict.fromkeys(str(x) for x in controls))) + '</code> (через запятую — baseline и его повторы); порог решения — 3 %. '
+                             'В колонках — изменение медианы варианта к медиане контроля (для TTFT и времени запроса положительное значение — хуже); '
+                             'серым — медиана варианта; * — все действительные повторы варианта по одну сторону от медианы контроля в направлении изменения; '
+                             '† — все повторы варианта за пределами min…max контроля. '
+                             'Разброс контроля — наибольшее расхождение медиан decode между прогонами одной конфигурации: '
+                             'строгий итог засчитывает изменение только если оно больше этого разброса. '
                              'Три тёплых повтора — это скрининг: прирост подтверждается пятью повторами на A, B и C и набором качества; '
                              'итог варианта — по всем его ячейкам (любое ухудшение скорости или времени запроса — «ухудшение»).'))
 

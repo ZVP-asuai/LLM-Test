@@ -1836,13 +1836,48 @@ class VariantCompare(unittest.TestCase):
                 (run / 'summary.json').write_text(json.dumps({'harness_sha256': name, 'complete': True, 'variant': {'id': 'x'}}), encoding='utf-8')
                 runs.append(run)
             out = cv.compare(*runs)
-            self.assertEqual(out['verdict'], 'gain')
+            self.assertEqual((out['verdict'], out['verdict_strict']), ('gain', 'gain'))            # один контроль — строгий итог равен обычному
             self.assertEqual(out['modes_not_compared'], ['pair'])
             self.assertEqual(out['control_harness_sha256'], 'control')
             self.assertEqual(out['variant']['id'], 'x')
+            self.assertIsNone(out['modes']['3090']['32k']['metrics']['decode_tok_s']['noise_pct'])
             text = cv.markdown(out)
-            self.assertIn('| 3090 | 32k | 3/3 | +5.0 % | +4.0 % | -5.0 % | -5.0 % | 60.0 | 80.0 | 3/0 | gain |', text)
-            self.assertIn('Итог: gain.', text)
+            self.assertIn('| 3090 | 32k | 3/3 | +5.0 % | +4.0 % | -5.0 % | -5.0 % | н/д | 60.0 | 80.0 | 3/0 | gain | gain |', text)
+            self.assertIn('Итог: gain; строгий итог', text)
+
+    def write_run(self, tmp, name, decode, described=None):
+        """Прогон из трёх одинаковых по скорости warm-повторов 32k в режиме 3090."""
+        run = Path(tmp) / name
+        (run / '3090').mkdir(parents=True)
+        rows = [self.row('32k', r, 2000.0, d, 10.0, 20.0) for r, d in zip((1, 2, 3), decode)]
+        (run / '3090' / 'measure.jsonl').write_text(chr(10).join(json.dumps(r) for r in rows) + chr(10), encoding='utf-8')
+        summary = {'harness_sha256': name, 'complete': True} | ({'variant': described} if described else {})
+        (run / 'summary.json').write_text(json.dumps(summary), encoding='utf-8')
+        return run
+
+    def test_pooled_control_noise_and_strict_verdict(self):
+        """Повтор контроля (04.12, A): decode между запусками одной конфигурации расходится до 7 % — прирост в этих
+        пределах строгим итогом не засчитывается, prefill с малым разбросом — засчитывается."""
+        repeat = {'id': 'control-repeat', 'effective': False}
+        with tempfile.TemporaryDirectory() as tmp:
+            base = self.write_run(tmp, 'base', (100.0, 100.0, 100.0))
+            rep = self.write_run(tmp, 'repeat', (93.0, 93.0, 93.0), repeat)
+            small = self.write_run(tmp, 'small', (100.0, 100.0, 100.0), {'id': 'x', 'effective': True})       # +3,6 % к объединённому контролю
+            clear = self.write_run(tmp, 'clear', (105.0, 105.0, 105.0), {'id': 'y', 'effective': True})       # +8,8 %
+            out = cv.compare(f'{base},{rep}', small)
+            m = out['modes']['3090']['32k']['metrics']['decode_tok_s']
+            self.assertEqual((out['control_run'], m['control_median'], m['control_values']), ('base,repeat', 96.5, [100.0, 100.0, 100.0, 93.0, 93.0, 93.0]))
+            self.assertEqual((m['delta_pct'], m['status'], m['noise_pct']), (3.63, 'gain', 7.53))    # |100 − 93| / 93
+            self.assertEqual((out['modes']['3090']['32k']['verdict'], out['modes']['3090']['32k']['verdict_strict'], out['verdict_strict']),
+                             ('gain', 'neutral', 'neutral'))                                         # обычный итог — gain, но decode в пределах разброса контроля
+            self.assertFalse(m['separated'])                                                        # повтор 100,0 внутри разброса контроля 93…100
+            self.assertEqual([r['run'] for r in out['control_runs']], ['base', 'repeat'])
+            out = cv.compare(f'{base},{rep}', clear)
+            m = out['modes']['3090']['32k']['metrics']['decode_tok_s']
+            self.assertEqual((m['delta_pct'], out['verdict'], out['verdict_strict']), (8.81, 'gain', 'gain'))
+            self.assertTrue(m['separated'])                                                          # все три повтора выше 100 (max контроля)
+            with self.assertRaises(SystemExit):                                                     # изменённая конфигурация контролем быть не может
+                cv.main([str(small), str(clear)])
 
 
 class RunFacts(unittest.TestCase):
