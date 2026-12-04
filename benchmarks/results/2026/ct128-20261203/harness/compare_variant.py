@@ -152,7 +152,7 @@ def compare(control_run, variant_run):
     for mode in sorted(set(control) & set(variant)):
         out['modes'][mode] = {}
         for case in sorted(set(control[mode]) & set(variant[mode])):
-            runs = {name: modes.get(mode, {}).get(case, []) for name, modes, _ in loaded}
+            runs = {n: modes.get(mode, {}).get(case, []) for n, (_, modes, _) in zip(names, loaded)}   # ключ — путь: имена каталогов повторов совпадают
             out['modes'][mode][case] = compare_cell(control[mode][case], variant[mode][case], runs)
         missing = sorted(set(control[mode]) ^ set(variant[mode]))
         if missing:

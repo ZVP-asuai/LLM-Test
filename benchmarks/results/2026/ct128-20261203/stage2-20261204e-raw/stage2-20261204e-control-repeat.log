@@ -1,0 +1,23 @@
+VARIANT control-repeat: {"id": "control-repeat", "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %", "args": [{"flag": "--draft-cap", "old": "16", "new": "16"}], "env": [], "config": [], "engine": [], "changes": 1, "user_args_synced": ["--draft-cap"], "effective": false, "file": "control-repeat.json", "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-05T01:04:46.639826+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: e2054605d0ae4d19b113d16bfdc70d2b
+3090 api up after 1.54 s
+3090 ready context=262144 cold_start=78.75 s
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2806.0 decode=127.2 ttft=23.431 total=32.736 core_max=[64.41]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/14.0s prefill=2798.5 decode=126.8 ttft=23.498 total=33.674 core_max=[64.25]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/14.0s prefill=2794.2 decode=126.7 ttft=23.533 total=34.446 core_max=[64.91]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/14.0s prefill=2734.0 decode=128.6 ttft=23.889 total=37.781 core_max=[65.06]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/16.0s prefill=2742.0 decode=128.0 ttft=23.978 total=33.575 core_max=[64.75]
+COMPLETE modes=3090
+
+### GOLDEN 3090: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 65536 | 3/4 | 2794.2 (2742.0–2798.5) | 126.8 (126.7–128.0) | 23.533 / 23.978 | 31.863 / 32.604 | 33.674 / 34.446 | — | 93.2 | 7399.1 (7019.5–7693.7) | 64.91 | 22400.0 | validated |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+COMPLETE parts=matrix

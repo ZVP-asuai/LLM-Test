@@ -1950,6 +1950,19 @@ class VariantCompare(unittest.TestCase):
             with self.assertRaises(SystemExit):                                                     # изменённая конфигурация контролем быть не может
                 cv.main([str(small), str(clear)])
 
+    def test_same_named_control_runs_in_different_dirs(self):
+        """Два прогона контроля с одинаковым именем каталога в разных каталогах (control-repeat скрининга и этапа 2):
+        оба входят в оценку разброса — ключ прогона путь, а не имя каталога (иначе разброс обнуляется молча)."""
+        with tempfile.TemporaryDirectory() as tmp:
+            base = self.write_run(Path(tmp) / 'screen', 'control-repeat', (100.0, 100.0, 100.0))
+            rep = self.write_run(Path(tmp) / 'stage2', 'control-repeat', (93.0, 93.0, 93.0))
+            var = self.write_run(tmp, 'variant', (100.0, 100.0, 100.0), {'id': 'x', 'effective': True})
+            out = cv.compare(f'{base},{rep}', var)
+            m = out['modes']['3090']['32k']['metrics']['decode_tok_s']
+            self.assertEqual([r['run'] for r in out['control_runs']], ['control-repeat', 'control-repeat'])
+            self.assertEqual((m['control_values'], m['delta_pct'], m['noise_pct']), ([100.0, 100.0, 100.0, 93.0, 93.0, 93.0], 3.63, 7.53))
+            self.assertEqual(out['modes']['3090']['32k']['verdict_strict'], 'neutral')
+
 
 class RunFacts(unittest.TestCase):
     """Ресурсы ячейки: сумма по картам, медианы, загрузка CPU по фазам из window_stats."""

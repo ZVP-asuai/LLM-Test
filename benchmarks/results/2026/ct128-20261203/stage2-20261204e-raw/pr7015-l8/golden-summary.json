@@ -1,0 +1,574 @@
+{
+  "profile": "variants/pr7015-l8.json",
+  "profile_sha256": "71b8c68a0e0e73b28f5dc0d60972465e0e39419528f06a29a2cd9d81ac7b30c3",
+  "run_dir": "pr7015-l8",
+  "mode": "3090",
+  "started": "2026-12-05T01:28:42.758441+03:00",
+  "harness_sha256": {
+    "run_golden.py": "460b02b8a73eeb03661847626f61e8a80829b9110d32efb48f14d038c648c77d",
+    "run_matrix.py": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+    "run_variant.py": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701"
+  },
+  "options": {
+    "reps": 3,
+    "cases": [
+      "32k",
+      "128k"
+    ],
+    "parts": [
+      "matrix"
+    ],
+    "parallel": [
+      2,
+      3,
+      4
+    ],
+    "parallel_reps": 2,
+    "prefix_reps": 2,
+    "matched_reps": 3,
+    "cool_max_s": 900.0,
+    "top_up": 3,
+    "pl": {}
+  },
+  "parts": {
+    "matrix": {
+      "complete": true,
+      "interrupted": null
+    }
+  },
+  "complete": true,
+  "stop": null,
+  "finished": "2026-12-05T01:38:03.729375+03:00",
+  "environment": {
+    "mode": "3090",
+    "slots": [
+      1
+    ],
+    "uuids": [
+      "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+    ],
+    "power_limit_w": {
+      "1": 300.0
+    },
+    "cpuset": [
+      0,
+      4,
+      18,
+      19,
+      20,
+      22,
+      36,
+      42,
+      43,
+      44,
+      46,
+      47,
+      48,
+      49,
+      50,
+      52,
+      53,
+      56,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "kernel_module": "620.70.06",
+    "sensors_unavailable": [
+      "hotspot",
+      "mem_c",
+      "memory_junction"
+    ],
+    "engine_exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/build/strata",
+    "engine_args": [
+      "--pack",
+      "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06",
+      "--native",
+      "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+      "--expert-profile",
+      "/var/lib/strata-data/expert-profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "auto",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--ple-io",
+      "ram",
+      "--kv-resident",
+      "32768",
+      "--vision",
+      "--vram-elastic",
+      "--conversation-cache-slots",
+      "12",
+      "--conversation-cache-mib",
+      "16384",
+      "--draft",
+      "dflash2",
+      "--draft-model",
+      "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+      "--draft-fallback",
+      "none",
+      "--mtp-draft-vocab",
+      "/var/lib/strata-data/dflash2/draft_vocab.bin",
+      "--spec",
+      "8",
+      "--draft-cap",
+      "16",
+      "--draft-conf",
+      "0.85",
+      "--aux-cpus",
+      "63",
+      "--lookup-max-t",
+      "8",
+      "--lookup-sizes",
+      "7,8",
+      "--vram-reserve-mib",
+      "2048",
+      "--pool-cores",
+      "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "--pool-workers",
+      "18",
+      "--pool-tasks",
+      "0"
+    ],
+    "engine_env": {
+      "STRATA_HC_Q8": "1",
+      "STRATA_ROUTE_TAIL_SKIP": "0",
+      "STRATA_SELECT_TWO_PASS": "1",
+      "STRATA_PREFILL_ROUTED_STREAM": "1",
+      "STRATA_ADAPT_FETCH": "2",
+      "STRATA_READ_AHEAD": 8,
+      "STRATA_ROUTE_RESIDENT": "0",
+      "STRATA_NO_ARENA_THP": "1",
+      "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+      "STRATA_DOT_X4": "0",
+      "STRATA_PREFILL_WARM": "0",
+      "STRATA_POOL_CORES": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "CUDA_VISIBLE_DEVICES": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2",
+      "CUDA_DEVICE_ORDER": "PCI_BUS_ID"
+    },
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/build",
+      "/opt/nvidia-host"
+    ],
+    "variant": {
+      "id": "pr7015-l8",
+      "hypothesis": "чётность кода: S2 + pr7015 при тех же аргументах, что S2 (lookup 8 / 7,8) — правка не должна ничего менять, пока её функция не используется; расхождение со S2 = цена самого кода PR #7015",
+      "args": [
+        {
+          "flag": "--lookup-max-t",
+          "old": "16",
+          "new": "8"
+        },
+        {
+          "flag": "--lookup-sizes",
+          "old": "7,8,12,16",
+          "new": "7,8"
+        }
+      ],
+      "env": [],
+      "config": [],
+      "engine": [
+        {
+          "key": "control",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+        },
+        {
+          "key": "exe",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/build/strata"
+        },
+        {
+          "key": "sha256",
+          "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+          "new": "81c38ea8af28a9d05d5fb21aa7f692d0fe76b26611a85f02af7d97f1409b67b4"
+        },
+        {
+          "key": "lib_dirs",
+          "old": [
+            "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+            "/opt/nvidia-host"
+          ],
+          "new": [
+            "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/build",
+            "/opt/nvidia-host"
+          ]
+        }
+      ],
+      "changes": 3,
+      "effective": true,
+      "file": "pr7015-l8.json",
+      "file_sha256": "71b8c68a0e0e73b28f5dc0d60972465e0e39419528f06a29a2cd9d81ac7b30c3"
+    }
+  },
+  "matrix": {
+    "complete": true,
+    "interrupted": null,
+    "sessions": [
+      {
+        "mode": "3090",
+        "started": "2026-12-05T01:29:04.724311+03:00",
+        "finished": "2026-12-05T01:38:03.725878+03:00",
+        "complete": true,
+        "error": null,
+        "guard": null,
+        "engine_stop": "stopped",
+        "telemetry_errors": 0,
+        "replays_delta": {
+          "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+        },
+        "cold_start": {
+          "api_up_s": 2.54,
+          "warmup_ttft_s": 78.121,
+          "warmup_total_s": 78.205,
+          "cold_start_s": 80.75,
+          "health": {
+            "status": "ok",
+            "max_context": 262144,
+            "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+            "family": null,
+            "images": true,
+            "api_key": false,
+            "image_generation": false,
+            "loaded": true,
+            "service": "strata"
+          }
+        }
+      }
+    ],
+    "cells": [
+      {
+        "case": "32k",
+        "window_tokens": 32768,
+        "reps_warm": 3,
+        "reps_valid": 3,
+        "status": "validated",
+        "valid": 3,
+        "prompt_tokens": {
+          "n": 3,
+          "p50": 32786,
+          "min": 32786,
+          "max": 32786,
+          "mean": 32786,
+          "p95": 32786
+        },
+        "cached_tokens": {
+          "n": 3,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "engine_reused": {
+          "n": 3,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "prefill_tok_s": {
+          "n": 3,
+          "p50": 2796.8,
+          "min": 2785.5,
+          "max": 2798.5,
+          "mean": 2793.6,
+          "p95": 2798.5
+        },
+        "decode_tok_s": {
+          "n": 3,
+          "p50": 124.0,
+          "min": 121.2,
+          "max": 129.5,
+          "mean": 124.9,
+          "p95": 129.5
+        },
+        "ttft_s": {
+          "n": 3,
+          "p50": 11.773,
+          "min": 11.764,
+          "max": 11.819,
+          "mean": 11.785,
+          "p95": 11.819
+        },
+        "first_visible_s": {
+          "n": 3,
+          "p50": 18.808,
+          "min": 18.366,
+          "max": 20.406,
+          "mean": 19.193,
+          "p95": 20.406
+        },
+        "total_s": {
+          "n": 3,
+          "p50": 20.71,
+          "min": 20.247,
+          "max": 22.219,
+          "mean": 21.059,
+          "p95": 22.219
+        },
+        "output_tokens": {
+          "n": 3,
+          "p50": 1086,
+          "min": 1048,
+          "max": 1357,
+          "mean": 1164.0,
+          "p95": 1357
+        },
+        "reasoning_tokens": null,
+        "draft_acceptance_pct": 93.6,
+        "expert_hit_rate_pct": {
+          "n": 3,
+          "p50": 70.1,
+          "min": 69.9,
+          "max": 72.0,
+          "mean": 70.7,
+          "p95": 72.0
+        },
+        "core_max_c": 64.5,
+        "power_max_w": 300.51,
+        "vram_max_mib": 22298.0,
+        "ram_min_mib": 93200,
+        "pool_cpu_mean_pct": {
+          "n": 3,
+          "p50": 42.8,
+          "min": 42.3,
+          "max": 46.6,
+          "mean": 43.9,
+          "p95": 46.6
+        },
+        "energy_j": {
+          "n": 3,
+          "p50": 5667.0,
+          "min": 5546.0,
+          "max": 6196.0,
+          "mean": 5803.0,
+          "p95": 6196.0
+        },
+        "energy_j_per_1k_output_tokens": {
+          "n": 3,
+          "p50": 5218.2,
+          "min": 4566.0,
+          "max": 5292.0,
+          "mean": 5025.4,
+          "p95": 5292.0
+        },
+        "telemetry_coverage_min_pct": 94.8,
+        "first_request": {
+          "valid": true,
+          "invalid_reasons": [],
+          "prompt_tokens": 32779,
+          "prefill_tok_s": 2782.9,
+          "decode_tok_s": 108.1,
+          "ttft_s": 11.825,
+          "first_visible_s": 21.129,
+          "total_s": 23.08,
+          "output_tokens": 1218,
+          "cached_tokens": 0
+        },
+        "quality": {
+          "passed": 4,
+          "total": 4
+        },
+        "invalid_reasons": []
+      },
+      {
+        "case": "128k",
+        "window_tokens": 131072,
+        "reps_warm": 3,
+        "reps_valid": 3,
+        "status": "validated",
+        "valid": 3,
+        "prompt_tokens": {
+          "n": 3,
+          "p50": 131090,
+          "min": 131090,
+          "max": 131090,
+          "mean": 131090,
+          "p95": 131090
+        },
+        "cached_tokens": {
+          "n": 3,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "engine_reused": {
+          "n": 3,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "prefill_tok_s": {
+          "n": 3,
+          "p50": 2617.5,
+          "min": 2517.3,
+          "max": 2619.2,
+          "mean": 2584.7,
+          "p95": 2619.2
+        },
+        "decode_tok_s": {
+          "n": 3,
+          "p50": 124.0,
+          "min": 121.9,
+          "max": 124.5,
+          "mean": 123.47,
+          "p95": 124.5
+        },
+        "ttft_s": {
+          "n": 3,
+          "p50": 50.196,
+          "min": 50.163,
+          "max": 52.189,
+          "mean": 50.849,
+          "p95": 52.189
+        },
+        "first_visible_s": {
+          "n": 3,
+          "p50": 59.291,
+          "min": 58.401,
+          "max": 60.005,
+          "mean": 59.232,
+          "p95": 60.005
+        },
+        "total_s": {
+          "n": 3,
+          "p50": 61.227,
+          "min": 60.288,
+          "max": 61.943,
+          "mean": 61.153,
+          "p95": 61.943
+        },
+        "output_tokens": {
+          "n": 3,
+          "p50": 1233,
+          "min": 1212,
+          "max": 1380,
+          "mean": 1275,
+          "p95": 1380
+        },
+        "reasoning_tokens": null,
+        "draft_acceptance_pct": 95.1,
+        "expert_hit_rate_pct": {
+          "n": 3,
+          "p50": 71.3,
+          "min": 71.1,
+          "max": 72.1,
+          "mean": 71.5,
+          "p95": 72.1
+        },
+        "core_max_c": 66.38,
+        "power_max_w": 302.16,
+        "vram_max_mib": 22298.0,
+        "ram_min_mib": 85312,
+        "pool_cpu_mean_pct": {
+          "n": 3,
+          "p50": 19.0,
+          "min": 17.1,
+          "max": 20.0,
+          "mean": 18.7,
+          "p95": 20.0
+        },
+        "energy_j": {
+          "n": 3,
+          "p50": 17338.0,
+          "min": 17123.0,
+          "max": 17393.0,
+          "mean": 17285.0,
+          "p95": 17393.0
+        },
+        "energy_j_per_1k_output_tokens": {
+          "n": 3,
+          "p50": 13887.3,
+          "min": 12603.6,
+          "max": 14305.3,
+          "mean": 13598.733,
+          "p95": 14305.3
+        },
+        "telemetry_coverage_min_pct": 98.0,
+        "first_request": {
+          "valid": true,
+          "invalid_reasons": [],
+          "prompt_tokens": 131083,
+          "prefill_tok_s": 2666.7,
+          "decode_tok_s": 105.2,
+          "ttft_s": 49.271,
+          "first_visible_s": 60.408,
+          "total_s": 62.405,
+          "output_tokens": 1384,
+          "cached_tokens": 0
+        },
+        "quality": {
+          "passed": 4,
+          "total": 4
+        },
+        "invalid_reasons": []
+      }
+    ]
+  },
+  "prefix": [],
+  "matched": null,
+  "parallel": [
+    {
+      "parallel": 2,
+      "cases": [],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": null,
+        "interrupted": null,
+        "started": null,
+        "finished": null,
+        "cold_start": null
+      },
+      "engine_flag_changes": null,
+      "skipped": null,
+      "log_notes": {}
+    },
+    {
+      "parallel": 3,
+      "cases": [],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": null,
+        "interrupted": null,
+        "started": null,
+        "finished": null,
+        "cold_start": null
+      },
+      "engine_flag_changes": null,
+      "skipped": null,
+      "log_notes": {}
+    },
+    {
+      "parallel": 4,
+      "cases": [],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": null,
+        "interrupted": null,
+        "started": null,
+        "finished": null,
+        "cold_start": null
+      },
+      "engine_flag_changes": null,
+      "skipped": null,
+      "log_notes": {}
+    }
+  ]
+}
