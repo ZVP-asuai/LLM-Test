@@ -4,7 +4,10 @@
 Только измерение, ничего не меняет в настройках карт. Никогда не нагружает две карты
 одновременно. Останов: ядро >= 68 C или чужой процесс на GPU.
 
-    taskset -c 52 python3 run_vram.py <каталог_результатов> [секунды_стресса=600] [слоты=5,6,1]
+    taskset -c 52 python3 run_vram.py <каталог_результатов> [секунды_стресса=600] [слоты=5,6,1] [мл=1:300,5:320,6:320]
+
+Предусловия проверяются только для карт из списка слотов: остальные карты могут быть заняты другими
+потребителями. Ожидаемый Power Limit — предусловие (фактическое значение записывается в результат).
 """
 import csv
 import fcntl
@@ -25,10 +28,13 @@ BIN = LAB / 'build/vram_check'
 OUT = Path(sys.argv[1])
 STRESS_S = int(sys.argv[2]) if len(sys.argv) > 2 else 600
 SLOTS = [int(s) for s in (sys.argv[3] if len(sys.argv) > 3 else '5,6,1').split(',')]
+PL_ARGS = dict(x.split(':') for x in (sys.argv[4] if len(sys.argv) > 4 else '').split(',') if x)
 UUID = {1: 'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2',
         5: 'GPU-aa42097d-2b47-ab10-22a4-dd204c234933',
         6: 'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2'}
-LIMIT = {1: 300, 5: 290, 6: 290}
+LIMIT = {1: 300, 5: 320, 6: 320}      # ожидаемый Power Limit: 300 Вт для 3090, 320 Вт для 3080 (с 03.12)
+LIMIT.update({int(k): float(v) for k, v in PL_ARGS.items()})
+FOREIGN = {'GPU-b7699725-1a85-e056-dfc3-74c6495187b6'}   # слот 7 (CT127): в CT128 не передаётся
 STOP_C = 68      # останов по плану испытаний
 IDLE_C = 50      # предусловие: холоднее этой температуры
 COOL_C = 40      # ожидание между картами
@@ -79,14 +85,20 @@ def available_ram_mib():
             return int(line.split()[1]) // 1024
 
 
-def precondition():
+def precondition(slots):
+    """Карты списка свободны, холодны и с ожидаемым Power Limit; чужие карты не учитываются."""
     s = sample()
-    if set(s) != set(UUID.values()):
-        raise RuntimeError('GPU set differs from the expected three')
-    rows = apps()
+    mine = [UUID[x] for x in slots]
+    unknown = set(s) - set(UUID.values()) - FOREIGN
+    if unknown:
+        raise RuntimeError('unexpected GPUs visible: %r' % (sorted(unknown),))
+    if not set(mine) <= set(s):
+        raise RuntimeError(f'cards not visible in CT128: {sorted(set(mine) - set(s))}')
+    rows = [r for r in apps() if r[0].strip() in mine]
     if rows:
-        raise RuntimeError('GPU processes present: %r' % (rows,))
-    for slot, uuid in UUID.items():
+        raise RuntimeError('GPU processes present on cards of the test: %r' % (rows,))
+    for slot in slots:
+        uuid = UUID[slot]
         r = s[uuid]
         if float(r['mem_used_mib']) >= IDLE_MIB:
             raise RuntimeError(f'slot {slot}: VRAM busy {r["mem_used_mib"]} MiB')
@@ -100,24 +112,30 @@ def precondition():
 
 
 def cooldown(uuid, target_c, max_s):
+    """Температура на входе, время ожидания и reached — факт, а не разрешение продолжать."""
     t0 = time.monotonic()
+    start = float(sample()[uuid]['core_c'])
+    t = start
     while True:
-        t = float(sample()[uuid]['core_c'])
         if t <= target_c or time.monotonic() - t0 > max_s:
-            return {'target_c': target_c, 'reached': t <= target_c, 'final_c': t,
+            return {'target_c': target_c, 'max_s': max_s, 'start_c': start, 'reached': t <= target_c, 'final_c': t,
                     'wait_s': round(time.monotonic() - t0, 1)}
         time.sleep(2)
+        t = float(sample()[uuid]['core_c'])
 
 
-def wait_idle(max_s=300):
-    """Ждёт, пока ВСЕ карты не станут холоднее предусловия: после проверки одной карты
-    тёплой может остаться другая, и предусловие откажет до начала следующей."""
+def wait_idle(slots, max_s=300):
+    """Ждёт, пока карты следующей проверки остынут ниже предусловия и освободятся.
+    reached=False — не дождались за max_s; вызывающий обязан отказаться от старта."""
     t0 = time.monotonic()
+    mine = [UUID[x] for x in slots]
     while True:
         s = sample()
-        warm = max(float(r['core_c']) for r in s.values())
-        if warm < IDLE_C or time.monotonic() - t0 > max_s:
-            return {'wait_s': round(time.monotonic() - t0, 1), 'max_core_c': warm}
+        warm = max(float(s[u]['core_c']) for u in mine if u in s)
+        busy = [r[:2] for r in apps() if r[0].strip() in mine]
+        reached = warm < IDLE_C and not busy
+        if reached or time.monotonic() - t0 > max_s:
+            return {'wait_s': round(time.monotonic() - t0, 1), 'max_s': max_s, 'max_core_c': warm, 'apps': busy, 'reached': reached}
         time.sleep(2)
 
 
@@ -131,8 +149,10 @@ def run_slot(slot):
     directory = OUT / f'slot{slot}'
     directory.mkdir()
     info = cooldown(uuid, COOL_C, 300)
-    idle = wait_idle()
-    initial = precondition()
+    idle = wait_idle([slot])
+    if not idle['reached']:
+        raise RuntimeError(f'slot {slot} did not become idle: {idle}')
+    initial = precondition([slot])
     rep_before = replays()
     seed = 20261203 + slot
     (directory / 'config.json').write_text(json.dumps(
@@ -153,6 +173,7 @@ def run_slot(slot):
     peak = {'core_c': 0.0, 'power_w': 0.0, 'mem_used_mib': 0.0}
     links = Counter()
     throttles = Counter()
+    others = {}                                   # процессы на других картах — только фиксация
     n = 0
     try:
         while proc.poll() is None:
@@ -168,9 +189,11 @@ def run_slot(slot):
                 proc.terminate()
             if n % 10 == 0:
                 for row in apps():
-                    if row[0].strip() != uuid or int(row[1]) != proc.pid:
+                    if row[0].strip() == uuid and int(row[1]) != proc.pid:
                         stop_reason = stop_reason or f'FOREIGN_PROCESS {row}'
                         proc.terminate()
+                    elif row[0].strip() != uuid:
+                        others[row[0].strip()[-12:]] = row[1].strip()
             n += 1
             time.sleep(0.5)
     finally:
@@ -191,7 +214,8 @@ def run_slot(slot):
            'exit_code': proc.returncode, 'wall_s': wall, 'stop_reason': stop_reason,
            'result': (result or {}).get('result', 'ERROR'), 'check': result,
            'peak': peak, 'links_under_load': dict(links), 'throttle_masks': dict(throttles),
-           'telemetry_samples': n,
+           'telemetry_samples': n, 'processes_on_other_gpus': others,
+           'power_limit_w': float(initial[uuid]['limit_w']), 'power_limit_expected_w': LIMIT[slot],
            'replays_before': rep_before.get(uuid), 'replays_after': rep_after.get(uuid),
            'after': {'core_c': float(final['core_c']), 'mem_used_mib': float(final['mem_used_mib'])},
            'ram_available_mib_after': available_ram_mib()}
@@ -219,6 +243,8 @@ def main():
         else:
             raise SystemExit('legacy lab lock is held by another process')
     summary = {'started': datetime.now().astimezone().isoformat(), 'stress_s': STRESS_S,
+               'harness_sha256': hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+               'power_limit_expected': {s: LIMIT[s] for s in SLOTS},
                'binary_sha256': sha256(BIN), 'slots': []}
     for slot in SLOTS:
         print(f'SLOT {slot} start {datetime.now().astimezone().isoformat()}', flush=True)

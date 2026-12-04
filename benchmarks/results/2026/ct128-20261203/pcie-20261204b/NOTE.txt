@@ -1,0 +1,5 @@
+2026-12-04 14:11 MSK. Probe binary ebecca1b5 (source b362f5dd, fixed: real pinned/paged D2H, peer copy synchronized)
+ran to completion: PROBE_EXIT 0 in ../../logs/pcie-20261204b.log. The wrapper then reported JSON_BAD because of
+its own extraction bug (cut -c8- stripped 7 chars from every line; that 5939-byte file is kept as
+pcie_probe.json.failed-extract). pcie_probe.json was re-extracted from the unmodified pcie_probe.log
+with the corrected sed expression (verified on a sample before use).

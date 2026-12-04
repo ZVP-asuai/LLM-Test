@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gpulab/measure-row.schema.json",
+  "title": "GPU LAB: строка measure.jsonl — один запрос к движку",
+  "description": "Запись добавляется после каждого запроса и переживает остановку контейнера. rep=-1 — прогрев после холодного старта; rep=0 — исходная фикстура (не входит в warm-повторы); rep>=1 — тёплые повторы со свежими вариантами промпта. valid=true возможно только при достигнутом охлаждении, пройденном качестве, нулевом переиспользовании кэша и полном покрытии телеметрией; иначе valid=false и invalid_reasons непусто.",
+  "type": "object",
+  "oneOf": [
+    {"$ref": "#/$defs/warmup"},
+    {"$ref": "#/$defs/measured"}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "temps": {"type": "object", "additionalProperties": {"type": "number"}},
+    "common": {
+      "type": "object",
+      "required": ["usage", "finish", "ttft", "total_s", "reasoning_chars", "timings", "answer_sha256",
+                   "t_start", "t_end", "wall_start", "wall_end", "case", "rep"],
+      "properties": {
+        "usage": {
+          "type": "object",
+          "required": ["prompt_tokens", "completion_tokens"],
+          "properties": {
+            "prompt_tokens": {"type": "integer", "minimum": 1, "description": "фактическое число входных токенов"},
+            "completion_tokens": {"type": "integer", "minimum": 0},
+            "prompt_tokens_details": {"type": "object"}
+          }
+        },
+        "finish": {"type": "string", "description": "finish_reason; для действительного запроса — stop"},
+        "ttft": {"type": ["number", "null"], "description": "с, до первого токена (рассуждение или текст) по часам стенда"},
+        "visible_s": {"type": ["number", "null"], "description": "с, до первого видимого текста ответа"},
+        "total_s": {"type": "number", "minimum": 0},
+        "reasoning_chars": {"type": "integer", "minimum": 0},
+        "timings": {"type": "object", "description": "last_timings движка: prompt_per_second, predicted_per_second, cache_n и т. д."},
+        "answer_sha256": {"$ref": "#/$defs/sha256"},
+        "t_start": {"type": "number", "description": "начало запроса, с от старта режима (monotonic)"},
+        "t_first": {"type": ["number", "null"]},
+        "t_end": {"type": "number"},
+        "wall_start": {"type": "number", "description": "Unix time начала — ключ к dmon-логу"},
+        "wall_end": {"type": "number"},
+        "case": {"type": "string", "pattern": "^[0-9]+k$|^warmup$", "description": "окно контекста: 32k, 128k, 253k (дополнительно 8k, 64k, 192k)"},
+        "rep": {"type": "integer", "minimum": -1}
+      }
+    },
+    "cooldown": {
+      "type": "object",
+      "description": "Ожидание охлаждения ядер карт режима до target_c перед запросом. reached=false — запрос выполнен, но недействителен.",
+      "required": ["target_c", "max_s", "start_core_c", "final_core_c", "wait_s", "reached"],
+      "properties": {
+        "target_c": {"type": "number"},
+        "max_s": {"type": "number", "exclusiveMinimum": 0},
+        "start_core_c": {"$ref": "#/$defs/temps", "description": "температура ядер на входе, °C, по UUID"},
+        "final_core_c": {"$ref": "#/$defs/temps", "description": "температура ядер на момент старта запроса, °C"},
+        "wait_s": {"type": "number", "minimum": 0},
+        "reached": {"type": "boolean"}
+      },
+      "additionalProperties": false
+    },
+    "telemetry": {
+      "type": "object",
+      "required": ["samples", "gpu"],
+      "properties": {
+        "samples": {"type": "integer", "minimum": 0},
+        "gpu": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "core_max_c": {"type": "number"}, "power_max_w": {"type": "number"}, "power_mean_w": {"type": "number"},
+              "vram_max_mib": {"type": "number"}, "util_mean_pct": {"type": "number"},
+              "sm_clock_min_mhz": {"type": "number"}, "sm_clock_max_mhz": {"type": "number"},
+              "mem_max_c": {"type": "number"}, "fan_max_pct": {"type": "number"}, "mem_clock_min_mhz": {"type": "number"}
+            }
+          }
+        },
+        "coverage_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "energy_j": {"type": "object", "additionalProperties": {"type": "number"}},
+        "cpu_mean_per_core_pct": {"type": "array", "items": {"type": ["number", "null"]}},
+        "cpu_mean_pct": {"type": "object"},
+        "ram_min_mib": {"type": "integer"}
+      }
+    },
+    "warmup": {
+      "description": "Прогревочный запрос сразу после загрузки модели",
+      "type": "object",
+      "allOf": [{"$ref": "#/$defs/common"}],
+      "properties": {"case": {"const": "warmup"}, "rep": {"const": -1}},
+      "not": {"required": ["valid"]}
+    },
+    "measured": {
+      "description": "Измеряемый запрос (фикстура rep=0 или warm-повтор)",
+      "type": "object",
+      "allOf": [{"$ref": "#/$defs/common"}],
+      "required": ["visible_s", "whole", "variant_seed", "prompt_sha256", "expected_sha256", "quality_pass",
+                   "input_window_ok", "reasoning_present", "reasoning_effort_requested", "reuse_zero", "reuse",
+                   "valid", "invalid_reasons", "cooldown", "engine", "reply", "pcie_traffic"],
+      "properties": {
+        "case": {"type": "string", "pattern": "^[0-9]+k$"},
+        "rep": {"type": "integer", "minimum": 0},
+        "variant_seed": {"type": ["integer", "null"], "description": "seed варианта; null для исходной фикстуры"},
+        "prompt_sha256": {"$ref": "#/$defs/sha256"},
+        "expected_sha256": {"$ref": "#/$defs/sha256"},
+        "quality_pass": {"type": "boolean", "description": "ответ совпал с эталоном (структурное сравнение)"},
+        "input_window_ok": {"type": "boolean", "description": "промпт + бюджет вывода укладываются в окно модели"},
+        "reasoning_present": {"type": "boolean"},
+        "reasoning_effort_requested": {"const": "xhigh"},
+        "reuse_zero": {"type": "boolean", "description": "переиспользование префикса равно нулю во всех источниках"},
+        "reuse": {
+          "type": "object",
+          "required": ["cached_tokens", "cache_n", "engine_reused"],
+          "properties": {
+            "cached_tokens": {"type": ["integer", "null"]},
+            "cache_n": {"type": ["integer", "null"]},
+            "engine_reused": {"type": ["integer", "null"]}
+          }
+        },
+        "valid": {"type": "boolean"},
+        "invalid_reasons": {
+          "type": "array",
+          "items": {"enum": ["quality", "input_window", "no_reasoning", "cache_reuse", "cooldown_not_reached", "telemetry_loss"]}
+        },
+        "cooldown": {"$ref": "#/$defs/cooldown"},
+        "engine": {
+          "type": "object",
+          "required": ["lines", "suspicious"],
+          "properties": {
+            "lines": {"type": "array", "items": {"type": "string"}},
+            "suspicious": {"type": "array", "items": {"type": "string"}}
+          }
+        },
+        "reply": {"type": "string"},
+        "whole": {"$ref": "#/$defs/telemetry"},
+        "prefill_phase": {"$ref": "#/$defs/telemetry"},
+        "decode_phase": {"$ref": "#/$defs/telemetry"},
+        "pcie_traffic": {"type": "object", "description": "по UUID: rx_mib, tx_mib, seconds за окно запроса (nvidia-smi dmon)"}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"valid": {"const": true}}, "required": ["valid"]},
+          "then": {
+            "properties": {
+              "cooldown": {"properties": {"reached": {"const": true}}},
+              "invalid_reasons": {"maxItems": 0},
+              "quality_pass": {"const": true},
+              "reuse_zero": {"const": true},
+              "input_window_ok": {"const": true},
+              "reasoning_present": {"const": true}
+            }
+          }
+        },
+        {
+          "if": {"properties": {"valid": {"const": false}}, "required": ["valid"]},
+          "then": {"properties": {"invalid_reasons": {"minItems": 1}}}
+        }
+      ]
+    }
+  }
+}

@@ -64,7 +64,7 @@ gpu_devices:
 gpu_visibility:
   count: 3
   detected: ["NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3080 20 GB", "NVIDIA GeForce RTX 3080 20 GB"]
-  note: "Узлы и minor сверены на HOST 04.12.2026; minor меняются между загрузками — идентификатор только UUID. RTX 3090 занята production-службами CT132, поэтому конфигурация A заблокирована, а CT128 запускается без неё (см. docs/plans/GPU-LAB-EXECUTION-STATE.md)."
+  note: "Узлы и minor сверены на HOST 04.12.2026; minor меняются между загрузками — идентификатор только UUID. RTX 3090 освобождена владельцем 04.12.2026 в 13:01 MSK (службы CT132 остановлены, CT128 запущен со всеми тремя картами); пока CT132 не работает, карта занята испытаниями GPU LAB (см. docs/plans/GPU-LAB-EXECUTION-STATE.md)."
 software:
   nvidia_kmd: "620.70.06"
   cuda_umd: "13.5"

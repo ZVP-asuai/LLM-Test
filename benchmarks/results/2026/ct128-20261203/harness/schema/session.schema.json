@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gpulab/session.schema.json",
+  "title": "GPU LAB: session.json — один режим (одна конфигурация GPU)",
+  "description": "Пишется после каждого запроса. complete=true — все задания режима выполнены без ошибок и защиты; complete=false — обязательное поле error объясняет причину. Режим, чья карта не передана контейнеру, записывается как skipped.",
+  "oneOf": [
+    {"$ref": "#/$defs/skipped"},
+    {"$ref": "#/$defs/session"}
+  ],
+  "$defs": {
+    "skipped": {
+      "type": "object",
+      "required": ["mode", "skipped", "visible_slots"],
+      "properties": {
+        "mode": {"type": "string"},
+        "skipped": {"type": "string"},
+        "visible_slots": {"type": "array", "items": {"type": "integer"}}
+      }
+    },
+    "wait_free": {
+      "type": "object",
+      "description": "Ожидание освобождения карт режима между режимами; reached=false — старт запрещён",
+      "required": ["wait_s", "timeout_s", "reached"],
+      "properties": {
+        "wait_s": {"type": "number", "minimum": 0},
+        "timeout_s": {"type": "number", "exclusiveMinimum": 0},
+        "reached": {"type": "boolean"},
+        "start": {"type": ["object", "null"]},
+        "final": {"type": ["object", "null"]}
+      }
+    },
+    "session": {
+      "type": "object",
+      "required": ["mode", "slots", "uuids", "unit", "port", "started", "wait_free", "power_limit_w",
+                   "cold_start", "runs", "options", "complete"],
+      "properties": {
+        "mode": {"enum": ["3090", "3080s5", "3080s6", "pair"]},
+        "slots": {"type": "array", "items": {"type": "integer"}, "minItems": 1},
+        "uuids": {"type": "array", "items": {"type": "string", "pattern": "^GPU-[0-9a-f-]{36}$"}, "minItems": 1},
+        "unit": {"type": "string"},
+        "port": {"type": "integer"},
+        "started": {"type": "string", "description": "ISO 8601 с часовым поясом"},
+        "finished": {"type": "string"},
+        "wait_free": {"$ref": "#/$defs/wait_free"},
+        "power_limit_w": {"type": "object", "additionalProperties": {"type": "number"}, "description": "слот → фактический Power Limit на старте"},
+        "visible_slots": {"type": "array", "items": {"type": "integer"}},
+        "sensors_unavailable": {"type": "array", "items": {"type": "string"}, "description": "датчики, не отдаваемые картами: NOT AVAILABLE"},
+        "replays_before": {"type": "object", "description": "Replays Since Reset по UUID до режима"},
+        "replays_delta": {"type": "object", "description": "изменение Replays Since Reset за режим по UUID; null — счётчик недоступен"},
+        "cold_start": {"type": "object", "description": "api_up_s, cold_start_s, warmup_ttft_s, warmup_total_s, health"},
+        "runs": {"type": "array", "items": {"type": "string", "pattern": "^[0-9]+k/r-?\\d+$"}, "description": "выполненные запросы в порядке выполнения"},
+        "options": {"type": "object", "required": ["reps", "cases", "cool_max_s", "top_up"]},
+        "complete": {"type": "boolean"},
+        "error": {"type": "string"},
+        "interrupted": {"type": "boolean"},
+        "engine_stop": {"enum": ["stopped", "killed", "still_running"]},
+        "telemetry_errors": {"type": "integer", "minimum": 0},
+        "guard": {"type": ["string", "null"], "description": "причина срабатывания защиты или null"},
+        "foreign_processes_other_gpus": {"type": "array"},
+        "suspicious": {"type": "array", "items": {"type": "string"}}
+      },
+      "allOf": [
+        {
+          "if": {"properties": {"complete": {"const": true}}, "required": ["complete"]},
+          "then": {"required": ["finished", "engine_stop", "after", "telemetry_errors", "replays_delta"], "properties": {"guard": {"type": "null"}}}
+        },
+        {
+          "if": {"properties": {"complete": {"const": false}}, "required": ["complete"]},
+          "then": {"required": ["error"]}
+        }
+      ]
+    }
+  }
+}

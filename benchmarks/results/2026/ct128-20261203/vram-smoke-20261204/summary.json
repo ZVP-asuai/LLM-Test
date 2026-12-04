@@ -1,0 +1,234 @@
+{
+  "started": "2026-12-04T13:51:43.624929+03:00",
+  "stress_s": 120,
+  "harness_sha256": "39f5c8671883014924da32689200905899836e0aed5e7789183de4c05b379521",
+  "power_limit_expected": {
+    "5": 320,
+    "6": 320,
+    "1": 300
+  },
+  "binary_sha256": "e525af8189fd10a82fcbb54f0fa8d499fd124380ce142ef2d6756df9c01d5c3a",
+  "slots": [
+    {
+      "slot": 5,
+      "uuid": "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+      "bus": "00000000:C1:00.0",
+      "cooldown": {
+        "target_c": 40,
+        "max_s": 300,
+        "start_c": 22.5,
+        "reached": true,
+        "final_c": 22.5,
+        "wait_s": 0.1
+      },
+      "wait_idle": {
+        "wait_s": 0.2,
+        "max_s": 300,
+        "max_core_c": 22.5,
+        "apps": [],
+        "reached": true
+      },
+      "exit_code": 0,
+      "wall_s": 144.8,
+      "stop_reason": null,
+      "result": "PASS",
+      "check": {
+        "result": "PASS",
+        "exit_code": 0,
+        "note": "all checks passed",
+        "uuid": "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+        "name": "NVIDIA GeForce RTX 3080",
+        "vram_total_mib": 20073,
+        "vram_tested_mib": 19658,
+        "vram_tested_pct": 97.9,
+        "pattern_errors": 0,
+        "gemm_iters": 2600,
+        "gemm_bad_iters": 0,
+        "gemm_spot_errors": 0,
+        "host_full_checks": 1,
+        "sweeps": 52,
+        "sweep_errors": 0,
+        "gemm_tflops_avg": 25.6,
+        "stress_s": 121.8,
+        "max_temp_c": 48,
+        "max_power_w": 295.7,
+        "thermal_pauses": 0
+      },
+      "peak": {
+        "core_c": 48.88,
+        "power_w": 299.68,
+        "mem_used_mib": 19883.0
+      },
+      "links_under_load": {
+        "x8 gen1": 1,
+        "x8 gen4": 240
+      },
+      "throttle_masks": {
+        "0x0000000000000004": 10,
+        "0x0000000000000400": 156,
+        "0x0000000000000000": 26,
+        "0x0000000000000600": 49
+      },
+      "telemetry_samples": 241,
+      "processes_on_other_gpus": {},
+      "power_limit_w": 320.0,
+      "power_limit_expected_w": 320,
+      "replays_before": 0,
+      "replays_after": 0,
+      "after": {
+        "core_c": 40.0,
+        "mem_used_mib": 1.0
+      },
+      "ram_available_mib_after": 204601
+    },
+    {
+      "slot": 6,
+      "uuid": "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2",
+      "bus": "00000000:01:00.0",
+      "cooldown": {
+        "target_c": 40,
+        "max_s": 300,
+        "start_c": 21.19,
+        "reached": true,
+        "final_c": 21.19,
+        "wait_s": 0.1
+      },
+      "wait_idle": {
+        "wait_s": 0.2,
+        "max_s": 300,
+        "max_core_c": 21.19,
+        "apps": [],
+        "reached": true
+      },
+      "exit_code": 0,
+      "wall_s": 144.6,
+      "stop_reason": null,
+      "result": "PASS",
+      "check": {
+        "result": "PASS",
+        "exit_code": 0,
+        "note": "all checks passed",
+        "uuid": "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2",
+        "name": "NVIDIA GeForce RTX 3080",
+        "vram_total_mib": 20073,
+        "vram_tested_mib": 19658,
+        "vram_tested_pct": 97.9,
+        "pattern_errors": 0,
+        "gemm_iters": 2600,
+        "gemm_bad_iters": 0,
+        "gemm_spot_errors": 0,
+        "host_full_checks": 1,
+        "sweeps": 52,
+        "sweep_errors": 0,
+        "gemm_tflops_avg": 25.8,
+        "stress_s": 121.2,
+        "max_temp_c": 54,
+        "max_power_w": 317.2,
+        "thermal_pauses": 0
+      },
+      "peak": {
+        "core_c": 54.97,
+        "power_w": 317.22,
+        "mem_used_mib": 19883.0
+      },
+      "links_under_load": {
+        "x16 gen1": 1,
+        "x16 gen4": 240
+      },
+      "throttle_masks": {
+        "0x0000000000000004": 133,
+        "0x0000000000000000": 29,
+        "0x0000000000000400": 41,
+        "0x0000000000000404": 16,
+        "0x0000000000000604": 21,
+        "0x0000000000000600": 1
+      },
+      "telemetry_samples": 241,
+      "processes_on_other_gpus": {},
+      "power_limit_w": 320.0,
+      "power_limit_expected_w": 320,
+      "replays_before": 0,
+      "replays_after": 0,
+      "after": {
+        "core_c": 44.28,
+        "mem_used_mib": 1.0
+      },
+      "ram_available_mib_after": 204598
+    },
+    {
+      "slot": 1,
+      "uuid": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2",
+      "bus": "00000000:82:00.0",
+      "cooldown": {
+        "target_c": 40,
+        "max_s": 300,
+        "start_c": 27.41,
+        "reached": true,
+        "final_c": 27.41,
+        "wait_s": 0.1
+      },
+      "wait_idle": {
+        "wait_s": 0.2,
+        "max_s": 300,
+        "max_core_c": 27.41,
+        "apps": [],
+        "reached": true
+      },
+      "exit_code": 0,
+      "wall_s": 154.4,
+      "stop_reason": null,
+      "result": "PASS",
+      "check": {
+        "result": "PASS",
+        "exit_code": 0,
+        "note": "all checks passed",
+        "uuid": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2",
+        "name": "NVIDIA GeForce RTX 3090",
+        "vram_total_mib": 24145,
+        "vram_tested_mib": 23688,
+        "vram_tested_pct": 98.1,
+        "pattern_errors": 0,
+        "gemm_iters": 3200,
+        "gemm_bad_iters": 0,
+        "gemm_spot_errors": 0,
+        "host_full_checks": 1,
+        "sweeps": 64,
+        "sweep_errors": 0,
+        "gemm_tflops_avg": 30.4,
+        "stress_s": 127.2,
+        "max_temp_c": 61,
+        "max_power_w": 299.5,
+        "thermal_pauses": 0
+      },
+      "peak": {
+        "core_c": 62.0,
+        "power_w": 301.4,
+        "mem_used_mib": 23954.0
+      },
+      "links_under_load": {
+        "x16 gen1": 1,
+        "x16 gen4": 256
+      },
+      "throttle_masks": {
+        "0x0000000000000001": 1,
+        "0x0000000000000004": 214,
+        "0x0000000000000400": 4,
+        "0x0000000000000000": 33,
+        "0x0000000000000600": 5
+      },
+      "telemetry_samples": 257,
+      "processes_on_other_gpus": {},
+      "power_limit_w": 300.0,
+      "power_limit_expected_w": 300,
+      "replays_before": 0,
+      "replays_after": 0,
+      "after": {
+        "core_c": 47.0,
+        "mem_used_mib": 1.0
+      },
+      "ram_available_mib_after": 204598
+    }
+  ],
+  "finished": "2026-12-04T13:59:18.182466+03:00",
+  "pass": true
+}

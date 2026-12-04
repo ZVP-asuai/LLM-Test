@@ -39,7 +39,10 @@ wait "$LINK" 2>/dev/null || true
 date -Is > "$OUT/finished.txt"
 nvidia-smi -q | awk '/GPU UUID|Replays Since Reset/' > "$OUT/replays-after.txt"
 nvidia-smi --query-gpu=uuid,temperature.gpu,memory.used --format=csv > "$OUT/nvidia-after.csv"
-awk '/^RESULT /{print substr($0, 8)}' "$OUT/pcie_probe.log" > "$OUT/pcie_probe.json"
-python3 -c 'import json,sys; json.load(open(sys.argv[1])); print("JSON_OK")' "$OUT/pcie_probe.json"
+# RESULT в логе многострочный: оставляем строки от маркера до конца файла и снимаем маркер (только он подходит под s///)
+sed -e '/^RESULT /,$!d' -e 's/^RESULT //' "$OUT/pcie_probe.log" > "$OUT/pcie_probe.json"
 echo "PROBE_EXIT $RC"
+if python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$OUT/pcie_probe.json"; then echo "JSON_OK"; else
+  echo "JSON_BAD"; [ "$RC" = 0 ] && RC=8
+fi
 exit "$RC"

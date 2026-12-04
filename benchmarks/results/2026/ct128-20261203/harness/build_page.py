@@ -90,9 +90,10 @@ v_pass = sum(1 for s in vram['slots'] if s['result'] == 'PASS')
 cells = base['cells'] if base else []
 n_valid = sum(1 for c in cells if c['status'] == 'validated')
 if cells:
-    card2 = (f'{n_valid} / {len(cells)}', 'ячеек baseline VALIDATED (≥ 3 действительных повтора)')
+    card2 = (f'{n_valid} / {len(cells)}', f'ячеек baseline VALIDATED (≥ {base.get("min_valid", 5)} действительных warm-повторов)')
 elif intr:
-    card2 = ('прерван', 'HOST выключен 04.12 в 00:07; B1 / B2 / C повторятся на 620.70.06, A — BLOCKED')
+    # сводка baseline ещё не записана: надпись и пояснение — из status.json (прерванный прогон остаётся историей)
+    card2 = (status.get('baseline_card_label', 'прерван'), status.get('baseline_card', 'HOST выключен 04.12 в 00:07'))
 else:
     card2 = ('не начат', 'baseline A / B1 / B2 / C')
 if drv and drv['status'] == 'blocked':
@@ -162,6 +163,8 @@ if drv:
         head = f'<div class="notice"><b>Почему не только пакеты.</b> {e(up(drv["why_not_packages_only"]))}.</div>'
         who = ul([f'<b>Кто менял:</b> {e(drv["owner_of_change"])} — {link(drv["host_prompt"], "план обновления")}.', checks, rebuild])
         note = 'До и после обновления стенд проверяется одним и тем же набором: VRAM smoke, проба PCIe, смоук движка, затем полный baseline.'
+    if drv.get('check_result_0412'):        # сценарий проверки опробован до обновления — на действующем драйвере
+        head += f'<div class="notice"><b>Сценарий проверки опробован заранее, на действующем драйвере.</b> {e(drv["check_result_0412"])}</div>'
     parts.append(section(title, head + compose + who + order, note))
 
 # --- карты ---
@@ -195,6 +198,63 @@ parts.append(section('Проверка VRAM (этап 0.2, 03.12 23:13–23:48)'
                       'По одной карте, по UUID. 12 шаблонов с контролем на устройстве и полным контролем через хост, затем 10 минут GEMM 8192³ с побитовой сверкой. '
                       'PASS = «ошибок не найдено за время теста», не гарантия. ' + link(REL + 'vram/README-RU.md', 'Метод и оговорки ↗')))
 
+# --- восстановление CT128 и проверки 04.12 (сводка restore-20261204/restore.json) ---
+res = load('restore-20261204/restore.json')
+if res:
+    dc, cl, vs, pc, hs = res['driver_check'], res['ct128_cleanup'], res['vram_smoke'], res['pcie'], res['harness_smoke']
+    short = {u: u[4:11] for u in list(dc['gsp_firmware']) + list(dc['replays_delta'])}       # короткие ID карт в тексте
+    ver = lambda p: next((v for k, v in cl['versions_before'].items() if k.split(':')[0] == p), '?')   # noqa: E731
+    sub = lambda t: f'<p style="margin:20px 0 6px;font-weight:600">{e(t)}</p>'                         # noqa: E731
+    head = (f'<div class="notice"><b>Проверка драйвера изнутри CT128 — {e(dc["verdict"])}.</b> Ожидалась версия {e(dc["expected_version"])}; '
+            f'модуль ядра {e(dc["kmd_version"])}; GSP используется: {e(", ".join(f"{short[u]} {v}" for u, v in dc["gsp_firmware"].items()))}; '
+            f'CUDA видит {dc["cuda_devices"]} карты лаборатории, запись и чтение 64 МиБ на каждой — ошибок {dc["cuda_buffer_failures"]}; '
+            f'Replays Since Reset за пробу: {e(", ".join(f"{short[u]} {v:+d}" for u, v in dc["replays_delta"].items()))}. '
+            f'Проверок {dc["checks_ok"]} из {dc["checks_total"]}' + (f'; не OK: {e("; ".join(dc["not_ok"]))}' if dc['not_ok'] else '') + '. '
+            + link(REL + dc['file'], 'Файл проверки ↗') + '</div>'
+            f'<div class="notice"><b>Первый запуск проверки — {e(dc["first_attempt"]["verdict"])}.</b> {e(dc["first_attempt"]["cause"])}. '
+            f'Не прошли или предупреждение: {e("; ".join(dc["first_attempt"]["not_ok"]))}.</div>'
+            f'<div class="notice"><b>Устаревшие библиотеки драйвера в CT128.</b> Удалены пакеты: '
+            f'{e(", ".join(f"{p} ({ver(p)})" for p in cl["removed_packages"]))}. Остались без изменений: {e(", ".join(cl["nvidia_left_in_container"]))}. '
+            f'Резервная копия в CT128: <code>{e(cl["backup_in_ct128"])}</code>. Откат: {e(cl["rollback"])}. '
+            + link(REL + cl['files'][0], 'Журнал удаления ↗') + '</div>')
+    ev = status.get('container_events') or []       # кто и когда запускал CT128 — из журнала HOST
+    if ev:
+        head = (f'<div class="notice"><b>CT128 запущен владельцем.</b> {e("; ".join(f"{x["time_msk"]} — {x["action"]}" for x in ev))}. '
+                f'{e(status.get("container_events_note", ""))}</div>' + head)
+    rows = [[f'<b>{s["slot"]}</b>', e(s['name'].replace('NVIDIA GeForce ', '')), f'{sp(s["vram_tested_mib"])} / {sp(s["vram_total_mib"])}',
+             f'{f1(s["vram_tested_pct"])} %', str(s['pattern_errors']), f'{sp(s["gemm_iters"])} / {s["gemm_bad_iters"]}',
+             f'{s["sweeps"]} / {s["sweep_errors"]}', f'{s["stress_s"]:.0f}', f'{s["max_temp_c"]} / {s["max_power_w"]:.0f}', f'{s["power_limit_w"]:.0f}',
+             f'{e(s["link_under_load"])} <span class="dim">({sp(s["link_samples"])})</span>', 'да' if s['cooldown_reached'] else '<b>нет</b>', e(s['replays']),
+             f'<span class="pill ok">{e(s["result"])}</span>' if s['result'] == 'PASS' else f'<span class="pill bad">{e(s["result"])}</span>'] for s in vs['slots']]
+    vram_tbl = table(['Слот', 'Карта', 'Проверено / объём, МиБ', 'Объём', 'Ошибки шаблонов', 'GEMM: итераций / ошибок', 'Проходы / ошибок',
+                      'Стресс, с', 'Пик: °C / Вт', 'PL, Вт', 'Линия под нагрузкой', 'Охлаждение до цели', 'Replays', 'Итог'], rows, num=set(range(3, 13)))
+    rows = [[f'<b>{d["slot"]}</b>', e(d['name']), d['link'], f1(d['h2d_pinned_gbps']), f1(d['d2h_pinned_gbps']), f1(d['h2d_paged_gbps']), f1(d['d2h_paged_gbps']),
+             e(d['latency_us']), '—' if d['ref_0312_h2d_gbps'] is None else f1(d['ref_0312_h2d_gbps']),
+             '—' if d['ref_0312_d2h_gbps'] is None else f1(d['ref_0312_d2h_gbps'])] for d in pc['devices']]
+    dev_tbl = table(['Слот', 'Карта', 'Линия', 'H2D pinned, ГБ/с', 'D2H pinned, ГБ/с', 'H2D paged, ГБ/с', 'D2H paged, ГБ/с', 'Задержка 4 КиБ H2D / D2H, мкс',
+                     '03.12 H2D', '03.12 D2H'], rows)
+    rows = [[f'{p["from_slot"]} → {p["to_slot"]}', e(p['link']), '<b>нет</b>' if not p['peer_access'] else 'да', f1(p['driver_staged_gbps']), f1(p['driver_staged_min_gbps']),
+             f1(p['via_host_paged_gbps']), '—' if p['ref_0312_via_host_pinned_gbps'] is None else f1(p['ref_0312_via_host_pinned_gbps']),
+             str(p['errors'] + p['mismatches'])] for p in pc['pairs']]
+    pair_tbl = table(['Слот → слот', 'Линии', 'P2P (peer access)', 'GPU → GPU, staging драйвера, ГБ/с', 'мин. из повторов', 'GPU → GPU через paged-буфер, ГБ/с',
+                      '03.12: через pinned-буфер', 'Ошибок / расхождений'], rows)
+    cold = {m: (v['cold_start'] or {}).get('cold_start_s') for m, v in hs['modes'].items()}
+    rows = [[f'<b>{c["letter"]}</b>', f1(cold.get(c['configuration'])), sp(c['window_tokens']), sp(c['prompt_tokens']), f1(c['prefill_tok_s']), f1(c['decode_tok_s']),
+             f1(c['ttft_s']), f1(c['total_s']), f1(c['peak_core_c']), f1(c['peak_power_w']), f'<span class="{PILL[c["status"]]}">{RU[c["status"]]}</span>'] for c in hs['cells']]
+    smoke_tbl = table(['Конф.', 'Холодный старт, с', 'Окно, токенов', 'Промпт, токенов', 'Prefill, ток/с', 'Decode, ток/с', 'TTFT, с', 'Всего, с', 'Пик ядра, °C',
+                       'Пик мощности, Вт', 'Статус'], rows)
+    fixes = ul(f'<b>{e(x["where"])}.</b> {e(x["what"])} → {e(x["fix"])}' for x in res['defects_found_and_fixed'])
+    parts.append(section(f'Восстановление CT128 и проверки 04.12 — {e(res["window_msk"])} MSK',
+                         head + sub('VRAM smoke: ~98 % объёма, 2 минуты GEMM на карту, по одной, по UUID')
+                         + f'<p class="muted">Протокол: {link(REL + vs["file"], e(vs["file"]) + " ↗")} · слоты по очереди, {e(vs["started"][11:19])}–{e(vs["finished"][11:19])} MSK.</p>' + vram_tbl
+                         + sub('Проба PCIe и P2P: повтор 21 раз, копии 64 МиБ (медиана)') + dev_tbl + pair_tbl
+                         + sub('Сквозной смоук стенда baseline (1 тёплый повтор, окно 32 768)') + smoke_tbl
+                         + sub('Дефекты, найденные на этом этапе, и их исправления') + fixes,
+                         f'Источник сводки: {link(REL + "restore-20261204/restore.json", "restore-20261204/restore.json ↗")} (собрана '
+                         f'{link(REL + "harness/summarize_restore.py", "summarize_restore.py")} из файлов протоколов). PCIe 03.12 — {link(REL + pc["ref_0312_file"], "другая проба ↗")}, '
+                         f'её исходник не сохранился; показана для сверки: H2D совпадает в пределах нескольких процентов. '
+                         f'P2P между картами не поддерживается ни в одной паре ({len(pc["pairs"])} направлений).'))
+
 # --- 03.12 ---
 rows = [[label] + [f'{f1(h0312[mode][c][0])} / {f1(h0312[mode][c][1])}' for c in CASES] for mode, label in H0312]
 parts.append(section(f'Матрица 03.12 — по одному запуску на ячейку (импорт, не воспроизведено; драйвер {drv["from"] if drv else "620.70.06"})',
@@ -206,7 +266,8 @@ if cells:
     rows = []
     for mode, label in CFG.items():
         for case in CASES:
-            cell = next((x for x in cells if x['configuration'] == mode and x['case'] == case), None)
+            # саммари пишет window_tokens числом; метка окна ('32k'…) — только на странице
+            cell = next((x for x in cells if x['configuration'] == mode and x['window_tokens'] == int(WINDOW[case].replace(' ', ''))), None)
             if not cell:
                 continue
             m, rt = cell['metrics'], cell['runtime']
@@ -225,9 +286,8 @@ else:
                          f1(r['ttft_s']), f1(r['total_s']), f1(r['core_max_c']), 'да' if r['quality'] else 'нет'])
     parts.append(section('Baseline A / B1 / B2 / C на штатном драйвере — прерван',
                           '<div class="notice">Полный прогон запущен 04.12 в 00:00 MSK и не завершён: HOST был штатно выключен в 00:07 и включён в 08:20 '
-                          '(у CT128 onboot=0, после загрузки режим PROD) — причина установлена аудитом HOST 04.12. '
-                          'Конфигурация A заблокирована: RTX 3090 занята production-службами CT132 (7 931 MiB), гарда запрещает старт CT128 при занятой 3090. '
-                          'B1 / B2 / C повторяются на согласованном 620.70.06 после запуска CT128 без RTX 3090.</div>' +
+                          '(у CT128 onboot=0, после загрузки режим PROD) — причина установлена аудитом HOST 04.12. ' +
+                          e(status.get('interruption_followup', '')) + '</div>' +
                           table(['Конфигурация', 'Окно', 'Повтор', 'Промпт, токенов', 'Prefill', 'Decode', 'TTFT, с', 'Всего, с', 'Пик ядра, °C', 'Качество'], rows, num=set(range(3, 9))),
                           'Точки, наблюдавшиеся в журнале стенда до прерывания (режим A, RTX 3090, драйвер ' + (drv['from'] if drv else '620.70.06') +
                           '). Все — с нулевым переиспользованием префикса и точным ответом. Это не baseline: телеметрия и полные записи остались на диске контейнера до его запуска. '

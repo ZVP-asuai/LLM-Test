@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gpulab/summary.schema.json",
+  "title": "GPU LAB: summary.json — один запуск run_matrix.py (Run ID)",
+  "description": "Итог запуска: режимы в порядке выполнения, хеш самого harness и набор полей телеметрии, чтобы любой результат можно было привести к воспроизводимым условиям.",
+  "type": "object",
+  "required": ["run_dir", "started", "harness_sha256", "feature_fields", "sensors_unavailable", "options",
+               "power_limit_expected", "modes", "complete"],
+  "properties": {
+    "run_dir": {"type": "string", "minLength": 1, "description": "Run ID — уникальное имя каталога запуска; история не перезаписывается"},
+    "started": {"type": "string"},
+    "finished": {"type": "string"},
+    "interrupted": {"type": "boolean", "description": "запуск остановлен сигналом"},
+    "harness_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "feature_fields": {"type": "string", "description": "набор полей nvidia-smi, реально отдаваемых картами"},
+    "sensors_unavailable": {"type": "array", "items": {"type": "string"}},
+    "options": {
+      "type": "object",
+      "required": ["reps", "cases", "cool_max_s", "top_up"],
+      "properties": {
+        "reps": {"type": "integer", "minimum": 1},
+        "cases": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "cool_max_s": {"type": "number", "exclusiveMinimum": 0},
+        "top_up": {"type": "integer", "minimum": 0}
+      }
+    },
+    "power_limit_expected": {"type": "object", "additionalProperties": {"type": "number"}},
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["mode"],
+        "oneOf": [
+          {"required": ["skipped"]},
+          {"required": ["slots", "uuids", "wait_free", "cold_start", "runs", "complete"]},
+          {"required": ["error"], "not": {"required": ["runs"]}}
+        ]
+      }
+    },
+    "complete": {"type": "boolean"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"complete": {"const": true}}, "required": ["complete"]},
+      "then": {"required": ["finished"], "properties": {"modes": {"items": {"required": ["complete"], "properties": {"complete": {"const": true}}}}}}
+    }
+  ]
+}

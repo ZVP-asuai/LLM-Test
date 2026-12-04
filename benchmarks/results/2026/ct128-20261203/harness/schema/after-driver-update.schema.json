@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gpulab/after-driver-update.schema.json",
+  "title": "GPU LAB: after_driver_update.json — согласованность драйвера NVIDIA в CT128",
+  "description": "Статусы проверок: OK — выполнена и пройдена; FAIL — критический отказ; WARN — некритичное отклонение; SKIP — карта не передана контейнеру, вне проверки; N.A. — датчик или счётчик не отдаётся. Вердикт PASS требует, чтобы ни одна проверка не имела статус FAIL, и чтобы хоть одна критичная была действительно выполнена.",
+  "type": "object",
+  "required": ["check", "expected_version", "kmd_version", "gsp_in_use", "verdict", "checks"],
+  "properties": {
+    "check": {"const": "after_driver_update"},
+    "expected_version": {"type": ["string", "null"]},
+    "kmd_version": {"type": ["string", "null"]},
+    "libcuda_sha256": {"type": ["string", "null"]},
+    "cuda_driver_version_line": {"type": "string"},
+    "gsp_in_use": {"type": ["boolean", "null"]},
+    "verdict": {"enum": ["PASS", "FAIL"]},
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["check", "status", "ok", "critical", "skip", "detail"],
+        "properties": {
+          "check": {"type": "string"},
+          "status": {"enum": ["OK", "FAIL", "WARN", "SKIP", "N.A."]},
+          "ok": {"type": ["boolean", "null"]},
+          "critical": {"type": "boolean"},
+          "skip": {"type": "boolean"},
+          "detail": {"type": "string"}
+        },
+        "allOf": [
+          {"if": {"properties": {"status": {"const": "SKIP"}}}, "then": {"properties": {"skip": {"const": true}, "ok": {"type": "null"}}}},
+          {"if": {"properties": {"status": {"const": "N.A."}}}, "then": {"properties": {"ok": {"type": "null"}}}},
+          {"if": {"properties": {"status": {"const": "OK"}}}, "then": {"properties": {"ok": {"const": true}}}},
+          {"if": {"properties": {"status": {"const": "FAIL"}}}, "then": {"properties": {"ok": {"const": false}, "critical": {"const": true}}}},
+          {"if": {"properties": {"status": {"const": "WARN"}}}, "then": {"properties": {"ok": {"const": false}}}}
+        ]
+      }
+    },
+    "raw": {"type": "object"}
+  },
+  "allOf": [
+    {"if": {"properties": {"verdict": {"const": "PASS"}}}, "then": {"properties": {"checks": {"items": {"not": {"properties": {"status": {"const": "FAIL"}}}}}}}},
+    {"if": {"properties": {"verdict": {"const": "FAIL"}}}, "then": {"properties": {"checks": {"contains": {"properties": {"status": {"const": "FAIL"}}}}}}
+    }
+  ]
+}

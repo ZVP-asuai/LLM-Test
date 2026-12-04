@@ -1,0 +1,4 @@
+2026-12-04 14:02 MSK. Probe binary a0b01c7e (source 44d3e45e, 03.12) completed: all 3 devices and 6 ordered pairs,
+0 mismatches; full output in pcie_probe.log. The wrapper failed AFTER the probe: its awk step cut only the
+first line of the multi-line RESULT json (pcie_probe.json here is 2 bytes), PROBE_EXIT was not printed.
+Not superseded in place: see runs/pcie-20261204b (fixed probe: real pinned/paged D2H, peer copy synchronized).

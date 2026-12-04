@@ -4,7 +4,13 @@
 // медиана и минимум по повторам, контроль целостности каждой копии свернут с образцом.
 // Для каждой упорядоченной пары: canAccessPeer, enablePeerAccess, атрибуты P2P,
 // копия GPU -> GPU напрямую (cudaMemcpyPeer) и через хост (D2H + H2D), целостность.
-// Карты сопоставляются с nvidia-smi по PCI BDF; результат — одна строка RESULT {json}.
+// Карты сопоставляются с nvidia-smi по PCI BDF; результат — одна строка RESULT {json} (многострочная).
+//
+// Редакция 2026-12-04 (проба от 03.12 давала неверные D2H и peer-копии):
+//   * D2H пишется в буфер того же типа (pinned / paged), что заявлен в ключе; приёмник перед копией чистится;
+//   * перед H2D область на устройстве обнуляется — пропущенная копия видна при обратном чтении;
+//   * peer-копия замеряется вместе с ожиданием обоих устройств: cudaMemcpyPeer документирована
+//     как асинхронная, без ожидания часть вызовов возвращалась до завершения (min_gbps 166 ГБ/с невозможны).
 //
 // Сборка: /usr/local/cuda/bin/nvcc -O3 -std=c++17 -arch=sm_86 -o pcie_probe pcie_probe.cu
 // Запуск: pcie_probe [повторов=21]        (все карты должны быть видимы; ничего не меняет)
@@ -154,15 +160,18 @@ int main(int argc, char** argv) {
         for (const Item& it : items) {
             if (it.host_pinned && !pinned_ok) continue;
             uint32_t* src = it.host_pinned ? pinned : paged;
-            // перед D2H-копиями возвращаем на устройство исходный образец, check очищаем иначе
             memset(check, 0, it.bytes);
             if (it.kind == cudaMemcpyDeviceToHost) {
                 CK(cudaMemcpy(d.buf, src, it.bytes, cudaMemcpyHostToDevice));   // эталон на устройстве
+                memset(src, 0, it.bytes);                                        // приёмник чистим: неудачная копия заметна
+            } else {
+                CK(cudaMemset(d.buf, 0, it.bytes));                              // старый образец на устройстве не считается
             }
-            void *dst = it.kind == cudaMemcpyHostToDevice ? d.buf : (void*)check;
+            // D2H пишется в тот же буфер хоста (pinned или paged) и сверяется прямо в нём
+            void *dst = it.kind == cudaMemcpyHostToDevice ? d.buf : (void*)src;
             const void* s = it.kind == cudaMemcpyHostToDevice ? (const void*)src : (const void*)d.buf;
             double med, mn; int mm;
-            int r = timed(it.kind, dst, s, it.bytes, reps, it.kind == cudaMemcpyDeviceToHost ? check : nullptr, med, mn, mm);
+            int r = timed(it.kind, dst, s, it.bytes, reps, it.kind == cudaMemcpyDeviceToHost ? src : nullptr, med, mn, mm);
             if (r) { rc = r; break; }
             if (it.kind == cudaMemcpyHostToDevice) {   // контроль: читаем назад и сверяем
                 CK(cudaMemcpy(check, d.buf, it.bytes, cudaMemcpyDeviceToHost));
@@ -207,8 +216,13 @@ int main(int argc, char** argv) {
             for (int r = 0; r < reps; ++r) {
                 double s = now_s();
                 cudaError_t e = cudaMemcpyPeer(b.buf, b.ord, a.buf, a.ord, MIB64);
+                // ожидание обоих устройств — внутри замера (cudaMemcpyPeer асинхронна)
+                CK(cudaSetDevice(b.ord));
+                cudaError_t sb = cudaDeviceSynchronize();
+                CK(cudaSetDevice(a.ord));
+                cudaError_t sa = cudaDeviceSynchronize();
                 t[r] = now_s() - s;
-                if (e != cudaSuccess) { ++mm_direct; cudaGetLastError(); }
+                if (e != cudaSuccess || sb != cudaSuccess || sa != cudaSuccess) { ++mm_direct; cudaGetLastError(); }
             }
             std::sort(t.begin(), t.end());
             // целостность: читаем b назад
@@ -227,7 +241,7 @@ int main(int argc, char** argv) {
             snprintf(buf, sizeof buf,
                      "    {\"a\": \"%s\", \"b\": \"%s\", \"can_access_peer\": %d, \"can_access_err\": \"%s\", "
                      "\"enable_err\": \"%s\", \"p2p_access_attr\": %d, \"p2p_native_atomic_attr\": %d, \"p2p_rank_attr\": %d, "
-                     "\"peer_copy_64m\": {\"med_gbps\": %.3f, \"min_gbps\": %.3f, \"errors\": %d, \"mismatches\": %d}, "
+                     "\"peer_copy_64m\": {\"sync\": \"both devices\", \"med_gbps\": %.3f, \"min_gbps\": %.3f, \"errors\": %d, \"mismatches\": %d}, "
                      "\"via_host_64m\": {\"med_gbps\": %.3f, \"mismatches\": %d}}",
                      a.bus.c_str(), b.bus.c_str(), can, cudaGetErrorString(ce), cudaGetErrorString(ee),
                      attr_access, attr_atomic, attr_rank,
@@ -237,7 +251,9 @@ int main(int argc, char** argv) {
             fflush(stdout);
         }
     }
-    std::string out = "{\n  \"reps\": " + std::to_string(reps) + ",\n  \"devices\": [\n" +
+    std::string out = "{\n  \"method\": \"pcie_probe 2026-12-04: d2h into pinned/paged buffer of the named type; "
+                      "h2d target zeroed before copy; peer copy waits for both devices\",\n"
+                      "  \"reps\": " + std::to_string(reps) + ",\n  \"devices\": [\n" +
                       join(dev_json, ",\n") + "\n  ],\n  \"pairs\": [\n" + join(pair_json, ",\n") + "\n  ]\n}\n";
     printf("RESULT %s", out.c_str());
     for (int i = 0; i < count; ++i) if (devs[i].buf) cudaFree(devs[i].buf);

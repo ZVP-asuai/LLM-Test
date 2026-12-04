@@ -5,29 +5,29 @@
     "total_runs": 11,
     "exploratory_runs": 10,
     "validated_runs": 0,
-    "note": "GPU LAB 03–04.12.2026: VRAM 3/3 PASS; baseline A/B/C — INCOMPLETE (HOST выключен 04.12 в 00:07, прогон прерван; B1/B2/C повторятся на согласованном драйвере). Драйвер 620.70.06 → 620.70.10: BLOCKED. Аудит HOST 04.12 — только чтение, изменений не было. Запуски в таблице — от 24.11 (одна RTX 3090, exploratory). Карта слота 7 (RTX 3080 20 GB под CT127) в CT128 не проброшена и исключена из испытаний.",
+    "note": "GPU LAB 03–04.12.2026: полная проверка VRAM — PASS на 3/3 картах. 04.12: CT128 запущен, драйвер проверен изнутри (PASS), VRAM smoke и проба PCIe — без ошибок; полный baseline A / B1 / B2 / C идёт с 14:25 MSK. Драйвер 620.70.06 → 620.70.10: BLOCKED (нужно окно владельца). Запуски в таблице — от 24.11 (одна RTX 3090, exploratory).",
     "failed_runs": 1
   },
   "hardware": [
     {
       "name": "RTX 3090",
       "vram_gib": 24,
-      "role": "Конфигурация A — BLOCKED",
-      "status": "Занята production-службами CT132 · линия Gen4 x16",
+      "role": "Конфигурация A",
+      "status": "В CT128 · VRAM smoke PASS 04.12 · линия Gen4 x16 · baseline идёт",
       "details": "VBIOS 94.02.42.00.A9 · 0000:82:00.0 · UUID GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2 · Power Limit 300 W"
     },
     {
       "name": "RTX 3080 20 GB",
       "vram_gib": 20,
       "role": "Конфигурация B1; в C — слои 0–23",
-      "status": "В CT128 · линия Gen4 x8 при максимуме x16 (физическая причина)",
+      "status": "В CT128 · VRAM smoke PASS 04.12 · линия Gen4 x8 при максимуме x16 (физическая причина)",
       "details": "VBIOS 94.02.27.00.14 · 0000:C1:00.0 · UUID GPU-aa42097d-2b47-ab10-22a4-dd204c234933 · Power Limit 320 W"
     },
     {
       "name": "RTX 3080 20 GB",
       "vram_gib": 20,
       "role": "Конфигурация B2; в C — слои 24–47",
-      "status": "В CT128 · линия Gen4 x16",
+      "status": "В CT128 · VRAM smoke PASS 04.12 · линия Gen4 x16",
       "details": "VBIOS 94.02.27.00.14 · 0000:01:00.0 · UUID GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2 · Power Limit 320 W"
     }
   ],

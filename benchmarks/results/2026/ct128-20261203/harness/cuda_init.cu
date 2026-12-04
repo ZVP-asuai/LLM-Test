@@ -1,7 +1,9 @@
 // cuda_init.cu — проверка драйвера после обновления: версии, число устройств, UUID и PCI,
 // запись и чтение буфера 64 МиБ на каждом устройстве с контролем.
 //
-// Сборка: nvcc -O2 -gencode arch=compute_86,code=[sm_86,compute_86] -o cuda_init cuda_init.cu
+// Сборка: nvcc -O2 -gencode arch=compute_86,code=[sm_86,compute_86] -L/opt/nvidia-host -l:libcuda.so.1
+//          -o cuda_init cuda_init.cu
+// (драйверный API cuInit требует libcuda; берётся действующая библиотека примонтированного драйвера)
 #include <cuda.h>
 #include <cuda_runtime.h>
 #include <cstdio>

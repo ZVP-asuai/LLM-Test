@@ -1,0 +1,472 @@
+{
+  "date": "2026-12-04",
+  "window_msk": "13:01–14:25",
+  "driver_check": {
+    "verdict": "PASS",
+    "expected_version": "620.70.06",
+    "kmd_version": "620.70.06",
+    "gsp_in_use": true,
+    "gsp_firmware": {
+      "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": "620.70.06",
+      "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": "620.70.06",
+      "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": "620.70.06"
+    },
+    "libcuda_sha256": "aa6bd5117c0c66bb804ec63b31b8b5d54130259b1079941b9e00e6b928e8ed71",
+    "checks_total": 24,
+    "checks_ok": 24,
+    "not_ok": [],
+    "cuda_devices": 3,
+    "cuda_buffer_failures": 0,
+    "cuda_device_list": [
+      [
+        "NVIDIA GeForce RTX 3090",
+        "0000:82:00.0"
+      ],
+      [
+        "NVIDIA GeForce RTX 3080",
+        "0000:01:00.0"
+      ],
+      [
+        "NVIDIA GeForce RTX 3080",
+        "0000:c1:00.0"
+      ]
+    ],
+    "replays_delta": {
+      "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0,
+      "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0,
+      "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 0
+    },
+    "file": "driver-check-20261204/after_driver_update.json",
+    "first_attempt": {
+      "verdict": "FAIL",
+      "not_ok": [
+        "WARN — устаревшие libcuda / libnvidia-ml в /usr/lib/x86_64-linux-gnu",
+        "FAIL — CUDA: cuInit и выход пробы",
+        "FAIL — CUDA: видны ровно переданные карты лаборатории (3)",
+        "FAIL — CUDA: запись и чтение 64 МиБ на каждой карте"
+      ],
+      "cause": "Проба CUDA не слинковалась с libcuda (undefined reference to cuInit): флаги компоновки взяты из примонтированного каталога драйвера без явной ссылки на библиотеку. Предупреждение об устаревших libcuda / libnvidia-ml в собственном каталоге библиотек контейнера было верным — пакеты удалены (следующее извещение). После исправления и удаления повтор runs/driver-check-20261204b — PASS без предупреждений; первый запуск сохранён"
+    }
+  },
+  "ct128_cleanup": {
+    "removed_packages": [
+      "libnvidia-compute-535",
+      "libnvidia-compute-580",
+      "nvidia-kernel-common-580"
+    ],
+    "versions_before": {
+      "libnvidia-compute-535:amd64": "535.309.01-0ubuntu0.24.04.2",
+      "libnvidia-compute-580:amd64": "580.178.04-0ubuntu0.24.04.1",
+      "nvidia-firmware-580-580.178.04": "580.178.04-0ubuntu0.24.04.1",
+      "nvidia-kernel-common-580": "580.178.04-0ubuntu0.24.04.1"
+    },
+    "nvidia_left_in_container": [
+      "nvidia-firmware-580-580.178.04"
+    ],
+    "autoremove_candidates_untouched": [
+      "libpciaccess0",
+      "ocl-icd-libopencl1"
+    ],
+    "backup_in_ct128": "/ct128-lab-20261203/backup/20261204-stale-nvidia-libs/ (libs-580.tgz, files-before.txt, dpkg-before.txt, ldconfig-before.txt; .deb: libnvidia-compute-535 той же версии, пакеты 580 — более новые 580.196.07)",
+    "rollback": "распаковать libs-580.tgz в корень CT128, затем ldconfig; dpkg -i сохранённых .deb восстанавливает ту же версию только для libnvidia-compute-535",
+    "removed_at_msk": "2026-12-04 13:51:01",
+    "files": [
+      "ct128-cleanup-20261204/apt-remove.log",
+      "ct128-cleanup-20261204/dpkg-before.txt",
+      "ct128-cleanup-20261204/ldconfig-before.txt"
+    ]
+  },
+  "vram_smoke": {
+    "started": "2026-12-04T13:51:43.624929+03:00",
+    "finished": "2026-12-04T13:59:18.182466+03:00",
+    "stress_s": 120,
+    "pass": true,
+    "harness_sha256": "39f5c8671883014924da32689200905899836e0aed5e7789183de4c05b379521",
+    "binary_sha256": "e525af8189fd10a82fcbb54f0fa8d499fd124380ce142ef2d6756df9c01d5c3a",
+    "slots": [
+      {
+        "slot": 1,
+        "name": "NVIDIA GeForce RTX 3090",
+        "bus": "00000000:82:00.0",
+        "result": "PASS",
+        "wall_s": 154.4,
+        "vram_total_mib": 24145,
+        "vram_tested_mib": 23688,
+        "vram_tested_pct": 98.1,
+        "pattern_errors": 0,
+        "sweeps": 64,
+        "sweep_errors": 0,
+        "gemm_iters": 3200,
+        "gemm_bad_iters": 0,
+        "stress_s": 127.2,
+        "max_temp_c": 61,
+        "max_power_w": 299.5,
+        "thermal_pauses": 0,
+        "peak_core_c": 62.0,
+        "peak_power_w": 301.4,
+        "power_limit_w": 300.0,
+        "power_limit_expected_w": 300,
+        "link_under_load": "Gen4 x16",
+        "link_samples": 257,
+        "cooldown_reached": true,
+        "wait_idle_reached": true,
+        "replays": "0 → 0",
+        "telemetry_samples": 257
+      },
+      {
+        "slot": 5,
+        "name": "NVIDIA GeForce RTX 3080",
+        "bus": "00000000:C1:00.0",
+        "result": "PASS",
+        "wall_s": 144.8,
+        "vram_total_mib": 20073,
+        "vram_tested_mib": 19658,
+        "vram_tested_pct": 97.9,
+        "pattern_errors": 0,
+        "sweeps": 52,
+        "sweep_errors": 0,
+        "gemm_iters": 2600,
+        "gemm_bad_iters": 0,
+        "stress_s": 121.8,
+        "max_temp_c": 48,
+        "max_power_w": 295.7,
+        "thermal_pauses": 0,
+        "peak_core_c": 48.88,
+        "peak_power_w": 299.68,
+        "power_limit_w": 320.0,
+        "power_limit_expected_w": 320,
+        "link_under_load": "Gen4 x8",
+        "link_samples": 241,
+        "cooldown_reached": true,
+        "wait_idle_reached": true,
+        "replays": "0 → 0",
+        "telemetry_samples": 241
+      },
+      {
+        "slot": 6,
+        "name": "NVIDIA GeForce RTX 3080",
+        "bus": "00000000:01:00.0",
+        "result": "PASS",
+        "wall_s": 144.6,
+        "vram_total_mib": 20073,
+        "vram_tested_mib": 19658,
+        "vram_tested_pct": 97.9,
+        "pattern_errors": 0,
+        "sweeps": 52,
+        "sweep_errors": 0,
+        "gemm_iters": 2600,
+        "gemm_bad_iters": 0,
+        "stress_s": 121.2,
+        "max_temp_c": 54,
+        "max_power_w": 317.2,
+        "thermal_pauses": 0,
+        "peak_core_c": 54.97,
+        "peak_power_w": 317.22,
+        "power_limit_w": 320.0,
+        "power_limit_expected_w": 320,
+        "link_under_load": "Gen4 x16",
+        "link_samples": 241,
+        "cooldown_reached": true,
+        "wait_idle_reached": true,
+        "replays": "0 → 0",
+        "telemetry_samples": 241
+      }
+    ],
+    "file": "vram-smoke-20261204/summary.json"
+  },
+  "pcie": {
+    "run": "pcie-20261204b",
+    "method": "pcie_probe 2026-12-04: d2h into pinned/paged buffer of the named type; h2d target zeroed before copy; peer copy waits for both devices",
+    "reps": 21,
+    "mismatches_total": 0,
+    "peer_access_any": false,
+    "replays": "0 → 0 (все три карты, до и после)",
+    "binary_sha256": "ebecca1b5a567d1b5c8052abdc2f25129b08bd9d049b95f68d3c3ece807f1106",
+    "devices": [
+      {
+        "slot": 1,
+        "name": "RTX 3090",
+        "bus": "0000:82:00.0",
+        "link": "x16",
+        "h2d_pinned_gbps": 25.069,
+        "d2h_pinned_gbps": 20.303,
+        "h2d_paged_gbps": 15.251,
+        "d2h_paged_gbps": 10.19,
+        "latency_us": "6.1 / 5.6",
+        "ref_0312_h2d_gbps": 25.868,
+        "ref_0312_d2h_gbps": 23.185
+      },
+      {
+        "slot": 5,
+        "name": "RTX 3080 20 GB",
+        "bus": "0000:c1:00.0",
+        "link": "x8",
+        "h2d_pinned_gbps": 13.018,
+        "d2h_pinned_gbps": 13.536,
+        "h2d_paged_gbps": 12.635,
+        "d2h_paged_gbps": 10.242,
+        "latency_us": "5.6 / 5.1",
+        "ref_0312_h2d_gbps": 13.016,
+        "ref_0312_d2h_gbps": 13.193
+      },
+      {
+        "slot": 6,
+        "name": "RTX 3080 20 GB",
+        "bus": "0000:01:00.0",
+        "link": "x16",
+        "h2d_pinned_gbps": 24.95,
+        "d2h_pinned_gbps": 21.113,
+        "h2d_paged_gbps": 15.084,
+        "d2h_paged_gbps": 10.197,
+        "latency_us": "6.1 / 5.5",
+        "ref_0312_h2d_gbps": 25.927,
+        "ref_0312_d2h_gbps": 22.862
+      }
+    ],
+    "pairs": [
+      {
+        "from_slot": 6,
+        "to_slot": 1,
+        "link": "x16 → x16",
+        "peer_access": false,
+        "driver_staged_gbps": 10.658,
+        "driver_staged_min_gbps": 10.746,
+        "errors": 0,
+        "via_host_paged_gbps": 6.116,
+        "ref_0312_via_host_pinned_gbps": 11.298,
+        "mismatches": 0
+      },
+      {
+        "from_slot": 6,
+        "to_slot": 5,
+        "link": "x16 → x8",
+        "peer_access": false,
+        "driver_staged_gbps": 7.654,
+        "driver_staged_min_gbps": 7.736,
+        "errors": 0,
+        "via_host_paged_gbps": 5.678,
+        "ref_0312_via_host_pinned_gbps": 8.175,
+        "mismatches": 0
+      },
+      {
+        "from_slot": 1,
+        "to_slot": 6,
+        "link": "x16 → x16",
+        "peer_access": false,
+        "driver_staged_gbps": 11.15,
+        "driver_staged_min_gbps": 11.402,
+        "errors": 0,
+        "via_host_paged_gbps": 6.114,
+        "ref_0312_via_host_pinned_gbps": 11.366,
+        "mismatches": 0
+      },
+      {
+        "from_slot": 1,
+        "to_slot": 5,
+        "link": "x16 → x8",
+        "peer_access": false,
+        "driver_staged_gbps": 7.561,
+        "driver_staged_min_gbps": 7.768,
+        "errors": 0,
+        "via_host_paged_gbps": 5.684,
+        "ref_0312_via_host_pinned_gbps": 8.222,
+        "mismatches": 0
+      },
+      {
+        "from_slot": 5,
+        "to_slot": 6,
+        "link": "x8 → x16",
+        "peer_access": false,
+        "driver_staged_gbps": 7.941,
+        "driver_staged_min_gbps": 7.966,
+        "errors": 0,
+        "via_host_paged_gbps": 6.111,
+        "ref_0312_via_host_pinned_gbps": 8.411,
+        "mismatches": 0
+      },
+      {
+        "from_slot": 5,
+        "to_slot": 1,
+        "link": "x8 → x16",
+        "peer_access": false,
+        "driver_staged_gbps": 7.939,
+        "driver_staged_min_gbps": 7.955,
+        "errors": 0,
+        "via_host_paged_gbps": 6.144,
+        "ref_0312_via_host_pinned_gbps": 8.625,
+        "mismatches": 0
+      }
+    ],
+    "ref_0312_file": "stage0-snapshot/harness-0312/pcie-stock-20261203.json",
+    "file": "pcie-20261204b/pcie_probe.json"
+  },
+  "harness_smoke": {
+    "run": "harness-smoke-20261204b",
+    "reps": 1,
+    "modes": {
+      "3090": {
+        "cold_start": {
+          "api_up_s": 1.56,
+          "warmup_ttft_s": 99.099,
+          "warmup_total_s": 99.188,
+          "cold_start_s": 100.75,
+          "health": {
+            "status": "ok",
+            "max_context": 262144,
+            "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+            "family": null,
+            "images": true,
+            "api_key": false,
+            "image_generation": false,
+            "loaded": true,
+            "service": "strata"
+          }
+        },
+        "wait_free": {
+          "wait_s": 0.2,
+          "timeout_s": 300,
+          "reached": true,
+          "start": {
+            "vram_mib": {
+              "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 1.0
+            },
+            "core_c": {
+              "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 29.72
+            },
+            "apps": []
+          },
+          "final": {
+            "vram_mib": {
+              "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 1.0
+            },
+            "core_c": {
+              "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 29.72
+            },
+            "apps": []
+          }
+        },
+        "complete": true,
+        "power_limit_w": {
+          "1": 300.0
+        },
+        "runs": [
+          "32k/r0",
+          "32k/r1"
+        ]
+      },
+      "pair": {
+        "cold_start": {
+          "api_up_s": 1.62,
+          "warmup_ttft_s": 87.584,
+          "warmup_total_s": 87.669,
+          "cold_start_s": 89.29,
+          "health": {
+            "status": "ok",
+            "max_context": 262144,
+            "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+            "family": null,
+            "images": true,
+            "api_key": false,
+            "image_generation": false,
+            "loaded": true,
+            "service": "strata"
+          }
+        },
+        "wait_free": {
+          "wait_s": 0.2,
+          "timeout_s": 300,
+          "reached": true,
+          "start": {
+            "vram_mib": {
+              "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 1.0,
+              "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 1.0
+            },
+            "core_c": {
+              "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 24.41,
+              "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 22.97
+            },
+            "apps": []
+          },
+          "final": {
+            "vram_mib": {
+              "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 1.0,
+              "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 1.0
+            },
+            "core_c": {
+              "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 24.41,
+              "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 22.97
+            },
+            "apps": []
+          }
+        },
+        "complete": true,
+        "power_limit_w": {
+          "5": 320.0,
+          "6": 320.0
+        },
+        "runs": [
+          "32k/r0",
+          "32k/r1"
+        ]
+      }
+    },
+    "cells": [
+      {
+        "configuration": "3090",
+        "letter": "A",
+        "window_tokens": 32768,
+        "prompt_tokens": 32786,
+        "prefill_tok_s": 2812.9,
+        "decode_tok_s": 123.7,
+        "ttft_s": 11.7,
+        "total_s": 20.5,
+        "peak_core_c": 57.78,
+        "peak_power_w": 300.49,
+        "status": "exploratory"
+      },
+      {
+        "configuration": "pair",
+        "letter": "C",
+        "window_tokens": 32768,
+        "prompt_tokens": 32786,
+        "prefill_tok_s": 2481.3,
+        "decode_tok_s": 116.8,
+        "ttft_s": 13.3,
+        "total_s": 23.9,
+        "peak_core_c": 40.66,
+        "peak_power_w": 319.47,
+        "status": "exploratory"
+      }
+    ],
+    "harness_sha256": "7049ec6b6e6a461e8e05427d42f5659ea0b427db67f7ad914018f4bef3763a12",
+    "schemas": "summary, session, measure-row (6 строк), benchmark (2 записи) — ошибок 0 (harness/minischema.py)",
+    "file": "harness-smoke-20261204/summary-matrix-smoke-20261204b.json"
+  },
+  "defects_found_and_fixed": [
+    {
+      "where": "harness/pcie_probe.cu",
+      "what": "D2H с меткой pinned копировал в pageable-буфер malloc → все карты показывали ~10 ГБ/с",
+      "fix": "приёмник — буфер заявленного типа, очистка перед копией; H2D-область на устройстве обнуляется"
+    },
+    {
+      "where": "harness/pcie_probe.cu",
+      "what": "cudaMemcpyPeer асинхронна: без ожидания часть вызовов возвращалась до завершения (min 166 ГБ/с невозможен)",
+      "fix": "внутри замера ждутся оба устройства; min сравнялся с медианой"
+    },
+    {
+      "where": "harness/run_pcie.sh",
+      "what": "обёртка обрезала многострочный RESULT до первой строки (awk, затем cut по всем строкам) — JSON_BAD при верном PROBE_EXIT",
+      "fix": "sed -e '/^RESULT /,$!d' -e 's/^RESULT //'; проверено на образце; pcie_probe.json в pcie-20261204b переизвлечён из неизменённого лога"
+    },
+    {
+      "where": "harness/run_matrix.py",
+      "what": "относительный путь каталога результатов отклонялся systemd-run (StandardOutput=append)",
+      "fix": "пути результатов и вариантов приводятся к абсолютным"
+    },
+    {
+      "where": "harness/run_matrix.py",
+      "what": "останов по температуре/Power Limit на карте одного режима отменял остальные режимы",
+      "fix": "после CORE / POWER_LIMIT испытываются остальные карты; RAM, набор карт, чужой процесс, сбой движка — стоп"
+    }
+  ]
+}

@@ -1,7 +1,16 @@
 #!/usr/bin/env python3
-"""after_driver_update.py — проверка драйвера NVIDIA в CT128 после обновления на HOST.
+"""after_driver_update.py — проверка согласованности драйвера NVIDIA в CT128.
 
-Только чтение. Единственные записи — сборка мини-пробы cuda_init в каталоге сборки и файлы результата.
+Запускается после обновления драйвера на HOST и как проверка стенда перед измерениями
+(тогда ожидаемая версия — версия загруженного модуля ядра). Только чтение: единственные записи —
+сборка мини-пробы cuda_init в каталоге сборки и файлы результата.
+
+Правила (MASTER TASK, п. 4):
+- GSP: если GSP используется (а открытый модуль ядра работает только через GSP), расхождение версии
+  с ожидаемой — критический отказ, а не предупреждение;
+- «Replays Since Reset» проверяется по изменению за пробу, а не по абсолютному значению;
+  счётчик не отдаётся — NOT AVAILABLE;
+- карта, не переданная контейнеру (нет /dev/nvidiaN), помечается SKIP и не влияет на вердикт.
 
     python3 after_driver_update.py <outdir> <build_dir> <harness_dir> [ожидаемая_версия]
 """
@@ -16,10 +25,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-OUT = Path(sys.argv[1])
-BUILD = Path(sys.argv[2])
-HARNESS = Path(sys.argv[3])
-EXPECT = sys.argv[4] if len(sys.argv) > 4 else None  # нет — берём версию модуля ядра
+OUT = BUILD = HARNESS = None
+EXPECT = None                           # нет — берём версию модуля ядра
 
 LAB = {
     'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2': ('слот 1', 'RTX 3090', 0x82),
@@ -31,6 +38,7 @@ ENGINE = Path('/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/por
 ENGINE_SHA = 'b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2'
 MOUNT = '/opt/nvidia-host'
 NVIDIA_LIB = re.compile(r'libcuda|libnvidia|libnv(cuvid|optix|JitLink|vm)|libnvcuvid')
+NA = {'', 'n/a', '[n/a]', 'not supported', '[not supported]', 'none', 'null'}
 
 
 def sh(cmd, timeout=180, env=None):
@@ -73,6 +81,20 @@ def proc_gpus():
     return res
 
 
+def dev_nodes():
+    return {f'/dev/{n}' for n in sorted(os.listdir('/dev')) if re.fullmatch(r'nvidia\d+', n)}
+
+
+def passed_lab(proc=None, nodes=None):
+    """UUID карт лаборатории → передана ли контейнеру (есть узел /dev/nvidiaN)."""
+    proc, nodes = proc_gpus() if proc is None else proc, dev_nodes() if nodes is None else nodes
+    out = {}
+    for uuid in LAB:
+        g = proc.get(uuid)
+        out[uuid] = bool(g) and f'/dev/nvidia{g[1]}' in nodes
+    return out
+
+
 def smi_rows():
     rc, out = sh(['nvidia-smi', '--query-gpu=index,uuid,pci.bus_id,name,driver_version,pcie.link.gen.current,'
                   'pcie.link.width.current,memory.used,temperature.gpu', '--format=csv,noheader,nounits'])
@@ -86,24 +108,61 @@ def smi_rows():
     return out.strip(), rows
 
 
-def smi_q():
-    """(вывод, firmware по UUID, replays по UUID, версия CUDA из шапки)."""
-    rc, out = sh(['nvidia-smi', '-q'], timeout=120)
-    rc2, table = sh(['nvidia-smi'], timeout=60)
+def parse_smi_q(text):
+    """(firmware по UUID, replays по UUID)."""
     gsp, replays, cur = {}, {}, None
-    for line in out.splitlines():
+    for line in text.splitlines():
         m = re.search(r'GPU UUID\s*:\s*(\S+)', line)
         if m:
             cur = m.group(1)
-        m = re.search(r'GSP Firmware Version\s*:\s*(\S+)', line)
+        m = re.search(r'GSP Firmware Version\s*:\s*(.*)$', line)
         if m and cur:
-            gsp[cur] = m.group(1)
+            gsp[cur] = m.group(1).strip()
         m = re.search(r'Replays Since Reset\s*:\s*(\d+)', line)
         if m and cur:
             replays[cur] = int(m.group(1))
+    return gsp, replays
+
+
+def smi_q():
+    rc, out = sh(['nvidia-smi', '-q'], timeout=120)
+    rc2, table = sh(['nvidia-smi'], timeout=60)
+    gsp, replays = parse_smi_q(out)
     # серийные номера в результат не попадают
     text = '\n'.join('Serial Number : <скрыт>' if 'Serial Number' in ln else ln for ln in out.splitlines())
     return text + '\n' + '\n'.join(table.splitlines()[:4]), gsp, replays
+
+
+def gsp_verdict(kmd_text, gsp, expect):
+    """(используется ли GSP, ok, critical, пояснение).
+
+    GSP используется, если nvidia-smi отдаёт его версию. Открытый модуль ядра без GSP не работает,
+    поэтому при открытом модуле отсутствие данных — тоже отказ проверки."""
+    open_module = 'Open Kernel Module' in kmd_text
+    values = [str(v).strip() for v in gsp.values()]
+    known = [v for v in values if v.lower() not in NA]
+    if known:
+        ok = all(v == expect for v in known)
+        return True, ok, True, ('; '.join(f'{k[4:12]}: {v}' for k, v in gsp.items()))
+    if open_module:
+        return None, False, True, 'данных о GSP нет, а открытый модуль ядра работает только через GSP'
+    return False, True, False, 'GSP не используется (проприетарный модуль без GSP)'
+
+
+def replay_delta(before, after):
+    """Изменение счётчика относительно исходного значения; None — счётчик недоступен."""
+    return {u: (after[u] - before[u]) if u in before and before[u] is not None and after[u] is not None else None
+            for u in after}
+
+
+def replay_verdict(before, after, uuids):
+    """(ok, critical, пояснение): любой рост счётчика за пробу — отказ; нет данных — NOT AVAILABLE."""
+    delta = {u: d for u, d in replay_delta(before, after).items() if u in uuids}
+    known = {u: d for u, d in delta.items() if d is not None}
+    if not known:
+        return True, False, 'NOT AVAILABLE: счётчик не отдаётся'
+    detail = '; '.join(f'{u[4:12]}: {before[u]} → {after[u]}' for u in known)
+    return all(d == 0 for d in known.values()), True, detail
 
 
 def loader():
@@ -123,13 +182,24 @@ def ldd(path):
     return out, [ln.strip() for ln in lines if 'not found' in ln], [ln.strip() for ln in lines if NVIDIA_LIB.search(ln)]
 
 
+def link_libcuda():
+    """Флаги компоновки с драйверным API (cuInit): действующая libcuda из примонтированного каталога
+    драйвера, иначе стаб toolkit. Библиотеки 580.178.04 из /usr/lib/x86_64-linux-gnu не используются."""
+    current = sorted(p for p in Path(MOUNT).glob('libcuda.so.1') if p.is_file())
+    if current:
+        return ['-L' + MOUNT, '-l:' + current[0].name]
+    stubs = sorted(Path('/usr/local').glob('cuda/lib64/stubs/libcuda.so'))
+    return ['-L' + str(stubs[0].parent), '-lcuda'] if stubs else []
+
+
 def probe():
     """Сборка (если нужно) и запуск cuda_init без CUDA_VISIBLE_DEVICES."""
     src = HARNESS / 'cuda_init.cu'
     exe = BUILD / 'cuda_init'
     if not exe.exists() or exe.stat().st_mtime < src.stat().st_mtime:
         nvcc = shutil.which('nvcc') or '/usr/local/cuda/bin/nvcc'
-        rc, out = sh([nvcc, '-O2', '-gencode', 'arch=compute_86,code=[sm_86,compute_86]', '-o', str(exe), str(src)], timeout=600)
+        rc, out = sh([nvcc, '-O2', '-gencode', 'arch=compute_86,code=[sm_86,compute_86]', '-o', str(exe), str(src)]
+                     + link_libcuda(), timeout=600)
         if rc != 0:
             return False, f'сборка rc={rc}\n{out.strip()[-800:]}'
     env = {k: v for k, v in os.environ.items() if k != 'CUDA_VISIBLE_DEVICES'}
@@ -137,7 +207,20 @@ def probe():
     return rc == 0, out
 
 
-def main():
+def verdict(checks):
+    """PASS, когда все критичные проверки, которые действительно выполнялись, прошли.
+    SKIP (карта не передана) и N.A. (датчик или счётчик не отдаётся) вердикт не определяют."""
+    judged = [c for c in checks if c['critical'] and not c['skip'] and c['status'] != 'N.A.']
+    return 'PASS' if judged and all(c['ok'] for c in judged) else 'FAIL'
+
+
+def main(argv=None):
+    global OUT, BUILD, HARNESS, EXPECT
+    argv = sys.argv[1:] if argv is None else argv
+    if len(argv) < 3:
+        raise SystemExit(__doc__)
+    OUT, BUILD, HARNESS = Path(argv[0]), Path(argv[1]), Path(argv[2])
+    EXPECT = argv[3] if len(argv) > 3 else None
     if socket.gethostname() != 'llm-test-128':
         print(f"REFUSE hostname={socket.gethostname()}, ожидался llm-test-128")
         return 2
@@ -145,9 +228,12 @@ def main():
     BUILD.mkdir(parents=True, exist_ok=True)
     raw, checks = {}, []
 
-    def check(name, ok, detail='', critical=True):
-        checks.append({'check': name, 'ok': bool(ok), 'critical': critical, 'detail': detail})
-        print(f"{'OK  ' if ok else ('FAIL' if critical else 'WARN')}  {name}" + (f' — {detail}' if detail else ''))
+    def check(name, ok, detail='', critical=True, skip=False, na=False):
+        """ok=None — NOT AVAILABLE (некритично, но явно); skip — карта не передана, вне проверки."""
+        status = 'SKIP' if skip else ('N.A.' if na or ok is None else ('OK' if ok else ('FAIL' if critical else 'WARN')))
+        checks.append({'check': name, 'status': status, 'ok': None if (skip or ok is None or na) else bool(ok),
+                       'critical': bool(critical) and not skip, 'skip': bool(skip), 'detail': detail})
+        print(f'{status:<4}  {name}' + (f' — {detail}' if detail else ''))
         return bool(ok)
 
     kmd_text = Path('/proc/driver/nvidia/version').read_text()
@@ -179,29 +265,32 @@ def main():
     raw['nvidia_smi_csv'] = csv
     check('nvidia-smi: версия драйвера', bool(rows) and all(r['driver'] == expect for r in rows.values()),
           ', '.join(sorted({r['driver'] for r in rows.values()})) or 'nvidia-smi не вернул строк')
+
+    nodes, proc = dev_nodes(), proc_gpus()
+    passed = passed_lab(proc, nodes)
+    raw['dev_nodes'], raw['proc_gpus'], raw['passed'] = sorted(nodes), {k: list(v) for k, v in proc.items()}, passed
     for uuid, (slot, name, bus) in {**LAB, **EXCLUDED}.items():
         r = rows.get(uuid)
         here = uuid in LAB
-        ok = (r is not None and r['name'].endswith(name) and bus_num(r['bus']) == bus) if here else True
-        check(f"GPU {slot}", ok, (f"{r['bus']} {r['name']}, Gen{r['gen']} x{r['width']}, {r['mem_mib']} МиБ занято, {r['core_c']} °C" if r else 'не видна в nvidia-smi'))
-
-    q, gsp, replays = smi_q()
-    raw['nvidia_smi_q'] = q.strip()
-    raw['gsp_firmware'], raw['replays'] = gsp, replays
-    check('GSP firmware', bool(gsp) and all(v == expect for v in gsp.values()),
-          ', '.join(f'{k[4:12]}: {v}' for k, v in gsp.items()) or 'нет данных', critical=False)
-    check('Replays Since Reset = 0', bool(replays) and all(v == 0 for v in replays.values()),
-          ', '.join(str(v) for v in replays.values()) or 'нет данных', critical=False)
-
-    nodes = [f'/dev/{n}' for n in sorted(os.listdir('/dev')) if re.fullmatch(r'nvidia\d+', n)]
-    proc = proc_gpus()
-    raw['dev_nodes'], raw['proc_gpus'] = nodes, {k: list(v) for k, v in proc.items()}
-    for uuid, (slot, name, bus) in {**LAB, **EXCLUDED}.items():
         g = proc.get(uuid)
         node = f"/dev/nvidia{g[1]}" if g else None
-        ok = g is not None and bus_num(g[0]) == bus and ((node in nodes) == (uuid in LAB))
-        check(f"узел устройства, {slot}", ok,
+        if here and not passed[uuid]:
+            check(f"GPU {slot}", True, f"карта не передана контейнеру: {node or 'нет в /proc/driver/nvidia/gpus'} отсутствует в /dev", skip=True)
+            check(f"узел устройства, {slot}", True, 'не передана — вне проверки', skip=True)
+            continue
+        ok = (r is not None and r['name'].endswith(name) and bus_num(r['bus']) == bus) if here else True
+        check(f"GPU {slot}", ok, (f"{r['bus']} {r['name']}, Gen{r['gen']} x{r['width']}, {r['mem_mib']} МиБ занято, {r['core_c']} °C" if r else 'не видна в nvidia-smi'))
+        node_ok = g is not None and bus_num(g[0]) == bus and ((node in nodes) == (uuid in LAB))
+        check(f"узел устройства, {slot}", node_ok,
               f"{g[0]}, minor {g[1]} → {node}, {'есть' if node in nodes else 'нет'} в контейнере" if g else 'нет в /proc/driver/nvidia/gpus')
+
+    q, gsp, replays_before = smi_q()
+    raw['nvidia_smi_q'] = q.strip()
+    raw['gsp_firmware'], raw['replays_before'] = gsp, replays_before
+    in_use, ok, critical, detail = gsp_verdict(kmd_text, gsp, expect)
+    raw['gsp_in_use'] = in_use
+    check('GSP firmware', ok, f'{"используется" if in_use else ("неизвестно" if in_use is None else "не используется")}: {detail}',
+          critical=critical, na=in_use is False)
 
     first = loader()
     raw['ldconfig'] = first
@@ -236,21 +325,29 @@ def main():
             bad += m.group(7) != '0'
         if line.startswith('buffer_failures'):
             last = line
-    want = {k[4:].replace('-', '') for k in LAB}
+    want = {k[4:].replace('-', '') for k, p in passed.items() if p}
     order = 'прямой'
     if uuids and not want & uuids:
         uuids = {''.join(u[i:i + 2] for i in range(30, -1, -2)) for u in uuids}
         order = 'обратный'
     check('CUDA: cuInit и выход пробы', ok and 'cuInit 0' in out, (out.strip().splitlines()[-1] if out.strip() else 'нет вывода'))
-    check('CUDA: видны ровно три карты лаборатории', uuids == want, f'порядок байт UUID: {order}; найдено {len(uuids)}')
+    check(f'CUDA: видны ровно переданные карты лаборатории ({len(want)})', bool(want) and uuids == want, f'порядок байт UUID: {order}; найдено {len(uuids)}')
     check('CUDA: запись и чтение 64 МиБ на каждой карте', 'buffer_failures 0' in out and bad == 0, last)
+
+    _, replays_after = parse_smi_q(sh(['nvidia-smi', '-q'], timeout=120)[1])
+    raw['replays_after'] = replays_after
+    raw['replays_delta'] = replay_delta(replays_before, replays_after)
+    ok, critical, detail = replay_verdict(replays_before, replays_after, [k for k, p in passed.items() if p])
+    check('Replays Since Reset: изменение за пробу', ok, detail, critical=critical, na=not critical)
+
     res = {'check': 'after_driver_update', 'expected_version': EXPECT, 'kmd_version': kmd, 'libcuda_sha256': raw['libcuda_sha256'],
            'cuda_driver_version_line': next((ln for ln in out.splitlines() if ln.startswith('cuda_driver_version')), ''),
-           'verdict': 'PASS' if checks and all(c['ok'] for c in checks if c['critical']) else 'FAIL', 'checks': checks, 'raw': raw}
+           'gsp_in_use': raw['gsp_in_use'],
+           'verdict': verdict(checks), 'checks': checks, 'raw': raw}
     (OUT / 'after_driver_update.json').write_text(json.dumps(res, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     (OUT / 'after_driver_update.txt').write_text('\n'.join(
-        (f"{'OK  ' if c['ok'] else ('FAIL' if c['critical'] else 'WARN')}  {c['check']}" + (f" — {c['detail']}" if c['detail'] else ''))
-        for c in checks) + f"\nVERDICT {res['verdict']}\n", encoding='utf-8')
+        f"{c['status']:<4}  {c['check']}" + (f" — {c['detail']}" if c['detail'] else '') for c in checks)
+        + f"\nVERDICT {res['verdict']}\n", encoding='utf-8')
     print('VERDICT', res['verdict'])
     return 0 if res['verdict'] == 'PASS' else 1
 
