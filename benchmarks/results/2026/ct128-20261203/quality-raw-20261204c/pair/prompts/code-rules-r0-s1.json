@@ -1,0 +1,15 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Напиши функцию Python route(zone, load, temp, state). Правила в строгом порядке:\n1. Если zone не начинается с \"Z\", вернуть \"skip\".\n2. Если state равно \"OFF\", вернуть \"down\".\n3. Если temp >= 85, вернуть \"alarm\".\n4. Если load > 70 и temp >= 70, вернуть \"shed\".\n5. Если load > 70 или temp >= 70, вернуть \"warn\".\n6. Иначе вернуть \"ok\".\nБез импортов, декораторов и аннотаций. Только определение функции, без Markdown и пояснений."
+    }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "xhigh"
+  }
+}

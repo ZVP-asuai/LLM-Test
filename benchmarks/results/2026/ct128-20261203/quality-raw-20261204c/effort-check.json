@@ -1,0 +1,644 @@
+{
+ "method": "промпт каждого запроса заново рендерится шаблоном диалога и кодируется токенизатором пака (классы Control, как в serve/server.py); число токенов сравнивается с usage.prompt_tokens записи; совпадение только с уровнем xhigh подтверждает, что инструкция xhigh была в промпте",
+ "run_kind": "quality",
+ "levels_compared": [
+  "xhigh",
+  "medium",
+  "low",
+  "none"
+ ],
+ "control_dir": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+ "tokenizer_dir": "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer",
+ "template_sha256": "12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce",
+ "tokenizer_files_sha256": {
+  "vocab.json": "4ba64f0332abcfb0",
+  "merges.txt": "4ba698529766c7a2",
+  "token_type.json": "5088c8c298fc06af"
+ },
+ "instruction_xhigh": "Reasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.",
+ "instruction_low": "Reasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.",
+ "rendered_prefix_xhigh": null,
+ "requests_checked": 39,
+ "requests_mismatched": 0,
+ "verdict": "CONFIRMED",
+ "requests": [
+  {
+   "mode": "3080s5",
+   "task": "warmup",
+   "rep": 0,
+   "step": 1,
+   "thinking": false,
+   "live_prompt_tokens": 17,
+   "reconstructed_tokens": {
+    "none": 17
+   },
+   "matches": [
+    "none"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "code-rules",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 190,
+   "reconstructed_tokens": {
+    "xhigh": 190,
+    "medium": 148,
+    "low": 178
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "arithmetic",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 210,
+   "reconstructed_tokens": {
+    "xhigh": 210,
+    "medium": 168,
+    "low": 198
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "tool-call",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 346,
+   "reconstructed_tokens": {
+    "xhigh": 346,
+    "medium": 308,
+    "low": 334
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "tool-call",
+   "rep": 0,
+   "step": 2,
+   "thinking": true,
+   "live_prompt_tokens": 189,
+   "reconstructed_tokens": {
+    "xhigh": 189,
+    "medium": 147,
+    "low": 177
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "extract",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 242,
+   "reconstructed_tokens": {
+    "xhigh": 242,
+    "medium": 200,
+    "low": 230
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "format",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 200,
+   "reconstructed_tokens": {
+    "xhigh": 200,
+    "medium": 158,
+    "low": 188
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "logic-order",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 195,
+   "reconstructed_tokens": {
+    "xhigh": 195,
+    "medium": 153,
+    "low": 183
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "table",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 351,
+   "reconstructed_tokens": {
+    "xhigh": 351,
+    "medium": 309,
+    "low": 339
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "long-multihop",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130891,
+   "reconstructed_tokens": {
+    "xhigh": 130891,
+    "medium": 130849,
+    "low": 130879
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "long-order",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130870,
+   "reconstructed_tokens": {
+    "xhigh": 130870,
+    "medium": 130828,
+    "low": 130858
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "conversation-followup",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130891,
+   "reconstructed_tokens": {
+    "xhigh": 130891,
+    "medium": 130849,
+    "low": 130879
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "task": "conversation-followup",
+   "rep": 0,
+   "step": 2,
+   "thinking": true,
+   "live_prompt_tokens": 131033,
+   "reconstructed_tokens": {
+    "xhigh": 131033,
+    "medium": 130991,
+    "low": 131021
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "warmup",
+   "rep": 0,
+   "step": 1,
+   "thinking": false,
+   "live_prompt_tokens": 17,
+   "reconstructed_tokens": {
+    "none": 17
+   },
+   "matches": [
+    "none"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "code-rules",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 190,
+   "reconstructed_tokens": {
+    "xhigh": 190,
+    "medium": 148,
+    "low": 178
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "arithmetic",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 210,
+   "reconstructed_tokens": {
+    "xhigh": 210,
+    "medium": 168,
+    "low": 198
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "tool-call",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 346,
+   "reconstructed_tokens": {
+    "xhigh": 346,
+    "medium": 308,
+    "low": 334
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "tool-call",
+   "rep": 0,
+   "step": 2,
+   "thinking": true,
+   "live_prompt_tokens": 189,
+   "reconstructed_tokens": {
+    "xhigh": 189,
+    "medium": 147,
+    "low": 177
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "extract",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 242,
+   "reconstructed_tokens": {
+    "xhigh": 242,
+    "medium": 200,
+    "low": 230
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "format",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 200,
+   "reconstructed_tokens": {
+    "xhigh": 200,
+    "medium": 158,
+    "low": 188
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "logic-order",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 195,
+   "reconstructed_tokens": {
+    "xhigh": 195,
+    "medium": 153,
+    "low": 183
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "table",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 351,
+   "reconstructed_tokens": {
+    "xhigh": 351,
+    "medium": 309,
+    "low": 339
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "long-multihop",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130891,
+   "reconstructed_tokens": {
+    "xhigh": 130891,
+    "medium": 130849,
+    "low": 130879
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "long-order",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130870,
+   "reconstructed_tokens": {
+    "xhigh": 130870,
+    "medium": 130828,
+    "low": 130858
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "conversation-followup",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130891,
+   "reconstructed_tokens": {
+    "xhigh": 130891,
+    "medium": 130849,
+    "low": 130879
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "task": "conversation-followup",
+   "rep": 0,
+   "step": 2,
+   "thinking": true,
+   "live_prompt_tokens": 131033,
+   "reconstructed_tokens": {
+    "xhigh": 131033,
+    "medium": 130991,
+    "low": 131021
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "warmup",
+   "rep": 0,
+   "step": 1,
+   "thinking": false,
+   "live_prompt_tokens": 17,
+   "reconstructed_tokens": {
+    "none": 17
+   },
+   "matches": [
+    "none"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "code-rules",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 190,
+   "reconstructed_tokens": {
+    "xhigh": 190,
+    "medium": 148,
+    "low": 178
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "arithmetic",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 210,
+   "reconstructed_tokens": {
+    "xhigh": 210,
+    "medium": 168,
+    "low": 198
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "tool-call",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 346,
+   "reconstructed_tokens": {
+    "xhigh": 346,
+    "medium": 308,
+    "low": 334
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "tool-call",
+   "rep": 0,
+   "step": 2,
+   "thinking": true,
+   "live_prompt_tokens": 189,
+   "reconstructed_tokens": {
+    "xhigh": 189,
+    "medium": 147,
+    "low": 177
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "extract",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 242,
+   "reconstructed_tokens": {
+    "xhigh": 242,
+    "medium": 200,
+    "low": 230
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "format",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 200,
+   "reconstructed_tokens": {
+    "xhigh": 200,
+    "medium": 158,
+    "low": 188
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "logic-order",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 195,
+   "reconstructed_tokens": {
+    "xhigh": 195,
+    "medium": 153,
+    "low": 183
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "table",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 351,
+   "reconstructed_tokens": {
+    "xhigh": 351,
+    "medium": 309,
+    "low": 339
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "long-multihop",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130891,
+   "reconstructed_tokens": {
+    "xhigh": 130891,
+    "medium": 130849,
+    "low": 130879
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "long-order",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130870,
+   "reconstructed_tokens": {
+    "xhigh": 130870,
+    "medium": 130828,
+    "low": 130858
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "conversation-followup",
+   "rep": 0,
+   "step": 1,
+   "thinking": true,
+   "live_prompt_tokens": 130891,
+   "reconstructed_tokens": {
+    "xhigh": 130891,
+    "medium": 130849,
+    "low": 130879
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "task": "conversation-followup",
+   "rep": 0,
+   "step": 2,
+   "thinking": true,
+   "live_prompt_tokens": 131033,
+   "reconstructed_tokens": {
+    "xhigh": 131033,
+    "medium": 130991,
+    "low": 131021
+   },
+   "matches": [
+    "xhigh"
+   ]
+  }
+ ]
+}

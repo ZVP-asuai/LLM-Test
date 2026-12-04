@@ -1711,6 +1711,65 @@ class VariantRunner(unittest.TestCase):
             self.assertEqual(out.getvalue().splitlines()[:2],
                              ['variant cap: окно', '  arg  --draft-cap: 16 -> 24'])
 
+    def test_engine_section_is_one_factor(self):
+        eng = {'control': '/new/control', 'exe': '/new/build/strata', 'sha256': 'A' * 64, 'lib_dirs': ['/new/build', '/opt/nvidia-host']}
+        with self.assertRaises(rv.VariantError):                       # exe через config по-прежнему нельзя — только через engine
+            rv.apply_variant(self.CFG, {'id': 'x', 'config': {'exe': '/new/strata'}})
+        old = {**self.CFG, 'cwd': '/old/control', 'lib_dirs': ['/old/build', '/opt/nvidia-host']}
+        cfg, diff = rv.engine_change(old, eng, 'B' * 64)
+        self.assertEqual((cfg['exe'], cfg['cwd'], cfg['lib_dirs']), ('/new/build/strata', '/new/control', ['/new/build', '/opt/nvidia-host']))
+        self.assertEqual(old['exe'], '/x/strata')                          # вход не изменён
+        self.assertEqual([(d['key'], d['old'], d['new']) for d in diff][:3],
+                         [('control', '/old/control', '/new/control'), ('exe', '/x/strata', '/new/build/strata'), ('sha256', 'B' * 64, 'a' * 64)])
+        for bad in ({'control': '/c', 'exe': '/e'}, {**eng, 'sha256': 'abc'}, {**eng, 'gpu': 0}, {**eng, 'lib_dirs': []}, 'x'):
+            with self.assertRaises(rv.VariantError, msg=bad):
+                rv.engine_change(self.CFG, bad, None)
+        self.assertIsNone(rv.engine_change(self.CFG, {k: v for k, v in eng.items() if k != 'lib_dirs'}, None)[0].get('lib_dirs'))
+        with self.assertRaises(rv.VariantError):                           # правки движка не переданы — изменений нет
+            rv.apply_variant(self.CFG, {'id': 'e', 'engine': eng})
+        out, d = rv.apply_variant(self.CFG, {'id': 'e', 'engine': eng}, diff)
+        self.assertEqual(out['exe'], '/x/strata')                         # сам config.json режима их уже содержит
+        self.assertEqual((len(d['engine']), d['effective']), (4, True))
+        two = {'id': 'e', 'engine': eng, 'args': {'--spec': 12}}
+        with self.assertRaises(rv.VariantError):                           # движок + флаг = две правки, заявлена одна
+            rv.apply_variant(self.CFG, two, diff)
+        self.assertEqual(rv.apply_variant(self.CFG, {**two, 'factors': 2}, diff)[1]['args'][0]['new'], '12')
+
+    def test_install_engine_patches_harness_without_touching_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            control, build = root / 'control-0.1.73', root / 'build'
+            (control / 'python/bin').mkdir(parents=True)
+            (control / 'serve').mkdir()
+            (control / 'python/bin/python3.12').write_text('', encoding='utf-8')
+            build.mkdir()
+            (build / 'strata').write_text('bin', encoding='utf-8')
+            base = root / 'config-tested.json'
+            base.write_text(json.dumps({**self.CFG, 'cwd': '/old/control'}), encoding='utf-8')
+            keep = (rv.rm.CONFIG, rv.rm.CONTROL, rv.rm.HASH)
+            rv.rm.CONFIG, rv.rm.CONTROL, rv.rm.HASH = base, Path('/old/control'), 'B' * 64
+            try:
+                eng = {'control': str(control), 'exe': str(build / 'strata'), 'sha256': 'A' * 64}
+                self.assertEqual(rv.engine_of(json.loads(base.read_text()), {'engine': eng}, json.loads(base.read_text()))[1][2],
+                                 {'key': 'sha256', 'old': 'B' * 64, 'new': 'a' * 64})   # хеш прежнего файла — из harness
+                self.assertEqual(rv.engine_of(json.loads(base.read_text()), {'id': 'plain'})[1], [])   # раздела нет — правок нет
+                self.assertEqual(rv.install_engine({'id': 'plain'}), ([], None))
+                diff, temp = rv.install_engine({'id': 'e', 'engine': eng})
+                self.assertTrue(temp and Path(temp).exists())
+                self.assertEqual((rv.rm.CONTROL, rv.rm.HASH, rv.rm.CONFIG), (control, 'a' * 64, Path(temp)))
+                patched = json.loads(Path(temp).read_text(encoding='utf-8'))
+                self.assertEqual((patched['exe'], patched['cwd'], patched['args']), (str(build / 'strata'), str(control), self.CFG['args']))
+                self.assertEqual(json.loads(base.read_text())['exe'], '/x/strata')      # исходный файл не тронут
+                os.unlink(temp)
+                rv.rm.CONFIG = base                                                  # как после прогона: следующий вариант от исходного файла
+                with self.assertRaises(rv.VariantError):                             # не пакет Control
+                    rv.install_engine({'id': 'e', 'engine': {**eng, 'control': str(root)}})
+                with self.assertRaises(rv.VariantError):                             # файла движка нет
+                    rv.install_engine({'id': 'e', 'engine': {**eng, 'exe': str(root / 'nope')}})
+                self.assertEqual([p.name for p in root.glob('config-tested-e-*')], [])   # отказ до запуска — временных файлов не оставил
+            finally:
+                rv.rm.CONFIG, rv.rm.CONTROL, rv.rm.HASH = keep
+
 
 class VariantCompare(unittest.TestCase):
     """Сравнение варианта с контролем: порог 3 %, воспроизводимость по повторам, одинаковость ответов, недействительные."""
@@ -1859,6 +1918,31 @@ class P2PCeiling(unittest.TestCase):
         self.assertEqual(got, {'5->6': {'via_host_gbps': 5.678, 'driver_staged_gbps': 7.654, 'can_access_peer': 0},
                                '6->5': {'via_host_gbps': 6.111, 'driver_staged_gbps': 7.941, 'can_access_peer': None}})
         self.assertEqual(pc.pair_bandwidths({}), {})
+
+
+class PageBuild(unittest.TestCase):
+    """build_page.py на реальном корне результатов (только внутри репозитория): сборка должна проходить целиком.
+    04.12 два дефекта собрались бы в упавшую страницу: раздел скрининга затирал список ячеек baseline (`cells`),
+    а суммарная строка по энергии падала на режиме, которого нет в totals."""
+
+    def test_builds_from_real_results(self):
+        root = repo_file('benchmarks', 'results', '2026', 'ct128-20261203')
+        if root is None or not (root / 'status.json').exists():
+            self.skipTest('корня результатов нет (стенд)')
+        status = json.loads((root / 'status.json').read_text(encoding='utf-8'))
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d) / 'page.html'
+            r = subprocess.run([sys.executable, '-I', '-X', 'utf8', str(HERE / 'build_page.py'), str(root), str(out)],
+                               capture_output=True, text=True, encoding='utf-8', errors='replace')
+            page = out.read_text(encoding='utf-8') if out.exists() else ''
+        self.assertEqual(r.returncode, 0, r.stderr[-3000:])
+        if status.get('baseline_facts') and (root / status['baseline_facts']).exists():
+            self.assertIn('Суммарно по режиму', page)                             # строка энергии по режимам — после раздела скрининга
+        dirs = [s for s in status.get('screening_dirs') or [] if (root / s).is_dir() and list((root / s).glob('compare-*.json'))]
+        self.assertEqual(page.count('Скрининг вариантов — по одному фактору'), len(dirs))
+        for sdir in dirs:
+            for p in (root / sdir).glob('compare-*.json'):                       # каждый итог сверки — на странице
+                self.assertIn(f'{sdir}/{p.name}', page)
 
 
 if __name__ == '__main__':

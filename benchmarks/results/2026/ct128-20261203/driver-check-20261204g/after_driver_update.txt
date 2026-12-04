@@ -1,0 +1,25 @@
+OK    модуль ядра — NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.70.06  Release Build  (root@AI)  Fri Dec  4 08:41; ожидалось 620.70.06
+OK    bind-mount — источник /opt/nvidia-libs/620.70.06, ro=True; ожидалась версия 620.70.06 в пути
+OK    libcuda.so.1 — /usr/local/lib/libcuda.so.1 → /opt/nvidia-host/libcuda.so.620.70.06; в имени файла ожидалась версия 620.70.06
+OK    nvidia-smi: версия драйвера — 620.70.06
+OK    GPU слот 1 — 00000000:82:00.0 NVIDIA GeForce RTX 3090, Gen1 x16, 1 МиБ занято, 37.16 °C
+OK    узел устройства, слот 1 — 0000:82:00.0, minor 1 → /dev/nvidia1, есть в контейнере
+OK    GPU слот 5 — 00000000:C1:00.0 NVIDIA GeForce RTX 3080, Gen1 x16, 1 МиБ занято, 40.5 °C
+OK    узел устройства, слот 5 — 0000:c1:00.0, minor 0 → /dev/nvidia0, есть в контейнере
+OK    GPU слот 6 — 00000000:01:00.0 NVIDIA GeForce RTX 3080, Gen1 x16, 1 МиБ занято, 48.38 °C
+OK    узел устройства, слот 6 — 0000:01:00.0, minor 3 → /dev/nvidia3, есть в контейнере
+OK    GPU слот 7, исключён — не видна в nvidia-smi
+OK    узел устройства, слот 7, исключён — 0000:81:00.0, minor 2 → /dev/nvidia2, нет в контейнере
+OK    GSP firmware — используется: 367a0837: 620.70.06; c09aac19: 620.70.06; b7699725: 620.70.06
+OK    загрузчик: libcuda.so.1 — /usr/local/lib/libcuda.so.1
+OK    ldd nvidia-smi
+OK    ldd libcuda.so.1
+OK    движок: зависимости NVIDIA разрешаются — libcudart.so.13 => /usr/local/cuda-13.0/targets/x86_64-linux/lib/libcudart.so.13 (0x000074d20de00000)
+OK    движок: другие зависимости
+OK    движок: SHA-256 замороженного бинарника — b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2
+OK    устаревшие libcuda / libnvidia-ml в /usr/lib/x86_64-linux-gnu
+OK    CUDA: cuInit и выход пробы — buffer_failures 0
+OK    CUDA: видны ровно переданные карты лаборатории (3) — порядок байт UUID: прямой; найдено 3
+OK    CUDA: запись и чтение 64 МиБ на каждой карте — buffer_failures 0
+OK    Replays Since Reset: изменение за пробу — 367a0837: 0 → 0; c09aac19: 0 → 0; b7699725: 0 → 0
+VERDICT PASS

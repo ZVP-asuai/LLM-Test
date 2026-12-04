@@ -1,0 +1,613 @@
+{
+ "control_run": "baseline-raw-20261204b",
+ "variant_run": "pair-peer",
+ "control_harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+ "variant_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+ "variant": {
+  "id": "pair-peer",
+  "hypothesis": "вторая карта конфигурации C — этаж адаптивного кэша экспертов вместо разбиения слоёв (--peer-device 1): эксперты кэша второй карты читаются из её VRAM, она же считает строки промпта своих экспертов; цель — prefill и decode конфигурации C",
+  "args": [
+   {
+    "flag": "--peer-device",
+    "old": null,
+    "new": "1"
+   }
+  ],
+  "env": [],
+  "config": [],
+  "engine": [],
+  "user_args_synced": [],
+  "effective": true,
+  "file": "pair-peer.json",
+  "file_sha256": "f19a78636811277693ed5fcfcb63129d196378ee314609cfc30084273aaf579d",
+  "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2",
+  "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+ },
+ "threshold_pct": 3.0,
+ "modes": {
+  "pair": {
+   "128k": {
+    "control_valid": 5,
+    "variant_valid": 3,
+    "control_invalid": 0,
+    "variant_invalid": 0,
+    "variant_invalid_reasons": [],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 3620.7,
+      "variant_median": 2319.2,
+      "delta_pct": -35.95,
+      "control_values": [
+       3536.8,
+       3695.9,
+       3620.1,
+       3620.7,
+       3643.5
+      ],
+      "variant_values": [
+       2321.8,
+       2319.2,
+       2232.6
+      ],
+      "status": "loss",
+      "reproducible": true
+     },
+     "decode_tok_s": {
+      "control_median": 113.7,
+      "variant_median": 129.0,
+      "delta_pct": 13.46,
+      "control_values": [
+       112.3,
+       113.3,
+       119.3,
+       113.7,
+       114.1
+      ],
+      "variant_values": [
+       129.0,
+       136.4,
+       112.5
+      ],
+      "status": "gain",
+      "reproducible": false
+     },
+     "ttft_s": {
+      "control_median": 36.324,
+      "variant_median": 56.636,
+      "delta_pct": 55.92,
+      "control_values": [
+       37.178,
+       35.584,
+       36.324,
+       36.323,
+       37.046
+      ],
+      "variant_values": [
+       56.57,
+       56.636,
+       58.83
+      ],
+      "status": "loss",
+      "reproducible": false
+     },
+     "total_s": {
+      "control_median": 47.273,
+      "variant_median": 68.424,
+      "delta_pct": 44.74,
+      "control_values": [
+       46.608,
+       45.514,
+       48.336,
+       47.273,
+       47.667
+      ],
+      "variant_values": [
+       64.205,
+       68.424,
+       69.592
+      ],
+      "status": "loss",
+      "reproducible": false
+     },
+     "expert_hit_pct": {
+      "control_median": 88.2,
+      "variant_median": 71.8,
+      "delta_pct": -18.59,
+      "control_values": [
+       88.0,
+       88.8,
+       89.5,
+       88.2,
+       87.9
+      ],
+      "variant_values": [
+       71.8,
+       75.3,
+       70.9
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 93.321,
+      "variant_median": 91.292,
+      "delta_pct": -2.17,
+      "control_values": [
+       92.91166848418757,
+       92.34642497482376,
+       95.65929565929567,
+       93.32096474953617,
+       93.72623574144487
+      ],
+      "variant_values": [
+       91.98606271777004,
+       91.29232895646165,
+       86.61417322834646
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 974548.4,
+      "variant_median": 663978.6,
+      "delta_pct": -31.87,
+      "control_values": [
+       921617.6000000001,
+       1070454.6,
+       974548.3999999999,
+       1094337.5,
+       881404.9
+      ],
+      "variant_values": [
+       670013.3999999999,
+       663978.6,
+       575028.4
+      ]
+     },
+     "energy_j": {
+      "control_median": 24148.0,
+      "variant_median": 24090.0,
+      "delta_pct": -0.24,
+      "control_values": [
+       23935.0,
+       23927.0,
+       25024.0,
+       24429.0,
+       24148.0
+      ],
+      "variant_values": [
+       22781.0,
+       24701.0,
+       24090.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 62.56,
+      "variant_median": 58.69,
+      "delta_pct": -6.19,
+      "control_values": [
+       62.09,
+       62.5,
+       62.88,
+       62.56,
+       63.09
+      ],
+      "variant_values": [
+       58.34,
+       58.69,
+       58.97
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1214,
+      "variant_median": 1213,
+      "delta_pct": -0.08,
+      "control_values": [
+       1061,
+       1128,
+       1435,
+       1247,
+       1214
+      ],
+      "variant_values": [
+       987,
+       1611,
+       1213
+      ]
+     }
+    },
+    "answers": {
+     "identical": 3,
+     "different": 0
+    },
+    "verdict": "loss"
+   },
+   "253k": {
+    "control_valid": 5,
+    "variant_valid": 3,
+    "control_invalid": 0,
+    "variant_invalid": 0,
+    "variant_invalid_reasons": [],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 3585.2,
+      "variant_median": 2119.8,
+      "delta_pct": -40.87,
+      "control_values": [
+       3550.4,
+       3585.2,
+       3480.4,
+       3623.5,
+       3594.3
+      ],
+      "variant_values": [
+       2119.8,
+       2091.7,
+       2127.9
+      ],
+      "status": "loss",
+      "reproducible": true
+     },
+     "decode_tok_s": {
+      "control_median": 111.3,
+      "variant_median": 128.9,
+      "delta_pct": 15.81,
+      "control_values": [
+       111.3,
+       100.8,
+       108.5,
+       112.6,
+       112.8
+      ],
+      "variant_values": [
+       123.9,
+       128.9,
+       131.8
+      ],
+      "status": "gain",
+      "reproducible": true
+     },
+     "ttft_s": {
+      "control_median": 72.73,
+      "variant_median": 123.314,
+      "delta_pct": 69.55,
+      "control_values": [
+       73.976,
+       72.73,
+       74.912,
+       71.963,
+       72.544
+      ],
+      "variant_values": [
+       122.864,
+       124.509,
+       123.314
+      ],
+      "status": "loss",
+      "reproducible": false
+     },
+     "total_s": {
+      "control_median": 84.436,
+      "variant_median": 132.565,
+      "delta_pct": 57.0,
+      "control_values": [
+       84.436,
+       84.777,
+       85.355,
+       82.855,
+       84.403
+      ],
+      "variant_values": [
+       132.565,
+       133.729,
+       132.076
+      ],
+      "status": "loss",
+      "reproducible": false
+     },
+     "expert_hit_pct": {
+      "control_median": 88.5,
+      "variant_median": 73.5,
+      "delta_pct": -16.95,
+      "control_values": [
+       88.7,
+       88.3,
+       88.5,
+       88.6,
+       88.3
+      ],
+      "variant_values": [
+       72.4,
+       74.0,
+       73.5
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 93.639,
+      "variant_median": 92.086,
+      "delta_pct": -1.66,
+      "control_values": [
+       93.87351778656127,
+       89.48811700182816,
+       92.8644240570846,
+       93.63891487371374,
+       95.2048823016565
+      ],
+      "variant_values": [
+       92.08566108007449,
+       91.58878504672897,
+       95.20958083832335
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 1911516.2,
+      "variant_median": 892834.7,
+      "delta_pct": -53.29,
+      "control_values": [
+       1880270.0,
+       1911516.2,
+       2037065.5,
+       1900388.7,
+       2073759.1
+      ],
+      "variant_values": [
+       862486.9,
+       1053124.5,
+       892834.7
+      ]
+     },
+     "energy_j": {
+      "control_median": 46857.0,
+      "variant_median": 45663.0,
+      "delta_pct": -2.55,
+      "control_values": [
+       46600.0,
+       47262.0,
+       46831.0,
+       46857.0,
+       47171.0
+      ],
+      "variant_values": [
+       45765.0,
+       45663.0,
+       45140.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 63.69,
+      "variant_median": 60.28,
+      "delta_pct": -5.35,
+      "control_values": [
+       63.91,
+       63.91,
+       63.25,
+       63.69,
+       63.16
+      ],
+      "variant_values": [
+       60.28,
+       60.28,
+       59.84
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1217,
+      "variant_median": 1191,
+      "delta_pct": -2.14,
+      "control_values": [
+       1166,
+       1217,
+       1135,
+       1229,
+       1340
+      ],
+      "variant_values": [
+       1204,
+       1191,
+       1157
+      ]
+     }
+    },
+    "answers": {
+     "identical": 3,
+     "different": 0
+    },
+    "verdict": "loss"
+   },
+   "32k": {
+    "control_valid": 5,
+    "variant_valid": 3,
+    "control_invalid": 0,
+    "variant_invalid": 0,
+    "variant_invalid_reasons": [],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 3336.7,
+      "variant_median": 2541.8,
+      "delta_pct": -23.82,
+      "control_values": [
+       3336.7,
+       3378.1,
+       2896.5,
+       3384.0,
+       3332.5
+      ],
+      "variant_values": [
+       2531.3,
+       2545.2,
+       2541.8
+      ],
+      "status": "loss",
+      "reproducible": true
+     },
+     "decode_tok_s": {
+      "control_median": 115.4,
+      "variant_median": 133.3,
+      "delta_pct": 15.51,
+      "control_values": [
+       115.4,
+       118.1,
+       114.4,
+       119.4,
+       114.5
+      ],
+      "variant_values": [
+       131.1,
+       138.5,
+       133.3
+      ],
+      "status": "gain",
+      "reproducible": true
+     },
+     "ttft_s": {
+      "control_median": 9.878,
+      "variant_median": 12.943,
+      "delta_pct": 31.03,
+      "control_values": [
+       9.878,
+       9.75,
+       11.365,
+       9.738,
+       9.885
+      ],
+      "variant_values": [
+       12.997,
+       12.925,
+       12.943
+      ],
+      "status": "loss",
+      "reproducible": false
+     },
+     "total_s": {
+      "control_median": 20.14,
+      "variant_median": 21.936,
+      "delta_pct": 8.92,
+      "control_values": [
+       20.14,
+       19.692,
+       23.316,
+       19.63,
+       22.503
+      ],
+      "variant_values": [
+       21.936,
+       21.504,
+       22.692
+      ],
+      "status": "loss",
+      "reproducible": false
+     },
+     "expert_hit_pct": {
+      "control_median": 88.5,
+      "variant_median": 71.9,
+      "delta_pct": -18.76,
+      "control_values": [
+       88.2,
+       88.5,
+       88.8,
+       88.4,
+       88.6
+      ],
+      "variant_values": [
+       71.9,
+       74.2,
+       71.1
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 91.363,
+      "variant_median": 92.43,
+      "delta_pct": 1.17,
+      "control_values": [
+       91.36276391554702,
+       92.50972762645914,
+       90.74529074529075,
+       92.16809933142311,
+       90.82352941176471
+      ],
+      "variant_values": [
+       92.43027888446215,
+       94.37869822485207,
+       91.1304347826087
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 333850.9,
+      "variant_median": 206735.6,
+      "delta_pct": -38.08,
+      "control_values": [
+       360022.6,
+       318844.80000000005,
+       406624.8,
+       333850.9,
+       304617.9
+      ],
+      "variant_values": [
+       150834.0,
+       206735.6,
+       259373.69999999998
+      ]
+     },
+     "energy_j": {
+      "control_median": 9484.0,
+      "variant_median": 9043.0,
+      "delta_pct": -4.65,
+      "control_values": [
+       9484.0,
+       9255.0,
+       10542.0,
+       9233.0,
+       10241.0
+      ],
+      "variant_values": [
+       9043.0,
+       8704.0,
+       9272.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 56.41,
+      "variant_median": 53.25,
+      "delta_pct": -5.6,
+      "control_values": [
+       52.5,
+       55.12,
+       56.41,
+       57.56,
+       57.75
+      ],
+      "variant_values": [
+       51.59,
+       53.25,
+       54.66
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1187,
+      "variant_median": 1190,
+      "delta_pct": 0.25,
+      "control_values": [
+       1187,
+       1176,
+       1369,
+       1184,
+       1447
+      ],
+      "variant_values": [
+       1174,
+       1190,
+       1302
+      ]
+     }
+    },
+    "answers": {
+     "identical": 3,
+     "different": 0
+    },
+    "verdict": "loss"
+   }
+  }
+ },
+ "complete": true,
+ "modes_not_compared": [
+  "3080s5",
+  "3090"
+ ],
+ "verdict": "loss"
+}

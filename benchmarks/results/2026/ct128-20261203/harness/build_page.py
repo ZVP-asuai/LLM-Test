@@ -498,7 +498,7 @@ if cells:
                 rows.append([label, WINDOW.get(case, case), f2(c['energy_kj']), f1(c['energy_j_per_ktok']), f2(c['pcie_rx_gib']), f2(c['pcie_tx_gib']),
                              f1(c['ram_min_gib']), trio(pre), trio(dec), f'{f1(pre["seconds"])} / {f1(dec["seconds"])}'])
         per_mode = '; '.join(f'{LABEL[k].split(" · ")[0]} — {fn(t["energy_mj"], 3)} МДж и {sp(int(round(t["tok_s"])))} ток/с за {t["requests"]} запросов'
-                            for k, t in ((k, totals[k]) for k in LABEL) if k in totals)
+                            for k in LABEL if (t := totals.get(k)))
         parts.append(section('Baseline — энергия, трафик PCIe и загрузка CPU по фазам запроса (медиана по действительным повторам)',
                              table(['Конфигурация', 'Окно', 'Энергия, кДж / запрос', 'Дж / 1000 ток. (вход + вывод)', 'PCIe rx / tx, ГиБ / запрос', 'RAM мин., ГиБ',
                                     'Prefill: хост / вспом. ядро / пул, %', 'Decode: хост / вспом. ядро / пул, %', 'Prefill / decode, с'], rows,
@@ -534,14 +534,17 @@ if quality and quality.get('modes'):
     effort_text = (f' Reasoning effort xhigh подтверждён восстановлением промпта токен-в-токен: {e(effort["verdict"])} — '
                    f'{effort["requests_checked"] - (effort["requests_mismatched"] or 0)} из {effort["requests_checked"]} запросов '
                    '(у разогрева — отсутствие рассуждения; effort_check.py).' if effort.get('requests_checked') else '')
+    qnote = f'<div class="notice"><b>Оговорка к этому прогону.</b> {e(status["quality_note"])}</div>' if status.get('quality_note') else ''
+    has_b2 = any(m.get('mode') == '3080s6' for m in qm)                    # legacy-диагностика B2 есть только в прогоне до замены карты
+    qreadme = status.get('quality_readme') or 'quality/README-RU.md'        # results-root-relative
     parts.append(section(f'Набор качества — {len((quality.get("manifest") or {}).get("tasks", []))} типов заданий, по одному прогону на конфигурацию',
                          table(['Конфигурация', 'Сдано', 'Запросов', 'Холодный старт, с', 'Пик ядра, °C', 'Пик мощности, Вт', 'Энергия, кДж',
                                 'Черновик принят, %', 'Останов движка'], rows, num=set(range(1, 8))),
-                         f'Прогон <code>{e(quality["run_id"])}</code>. Задание сдано, только если ответ верный, рассуждение было и ответ не обрезан '
+                         qnote + f'Прогон <code>{e(quality["run_id"])}</code>. Задание сдано, только если ответ верный, рассуждение было и ответ не обрезан '
                          '(бюджет вывода 4096 токенов, greedy). Ответ проверяется программно, код модели не исполняется.'
                          + effort_text
-                         + ' B2 (одиночный режим слота 6) — диагностика, в официальную матрицу A / B / C не входит. '
-                         + link(REL + f'quality/quality-{quality["run_id"]}.json', 'Сводка ↗') + ' · ' + link(REL + 'quality/README-RU.md', 'README ↗')))
+                         + (' B2 (одиночный режим слота 6) — диагностика, в официальную матрицу A / B / C не входит. ' if has_b2 else '')
+                         + link(REL + f'quality/quality-{quality["run_id"]}.json', 'Сводка ↗') + ' · ' + link(REL + qreadme, 'README ↗')))
     letters = [m['letter'] for m in qm]
     rows = []
     for t in (quality.get('manifest') or {}).get('tasks', []):
@@ -565,7 +568,7 @@ if quality and quality.get('modes'):
                          'внешних действий нет. ' + link(REL + 'harness/quality_tasks.py', 'Задания и автопроверка ↗')))
     follow = [(m['letter'], r) for m in qm for r in m['tasks'] if r['task'] == 'conversation-followup' and len(r.get('request_s') or []) > 1]
     if follow:
-        parts.append(section('Продолжение диалога с кэшем префикса — первый фактический замер (задание conversation-followup)',
+        parts.append(section('Продолжение диалога с кэшем префикса — наблюдение в наборе качества (задание conversation-followup)',
                              table(['Конфигурация', 'Новый промпт: токенов', 'Переиспользовано', 'Время, с', 'Продолжение: токенов',
                                     'Переиспользовано', 'Время, с', 'Ответ'],
                                    [[l, sp(r['prompt_tokens'][0]), sp(r['reused_tokens'][0]), f1(r['request_s'][0]),
@@ -574,6 +577,44 @@ if quality and quality.get('modes'):
                                    num=set(range(1, 7))),
                              'Тот же журнал ~128K и новый вопрос: заново читаются только добавленные токены. Один прогон без повторов — '
                              'наблюдение, а не измерение; сценарий «новый промпт против продолжения» с повторами — в плане этапа оптимизации.'))
+
+# --- скрининг вариантов: по одному фактору против контроля (compare-*.json из compare_variant.py) ---
+for sdir in status.get('screening_dirs') or []:                     # results-root-relative; каталоги скрининга — только через status.json
+    files = sorted((ROOT / sdir).glob('compare-*.json')) if (ROOT / sdir).is_dir() else []
+    if not files:
+        continue
+    VRU = {'gain': ('pill ok', 'прирост'), 'loss': ('pill bad', 'ухудшение'), 'neutral': ('pill', 'в пределах 3 %')}
+    rows, summary = [], []
+    for p in files:
+        c = json.loads(p.read_text(encoding='utf-8'))
+        vid = (c.get('variant') or {}).get('id') or p.stem[len('compare-'):]
+        cls, txt = VRU.get(c.get('verdict'), VRU['neutral'])
+        summary.append(f'<code>{e(vid)}</code> <span class="{cls}">{txt}</span> ' + link(REL + f'{sdir}/{p.name}', 'сверка ↗'))
+        for mode, vmodes in (c.get('modes') or {}).items():
+            for case, cell in vmodes.items():
+                if not (isinstance(cell, dict) and 'metrics' in cell):
+                    continue
+                m = cell['metrics']
+                dlt = lambda n: '—' if m[n]['delta_pct'] is None else sgn(m[n]['delta_pct']) + ' %' + ('*' if m[n].get('reproducible') else '')   # noqa: E731
+                rows.append(([f'<code>{e(vid)}</code>', LABEL.get(mode, e(mode)), WINDOW.get(case, e(case)),
+                             f'{cell["variant_valid"]} / {cell["control_valid"]}',
+                             f'{dlt("prefill_tok_s")} <span class="dim">{f1(m["prefill_tok_s"]["variant_median"])}</span>',
+                             f'{dlt("decode_tok_s")} <span class="dim">{f1(m["decode_tok_s"]["variant_median"])}</span>',
+                             f'{dlt("ttft_s")} <span class="dim">{f1(m["ttft_s"]["variant_median"])}</span> с',
+                             f'{dlt("total_s")} <span class="dim">{f1(m["total_s"]["variant_median"])}</span> с'],
+                            (list(LABEL).index(mode) if mode in LABEL else 99, CASES.index(case) if case in CASES else 99)))   # режим и окно — в порядке матрицы
+    rows = [r for r, _ in sorted(rows, key=lambda x: x[1])]
+    if rows:
+        control = next(iter((json.loads(p.read_text(encoding='utf-8')).get('control_run') for p in files)), None)
+        parts.append(section(f'Скрининг вариантов — по одному фактору против контроля (<code>{e(sdir)}</code>)',
+                             '<p class="muted">' + ' · '.join(summary) + '</p>' +
+                             table(['Вариант', 'Режим', 'Окно', 'Действит. (вариант / контроль)', 'Prefill, ток/с', 'Decode, ток/с', 'TTFT, с', 'Запрос, с'],
+                                   rows, num=set()),
+                             'Контроль — <code>' + e(str(control)) + '</code>; порог решения — 3 %. В колонках — изменение медианы варианта к медиане контроля '
+                             '(для TTFT и времени запроса положительное значение — хуже); '
+                             'серым — медиана варианта; * — все действительные повторы варианта по одну сторону от медианы контроля в направлении изменения. '
+                             'Три тёплых повтора — это скрининг: прирост подтверждается пятью повторами на A, B и C и набором качества; '
+                             'итог варианта — по всем его ячейкам (любое ухудшение скорости или времени запроса — «ухудшение»).'))
 
 # --- смоук ---
 cpu = {}

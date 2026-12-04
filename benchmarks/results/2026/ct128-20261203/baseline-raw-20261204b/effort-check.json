@@ -1,0 +1,836 @@
+{
+ "method": "промпт каждого запроса заново рендерится шаблоном диалога и кодируется токенизатором пака (классы Control, как в serve/server.py); число токенов сравнивается с usage.prompt_tokens записи; совпадение только с уровнем xhigh подтверждает, что инструкция xhigh была в промпте",
+ "run_kind": "baseline",
+ "levels_compared": [
+  "xhigh",
+  "medium",
+  "low",
+  "none"
+ ],
+ "control_dir": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+ "tokenizer_dir": "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer",
+ "template_sha256": "12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce",
+ "tokenizer_files_sha256": {
+  "vocab.json": "4ba64f0332abcfb0",
+  "merges.txt": "4ba698529766c7a2",
+  "token_type.json": "5088c8c298fc06af"
+ },
+ "instruction_xhigh": "Reasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer.",
+ "instruction_low": "Reasoning effort is set to low. Keep your thinking brief and focused, moving directly to the conclusion without unnecessary elaboration.",
+ "rendered_prefix_xhigh": "<|im_start|>system\nReasoning effort is set to xhigh. Please think carefully thro",
+ "requests_checked": 54,
+ "requests_mismatched": 0,
+ "verdict": "CONFIRMED",
+ "requests": [
+  {
+   "mode": "3080s5",
+   "case": "32k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 32779,
+   "reconstructed_tokens": {
+    "xhigh": 32779,
+    "medium": 32737,
+    "low": 32767
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "32k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "32k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "32k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "32k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "32k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "128k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 131083,
+   "reconstructed_tokens": {
+    "xhigh": 131083,
+    "medium": 131041,
+    "low": 131071
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "128k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "128k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "128k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "128k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "128k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "253k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 260011,
+   "reconstructed_tokens": {
+    "xhigh": 260011,
+    "medium": 259969,
+    "low": 259999
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "253k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "253k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "253k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "253k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "case": "253k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "32k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 32779,
+   "reconstructed_tokens": {
+    "xhigh": 32779,
+    "medium": 32737,
+    "low": 32767
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "32k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "32k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "32k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "32k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "32k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "128k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 131083,
+   "reconstructed_tokens": {
+    "xhigh": 131083,
+    "medium": 131041,
+    "low": 131071
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "128k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "128k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "128k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "128k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "128k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "253k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 260011,
+   "reconstructed_tokens": {
+    "xhigh": 260011,
+    "medium": 259969,
+    "low": 259999
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "253k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "253k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "253k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "253k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "3090",
+   "case": "253k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "32k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 32779,
+   "reconstructed_tokens": {
+    "xhigh": 32779,
+    "medium": 32737,
+    "low": 32767
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "32k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "32k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "32k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "32k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "32k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 32786,
+   "reconstructed_tokens": {
+    "xhigh": 32786,
+    "medium": 32744,
+    "low": 32774
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "128k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 131083,
+   "reconstructed_tokens": {
+    "xhigh": 131083,
+    "medium": 131041,
+    "low": 131071
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "128k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "128k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "128k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "128k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "128k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 131090,
+   "reconstructed_tokens": {
+    "xhigh": 131090,
+    "medium": 131048,
+    "low": 131078
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "253k",
+   "rep": 0,
+   "thinking": true,
+   "live_prompt_tokens": 260011,
+   "reconstructed_tokens": {
+    "xhigh": 260011,
+    "medium": 259969,
+    "low": 259999
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "253k",
+   "rep": 1,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "253k",
+   "rep": 2,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "253k",
+   "rep": 3,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "253k",
+   "rep": 4,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  },
+  {
+   "mode": "pair",
+   "case": "253k",
+   "rep": 5,
+   "thinking": true,
+   "live_prompt_tokens": 260018,
+   "reconstructed_tokens": {
+    "xhigh": 260018,
+    "medium": 259976,
+    "low": 260006
+   },
+   "matches": [
+    "xhigh"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,630 @@
+{
+ "question": "Может ли P2P (прямой обмен GPU↔GPU без трансфера через хост) дать конфигурации C прирост не ниже порога 3 %?",
+ "status": "measured",
+ "threshold_pct": 3.0,
+ "run": "baseline-raw-20261204b",
+ "mode": "pair",
+ "configuration": "C: одна модель на двух RTX 3080, разбиение слоёв 0–23 / 24–47",
+ "method": "медианы действительных warm-повторов; время переходов = (объём / полоса + задержка) × число переходов; потолок = доля времени переходов, переведённая в выигрыш при их полном устранении",
+ "inputs": {
+  "model_shape": {
+   "embedding_length": 2560,
+   "hyper_connection_count": 4,
+   "bytes_per_value": 2,
+   "source": "метаданные GGUF, harness/gguf_meta.py",
+   "kib_per_token": 20.0,
+   "note": "остаточный поток за один переход: embedding × hyper-connections в bf16"
+  },
+  "handoff": {
+   "source": "журнал движка (session.json, engine_load_lines)",
+   "lines": [
+    "strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window"
+   ],
+   "per_chunk": 1,
+   "per_decode_window": 1
+  },
+  "prompt_chunk_tokens": 8192,
+  "host_staged_gbps": {
+   "source": "pcie_probe.json",
+   "6->5": {
+    "via_host_gbps": 6.053,
+    "driver_staged_gbps": 10.928,
+    "can_access_peer": 0
+   },
+   "5->6": {
+    "via_host_gbps": 6.153,
+    "driver_staged_gbps": 11.3,
+    "can_access_peer": 0
+   }
+  },
+  "latency_assumed_us": [
+   20,
+   50
+  ]
+ },
+ "cases": {
+  "32k": {
+   "valid_reps": 5,
+   "scenarios": {
+    "6.05 GB/s, latency 20 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 27750.9,
+     "handoff_decode_us": 38.1,
+     "handoff_time_ms": {
+      "prefill": 138.75,
+      "decode": 8.46
+     },
+     "share_prefill_pct": 1.412,
+     "share_decode_pct": 0.082,
+     "share_request_pct": 0.732,
+     "ceiling_gain_pct": 0.737
+    },
+    "6.05 GB/s, latency 50 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 27780.9,
+     "handoff_decode_us": 68.1,
+     "handoff_time_ms": {
+      "prefill": 138.9,
+      "decode": 15.12
+     },
+     "share_prefill_pct": 1.414,
+     "share_decode_pct": 0.147,
+     "share_request_pct": 0.766,
+     "ceiling_gain_pct": 0.772
+    },
+    "6.15 GB/s, latency 20 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 27300.0,
+     "handoff_decode_us": 37.8,
+     "handoff_time_ms": {
+      "prefill": 136.5,
+      "decode": 8.39
+     },
+     "share_prefill_pct": 1.389,
+     "share_decode_pct": 0.082,
+     "share_request_pct": 0.721,
+     "ceiling_gain_pct": 0.726
+    },
+    "6.15 GB/s, latency 50 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 27330.0,
+     "handoff_decode_us": 67.8,
+     "handoff_time_ms": {
+      "prefill": 136.65,
+      "decode": 15.05
+     },
+     "share_prefill_pct": 1.391,
+     "share_decode_pct": 0.146,
+     "share_request_pct": 0.754,
+     "ceiling_gain_pct": 0.76
+    },
+    "10.93 GB/s, latency 20 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 15369.7,
+     "handoff_decode_us": 30.0,
+     "handoff_time_ms": {
+      "prefill": 76.85,
+      "decode": 6.66
+     },
+     "share_prefill_pct": 0.782,
+     "share_decode_pct": 0.065,
+     "share_request_pct": 0.415,
+     "ceiling_gain_pct": 0.417
+    },
+    "10.93 GB/s, latency 50 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 15399.7,
+     "handoff_decode_us": 60.0,
+     "handoff_time_ms": {
+      "prefill": 77.0,
+      "decode": 13.32
+     },
+     "share_prefill_pct": 0.784,
+     "share_decode_pct": 0.13,
+     "share_request_pct": 0.449,
+     "ceiling_gain_pct": 0.451
+    },
+    "11.3 GB/s, latency 20 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 14867.1,
+     "handoff_decode_us": 29.7,
+     "handoff_time_ms": {
+      "prefill": 74.34,
+      "decode": 6.59
+     },
+     "share_prefill_pct": 0.757,
+     "share_decode_pct": 0.064,
+     "share_request_pct": 0.402,
+     "ceiling_gain_pct": 0.404
+    },
+    "11.3 GB/s, latency 50 us": {
+     "prompt_tokens": 32786,
+     "prompt_ms": 9826.0,
+     "decode_ms": 10282.8,
+     "generated_tokens": 1187,
+     "drafts_accepted": 965,
+     "decode_steps": 222,
+     "tokens_per_step": 5.35,
+     "step_ms": 46.32,
+     "chunks": 5,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.9,
+     "handoff_prefill_us": 14897.1,
+     "handoff_decode_us": 59.7,
+     "handoff_time_ms": {
+      "prefill": 74.49,
+      "decode": 13.25
+     },
+     "share_prefill_pct": 0.758,
+     "share_decode_pct": 0.129,
+     "share_request_pct": 0.436,
+     "ceiling_gain_pct": 0.438
+    }
+   },
+   "ceiling_gain_pct_max": 0.772,
+   "below_threshold": true
+  },
+  "128k": {
+   "valid_reps": 5,
+   "scenarios": {
+    "6.05 GB/s, latency 20 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 27750.9,
+     "handoff_decode_us": 38.0,
+     "handoff_time_ms": {
+      "prefill": 471.77,
+      "decode": 8.67
+     },
+     "share_prefill_pct": 1.303,
+     "share_decode_pct": 0.081,
+     "share_request_pct": 1.026,
+     "ceiling_gain_pct": 1.036
+    },
+    "6.05 GB/s, latency 50 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 27780.9,
+     "handoff_decode_us": 68.0,
+     "handoff_time_ms": {
+      "prefill": 472.28,
+      "decode": 15.51
+     },
+     "share_prefill_pct": 1.304,
+     "share_decode_pct": 0.146,
+     "share_request_pct": 1.041,
+     "ceiling_gain_pct": 1.052
+    },
+    "6.15 GB/s, latency 20 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 27300.0,
+     "handoff_decode_us": 37.7,
+     "handoff_time_ms": {
+      "prefill": 464.1,
+      "decode": 8.6
+     },
+     "share_prefill_pct": 1.282,
+     "share_decode_pct": 0.081,
+     "share_request_pct": 1.009,
+     "ceiling_gain_pct": 1.019
+    },
+    "6.15 GB/s, latency 50 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 27330.0,
+     "handoff_decode_us": 67.7,
+     "handoff_time_ms": {
+      "prefill": 464.61,
+      "decode": 15.44
+     },
+     "share_prefill_pct": 1.283,
+     "share_decode_pct": 0.145,
+     "share_request_pct": 1.025,
+     "ceiling_gain_pct": 1.035
+    },
+    "10.93 GB/s, latency 20 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 15369.7,
+     "handoff_decode_us": 30.0,
+     "handoff_time_ms": {
+      "prefill": 261.28,
+      "decode": 6.83
+     },
+     "share_prefill_pct": 0.722,
+     "share_decode_pct": 0.064,
+     "share_request_pct": 0.572,
+     "ceiling_gain_pct": 0.576
+    },
+    "10.93 GB/s, latency 50 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 15399.7,
+     "handoff_decode_us": 60.0,
+     "handoff_time_ms": {
+      "prefill": 261.79,
+      "decode": 13.67
+     },
+     "share_prefill_pct": 0.723,
+     "share_decode_pct": 0.129,
+     "share_request_pct": 0.588,
+     "ceiling_gain_pct": 0.591
+    },
+    "11.3 GB/s, latency 20 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 14867.1,
+     "handoff_decode_us": 29.7,
+     "handoff_time_ms": {
+      "prefill": 252.74,
+      "decode": 6.76
+     },
+     "share_prefill_pct": 0.698,
+     "share_decode_pct": 0.064,
+     "share_request_pct": 0.554,
+     "ceiling_gain_pct": 0.557
+    },
+    "11.3 GB/s, latency 50 us": {
+     "prompt_tokens": 131090,
+     "prompt_ms": 36205.3,
+     "decode_ms": 10641.7,
+     "generated_tokens": 1214,
+     "drafts_accepted": 986,
+     "decode_steps": 228,
+     "tokens_per_step": 5.32,
+     "step_ms": 46.67,
+     "chunks": 17,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 106.5,
+     "handoff_prefill_us": 14897.1,
+     "handoff_decode_us": 59.7,
+     "handoff_time_ms": {
+      "prefill": 253.25,
+      "decode": 13.6
+     },
+     "share_prefill_pct": 0.699,
+     "share_decode_pct": 0.128,
+     "share_request_pct": 0.57,
+     "ceiling_gain_pct": 0.573
+    }
+   },
+   "ceiling_gain_pct_max": 1.052,
+   "below_threshold": true
+  },
+  "253k": {
+   "valid_reps": 5,
+   "scenarios": {
+    "6.05 GB/s, latency 20 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 27750.9,
+     "handoff_decode_us": 37.3,
+     "handoff_time_ms": {
+      "prefill": 888.03,
+      "decode": 8.88
+     },
+     "share_prefill_pct": 1.224,
+     "share_decode_pct": 0.081,
+     "share_request_pct": 1.075,
+     "ceiling_gain_pct": 1.087
+    },
+    "6.05 GB/s, latency 50 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 27780.9,
+     "handoff_decode_us": 67.3,
+     "handoff_time_ms": {
+      "prefill": 888.99,
+      "decode": 16.02
+     },
+     "share_prefill_pct": 1.226,
+     "share_decode_pct": 0.147,
+     "share_request_pct": 1.085,
+     "ceiling_gain_pct": 1.097
+    },
+    "6.15 GB/s, latency 20 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 27300.0,
+     "handoff_decode_us": 37.0,
+     "handoff_time_ms": {
+      "prefill": 873.6,
+      "decode": 8.81
+     },
+     "share_prefill_pct": 1.205,
+     "share_decode_pct": 0.081,
+     "share_request_pct": 1.058,
+     "ceiling_gain_pct": 1.069
+    },
+    "6.15 GB/s, latency 50 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 27330.0,
+     "handoff_decode_us": 67.0,
+     "handoff_time_ms": {
+      "prefill": 874.56,
+      "decode": 15.95
+     },
+     "share_prefill_pct": 1.206,
+     "share_decode_pct": 0.146,
+     "share_request_pct": 1.067,
+     "ceiling_gain_pct": 1.079
+    },
+    "10.93 GB/s, latency 20 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 15369.7,
+     "handoff_decode_us": 29.6,
+     "handoff_time_ms": {
+      "prefill": 491.83,
+      "decode": 7.04
+     },
+     "share_prefill_pct": 0.678,
+     "share_decode_pct": 0.065,
+     "share_request_pct": 0.598,
+     "ceiling_gain_pct": 0.601
+    },
+    "10.93 GB/s, latency 50 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 15399.7,
+     "handoff_decode_us": 59.6,
+     "handoff_time_ms": {
+      "prefill": 492.79,
+      "decode": 14.18
+     },
+     "share_prefill_pct": 0.679,
+     "share_decode_pct": 0.13,
+     "share_request_pct": 0.608,
+     "ceiling_gain_pct": 0.611
+    },
+    "11.3 GB/s, latency 20 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 14867.1,
+     "handoff_decode_us": 29.3,
+     "handoff_time_ms": {
+      "prefill": 475.75,
+      "decode": 6.97
+     },
+     "share_prefill_pct": 0.656,
+     "share_decode_pct": 0.064,
+     "share_request_pct": 0.579,
+     "ceiling_gain_pct": 0.582
+    },
+    "11.3 GB/s, latency 50 us": {
+     "prompt_tokens": 260018,
+     "prompt_ms": 72525.9,
+     "decode_ms": 10913.8,
+     "generated_tokens": 1217,
+     "drafts_accepted": 979,
+     "decode_steps": 238,
+     "tokens_per_step": 5.11,
+     "step_ms": 45.86,
+     "chunks": 32,
+     "kib_per_handoff_chunk": 163840.0,
+     "kib_per_handoff_window": 102.3,
+     "handoff_prefill_us": 14897.1,
+     "handoff_decode_us": 59.3,
+     "handoff_time_ms": {
+      "prefill": 476.71,
+      "decode": 14.11
+     },
+     "share_prefill_pct": 0.657,
+     "share_decode_pct": 0.129,
+     "share_request_pct": 0.588,
+     "ceiling_gain_pct": 0.592
+    }
+   },
+   "ceiling_gain_pct_max": 1.097,
+   "below_threshold": true
+  }
+ },
+ "ceiling_gain_pct_max": 1.097,
+ "conclusion": "Потолок выигрыша P2P для C по измеренному baseline — не более 1.10 % (32k: до 0.77 %, 128k: до 1.05 %, 253k: до 1.10 %): порог 3 % не достигается.",
+ "what_p2p_requires_on_this_host": [
+  "cudaDeviceCanAccessPeer = 0 для всех пар на штатном драйвере (pcie_probe); на GeForce — только неофициально патченные модули ядра",
+  "изменение режима IOMMU HOST и перезагрузка — при потолке ниже 1 % не оправдано"
+ ],
+ "caveats": [
+  "задержка посылки — допущение; фактическое число переходов взято из журнала движка (один на окно и на кусок)",
+  "время переходов в реальном движке может быть частично скрыто перекрытием — тогда выигрыш ещё меньше"
+ ]
+}

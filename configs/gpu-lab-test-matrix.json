@@ -64,6 +64,25 @@
     "affects": "Configurations B and C of baseline-20261204 and quality-20261204b were measured with the former slot-5 card (PCIe x8). Those files stay unchanged as history; they no longer describe slot 5. A new baseline and quality set for B and C are required.",
     "single_change_rule": "This is a hardware change of one factor (the slot-5 card) made by the owner. All comparisons of B/C before and after the swap mix two factors (card and link width x8 -> x16) and are reported as such."
   },
+  "followup_20261204b": {
+    "baseline_run_id": "baseline-20261204b",
+    "baseline_started_at": "2026-12-04T18:13:22+03:00",
+    "baseline_finished_at": "2026-12-04T19:29:00+03:00",
+    "cells": 9,
+    "valid_repeats_per_cell": 5,
+    "status": "validated",
+    "reasoning_effort_confirmed": true,
+    "quality_run_id": "quality-20261204c",
+    "quality_started_at": "2026-12-04T19:31:33+03:00",
+    "quality_finished_at": "2026-12-04T19:47:07+03:00",
+    "quality_passed": "30/30",
+    "modes": [
+      "3090",
+      "3080s5",
+      "pair"
+    ],
+    "note": "Both runs were made after hardware_change_20261204 on the current hardware (slot 5 = GPU-b7699725, PCIe x16). Cells B and C of baseline-20261204 / quality-20261204b stay unchanged as history."
+  },
   "legacy_run_exception": {
     "run_id": "baseline-20261204",
     "started_before_owner_correction": true,
@@ -79,8 +98,10 @@
     "status": "validated",
     "diagnostic_file": "benchmarks/results/2026/ct128-20261203/baseline/summary-legacy-slot6-diagnostic-2026-12-04.json"
   },
-  "official_summary_file": "benchmarks/results/2026/ct128-20261203/baseline/summary-ABC-baseline-20261204.json",
-  "official_summary_note": "Cells B and C of this summary were measured before hardware_change_20261204 with the former slot-5 card; a repeated baseline for the current hardware is tracked in docs/plans/GPU-LAB-EXECUTION-STATE.md.",
+  "official_summary_file": "benchmarks/results/2026/ct128-20261203/baseline-20261204b/summary-ABC-baseline-20261204b.json",
+  "official_summary_note": "Official A/B/C summary for the current hardware (slot 5 = GPU-b7699725, PCIe x16): run baseline-20261204b after hardware_change_20261204, 9 of 9 cells validated with 5 warm repeats each. The summary of baseline-20261204 (cells B and C measured with the former slot-5 card) is kept unchanged as history in previous_official_summary_file.",
+  "previous_official_summary_file": "benchmarks/results/2026/ct128-20261203/baseline/summary-ABC-baseline-20261204.json",
+  "official_quality_summary_file": "benchmarks/results/2026/ct128-20261203/quality/quality-quality-20261204c.json",
   "legacy_quality_exception": {
     "run_id": "quality-20261204b",
     "started_before_owner_correction_was_applied": true,
