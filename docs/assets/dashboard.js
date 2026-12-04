@@ -21,7 +21,8 @@
   var COLOR = { A: '#69d8e8', B: '#7899ff', C: '#7bd6ad', gain: '#7bd6ad', loss: '#ff7a8a', neutral: '#8e9db5' };
   var CONTROL = '#55657f';
   var STATUS_RU = { validated: 'валидировано', exploratory: 'предварительно', failed: 'сбой', history: 'история', gain: 'прирост',
-    loss: 'ухудшение', neutral: 'в пределах 3 %', control: 'повтор контроля', blocked: 'блокер', incomplete: 'не завершено' };
+    loss: 'ухудшение', neutral: 'в пределах 3 %', control: 'повтор контроля', blocked: 'блокер', incomplete: 'не завершено',
+    pass: 'подтверждено', running: 'выполняется', pending: 'запланировано', rejected: 'отклонено', not_applicable: 'неприменимо' };
   var VERDICT_NOTE = { gain: 'прирост медианы prefill или decode не ниже 3 % без ухудшения по остальным метрикам',
     loss: 'ухудшение хотя бы по одной метрике', neutral: 'изменение в пределах 3 %' };
 

@@ -21,8 +21,10 @@ WINDOW = {'32k': '32 768', '128k': '131 072', '253k': '262 144'}
 WT = {'32k': 32768, '128k': 131072, '253k': 262144}                  # те же окна числом — для поиска ячейки в сводке
 LEGACY = {'3080s6': 'B2 · RTX 3080, слот 6 — диагностика'}              # официальная матрица владельца — только A / B / C
 SWAP_AT = '2026-12-04T17:42'                  # MSK: загрузка HOST после того, как владелец поменял карты слотов 5 и 7
-PILL = {'validated': 'pill ok', 'exploratory': 'pill', 'incomplete': 'pill warn', 'failed': 'pill bad', 'planned': 'pill dim', 'blocked': 'pill bad'}
-RU = {'validated': 'VALIDATED', 'exploratory': 'EXPLORATORY', 'incomplete': 'INCOMPLETE', 'failed': 'FAILED', 'planned': 'PLANNED', 'blocked': 'BLOCKED'}
+PILL = {'validated': 'pill ok', 'exploratory': 'pill', 'incomplete': 'pill warn', 'failed': 'pill bad', 'planned': 'pill dim', 'blocked': 'pill bad',
+        'pass': 'pill ok', 'running': 'pill', 'pending': 'pill dim', 'rejected': 'pill bad', 'not_applicable': 'pill dim'}   # + статусы программы от 04.12
+RU = {'validated': 'VALIDATED', 'exploratory': 'EXPLORATORY', 'incomplete': 'INCOMPLETE', 'failed': 'FAILED', 'planned': 'PLANNED', 'blocked': 'BLOCKED',
+      'pass': 'PASS', 'running': 'RUNNING', 'pending': 'PENDING', 'rejected': 'REJECTED', 'not_applicable': 'NOT APPLICABLE'}
 
 
 def load(name, default=None):

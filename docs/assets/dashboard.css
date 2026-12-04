@@ -16,11 +16,13 @@
 .kv b em{font-style:normal;font-size:10px;color:#8b9bb3}
 .kv small{grid-column:1/-1;text-align:right;color:#75859f;font-size:10px;margin-top:-3px}
 .missing{color:#5d6c84;border-bottom:1px dotted #5d6c84;cursor:help}
-.pill.gain,.pill.validated{color:var(--green);border-color:#2f6b55}
-.pill.loss,.pill.failed{color:var(--red);border-color:#7a3543}
+.pill.gain,.pill.validated,.pill.pass{color:var(--green);border-color:#2f6b55}
+.pill.loss,.pill.failed,.pill.rejected{color:var(--red);border-color:#7a3543}
 .pill.neutral{color:#a9b7cb}
 .pill.control{color:#c3a6ff;border-color:#5b4a7a}
 .pill.blocked,.pill.incomplete{color:var(--amber);border-color:#725a35}
+.pill.running{color:var(--cyan);border-color:#477b91}
+.pill.pending,.pill.not_applicable{color:#5d6c84;border-color:#33415a}
 .d-gain{color:var(--green)}.d-loss{color:var(--red)}.d-neutral{color:#a9b7cb}
 .chart-card{padding:16px;background:#0e1625;border:1px solid var(--line);border-radius:var(--radius);margin-top:14px}
 .chart-card h3{margin:0;font-size:15px}
