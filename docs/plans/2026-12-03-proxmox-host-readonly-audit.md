@@ -1,5 +1,7 @@
 # HOST-АГЕНТ: read-only аудит Proxmox для LLM CT128 GPU LAB
 
+> **Исполнен агентом GPU LAB 04.12.2026 — результат в `inventory/host-20261204-audit.md`.** Отдельный HOST-агент не требуется: с 04.12.2026 агент GPU LAB сам читает и (по процедуре `docs/operations.md`) меняет HOST. Документ сохранён как история.
+
 Выполни только сбор фактического состояния Proxmox HOST для подготовки плана испытаний из https://github.com/ZVP-asuai/LLM-Test/blob/main/docs/plans/2026-12-03-gpu-lab-test-plan.md.
 
 ## Важно

@@ -1,35 +1,45 @@
-schema_version: 1
-last_updated: 2026-11-24
-policy: "Доступность GPU в CT128 подтверждать фактической проверкой."
+schema_version: 2
+last_updated: 2026-12-04
+policy: "Доступность и состояние GPU подтверждать фактической проверкой; идентификатор — UUID (индексы nvidia-smi и minor меняются между загрузками)."
+sources:
+  - "inventory/host-20261204-audit.md — HOST, 04.12.2026 12:45–12:58 MSK, только чтение"
+  - "inventory/ct128-20261203-snapshot.md — изнутри CT128, 03.12.2026"
+history: "Редакция от 24.11.2026 числила RTX 3090 на шине 81:00.0 и перечисляла RTX 5060 Ti и RTX 2080 22 GB как запланированные. После перетасовки железа RTX 3090 стоит на 82:00.0 (слот 1), на 81:00.0 (слот 7) — RTX 3080 20 GB; RTX 5060 Ti и RTX 2080 22 GB в машине нет."
 devices:
-  - id: rtx3090
+  - id: rtx3090-slot1
     reported_model: "NVIDIA GeForce RTX 3090"
-    nominal_vram_gib: 24
-    lab_role: primary_test_gpu
-    status: detected_and_used_by_Strata
     uuid: "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+    slot: 1
+    nominal_vram_gib: 24
+    lab_role: config_A
+    status: blocked_production_use
+    status_note: "04.12.2026: production-контейнер CT132 держит 7931 MiB (speech-api, hermes-embed); гарда CT128 запрещает старт при занятой 3090. Замер A возможен только в окне, когда карта свободна (решение владельца)."
     pci:
-      bus_id: "00000000:81:00.0"
+      bus_id: "0000:82:00.0"
+      root_port: "0000:80:03.1"
       device_id: "10DE:2204"
       subsystem_id: "1043:87AF"
       vbios: "94.02.42.00.A9"
       max_link: "PCIe Gen4 x16"
-      idle_link_observed: "PCIe Gen1 x16"
-      note: "Текущая скорость Gen1 измерена в idle; под нагрузкой повторно проверить Gen4."
+      idle_link_observed: "2.5GT/s x16"
+      bar1: "256 MiB"
+      resizable_bar_sizes: "64MB–32GB"
+      atomicops: "not supported"
     driver:
-      version: "620.70.06"
+      kmd: "620.70.06"
       cuda_umd: "13.5"
     power:
       current_limit_w: 300
       vbios_default_limit_w: 390
       hardware_min_limit_w: 100
       hardware_max_limit_w: 480
+      note: "300 W задаёт служба gpu-3090-power-300.service на HOST."
     sensors:
       gpu_core: available
       gpu_hotspot: unavailable_or_not_exposed
       memory_junction: unavailable_or_not_exposed
-      note: "nvidia-smi сообщает N/A для Memory Current Temp; hotspot не обнаружен. 70 °C можно контролировать только по доступному core sensor до появления иных датчиков."
-    observed_loaded_state:
+      note: "70 °C контролируется только по core sensor."
+    observed_loaded_state_20261124:
       gpu_process: "strata-inkling"
       process_vram_mib: 22590
       total_used_mib: 22608
@@ -38,27 +48,93 @@ devices:
       power_draw_w: 299.37
       utilization_pct: 100
       note: "58.66 °C и 299.37 W — максимум среди двух сохранённых samples 32K теста, не полный телеметрический максимум."
+  - id: rtx3080-20gb-slot5
+    reported_model: "NVIDIA GeForce RTX 3080 (modified, 20 GB)"
+    uuid: "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
+    slot: 5
+    nominal_vram_gib: 20
+    lab_role: "config_B1, config_C"
+    status: detected_vram_check_pass
+    status_note: "Проверка VRAM 03.12.2026 — PASS; на 04.12 свободна (1 MiB)."
+    pci:
+      bus_id: "0000:C1:00.0"
+      root_port: "0000:C0:03.1"
+      device_id: "10DE:2206"
+      subsystem_id: "10DE:146D"
+      vbios: "94.02.27.00.14"
+      max_link: "PCIe Gen4 x16 (LnkCap)"
+      observed_link: "x8 (downgraded) на устройстве и на корневом порту; PCIe-свитча нет"
+      idle_link_observed: "2.5GT/s x8"
+      bar1: "256 MiB"
+      resizable_bar_sizes: "64/128/256MB"
+      atomicops: "not supported"
+    driver:
+      kmd: "620.70.06"
+      cuda_umd: "13.5"
+    power:
+      current_limit_w: 320
+      vbios_default_limit_w: 320
+      hardware_min_limit_w: 100
+      hardware_max_limit_w: 320
+      note: "03.12.2026 фиксировалось 290 W; после перезагрузки HOST 04.12 — штатные 320 W (gpu-ctl в режиме auto)."
+    sensors:
+      gpu_core: available
+      gpu_hotspot: unavailable_or_not_exposed
+      memory_junction: unavailable_or_not_exposed
+  - id: rtx3080-20gb-slot6
+    reported_model: "NVIDIA GeForce RTX 3080 (modified, 20 GB)"
+    uuid: "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+    slot: 6
+    nominal_vram_gib: 20
+    lab_role: "config_B2, config_C"
+    status: detected_vram_check_pass
+    status_note: "Проверка VRAM 03.12.2026 — PASS; на 04.12 свободна (1 MiB)."
+    pci:
+      bus_id: "0000:01:00.0"
+      root_port: "0000:00:01.1"
+      device_id: "10DE:2206"
+      subsystem_id: "10DE:146D"
+      vbios: "94.02.27.00.14"
+      max_link: "PCIe Gen4 x16"
+      idle_link_observed: "2.5GT/s x16"
+      bar1: "256 MiB"
+      resizable_bar_sizes: "64/128/256MB"
+      atomicops: "not supported"
+    driver:
+      kmd: "620.70.06"
+      cuda_umd: "13.5"
+    power:
+      current_limit_w: 320
+      vbios_default_limit_w: 320
+      hardware_min_limit_w: 100
+      hardware_max_limit_w: 320
+      note: "03.12.2026 фиксировалось 290 W; после перезагрузки HOST 04.12 — штатные 320 W."
+    sensors:
+      gpu_core: available
+      gpu_hotspot: unavailable_or_not_exposed
+      memory_junction: unavailable_or_not_exposed
+  - id: rtx3080-20gb-slot7
+    reported_model: "NVIDIA GeForce RTX 3080 (20 GB)"
+    uuid: "GPU-b7699725-1a85-e056-dfc3-74c6495187b6"
+    slot: 7
+    nominal_vram_gib: 20
+    lab_role: excluded
+    status: used_by_other_container
+    status_note: "Исключена из испытаний владельцем. В CT128 не передаётся. Потребитель — CT127 (ai-lab-127): 3 llama-server + шлюз, 9530 MiB на 04.12.2026. Это RTX 3080 20 GB, а не RTX 5060 Ti. В аварийной загрузке 03.12.2026 19:46 не инициализировалась (NVRM: GPU failed probe-time init)."
+    pci:
+      bus_id: "0000:81:00.0"
+      root_port: "0000:80:01.1"
+      device_id: "10DE:2206"
+      vbios: "94.02.27.00.14"
+      max_link: "PCIe Gen4 x16"
+      idle_link_observed: "2.5GT/s x16"
+removed:
   - id: rtx5060ti
     reported_model: "NVIDIA RTX 5060 Ti"
     nominal_vram_gib: 16
-    lab_role: planned
-    status: planned_user_report
-    pending_checks: [ct128_visibility, exact_board_model, pci_device_id, vbios, pcie_link, cooling]
-  - id: rtx3080-20gb-a
-    reported_model: "NVIDIA RTX 3080 modified"
-    nominal_vram_gib: 20
-    lab_role: planned
-    status: planned_user_report
-    pending_checks: [ct128_visibility, exact_board_model, pci_device_id, vbios, pcie_link, memory_stability, cooling]
-  - id: rtx3080-20gb-b
-    reported_model: "NVIDIA RTX 3080 modified"
-    nominal_vram_gib: 20
-    lab_role: planned
-    status: planned_user_report
-    pending_checks: [ct128_visibility, exact_board_model, pci_device_id, vbios, pcie_link, memory_stability, cooling]
+    status: removed
+    note: "В машине нет. Устаревшая ссылка осталась в /usr/local/sbin/gpu-lxc-minor-fix.sh (UUID GPU-ffc92dbe-93ef-514a-7efe-f0330334c81f) — служба gpu-lxc-minor-fix падает при каждой загрузке."
   - id: rtx2080-22gb
     reported_model: "NVIDIA RTX 2080 modified"
     nominal_vram_gib: 22
-    lab_role: planned
-    status: planned_user_report
-    pending_checks: [ct128_visibility, exact_board_model, pci_device_id, vbios, pcie_link, memory_stability, cooling]
+    status: not_present

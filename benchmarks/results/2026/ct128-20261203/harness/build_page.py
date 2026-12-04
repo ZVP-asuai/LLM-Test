@@ -2,6 +2,7 @@
 """build_page.py — собирает HTML-страницу GPU LAB из JSON каталога ct128-20261203.
 
 Числа берутся только из файлов: чего в файлах нет, того нет на странице.
+Состояние программы (драйвер, блокеры, что дальше, что не измерено, источники) — из status.json.
 
     python -I build_page.py <корень_результатов> <выходной_html>
 """
@@ -18,8 +19,8 @@ CASES = ('32k', '128k', '253k')
 WINDOW = {'32k': '32 768', '128k': '131 072', '253k': '262 144'}
 CFG = {'3090': 'A · RTX 3090', '3080s5': 'B1 · RTX 3080, слот 5 (x8)', '3080s6': 'B2 · RTX 3080, слот 6', 'pair': 'C · две RTX 3080'}
 H0312 = (('3090', 'A · RTX 3090'), ('3080s5', 'B1 · RTX 3080, слот 5 (x8)'), ('pair', 'C · две RTX 3080'))
-PILL = {'validated': 'pill ok', 'exploratory': 'pill', 'incomplete': 'pill warn', 'failed': 'pill bad', 'planned': 'pill dim'}
-RU = {'validated': 'VALIDATED', 'exploratory': 'EXPLORATORY', 'incomplete': 'INCOMPLETE', 'failed': 'FAILED', 'planned': 'PLANNED'}
+PILL = {'validated': 'pill ok', 'exploratory': 'pill', 'incomplete': 'pill warn', 'failed': 'pill bad', 'planned': 'pill dim', 'blocked': 'pill bad'}
+RU = {'validated': 'VALIDATED', 'exploratory': 'EXPLORATORY', 'incomplete': 'INCOMPLETE', 'failed': 'FAILED', 'planned': 'PLANNED', 'blocked': 'BLOCKED'}
 
 
 def load(name, default=None):
@@ -79,6 +80,11 @@ def ul(items):
     return '<ul class="find">' + ''.join(f'<li>{x}</li>' for x in items) + '</ul>'
 
 
+def up(s):
+    """Первая буква заглавной — для текста после жирного заголовка внутри плашки."""
+    return s[0].upper() + s[1:]
+
+
 parts = []
 v_pass = sum(1 for s in vram['slots'] if s['result'] == 'PASS')
 cells = base['cells'] if base else []
@@ -86,24 +92,26 @@ n_valid = sum(1 for c in cells if c['status'] == 'validated')
 if cells:
     card2 = (f'{n_valid} / {len(cells)}', 'ячеек baseline VALIDATED (≥ 3 действительных повтора)')
 elif intr:
-    card2 = ('прерван', 'CT128 остановлен 04.12; повторится после обновления драйвера')
+    card2 = ('прерван', 'HOST выключен 04.12 в 00:07; B1 / B2 / C повторятся на 620.70.06, A — BLOCKED')
 else:
     card2 = ('не начат', 'baseline A / B1 / B2 / C')
-if drv and drv['status'] != 'done':
-    card4 = (f'→ {drv["to"]}', f'сейчас {drv["from"]}; запрошено владельцем 04.12, промпт для HOST-агента готов')
+if drv and drv['status'] == 'blocked':
+    card4 = (f'→ {drv["to"]}: BLOCKED', drv['blocked_short'])
+elif drv and drv['status'] != 'done':
+    card4 = (f'→ {drv["to"]}', f'сейчас {drv["from"]}; запрошено владельцем {drv["requested_by_owner"]}')
 elif drv:
     card4 = (drv['to'], 'обновлён на HOST, проверен изнутри CT128')
 else:
     card4 = (status['driver'].split(',')[0].replace('NVIDIA open kernel module ', 'драйвер '), 'без изменений на HOST')
 
 parts.append(f'''<header class="topbar"><a class="brand" href="../../index.html"><span class="brand-mark">128</span><span><strong>CT128 GPU LAB</strong><small>LLM GPU LAB · 03.12.2026 → …</small></span></a><nav><a href="../../index.html">Панель</a><a href="{GH}{REL}">Сырые данные ↗</a><a href="{GH}inventory/ct128-20261203-snapshot.md">Инвентаризация ↗</a></nav></header>
-<main style="padding:34px 0 10px"><p class="eyebrow">2026-12-03 → {e(status['updated'])} · CT128 · ТОЛЬКО ИЗМЕРЕНИЯ, БЕЗ ИЗМЕНЕНИЙ HOST</p>
-<h1>GPU LAB: снимок стенда, VRAM,<br><span>драйвер 620.70.10 и baseline A / B / C</span></h1>
+<main style="padding:34px 0 10px"><p class="eyebrow">2026-12-03 → {e(status['updated'])} · {e(status.get('mode_label', 'CT128'))}</p>
+<h1>GPU LAB: снимок стенда, VRAM,<br><span>{e(status.get('page_title', 'драйвер и baseline A / B / C'))}</span></h1>
 <p class="muted">{e(status['model']['name'])} {e(status['model']['variant'])} · Strata {e(status['engine']['component'])} (SHA {e(status['engine']['sha256'][:8])}…) · {e(status['driver'].split(',')[0])} · окно {sp(status['model']['context_length'])} · xhigh · greedy</p>
 <div class="stat-grid" style="margin-top:26px">
 <article class="stat-card"><span class="stat-label">Проверка VRAM</span><strong>{v_pass} / {len(vram['slots'])} PASS</strong><small>~98 % объёма, 10 минут GEMM на карту, ноль ошибок</small></article>
 <article class="stat-card"><span class="stat-label">Baseline A / B1 / B2 / C</span><strong>{e(card2[0])}</strong><small>{e(card2[1])}</small></article>
-<article class="stat-card"><span class="stat-label">Линия слота 5</span><strong>{e(hw[5]['link_under_load'])}</strong><small>максимум карты {e(hw[5]['link_max'].split()[1])}; подтверждено под нагрузкой</small></article>
+<article class="stat-card"><span class="stat-label">Линия слота 5</span><strong>{e(hw[5]['link_under_load'])}</strong><small>максимум карты {e(hw[5]['link_max'].split()[1])}; x8 согласован и картой, и корневым портом (аудит HOST 04.12)</small></article>
 <article class="stat-card"><span class="stat-label">Драйвер NVIDIA</span><strong>{e(card4[0])}</strong><small>{e(card4[1])}</small></article>
 </div>''')
 
@@ -112,26 +120,49 @@ rows = [[f'<b style="white-space:nowrap">{e(s["id"])}</b>', e(s['name']), f'<spa
          f'{e(s["summary"])}<br><span class="dim">Открыто: {e(s["open"])}</span>'] for s in status['stages']]
 parts.append(section('Этапы', table(['Этап', 'Что', 'Статус', 'Выполнено', 'Итог и что открыто'], rows, num=set())))
 
+# --- блокеры ---
+blk = status.get('blockers') or []
+if blk:
+    rows = [[f'<b>{e(b["id"])}</b>', e(b['what']), e(b['reason']), e(b['remove']), e(b.get('owner', ''))] for b in blk]
+    parts.append(section('Блокеры — что останавливает программу и как это снять', table(['ID', 'Что', 'Причина', 'Как снять', 'Кто решает'], rows, num=set())))
+
+# --- аудит HOST ---
+ha = status.get('host_audit')
+if ha:
+    parts.append(section(f'Аудит Proxmox HOST — {e(ha["time_msk"])} MSK, ' + ('изменений не было' if not ha.get('changes_made') else 'с изменениями'),
+                          ul(e(x) for x in ha['findings']) +
+                          f'<p class="muted">{link(ha["file"], "Полный аудит ↗")} · {link("docs/plans/GPU-LAB-EXECUTION-STATE.md", "Единое состояние программы ↗")}.</p>'))
+
 # --- драйвер ---
 if drv:
-    who = ul([
-        f'<b>HOST-агент:</b> восемь пользовательских пакетов, пересборка модулей ядра и GSP firmware {e(drv["to"])}, каталог <code>/opt/nvidia-libs/{e(drv["to"])}</code>, '
-        f'переключение bind-mount CT128 — {link(drv["host_prompt"], "промпт для HOST-агента")}.',
-        f'<b>Агент CT128:</b> проверка изнутри контейнера — {link(drv["ct128_check"], "after_driver_update.py")} (версии модуля ядра и libcuda, узлы устройств, '
-        'загрузчик, зависимости движка, запись и чтение 64 МиБ на каждой карте), затем VRAM smoke, проба PCIe и смоук движка.',
-        f'<b>Пересборка в CT128:</b> {"ожидается" if drv["rebuild_in_ct128_expected"] else "не ожидается"} — {e(drv["rebuild_note"])}.'])
-def up(s):
-    """Первая буква заглавной — для текста после жирного заголовка внутри плашки."""
-    return s[0].upper() + s[1:]
-
-
-hint = (f'<div class="notice"><b>Состояние HOST — не проверено агентом CT128.</b> {e(up(drv["host_state_hint"]))}</div>'
-        if drv.get('host_state_hint') else '')
-parts.append(section(f'Драйвер NVIDIA: {e(drv["from"])} → {e(drv["to"])} — запрошено владельцем {e(drv["requested_by_owner"])}',
-                          f'<div class="notice"><b>Почему не только пакеты.</b> {e(up(drv["why_not_packages_only"]))}. С библиотекой {e(drv["to"])} и модулем {e(drv["from"])} CUDA не инициализируется.</div>' + hint +
-                          f'<p class="muted">Состав: {e(drv["scope"])}. Пакеты: {e(", ".join(drv["packages"]))}.</p>' + who +
-                          '<p class="muted">Порядок: ' + e(drv['ordering']) + '. В CT128 пользовательская часть драйвера приходит через bind-mount <code>/opt/nvidia-libs/&lt;версия&gt; → /opt/nvidia-host</code> (только чтение).</p>',
-                          'Обновление выполняется на HOST — за пределами зоны агента CT128. До и после обновления стенд проверяется одним и тем же набором: VRAM smoke, проба PCIe, смоук движка, затем полный baseline.'))
+    dst = drv['status']
+    rebuild = f'<b>Пересборка в CT128:</b> {"ожидается" if drv["rebuild_in_ct128_expected"] else "не ожидается"} — {e(drv["rebuild_note"])}.'
+    checks = (f'<b>Проверка изнутри CT128:</b> {link(drv["ct128_check"], "after_driver_update.py")} — версии модуля ядра и libcuda, GSP, узлы устройств, '
+              'загрузчик, зависимости движка, запись и чтение 64 МиБ на каждой карте; затем VRAM smoke, проба PCIe и смоук движка.')
+    compose = (f'<p class="muted">Состав: {e(drv["scope"])}. Пакеты: {e(", ".join(drv["packages"]))}.</p>')
+    order = ('<p class="muted">Порядок: ' + e(drv['ordering']) +
+             '. В CT128 пользовательская часть драйвера приходит через bind-mount <code>/opt/nvidia-libs/&lt;версия&gt; → /opt/nvidia-host</code> (только чтение).</p>')
+    if dst == 'blocked':
+        title = f'Драйвер NVIDIA: {e(drv["from"])} → {e(drv["to"])} — BLOCKED (запрошено владельцем {e(drv["requested_by_owner"])})'
+        head = f'<div class="notice"><b>Почему блокер.</b> {e(up(drv["blocked_reason"]))}</div>'
+        if drv.get('audit_result'):
+            head += (f'<div class="notice"><b>Результат аудита HOST {e(status["host_audit"]["time_msk"])} MSK — только чтение, без изменений.</b> '
+                     f'{e(up(drv["audit_result"]))}</div>')
+        who = ul([f'<b>Кто меняет:</b> {e(drv["owner_of_change"])}.', f'<b>Как снять блокер:</b> {e(drv["how_to_unblock"])}.', checks, rebuild])
+        note = ('Замена модуля ядра — изменение HOST по процедуре docs/operations.md (снять конфигурацию, сохранить исходники, подготовить откат, '
+                'проверить потребителей GPU, один фактор). Обновление, требующее изменения production-контейнеров, не выполняется.')
+    elif dst != 'done':
+        title = f'Драйвер NVIDIA: {e(drv["from"])} → {e(drv["to"])} — запрошено владельцем {e(drv["requested_by_owner"])}'
+        head = (f'<div class="notice"><b>Почему не только пакеты.</b> {e(up(drv["why_not_packages_only"]))}. С библиотекой {e(drv["to"])} и модулем {e(drv["from"])} CUDA не инициализируется.</div>'
+                + (f'<div class="notice"><b>Состояние HOST.</b> {e(up(drv["host_state_hint"]))}</div>' if drv.get('host_state_hint') else ''))
+        who = ul([f'<b>Кто меняет:</b> {e(drv["owner_of_change"])} — {link(drv["host_prompt"], "план обновления")}.', checks, rebuild])
+        note = 'Обновление выполняется на HOST по процедуре docs/operations.md. До и после — один и тот же набор проверок: VRAM smoke, проба PCIe, смоук движка, затем полный baseline.'
+    else:
+        title = f'Драйвер NVIDIA: {e(drv["from"])} → {e(drv["to"])} — обновлён'
+        head = f'<div class="notice"><b>Почему не только пакеты.</b> {e(up(drv["why_not_packages_only"]))}.</div>'
+        who = ul([f'<b>Кто менял:</b> {e(drv["owner_of_change"])} — {link(drv["host_prompt"], "план обновления")}.', checks, rebuild])
+        note = 'До и после обновления стенд проверяется одним и тем же набором: VRAM smoke, проба PCIe, смоук движка, затем полный baseline.'
+    parts.append(section(title, head + compose + who + order, note))
 
 # --- карты ---
 rows = []
@@ -143,7 +174,9 @@ for g in status['hardware']:
     rows.append([e(g['config']), e(g['gpu']), str(g['slot']), f'<code>{e(g["bus"])}</code>', f'<code>{e(g["uuid"][4:16])}…</code>',
                  sp(g['vram_mib']), '—' if g['power_limit_w'] is None else str(g['power_limit_w']), link_cell])
 parts.append(section('Карты, видимые в CT128', table(['Роль', 'Карта', 'Слот', 'PCI BDF', 'UUID', 'VRAM, МиБ', 'PL, Вт', 'Линия PCIe: покой → нагрузка'], rows, num={5, 6}),
-                      'Ключ — UUID: индексы nvidia-smi меняются между перезапусками контейнера. Номера слотов — из harness 03.12; физическую привязку подтверждает аудит HOST (не получен). Четвёртое устройство в контейнер не проброшено и не использовалось.'))
+                      'Ключ — UUID: индексы nvidia-smi меняются между перезапусками контейнера. Номера слотов и корневые порты подтверждены аудитом HOST 04.12. '
+                      'Power Limit RTX 3080 — штатные 320 Вт после перезагрузки HOST 04.12 (03.12 стояло 290 Вт). '
+                      'Карта слота 7 (RTX 3080 20 GB под CT127) в контейнер не проброшена и исключена из испытаний.'))
 
 # --- VRAM ---
 rows = []
@@ -191,9 +224,10 @@ else:
             rows.append([CFG[r['mode']], WINDOW[r['case']], str(r['rep']), sp(r['prompt_tokens']), f1(r['prefill_tok_s']), f1(r['decode_tok_s']),
                          f1(r['ttft_s']), f1(r['total_s']), f1(r['core_max_c']), 'да' if r['quality'] else 'нет'])
     parts.append(section('Baseline A / B1 / B2 / C на штатном драйвере — прерван',
-                          '<div class="notice">Полный прогон запущен 04.12 в 00:00 MSK и не завершён: в 11:25 контейнер CT128 найден остановленным '
-                          '(<code>pct status 128</code> → stopped). Причина из канала агента не видна; агент контейнер не запускает — это действие на HOST. '
-                          'Стенд готов и проверен; прогон повторяется с начала, около 2,5 часа.</div>' +
+                          '<div class="notice">Полный прогон запущен 04.12 в 00:00 MSK и не завершён: HOST был штатно выключен в 00:07 и включён в 08:20 '
+                          '(у CT128 onboot=0, после загрузки режим PROD) — причина установлена аудитом HOST 04.12. '
+                          'Конфигурация A заблокирована: RTX 3090 занята production-службами CT132 (7 931 MiB), гарда запрещает старт CT128 при занятой 3090. '
+                          'B1 / B2 / C повторяются на согласованном 620.70.06 после запуска CT128 без RTX 3090.</div>' +
                           table(['Конфигурация', 'Окно', 'Повтор', 'Промпт, токенов', 'Prefill', 'Decode', 'TTFT, с', 'Всего, с', 'Пик ядра, °C', 'Качество'], rows, num=set(range(3, 9))),
                           'Точки, наблюдавшиеся в журнале стенда до прерывания (режим A, RTX 3090, драйвер ' + (drv['from'] if drv else '620.70.06') +
                           '). Все — с нулевым переиспользованием префикса и точным ответом. Это не baseline: телеметрия и полные записи остались на диске контейнера до его запуска. '
@@ -229,7 +263,7 @@ if smoke and intr:
     findings = [
         ('Слот 5 держит линию x8 при максимуме x16.',
          f'Слот 6 при той же карте держит {e(hw[6]["link_under_load"])}. Пропускная способность копирования 03.12: {f1(13.02)} ГБ/с против {f1(25.9)} у x16-карт. '
-         'Причина — слот, райзер или разводка; из контейнера не видна, нужен аудит HOST.'),
+         'По аудиту HOST 04.12 x8 согласован и картой, и корневым портом при LnkCap x16, PCIe-свитча нет — причина физическая (слот, райзер, разводка); исправление только руками владельца.'),
         ('Поток экспертов из RAM в GPU на пиках выходит на предел линии PCIe.',
          f'На x16-карте приём с PCIe достигает {f1(p["rx_peak_mb_s"] / 1000)} ГБ/с, среднее под нагрузкой {f1(p["rx_busy_mean_mb_s"] / 1000)} ГБ/с; '
          f'за шесть запросов принято {sp(p["rx_total_gib"])} ГиБ.'),
@@ -259,39 +293,26 @@ if ceiling:
                           ul(e(x) for x in ceiling['what_p2p_requires_on_this_host']) +
                           f'<p class="muted">{link(REL + "p2p-ceiling.json", "Расчёт и допущения")} · {link("decisions/2026-12-04-geforce-p2p-rebar-research.md", "Исследование BAR1 / P2P без исполнения")}.</p>'))
 
-# --- ограничения / дальше ---
-nexts = []
-if drv and drv['status'] != 'done':
-    nexts.append(f'HOST-агент: обновление драйвера {e(drv["from"])} → {e(drv["to"])} по промпту; в отчёте — причина остановки CT128 04.12.')
-    nexts.append('CT128 запущен → <code>after_driver_update.py</code> изнутри контейнера: версии, узлы устройств, загрузчик, запись и чтение на каждой карте.')
-nexts.append('VRAM smoke трёх карт, проба PCIe / P2P (3 пары, 6 направлений), смоук движка.')
-if not cells:
-    nexts.append('Baseline A / B1 / B2 / C с начала: по 15 запросов на режим, около 2,5 часа.')
-nexts.append('Аудит HOST (промпт от 03.12): физические слоты, причина x8 у слота 5, ACS / IOMMU.')
-nexts.append('Работы на HOST по P2P и BAR1 — только после baseline и матрицы PCIe: аудит слота 5 выглядит выгоднее.')
+# --- ограничения / дальше: только из status.json ---
+nexts = [e(x) for x in status.get('next_actions', [])]
+nmx = ''.join(f'<li>{e(x)}</li>' for x in status.get('not_measured', []))
+src = ' · '.join(link(p, t) for p, t in status.get('sources', []))
 parts.append(f'''<section><div class="section-head"><h2>Ограничения</h2></div><div class="bottom-grid" style="margin-top:0">
-<article class="info-panel"><h3>Что не измерено</h3><ul class="find"><li>Baseline A / B / C с повторами — прогон прерван, данных нет.</li><li>Температура памяти (Memory Junction) и hotspot этими картами не отдаются — контроль только по ядру.</li><li>Матрица PCIe / P2P своей пробой — проба готова, ждёт свободных GPU.</li><li>Физические слоты, LnkCap/LnkSta корневых портов, ACS/IOMMU — со стороны HOST (аудит не получен).</li>{'<li>Влияние драйвера ' + e(drv['from']) + ' → ' + e(drv['to']) + ' не изолируется: baseline снимается один раз, уже на новой версии.</li>' if drv else ''}</ul></article>
+<article class="info-panel"><h3>Что не измерено</h3><ul class="find">{nmx}</ul></article>
 <article class="info-panel"><h3>Что дальше</h3><ol class="find">{''.join(f'<li>{x}</li>' for x in nexts)}</ol></article>
 </div></section>
-<section><div class="section-head"><h2>Источники</h2></div><p class="muted">
-{link('inventory/ct128-20261203-snapshot.md', 'Инвентаризация CT128')} ·
-{link(REL + 'vram/README-RU.md', 'Проверка VRAM')} ·
-{link(REL + 'status.json', 'status.json')} ·
-{link(REL + 'baseline/INTERRUPTED-20261204.json', 'Журнал прерывания')} ·
-{link(REL + 'harness/', 'Harness стенда')} ·
-{link('docs/plans/2026-12-03-gpu-lab-test-plan.md', 'План испытаний')} ·
-{link('docs/plans/2026-12-04-proxmox-host-nvidia-620.70.10-update.md', 'Промпт обновления драйвера')} ·
-{link('journal/2026/2026-12-03-ct128-gpu-lab.md', 'Журнал')}</p></section>
+<section><div class="section-head"><h2>Источники</h2></div><p class="muted">{src}</p></section>
 </main><footer><span>CT128 GPU LAB · LLM GPU LAB · статус на {e(status['updated'])}</span><span>Measurement first. Quality preserved.</span><a href="https://github.com/ZVP-asuai/LLM-Test/tree/gpu-lab-20261203">Ветка gpu-lab-20261203 ↗</a></footer></div>''')
 
-page = '''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPU LAB — снимок, VRAM, драйвер 620.70.10 и baseline A / B / C · CT128</title><link rel="stylesheet" href="../../assets/style.css">
+page = ('''<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GPU LAB — '''
+        + e(status.get('page_title', 'драйвер и baseline A / B / C')) + ''' · CT128</title><link rel="stylesheet" href="../../assets/style.css">
 <style>
 main{padding:0}main h1{font-size:clamp(30px,4.2vw,50px);line-height:1.08;letter-spacing:-.04em;margin:0}main h1 span{color:#8ea9ff}main section{margin-top:8px}
 .num{text-align:right;font-variant-numeric:tabular-nums}td.dim,span.dim{color:#75859f;font-size:11px}
 .pill.ok{border-color:#3f7d63;color:#7bd6ad}.pill.warn{border-color:#7a6236;color:#e5c88d}.pill.bad{border-color:#8a4a4a;color:#f0a3a3}.pill.dim{border-color:#3a4558;color:#8293ad}
 .find{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.65}.find li{margin-bottom:7px}code{font-size:11px;color:#a9c7ff;background:#0b1322;padding:1px 5px;border-radius:5px}
 .table-wrap{margin-top:10px}.notice{font-size:12px;line-height:1.55}.section-head{margin:34px 0 6px}
-</style></head><body><div class="shell">''' + ''.join(parts) + '</body></html>'
+</style></head><body><div class="shell">''' + ''.join(parts) + '</body></html>')
 OUT.parent.mkdir(parents=True, exist_ok=True)
 OUT.write_text(page, encoding='utf-8', newline='\n')
-print('written', OUT, len(page), 'bytes; baseline cells:', len(cells), '; driver section:', bool(drv))
+print('written', OUT, len(page), 'bytes; baseline cells:', len(cells), '; driver section:', bool(drv), '; blockers:', len(blk))

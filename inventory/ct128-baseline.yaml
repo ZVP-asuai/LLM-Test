@@ -1,6 +1,10 @@
-schema_version: 1
-inventory_status: reverified_from_inside_ct128
-last_verified: 2026-11-24
+schema_version: 2
+inventory_status: reverified_by_host_audit
+last_verified: 2026-12-04
+verified_by:
+  - "inventory/host-20261204-audit.md — pct config 128 на HOST, 04.12.2026 12:45 MSK (только чтение)"
+  - "inventory/ct128-20261203-snapshot.md — изнутри CT128, 03.12.2026 22:57 MSK"
+history: "Редакция от 24.11.2026: в CT128 была видна одна RTX 3090 (/dev/nvidia1), Strata 0.2.21 / движок 0.1.67. С 03.12 контейнеру переданы три карты, замороженная сборка — Strata 0.2.23 / движок 0.1.70."
 container:
   id: 128
   name: llm-test-128
@@ -9,42 +13,71 @@ container:
   unprivileged: true
   os: Ubuntu 24.04 LTS
   cores: 24
+  cpuset: "0,4,18-20,22,36,42-44,46-50,52-53,56,58-63"
+  smt_note: "Полные SMT-пары внутри cpuset: (4,36), (18,50), (20,52); остальные 18 потоков — по одному от ядра. Потоки 18, 62, 63 пересекаются с cpuset CT127 (13,18,62-63)."
   memory_gib: 200
   swap_gib: 8
   rootfs_total_gib: 196
-  rootfs_free_gib: 154
+  rootfs_free_gib: 85
   autostart: false
   hookscript: ct128-gpu-guard.sh
+  state_2026_12_04: "stopped — HOST был выключен 04.12.2026 в 00:07 и включён в 08:20; onboot=0, llm-gpu-restore приводит систему в режим PROD"
 mounts:
   - path: /mnt/models-store
+    source: /mnt/ai-models/models
     access: read-only
     filesystem: ext4
     total_gib: 984
     free_gib: 459
   - path: /mnt/local-llm
+    source: /mnt/pve/hdd2/LocalLLM
     access: read-only
     filesystem: ext4
-    total_gib: 3.6
-    free_gib: 3.2
+    total_gib: 3584
+    free_gib: 3174
+  - path: /opt/nvidia-host
+    source: /opt/nvidia-libs/620.70.06
+    access: read-only
+    note: "Версионированный каталог userspace-библиотек драйвера; тот же каталог подключён CT127, CT130 и CT132."
 gpu_devices:
-  - /dev/nvidia1
-  - /dev/nvidiactl
-  - /dev/nvidia-uvm
-  - /dev/nvidia-uvm-tools
+  - node: /dev/nvidia2
+    uuid: "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+    model: "NVIDIA GeForce RTX 3090"
+    pci: "82:00.0"
+    slot: 1
+    config_role: A
+  - node: /dev/nvidiactl
+  - node: /dev/nvidia-uvm
+  - node: /dev/nvidia-uvm-tools
+  - node: /dev/nvidia0
+    uuid: "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
+    model: "NVIDIA GeForce RTX 3080 20 GB"
+    pci: "C1:00.0"
+    slot: 5
+    config_role: "B1, C"
+  - node: /dev/nvidia3
+    uuid: "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+    model: "NVIDIA GeForce RTX 3080 20 GB"
+    pci: "01:00.0"
+    slot: 6
+    config_role: "B2, C"
 gpu_visibility:
-  count: 1
-  detected: ["NVIDIA GeForce RTX 3090"]
-  note: "Проверено nvidia-smi -L из CT128; другие GPU пока не видны."
+  count: 3
+  detected: ["NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3080 20 GB", "NVIDIA GeForce RTX 3080 20 GB"]
+  note: "Узлы и minor сверены на HOST 04.12.2026; minor меняются между загрузками — идентификатор только UUID. RTX 3090 занята production-службами CT132, поэтому конфигурация A заблокирована, а CT128 запускается без неё (см. docs/plans/GPU-LAB-EXECUTION-STATE.md)."
 software:
-  nvidia_driver: "620.70.06"
+  nvidia_kmd: "620.70.06"
   cuda_umd: "13.5"
-  strata_package: "0.2.21"
-  strata_engine_component: "0.1.67"
+  gsp_firmware: "620.70.06"
+  strata_package: "0.2.23"
+  strata_engine_component: "0.1.70"
+  strata_engine_sha256: "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+  cuda_toolkit: "13.0.88 (nvcc), есть /usr/local/cuda-13.5"
   python: "3.12.15 (Strata runtime)"
   node: "24.22.3 (Desktop Commander)"
 rules:
-  - "Команды CT128 выполнять только через удалённый агент, запущенный внутри CT128, либо с HOST через pct exec 128 -- ..."
-  - "Не подключаться к CT130 и CT132"
-  - "Не подключаться к Proxmox HOST удалённо"
-  - "Не менять Proxmox HOST, PCIe, IOMMU, драйверы или hookscript без согласования"
-  - "Перед изменениями повторно проверить конфигурацию и сохранить исходное состояние"
+  - "Полная зона изменений агента — CT128; команды через pct exec 128 -- ... с HOST."
+  - "HOST агент меняет по процедуре docs/operations.md: снять конфигурацию, сохранить исходники, подготовить откат, проверить потребителей GPU, один фактор."
+  - "CT130 и CT132 — production: только чтение pct status / pct config с HOST; не входить, не менять, не останавливать, не перезапускать."
+  - "Карта слота 7 (81:00.0) исключена из испытаний."
+  - "Перед изменениями повторно проверить конфигурацию и сохранить исходное состояние; исторические результаты не перезаписывать."
