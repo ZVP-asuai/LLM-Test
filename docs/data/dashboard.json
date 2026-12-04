@@ -2,10 +2,10 @@
   "schema": "gpu-lab-dashboard/2",
   "campaign": "LLM GPU LAB, MASTER TASK владельца от 2026-12-04 (продолжение плана от 2026-12-03)",
   "generated_on": "2026-12-04",
-  "updated_time_msk": "22:12",
+  "updated_time_msk": "22:42",
   "mode_label": "только CT128 · HOST — по согласованию с владельцем · production не трогается",
   "container": "CT128 llm-test-128, LXC на Proxmox HOST (Debian 13, pve-manager 9.3.1, ядро 7.0.14-31-pve); 24 логических CPU из 64 (AMD EPYC 7452); 200 GiB RAM; 04.12 13:01:54 MSK — запущен владельцем через веб-интерфейс Proxmox (журнал HOST: vzstart 128 в 13:01:54; CT132 остановлен тем же путём в 13:01:06–13:01:08 — RTX 3090 освобождена), в контейнер переданы все три карты лаборатории; 17:00–17:42 — владелец менял карты слотов 5 и 7 и перезагружал HOST; 17:43:07 CT128 запущен владельцем (vzstart 128), но из-за сдвига minor получил карту слота 7 вместо RTX 3090; 17:50 агент исправил dev0 и перезапустил контейнер",
-  "note": "С 19:47:12 выполняется скрининг 18 вариантов по одному фактору: pair-peer (C), cpu-share-max-32768, cpu-share-wide, prefill-16364 (A) — ухудшение; kv-prefetch, prefill-32768, kv-resident-20480, kv-resident-65536 (A) — без эффекта (в пределах разброса); vram-reserve-1024 (A) — первый кандидат: кэш экспертов 4925 → 5267 слотов, decode +6,1 / +2,5 / +2,4 %, направлен на подтверждение 5+ повторами. Повтор контроля на A показал разброс decode между запусками до 7 % (prefill — до 0,6 %): прирост decode засчитывается только сверх этого разброса.",
+  "note": "С 19:47:12 выполняется скрининг 18 вариантов по одному фактору: pair-peer (C), cpu-share-max-32768, cpu-share-wide, prefill-16364, kv-grow (A) — ухудшение; kv-prefetch, prefill-32768, kv-resident-20480, kv-resident-65536, pool-19, aux-auto, adapt-async-1 (A) — без эффекта (в пределах разброса); vram-reserve-1024 (A) — первый кандидат: кэш экспертов 4925 → 5267 слотов, decode +6,1 / +2,5 / +2,4 %, направлен на подтверждение 5+ повторами. Пункты 15–16 (draft-cap) не запускались — REJECTED по исходнику движка. Повтор контроля на A показал разброс decode между запусками до 7 % (prefill — до 0,6 %): прирост decode засчитывается только сверх этого разброса.",
   "env": {
     "model": {
       "name": "Qwen3.8 Flash Next",
@@ -78,7 +78,7 @@
     }
   ],
   "not_measured": [
-    "Эффект вариантов оптимизации (кусок prefill, кэш экспертов, KV, пул CPU, черновик, версия движка): скрининг screen-20261204a выполняется с 19:47:12 MSK; обработаны пункты 1–10 (четыре ухудшения, повтор контроля, четыре без эффекта, один кандидат на подтверждение), остальные — по мере готовности.",
+    "Эффект вариантов оптимизации (кусок prefill, кэш экспертов, KV, пул CPU, черновик, версия движка): скрининг screen-20261204a выполняется с 19:47:12 MSK; обработаны пункты 1–14 (пять ухудшений, повтор контроля, семь без эффекта, один кандидат на подтверждение), остальные — по мере готовности.",
     "Производительность и конфигурация production-сборки CT130 (S1) неизвестны: артефакта нет, подключаться нельзя; нужен read-only экспорт владельца.",
     "Разброс decode между запусками для B и C не измерен: повтор контроля снят только для A (до 7,2 % на 128K) — второй пакет.",
     "Устойчивость ответов набора качества от повтора к повтору: выполнен один прогон на конфигурацию.",
@@ -194,9 +194,9 @@
       "name": "Изменения HOST (PCIe, P2P, BAR1, CPU, Power Limit) и движок",
       "status": "incomplete",
       "done": null,
-      "summary": "Изменения HOST не начинались: по обоим baseline потолок P2P ≤ 1,10 %, работы по IOMMU / ACS / BAR1 не оправданы (кабинетное исследование записано: для Strata BAR1 не используется, P2P требует неофициального патча). Стенд вариантов готов: run_variant.py (18 вариантов JSON; версия движка — тоже один фактор), compare_variant.py. Скрининг screen-20261204a (18 пунктов, по одному фактору, 3 тёплых повтора) выполняется с 19:47:12 MSK: pair-peer на C, контрольный повтор, cpu-share ×2, kv-prefetch, кусок prefill ×2, резерв VRAM, KV ×3, число воркеров пула, вспомогательное ядро, adaptive overlap, параметры черновика ×4. Движок: исследованы выпуски Strata 0.2.24–0.2.26 (движок Qwen 0.1.73); исходники v0.2.25 с теми же четырьмя патчами подготовлены в отдельном каталоге, сборка — между GPU-прогонами. Первый пункт — pair-peer (C, `--peer-device 1`, 19:47–20:04): decode +13,5 / +15,5 / +15,8 %, но prefill −36,0 / −23,8 / −40,9 % и время запроса +8,9…+57,0 % — вердикт «ухудшение»: буферы второй карты не вместились (резерв 600 МиБ по умолчанию), промпт считался на одной GPU. Направление доработки — `--peer-reserve-mib` / `--peer-prefill-rows` (второй пакет скрининга). Повтор контроля (пункт 2, A, 20:04–20:20, без изменений): prefill между запусками в пределах 0,6 %, decode — до 7,2 % на медиане 128K (на один и тот же промпт — разный по длине текст рассуждения, итоговые ответы совпали 12 из 12); поэтому для decode введён строгий итог: контроль объединён (baseline + повтор, 8 тёплых повторов на A), изменение засчитывается только сверх разброса между прогонами контроля. Пункт 3 cpu-share-max-32768 (A, 20:20–20:28): prefill −7,8 / −5,0 %, время запроса +11,0 / +4,2 % — ухудшение. Пункт 4 cpu-share-wide (A, 20:28–20:36): prefill −10,8 / −7,4 %, время запроса +7,5 / +7,8 % — ухудшение; вывод: на этой машине пул CPU медленнее чтения экспертов по PCIe. Пункт 6 (A, 20:52–21:01, `--prefill auto:16364`): prefill −25,6 / −18,4 %, TTFT +34,2 / +22,5 %, время запроса +20,0 / +20,3 % — «ухудшение» (строгий итог — тоже): кусок меньше штатного — на NVIDIA `--prefill auto` уже берёт до 32768. Направление «кусок меньше 32768» закрыто. Пункт 7 (A, 21:01–21:09, `--prefill auto:32768`): то же штатное значение — изменения не было (128K в пределах 3 %; «ухудшение» на 32K вызвано длиной ответа: 1395 против 1172 токенов, не скоростью). Найдено в исходнике движка: при разбиении слоёв (C) кусок ограничен 8192, `STRATA_SPLIT_CHUNK16K=1` снимает предел; для одиночных карт явное значение допускается до 65280 — оба кандидата второго пакета. Пункт 8 (A, 21:09–21:25, `--vram-reserve-mib 1024`): первый кандидат — кэш экспертов вырос с 4925 до 5267 слотов (14,36 → 15,36 ГиБ), попадания в decode 70,7 → 71,9 %, decode +6,1 / +2,5 / +2,4 % (32K / 128K / 256K; на 32K итог и строгий итог — прирост, на остальных в пределах 3 %), prefill и TTFT без изменений, ответы совпали 9 из 9, свободной VRAM после захватов осталось 843 МиБ. Направлен на подтверждение (не менее 5 повторов); для B и C резерв подбирается отдельно. Пункт 9 (A, 21:25–21:42, `--kv-resident 20480`): освободилось всего 0,15 ГиБ VRAM (кэш экспертов 4925 → 4975 слотов), prefill и decode в пределах разброса контроля, «ухудшение» на 32K вызвано длиной ответа (1382 против 1172 токенов); доля попаданий K/V в VRAM на 128K — 98,8–99,0 % против 99,1–99,2 %. Не кандидат (REJECTED): резерв 1024 МиБ даёт почти в семь раз больше памяти без изменения потока K/V. Пункт 10 (A, 21:42–21:58, `--kv-resident 65536`): кэш экспертов 4925 → 4791 слотов; доля чтений K/V, попадающих в VRAM, не изменилась (99,06–99,21 % против 99,01–99,27 % на 128K); decode +8,1 / +2,0 / +0,6 % — итог «улучшение» только за счёт одного прогона 32K (в парном сравнении +3,5 / −1,5 / +11,0 %). Не кандидат (REJECTED): размер резидентного K/V на скорость не влияет (пункты 9–10).",
+      "summary": "Изменения HOST не начинались: по обоим baseline потолок P2P ≤ 1,10 %, работы по IOMMU / ACS / BAR1 не оправданы (кабинетное исследование записано: для Strata BAR1 не используется, P2P требует неофициального патча). Стенд вариантов готов: run_variant.py (18 вариантов JSON; версия движка — тоже один фактор), compare_variant.py. Скрининг screen-20261204a (18 пунктов, по одному фактору, 3 тёплых повтора) выполняется с 19:47:12 MSK: pair-peer на C, контрольный повтор, cpu-share ×2, kv-prefetch, кусок prefill ×2, резерв VRAM, KV ×3, число воркеров пула, вспомогательное ядро, adaptive overlap, параметры черновика ×4. Движок: исследованы выпуски Strata 0.2.24–0.2.26 (движок Qwen 0.1.73); исходники v0.2.25 с теми же четырьмя патчами подготовлены в отдельном каталоге, сборка — между GPU-прогонами. Первый пункт — pair-peer (C, `--peer-device 1`, 19:47–20:04): decode +13,5 / +15,5 / +15,8 %, но prefill −36,0 / −23,8 / −40,9 % и время запроса +8,9…+57,0 % — вердикт «ухудшение»: буферы второй карты не вместились (резерв 600 МиБ по умолчанию), промпт считался на одной GPU. Направление доработки — `--peer-reserve-mib` / `--peer-prefill-rows` (второй пакет скрининга). Повтор контроля (пункт 2, A, 20:04–20:20, без изменений): prefill между запусками в пределах 0,6 %, decode — до 7,2 % на медиане 128K (на один и тот же промпт — разный по длине текст рассуждения, итоговые ответы совпали 12 из 12); поэтому для decode введён строгий итог: контроль объединён (baseline + повтор, 8 тёплых повторов на A), изменение засчитывается только сверх разброса между прогонами контроля. Пункт 3 cpu-share-max-32768 (A, 20:20–20:28): prefill −7,8 / −5,0 %, время запроса +11,0 / +4,2 % — ухудшение. Пункт 4 cpu-share-wide (A, 20:28–20:36): prefill −10,8 / −7,4 %, время запроса +7,5 / +7,8 % — ухудшение; вывод: на этой машине пул CPU медленнее чтения экспертов по PCIe. Пункт 6 (A, 20:52–21:01, `--prefill auto:16364`): prefill −25,6 / −18,4 %, TTFT +34,2 / +22,5 %, время запроса +20,0 / +20,3 % — «ухудшение» (строгий итог — тоже): кусок меньше штатного — на NVIDIA `--prefill auto` уже берёт до 32768. Направление «кусок меньше 32768» закрыто. Пункт 7 (A, 21:01–21:09, `--prefill auto:32768`): то же штатное значение — изменения не было (128K в пределах 3 %; «ухудшение» на 32K вызвано длиной ответа: 1395 против 1172 токенов, не скоростью). Найдено в исходнике движка: при разбиении слоёв (C) кусок ограничен 8192, `STRATA_SPLIT_CHUNK16K=1` снимает предел; для одиночных карт явное значение допускается до 65280 — оба кандидата второго пакета. Пункт 8 (A, 21:09–21:25, `--vram-reserve-mib 1024`): первый кандидат — кэш экспертов вырос с 4925 до 5267 слотов (14,36 → 15,36 ГиБ), попадания в decode 70,7 → 71,9 %, decode +6,1 / +2,5 / +2,4 % (32K / 128K / 256K; на 32K итог и строгий итог — прирост, на остальных в пределах 3 %), prefill и TTFT без изменений, ответы совпали 9 из 9, свободной VRAM после захватов осталось 843 МиБ. Направлен на подтверждение (не менее 5 повторов); для B и C резерв подбирается отдельно. Пункт 9 (A, 21:25–21:42, `--kv-resident 20480`): освободилось всего 0,15 ГиБ VRAM (кэш экспертов 4925 → 4975 слотов), prefill и decode в пределах разброса контроля, «ухудшение» на 32K вызвано длиной ответа (1382 против 1172 токенов); доля попаданий K/V в VRAM на 128K — 98,8–99,0 % против 99,1–99,2 %. Не кандидат (REJECTED): резерв 1024 МиБ даёт почти в семь раз больше памяти без изменения потока K/V. Пункт 10 (A, 21:42–21:58, `--kv-resident 65536`): кэш экспертов 4925 → 4791 слотов; доля чтений K/V, попадающих в VRAM, не изменилась (99,06–99,21 % против 99,01–99,27 % на 128K); decode +8,1 / +2,0 / +0,6 % — итог «улучшение» только за счёт одного прогона 32K (в парном сравнении +3,5 / −1,5 / +11,0 %). Не кандидат (REJECTED): размер резидентного K/V на скорость не влияет (пункты 9–10). Пункт 11 (A, 21:58–22:14, `--kv-grow`): K/V целиком в VRAM за счёт кэша экспертов (на 256K кэш у пола — 4065 слотов с экспертами против 4925 в контроле); prefill +1,1 / +0,8 / −0,2 %, decode +5,2 / −9,0 / −4,3 % (32K / 128K / 256K); доля попаданий на decode 66–70 % против 69–72 % в контроле; в парном сравнении по одинаковым ответам на 128K −7,3 / −9,3 / +1,8 %, на 256K −3,0 / −5,1 / −5,5 %, на 32K +2,3 / +3,7 / +2,9 %. Не кандидат (REJECTED): ухудшение на длинных окнах; возможный профиль «до 32K» — тема этапа 3. Пункт 12 (A, 22:14–22:22, `--pool-cores …,48,…` + `--pool-workers 19`): 19 воркеров на 19 логических ядрах; prefill +0,5 / +0,5 %, decode +0,7 / +0,9 % (32K / 128K) — в пределах разброса контроля. Не кандидат (REJECTED): эффекта нет; CPU 48 остаётся свободным для вспомогательных потоков и команд стенда. Пункт 13 (A, 22:22–22:30, `--aux-cpus auto`): вспомогательные потоки на CPU 48 и 63; prefill +0,1 / +0,4 %, decode +3,8 / −0,1 % (32K / 128K), время запроса +2,5 / −1,2 %. Итог сверки «улучшение» — только за счёт медианы decode на 32K: значения 125,7 / 127,2 / 105,9 против контроля 112,4–127,7, в парном сравнении по одинаковым ответам −0,6 / +3,6 / −11,0 %. Не кандидат (REJECTED): воспроизводимого эффекта нет. Пункт 14 (A, 22:30–22:38, `--adapt-async 1`): замены адаптивного яруса между окнами проверки (42–59 мс на раунд); prefill +0,0 / +0,2 %, decode +4,6 / −1,2 % (32K / 128K); «ухудшение» на 32K — только время запроса при тех же ответах (рассуждение длиннее), в парном сравнении decode +0,1 / −7,2 / +7,1 % и +0,7 / −1,4 / +3,4 % — разброс. Не кандидат (REJECTED): воспроизводимого эффекта нет. Пункты 15–16 (`draft-cap-24/32`) не запускались — REJECTED по исходнику движка: `--draft-cap` лишь ограничивает окно сверху, а окно задаёт `--spec 8`.",
       "link": "decisions/2026-12-04-geforce-p2p-rebar-research.md",
-      "open": "HOST: драйвер 620.70.10, IOMMU / ACS / BAR1, P2P, hugepages — BLOCKED до согласования владельца (план и откат готовятся отдельно, направление 10 программы). Движок: скрининг screen-20261204a (пункты 11–18, на A) → этапы 2–3 новой программы."
+      "open": "HOST: драйвер 620.70.10, IOMMU / ACS / BAR1, P2P, hugepages — BLOCKED до согласования владельца (план и откат готовятся отдельно, направление 10 программы). Движок: скрининг screen-20261204a (пункты 17–18, на A) → этапы 2–3 новой программы."
     },
     {
       "id": "p1",
@@ -1145,6 +1145,606 @@
     }
   ],
   "variants": [
+    {
+      "id": "adapt-async-1",
+      "run": "adapt-async-1",
+      "modes": [
+        "3090"
+      ],
+      "category": "Адаптивный ярус",
+      "hypothesis": "замены адаптивного яруса кэша экспертов идут между окнами проверки, а не задерживают окно целиком (по описанию движка — не побитно воспроизводимо между запусками)",
+      "changes": {
+        "args": [
+          {
+            "flag": "--adapt-async",
+            "old": null,
+            "new": "1"
+          }
+        ],
+        "env": [],
+        "config": [],
+        "engine": []
+      },
+      "effective": true,
+      "control_run": "baseline-raw-20261204b,control-repeat",
+      "control_runs": [
+        {
+          "run": "baseline-raw-20261204b",
+          "harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+          "variant": null
+        },
+        {
+          "run": "control-repeat",
+          "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+          "variant": {
+            "id": "control-repeat",
+            "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+            "args": [
+              {
+                "flag": "--draft-cap",
+                "old": "16",
+                "new": "16"
+              }
+            ],
+            "env": [],
+            "config": [],
+            "engine": [],
+            "user_args_synced": [
+              "--draft-cap"
+            ],
+            "effective": false,
+            "file": "control-repeat.json",
+            "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+            "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2",
+            "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+          }
+        }
+      ],
+      "complete": true,
+      "modes_not_compared": [
+        "3080s5",
+        "pair"
+      ],
+      "verdict": "loss",
+      "verdict_strict": "loss",
+      "cells": [
+        {
+          "mode": "3090",
+          "case": "128k",
+          "window_tokens": 131072,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2618.0,
+            "variant_median": 2624.1,
+            "delta_pct": 0.23,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2606.1,
+            "control_max": 2626.3,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "decode_tok_s": {
+            "control_median": 120.05,
+            "variant_median": 118.6,
+            "delta_pct": -1.21,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 112.6,
+            "control_max": 127.4,
+            "separated": false,
+            "noise_pct": 7.72
+          },
+          "ttft_s": {
+            "control_median": 50.19,
+            "variant_median": 50.073,
+            "delta_pct": -0.23,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 50.03,
+            "control_max": 50.416,
+            "separated": false,
+            "noise_pct": 0.35
+          },
+          "total_s": {
+            "control_median": 59.822,
+            "variant_median": 61.244,
+            "delta_pct": 2.38,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 58.738,
+            "control_max": 61.322,
+            "separated": false,
+            "noise_pct": 0.85
+          },
+          "expert_hit_pct": {
+            "control_median": 70.7,
+            "variant_median": 71.0,
+            "delta_pct": 0.42,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.266,
+            "variant_median": 92.689,
+            "delta_pct": 0.46,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 431312.6,
+            "variant_median": 481027.6,
+            "delta_pct": 11.53,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 16916.5,
+            "variant_median": 17529.0,
+            "delta_pct": 3.62,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 65.53,
+            "variant_median": 63.53,
+            "delta_pct": -3.05,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "neutral",
+          "verdict_strict": "neutral"
+        },
+        {
+          "mode": "3090",
+          "case": "32k",
+          "window_tokens": 32768,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2781.05,
+            "variant_median": 2782.1,
+            "delta_pct": 0.04,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2731.8,
+            "control_max": 2792.1,
+            "separated": false,
+            "noise_pct": 0.34
+          },
+          "decode_tok_s": {
+            "control_median": 121.05,
+            "variant_median": 126.6,
+            "delta_pct": 4.58,
+            "status": "gain",
+            "status_strict": "gain",
+            "control_min": 112.4,
+            "control_max": 127.7,
+            "separated": false,
+            "noise_pct": 2.59
+          },
+          "ttft_s": {
+            "control_median": 11.84,
+            "variant_median": 11.834,
+            "delta_pct": -0.05,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 11.792,
+            "control_max": 12.053,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "total_s": {
+            "control_median": 21.379,
+            "variant_median": 22.924,
+            "delta_pct": 7.23,
+            "status": "loss",
+            "status_strict": "loss",
+            "control_min": 20.374,
+            "control_max": 23.845,
+            "separated": false,
+            "noise_pct": 1.37
+          },
+          "expert_hit_pct": {
+            "control_median": 70.8,
+            "variant_median": 70.9,
+            "delta_pct": 0.14,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.031,
+            "variant_median": 93.694,
+            "delta_pct": 1.81,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 157353.9,
+            "variant_median": 199932.1,
+            "delta_pct": 27.06,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 5996.0,
+            "variant_median": 6358.0,
+            "delta_pct": 6.04,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 62.89,
+            "variant_median": 61.81,
+            "delta_pct": -1.72,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "loss",
+          "verdict_strict": "loss"
+        }
+      ],
+      "source": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-adapt-async-1.json",
+      "driver": "620.70.06",
+      "engine": "Strata 0.2.23 (0.1.70)",
+      "model": "Qwen3.8 Flash Next",
+      "quant": "UD-Q4_K_XL",
+      "started": "2026-12-04T22:30:37.299139+03:00",
+      "finished": "2026-12-04T22:38:12.406789+03:00",
+      "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
+      "commit": null
+    },
+    {
+      "id": "aux-auto",
+      "run": "aux-auto",
+      "modes": [
+        "3090"
+      ],
+      "category": "Вспомогательные потоки",
+      "hypothesis": "вспомогательные потоки (адаптивный ярус, помощники prefill, потоки драйвера CUDA) с CPU 63 на автоматический выбор — SMT-пара ядра хоста и свободные ядра; CPU 63 пересекается с cpuset CT127",
+      "changes": {
+        "args": [
+          {
+            "flag": "--aux-cpus",
+            "old": "63",
+            "new": "auto"
+          }
+        ],
+        "env": [],
+        "config": [],
+        "engine": []
+      },
+      "effective": true,
+      "control_run": "baseline-raw-20261204b,control-repeat",
+      "control_runs": [
+        {
+          "run": "baseline-raw-20261204b",
+          "harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+          "variant": null
+        },
+        {
+          "run": "control-repeat",
+          "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+          "variant": {
+            "id": "control-repeat",
+            "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+            "args": [
+              {
+                "flag": "--draft-cap",
+                "old": "16",
+                "new": "16"
+              }
+            ],
+            "env": [],
+            "config": [],
+            "engine": [],
+            "user_args_synced": [
+              "--draft-cap"
+            ],
+            "effective": false,
+            "file": "control-repeat.json",
+            "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+            "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2",
+            "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+          }
+        }
+      ],
+      "complete": true,
+      "modes_not_compared": [
+        "3080s5",
+        "pair"
+      ],
+      "verdict": "gain",
+      "verdict_strict": "gain",
+      "cells": [
+        {
+          "mode": "3090",
+          "case": "128k",
+          "window_tokens": 131072,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2618.0,
+            "variant_median": 2629.0,
+            "delta_pct": 0.42,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2606.1,
+            "control_max": 2626.3,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "decode_tok_s": {
+            "control_median": 120.05,
+            "variant_median": 119.9,
+            "delta_pct": -0.12,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 112.6,
+            "control_max": 127.4,
+            "separated": false,
+            "noise_pct": 7.72
+          },
+          "ttft_s": {
+            "control_median": 50.19,
+            "variant_median": 49.976,
+            "delta_pct": -0.43,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 50.03,
+            "control_max": 50.416,
+            "separated": false,
+            "noise_pct": 0.35
+          },
+          "total_s": {
+            "control_median": 59.822,
+            "variant_median": 59.098,
+            "delta_pct": -1.21,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 58.738,
+            "control_max": 61.322,
+            "separated": false,
+            "noise_pct": 0.85
+          },
+          "expert_hit_pct": {
+            "control_median": 70.7,
+            "variant_median": 71.2,
+            "delta_pct": 0.71,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.266,
+            "variant_median": 88.911,
+            "delta_pct": -3.64,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 431312.6,
+            "variant_median": 490499.5,
+            "delta_pct": 13.72,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 16916.5,
+            "variant_median": 16844.0,
+            "delta_pct": -0.43,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 65.53,
+            "variant_median": 63.72,
+            "delta_pct": -2.76,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "neutral",
+          "verdict_strict": "neutral"
+        },
+        {
+          "mode": "3090",
+          "case": "32k",
+          "window_tokens": 32768,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2781.05,
+            "variant_median": 2785.0,
+            "delta_pct": 0.14,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2731.8,
+            "control_max": 2792.1,
+            "separated": false,
+            "noise_pct": 0.34
+          },
+          "decode_tok_s": {
+            "control_median": 121.05,
+            "variant_median": 125.7,
+            "delta_pct": 3.84,
+            "status": "gain",
+            "status_strict": "gain",
+            "control_min": 112.4,
+            "control_max": 127.7,
+            "separated": false,
+            "noise_pct": 2.59
+          },
+          "ttft_s": {
+            "control_median": 11.84,
+            "variant_median": 11.822,
+            "delta_pct": -0.15,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 11.792,
+            "control_max": 12.053,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "total_s": {
+            "control_median": 21.379,
+            "variant_median": 21.911,
+            "delta_pct": 2.49,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 20.374,
+            "control_max": 23.845,
+            "separated": false,
+            "noise_pct": 1.37
+          },
+          "expert_hit_pct": {
+            "control_median": 70.8,
+            "variant_median": 71.0,
+            "delta_pct": 0.28,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.031,
+            "variant_median": 89.888,
+            "delta_pct": -2.33,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 157353.9,
+            "variant_median": 157174.1,
+            "delta_pct": -0.11,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 5996.0,
+            "variant_median": 5980.0,
+            "delta_pct": -0.27,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 62.89,
+            "variant_median": 62.0,
+            "delta_pct": -1.42,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "gain",
+          "verdict_strict": "gain"
+        }
+      ],
+      "source": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-aux-auto.json",
+      "driver": "620.70.06",
+      "engine": "Strata 0.2.23 (0.1.70)",
+      "model": "Qwen3.8 Flash Next",
+      "quant": "UD-Q4_K_XL",
+      "started": "2026-12-04T22:22:45.367914+03:00",
+      "finished": "2026-12-04T22:30:19.503135+03:00",
+      "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
+      "commit": null
+    },
     {
       "id": "control-repeat",
       "run": "control-repeat",
@@ -2136,6 +2736,429 @@
       "finished": "2026-12-04T20:36:47.451020+03:00",
       "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
       "commit": "3b4bdd9"
+    },
+    {
+      "id": "kv-grow",
+      "run": "kv-grow",
+      "modes": [
+        "3090"
+      ],
+      "category": "KV-кэш",
+      "hypothesis": "K/V занимает VRAM только по мере роста контекста (эластичный режим): весь K/V в VRAM вместо потоковой передачи не-резидента из RAM (--kv-resident 32768); кэш экспертов держит остальное и отдаёт слоты по мере роста запроса. Один фактор — режим размещения K/V из трёх правок: движок включает --kv-grow только без --kv-resident и --vram-elastic (generate.cpp, условие kv_grow); определение заменено 04.12 21:35 до запуска пункта — прежнее (один флаг) движок отклонил бы молча",
+      "changes": {
+        "args": [
+          {
+            "flag": "--kv-grow",
+            "old": null,
+            "new": true
+          },
+          {
+            "flag": "--kv-resident",
+            "old": "32768",
+            "new": null
+          },
+          {
+            "flag": "--vram-elastic",
+            "old": null,
+            "new": null
+          }
+        ],
+        "env": [],
+        "config": [],
+        "engine": []
+      },
+      "effective": true,
+      "control_run": "baseline-raw-20261204b,control-repeat",
+      "control_runs": [
+        {
+          "run": "baseline-raw-20261204b",
+          "harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+          "variant": null
+        },
+        {
+          "run": "control-repeat",
+          "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+          "variant": {
+            "id": "control-repeat",
+            "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+            "args": [
+              {
+                "flag": "--draft-cap",
+                "old": "16",
+                "new": "16"
+              }
+            ],
+            "env": [],
+            "config": [],
+            "engine": [],
+            "user_args_synced": [
+              "--draft-cap"
+            ],
+            "effective": false,
+            "file": "control-repeat.json",
+            "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+            "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2",
+            "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+          }
+        }
+      ],
+      "complete": true,
+      "modes_not_compared": [
+        "3080s5",
+        "pair"
+      ],
+      "verdict": "loss",
+      "verdict_strict": "loss",
+      "cells": [
+        {
+          "mode": "3090",
+          "case": "128k",
+          "window_tokens": 131072,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2618.0,
+            "variant_median": 2638.8,
+            "delta_pct": 0.79,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2606.1,
+            "control_max": 2626.3,
+            "separated": true,
+            "noise_pct": 0.36
+          },
+          "decode_tok_s": {
+            "control_median": 120.05,
+            "variant_median": 109.2,
+            "delta_pct": -9.04,
+            "status": "loss",
+            "status_strict": "loss",
+            "control_min": 112.6,
+            "control_max": 127.4,
+            "separated": false,
+            "noise_pct": 7.72
+          },
+          "ttft_s": {
+            "control_median": 50.19,
+            "variant_median": 49.789,
+            "delta_pct": -0.8,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 50.03,
+            "control_max": 50.416,
+            "separated": false,
+            "noise_pct": 0.35
+          },
+          "total_s": {
+            "control_median": 59.822,
+            "variant_median": 60.906,
+            "delta_pct": 1.81,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 58.738,
+            "control_max": 61.322,
+            "separated": false,
+            "noise_pct": 0.85
+          },
+          "expert_hit_pct": {
+            "control_median": 70.7,
+            "variant_median": 68.6,
+            "delta_pct": -2.97,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.266,
+            "variant_median": 88.999,
+            "delta_pct": -3.54,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 431312.6,
+            "variant_median": 428216.0,
+            "delta_pct": -0.72,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 16916.5,
+            "variant_median": 17283.0,
+            "delta_pct": 2.17,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 65.53,
+            "variant_median": 63.84,
+            "delta_pct": -2.58,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "loss",
+          "verdict_strict": "loss"
+        },
+        {
+          "mode": "3090",
+          "case": "253k",
+          "window_tokens": 262144,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2382.6,
+            "variant_median": 2377.7,
+            "delta_pct": -0.21,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2305.1,
+            "control_max": 2402.3,
+            "separated": false,
+            "noise_pct": 0.57
+          },
+          "decode_tok_s": {
+            "control_median": 117.25,
+            "variant_median": 112.2,
+            "delta_pct": -4.31,
+            "status": "loss",
+            "status_strict": "loss",
+            "control_min": 114.7,
+            "control_max": 120.4,
+            "separated": true,
+            "noise_pct": 1.71
+          },
+          "ttft_s": {
+            "control_median": 109.336,
+            "variant_median": 109.559,
+            "delta_pct": 0.2,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 108.438,
+            "control_max": 113.008,
+            "separated": false,
+            "noise_pct": 0.57
+          },
+          "total_s": {
+            "control_median": 120.591,
+            "variant_median": 120.56,
+            "delta_pct": -0.03,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 118.698,
+            "control_max": 123.06,
+            "separated": false,
+            "noise_pct": 1.31
+          },
+          "expert_hit_pct": {
+            "control_median": 70.65,
+            "variant_median": 66.7,
+            "delta_pct": -5.59,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 91.434,
+            "variant_median": 91.039,
+            "delta_pct": -0.43,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 612963.2,
+            "variant_median": 605840.7,
+            "delta_pct": -1.16,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 34648.0,
+            "variant_median": 34584.0,
+            "delta_pct": -0.18,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 66.675,
+            "variant_median": 64.28,
+            "delta_pct": -3.59,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "loss",
+          "verdict_strict": "loss"
+        },
+        {
+          "mode": "3090",
+          "case": "32k",
+          "window_tokens": 32768,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2781.05,
+            "variant_median": 2813.0,
+            "delta_pct": 1.15,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2731.8,
+            "control_max": 2792.1,
+            "separated": true,
+            "noise_pct": 0.34
+          },
+          "decode_tok_s": {
+            "control_median": 121.05,
+            "variant_median": 127.4,
+            "delta_pct": 5.25,
+            "status": "gain",
+            "status_strict": "gain",
+            "control_min": 112.4,
+            "control_max": 127.7,
+            "separated": false,
+            "noise_pct": 2.59
+          },
+          "ttft_s": {
+            "control_median": 11.84,
+            "variant_median": 11.705,
+            "delta_pct": -1.14,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 11.792,
+            "control_max": 12.053,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "total_s": {
+            "control_median": 21.379,
+            "variant_median": 20.344,
+            "delta_pct": -4.84,
+            "status": "gain",
+            "status_strict": "gain",
+            "control_min": 20.374,
+            "control_max": 23.845,
+            "separated": false,
+            "noise_pct": 1.37
+          },
+          "expert_hit_pct": {
+            "control_median": 70.8,
+            "variant_median": 71.0,
+            "delta_pct": 0.28,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.031,
+            "variant_median": 88.865,
+            "delta_pct": -3.44,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 157353.9,
+            "variant_median": 157886.5,
+            "delta_pct": 0.34,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 5996.0,
+            "variant_median": 5641.0,
+            "delta_pct": -5.92,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 62.89,
+            "variant_median": 61.94,
+            "delta_pct": -1.51,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "gain",
+          "verdict_strict": "gain"
+        }
+      ],
+      "source": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-kv-grow.json",
+      "driver": "620.70.06",
+      "engine": "Strata 0.2.23 (0.1.70)",
+      "model": "Qwen3.8 Flash Next",
+      "quant": "UD-Q4_K_XL",
+      "started": "2026-12-04T21:58:55.732773+03:00",
+      "finished": "2026-12-04T22:14:44.411997+03:00",
+      "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
+      "commit": null
     },
     {
       "id": "kv-prefetch",
@@ -3756,6 +4779,317 @@
       "finished": "2026-12-04T20:04:17.655752+03:00",
       "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
       "commit": "bf3703a"
+    },
+    {
+      "id": "pool-19",
+      "run": "pool-19",
+      "modes": [
+        "3090"
+      ],
+      "category": "Пул CPU",
+      "hypothesis": "девятнадцатый воркер CPU-пула на логическом CPU 48 (физическое ядро 16 в cpuset контейнера, в контрольной конфигурации не используется): пул decode шире на одно ядро",
+      "changes": {
+        "args": [
+          {
+            "flag": "--pool-cores",
+            "old": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+            "new": "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61,62"
+          },
+          {
+            "flag": "--pool-workers",
+            "old": "18",
+            "new": "19"
+          }
+        ],
+        "env": [
+          {
+            "name": "STRATA_POOL_CORES",
+            "old": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+            "new": "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61,62"
+          }
+        ],
+        "config": [],
+        "engine": []
+      },
+      "effective": true,
+      "control_run": "baseline-raw-20261204b,control-repeat",
+      "control_runs": [
+        {
+          "run": "baseline-raw-20261204b",
+          "harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+          "variant": null
+        },
+        {
+          "run": "control-repeat",
+          "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+          "variant": {
+            "id": "control-repeat",
+            "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+            "args": [
+              {
+                "flag": "--draft-cap",
+                "old": "16",
+                "new": "16"
+              }
+            ],
+            "env": [],
+            "config": [],
+            "engine": [],
+            "user_args_synced": [
+              "--draft-cap"
+            ],
+            "effective": false,
+            "file": "control-repeat.json",
+            "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+            "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2",
+            "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+          }
+        }
+      ],
+      "complete": true,
+      "modes_not_compared": [
+        "3080s5",
+        "pair"
+      ],
+      "verdict": "neutral",
+      "verdict_strict": "neutral",
+      "cells": [
+        {
+          "mode": "3090",
+          "case": "128k",
+          "window_tokens": 131072,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2618.0,
+            "variant_median": 2632.1,
+            "delta_pct": 0.54,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2606.1,
+            "control_max": 2626.3,
+            "separated": true,
+            "noise_pct": 0.36
+          },
+          "decode_tok_s": {
+            "control_median": 120.05,
+            "variant_median": 120.9,
+            "delta_pct": 0.71,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 112.6,
+            "control_max": 127.4,
+            "separated": false,
+            "noise_pct": 7.72
+          },
+          "ttft_s": {
+            "control_median": 50.19,
+            "variant_median": 49.92,
+            "delta_pct": -0.54,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 50.03,
+            "control_max": 50.416,
+            "separated": false,
+            "noise_pct": 0.35
+          },
+          "total_s": {
+            "control_median": 59.822,
+            "variant_median": 58.987,
+            "delta_pct": -1.4,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 58.738,
+            "control_max": 61.322,
+            "separated": false,
+            "noise_pct": 0.85
+          },
+          "expert_hit_pct": {
+            "control_median": 70.7,
+            "variant_median": 70.3,
+            "delta_pct": -0.57,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.266,
+            "variant_median": 92.39,
+            "delta_pct": 0.13,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 431312.6,
+            "variant_median": 332473.8,
+            "delta_pct": -22.92,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 16916.5,
+            "variant_median": 16894.0,
+            "delta_pct": -0.13,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 65.53,
+            "variant_median": 63.56,
+            "delta_pct": -3.01,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "neutral",
+          "verdict_strict": "neutral"
+        },
+        {
+          "mode": "3090",
+          "case": "32k",
+          "window_tokens": 32768,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2781.05,
+            "variant_median": 2794.7,
+            "delta_pct": 0.49,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2731.8,
+            "control_max": 2792.1,
+            "separated": true,
+            "noise_pct": 0.34
+          },
+          "decode_tok_s": {
+            "control_median": 121.05,
+            "variant_median": 122.2,
+            "delta_pct": 0.95,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 112.4,
+            "control_max": 127.7,
+            "separated": false,
+            "noise_pct": 2.59
+          },
+          "ttft_s": {
+            "control_median": 11.84,
+            "variant_median": 11.781,
+            "delta_pct": -0.5,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 11.792,
+            "control_max": 12.053,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "total_s": {
+            "control_median": 21.379,
+            "variant_median": 21.198,
+            "delta_pct": -0.85,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 20.374,
+            "control_max": 23.845,
+            "separated": false,
+            "noise_pct": 1.37
+          },
+          "expert_hit_pct": {
+            "control_median": 70.8,
+            "variant_median": 69.9,
+            "delta_pct": -1.27,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.031,
+            "variant_median": 90.864,
+            "delta_pct": -1.27,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 157353.9,
+            "variant_median": 207675.0,
+            "delta_pct": 31.98,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 5996.0,
+            "variant_median": 5822.0,
+            "delta_pct": -2.9,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 62.89,
+            "variant_median": 62.22,
+            "delta_pct": -1.07,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "neutral",
+          "verdict_strict": "neutral"
+        }
+      ],
+      "source": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-pool-19.json",
+      "driver": "620.70.06",
+      "engine": "Strata 0.2.23 (0.1.70)",
+      "model": "Qwen3.8 Flash Next",
+      "quant": "UD-Q4_K_XL",
+      "started": "2026-12-04T22:15:02.542731+03:00",
+      "finished": "2026-12-04T22:22:27.625343+03:00",
+      "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
+      "commit": null
     },
     {
       "id": "prefill-16364",
@@ -6374,7 +7708,7 @@
     {
       "path": "docs/plans/GPU-LAB-EXECUTION-STATE.md",
       "title": "Единое состояние программы",
-      "commit": "ab341c0"
+      "commit": "5b4c953"
     },
     {
       "path": "inventory/ct128-20261203-snapshot.md",
@@ -6389,7 +7723,7 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/status.json",
       "title": "status.json",
-      "commit": "ab341c0"
+      "commit": "5b4c953"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/baseline-20261204b/README-RU.md",
@@ -6489,22 +7823,42 @@
     {
       "path": "configs/engines/strata/2026-12-04-ref0-restored-build.md",
       "title": "REF-0 — восстановленная сборка лаборатории (этап 1)",
-      "commit": null
+      "commit": "5b4c953"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261201/patches/qualified/SHA256SUMS",
       "title": "Четыре патча квалифицированной сборки и combined.diff — SHA-256",
-      "commit": null
+      "commit": "5b4c953"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261201/lab-journals/README.md",
       "title": "Рабочие журналы CT128 30.11–02.12 (перенесены 04.12)",
+      "commit": "5b4c953"
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-kv-grow.json",
+      "title": "Скрининг: kv-grow против контроля",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-pool-19.json",
+      "title": "Скрининг: pool-19 против контроля",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-aux-auto.json",
+      "title": "Скрининг: aux-auto против контроля",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-adapt-async-1.json",
+      "title": "Скрининг: adapt-async-1 против контроля",
       "commit": null
     },
     {
       "path": "journal/2026/2026-12-04-gpu-lab-new-baseline.md",
       "title": "Журнал 04.12: новый baseline, качество, скрининг",
-      "commit": "ab341c0"
+      "commit": "5b4c953"
     },
     {
       "path": "configs/engines/strata/2026-12-04-upstream-releases-research.md",
@@ -6640,8 +7994,8 @@
   "summary": {
     "baseline_cells": 9,
     "baseline_cells_history": 0,
-    "variants": 10,
-    "variants_gain": 2,
+    "variants": 14,
+    "variants_gain": 3,
     "quality": "30/30",
     "legacy_runs": 11
   },

@@ -1,0 +1,14 @@
+VARIANT aux-auto: {"id": "aux-auto", "hypothesis": "вспомогательные потоки (адаптивный ярус, помощники prefill, потоки драйвера CUDA) с CPU 63 на автоматический выбор — SMT-пара ядра хоста и свободные ядра; CPU 63 пересекается с cpuset CT127", "args": [{"flag": "--aux-cpus", "old": "63", "new": "auto"}], "env": [], "config": [], "engine": [], "user_args_synced": [], "effective": true, "file": "aux-auto.json", "file_sha256": "dbec5f2a69d68f747ad6acf9cfca8522ba24aa22d4c13a03d9de41e3337fff77", "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-04T22:22:27.800835+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: adee6104da6b46aa8fa0ab8c3e482523
+3090 api up after 1.54 s
+3090 ready context=262144 cold_start=85.29 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2798.7 decode=128.7 ttft=11.76 total=23.497 core_max=[61.38]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2773.8 decode=125.7 ttft=11.869 total=21.237 core_max=[61.97]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2785.0 decode=127.2 ttft=11.822 total=22.455 core_max=[62.0]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2787.1 decode=105.9 ttft=11.812 total=21.911 core_max=[62.5]
+RESULT 3090 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/4.0s prefill=2673.8 decode=113.6 ttft=49.136 total=61.37 core_max=[63.44]
+RESULT 3090 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2629.1 decode=113.0 ttft=49.976 total=62.211 core_max=[63.72]
+RESULT 3090 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2625.8 decode=119.9 ttft=50.064 total=59.098 core_max=[63.56]
+RESULT 3090 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2629.0 decode=125.9 ttft=49.973 total=58.744 core_max=[63.78]
+COMPLETE modes=3090

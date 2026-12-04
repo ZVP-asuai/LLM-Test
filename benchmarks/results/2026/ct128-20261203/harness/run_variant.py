@@ -28,6 +28,8 @@ session.json и config.json содержат то, с чем движок дей
 
 Правило одного фактора: число правок (флаги + переменные + ключи; раздел engine — одна правка) должно
 равняться factors, иначе отказ до запуска. Список ядер пула и число воркеров — два изменения одного фактора.
+Профиль из нескольких подтверждённых правок (GOLDEN / FINAL): "factors": "auto" — число правок не задаётся,
+а вычисляется и попадает в описание (changes); ноль правок — отказ, как и раньше.
 
     python3 run_variant.py <файл_варианта.json> <каталог_результатов> <режимы> <каталог_вариантов> [повторов]
         [--cool-max-s=900] [--pl=…] [--cases=…] [--top-up=3]
@@ -164,10 +166,12 @@ def apply_variant(cfg, variant, engine_diff=None):
     out.update(variant.get('config') or {})
     engine_diff = list(engine_diff or [])
     total = len(args_diff) + len(env_diff) + len(config_diff) + (1 if engine_diff else 0)
-    if total != int(variant.get('factors', 1)) or total == 0:
-        raise VariantError(f'{total} change(s) in variant, factors={int(variant.get("factors", 1))}')
+    auto = variant.get('factors') == 'auto'       # профиль из нескольких правок (GOLDEN): число не задаётся, а фиксируется
+    if (not auto and total != int(variant.get('factors', 1))) or total == 0:
+        raise VariantError(f'{total} change(s) in variant, factors={variant.get("factors", 1)}')
     return out, {'id': variant['id'], 'hypothesis': variant.get('hypothesis', ''),
                  'args': args_diff, 'env': env_diff, 'config': config_diff, 'engine': engine_diff,
+                 'changes': total,
                  'user_args_synced': synced,               # флаги, правка которых перенесена и в user_args
                  # False — значения совпали с контрольными (повтор контроля для оценки разброса между запусками)
                  'effective': any(r['old'] != r['new'] for r in args_diff + env_diff + config_diff + engine_diff)}

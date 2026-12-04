@@ -1,0 +1,14 @@
+VARIANT pool-19: {"id": "pool-19", "hypothesis": "девятнадцатый воркер CPU-пула на логическом CPU 48 (физическое ядро 16 в cpuset контейнера, в контрольной конфигурации не используется): пул decode шире на одно ядро", "args": [{"flag": "--pool-cores", "old": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62", "new": "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61,62"}, {"flag": "--pool-workers", "old": "18", "new": "19"}], "env": [{"name": "STRATA_POOL_CORES", "old": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62", "new": "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61,62"}], "config": [], "engine": [], "user_args_synced": [], "effective": true, "file": "pool-19.json", "file_sha256": "c071e638d3e4976c1dd1af8aa552fe5ac195500fc5c1284c7120c612167c19cb", "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-04T22:14:44.593499+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 03f90f66ad8544b6b280bbfff1394aa0
+3090 api up after 1.54 s
+3090 ready context=262144 cold_start=75.24 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2588.6 decode=127.0 ttft=12.715 total=24.425 core_max=[61.59]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2795.3 decode=127.9 ttft=11.776 total=22.588 core_max=[62.22]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2792.5 decode=122.2 ttft=11.788 total=21.198 core_max=[61.91]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2794.7 decode=120.9 ttft=11.781 total=20.835 core_max=[62.34]
+RESULT 3090 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/6.0s prefill=2677.9 decode=115.0 ttft=49.065 total=62.647 core_max=[63.53]
+RESULT 3090 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2632.6 decode=118.6 ttft=49.909 total=58.987 core_max=[63.47]
+RESULT 3090 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2629.1 decode=123.8 ttft=49.974 total=58.953 core_max=[63.88]
+RESULT 3090 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2632.1 decode=120.9 ttft=49.92 total=59.647 core_max=[63.56]
+COMPLETE modes=3090

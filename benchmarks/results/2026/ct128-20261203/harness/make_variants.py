@@ -8,6 +8,9 @@
 
 Запуск (python из состава Control — в нём есть модуль regex):
     taskset -c 52 <control>/python/bin/python3.12 make_variants.py <каталог_вариантов> [повторов=4]
+    taskset -c 52 <control>/python/bin/python3.12 make_variants.py <каталог_вариантов> --extend [--cases=64k]
+        дописать в существующий каталог только недостающие случаи (файлы и записи manifest.json);
+        существующие варианты не переписываются — прежние прогоны воспроизводятся теми же промптами
 """
 import hashlib
 import json
@@ -21,7 +24,7 @@ import strata_tokenizer as ST  # noqa: E402
 HELDOUT = Path("/var/lib/strata-data/ct128-lab-20261130/qwen-256k/integration-qualification/heldout")
 TOKDIR = Path("/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer")
 TARGETS = [8192, 32768, 65536, 131072, 196608, 260000]   # как в build-heldout.py
-CASES = ("32k", "128k", "253k")
+CASES = ("32k", "64k", "128k", "253k")   # 64k добавлен 04.12: обязательные окна 32/64/128/256K (GOLDEN BASELINE)
 POSITIONS = [0.023, 0.177, 0.309, 0.438, 0.574, 0.747, 0.881, 0.976]
 
 HEADER = (
@@ -71,9 +74,25 @@ def render(n, seed, anchors):
 
 
 def main():
+    flags = [a for a in sys.argv[2:] if a.startswith("--")]
+    plain = [a for a in sys.argv[2:] if not a.startswith("--")]
     out = Path(sys.argv[1])
-    reps = int(sys.argv[2]) if len(sys.argv) > 2 else 4
-    out.mkdir(parents=True, exist_ok=False)
+    extend = "--extend" in flags                       # дописать недостающие случаи в существующий каталог
+    out.mkdir(parents=True, exist_ok=extend)
+    old = json.loads((out / "manifest.json").read_text()) if extend else None
+    reps = int(plain[0]) if plain else (old["reps"] if old else 4)
+    names = CASES
+    for a in flags:
+        if a.startswith("--cases="):
+            names = tuple(a[len("--cases="):].split(","))
+    bad = [n for n in names if n not in CASES]
+    if bad:
+        raise SystemExit(f"unknown cases: {bad}")
+    todo = list(names)
+    if old:                                            # готовые случаи не трогаем: прежние прогоны — те же промпты
+        for c in old["cases"]:
+            if c["name"] in todo and all((out / f"prompt-{c['name']}-v{v['rep']}.txt").exists() for v in c["variants"]):
+                todo.remove(c["name"])
     vocab = json.loads((TOKDIR / "vocab.json").read_text())
     tokens = [None] * len(vocab)
     for text, idx in vocab.items():
@@ -84,8 +103,10 @@ def main():
                        cfg.get("pre") or "qwen35", cfg.get("special_ids") or None)
     heldout = json.loads((HELDOUT / "manifest.json").read_text())
     rows_by_name = {c["name"]: c["rows"] for c in heldout["cases"]}
-    manifest = {"source": str(HELDOUT), "reps": reps, "cases": []}
-    for name in CASES:
+    manifest = old if old else {"source": str(HELDOUT), "reps": reps, "cases": []}
+    for name in todo:
+        if any((out / f"prompt-{name}-v{r}.txt").exists() for r in range(1, reps + 1)):
+            raise SystemExit(f"{name}: variant files already exist without a complete manifest entry - not touching")
         target = next(t for t in TARGETS if f"{t // 1024}k" == name)
         base = 137 + TARGETS.index(target) * 23            # seed оригинала из build-heldout.py
         original = (HELDOUT / f"prompt-{name}.txt").read_text()
@@ -106,6 +127,7 @@ def main():
                                       "prompt_sha256": sha(body), "expected_sha256": sha(answer)})
             print(f"{name} rep {rep} seed {seed}: {count} tokens (delta {count - original_tokens})", flush=True)
         manifest["cases"].append(entry)
+    manifest["cases"].sort(key=lambda c: CASES.index(c["name"]))
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
     print("COMPLETE " + str(out / "manifest.json"), flush=True)
 

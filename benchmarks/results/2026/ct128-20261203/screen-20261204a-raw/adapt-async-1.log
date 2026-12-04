@@ -1,0 +1,14 @@
+VARIANT adapt-async-1: {"id": "adapt-async-1", "hypothesis": "замены адаптивного яруса кэша экспертов идут между окнами проверки, а не задерживают окно целиком (по описанию движка — не побитно воспроизводимо между запусками)", "args": [{"flag": "--adapt-async", "old": null, "new": "1"}], "env": [], "config": [], "engine": [], "user_args_synced": [], "effective": true, "file": "adapt-async-1.json", "file_sha256": "e60293277821f697af4163506244245cf7d575417e3e256faa8c5d321ce84408", "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-04T22:30:19.679890+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: f95f19c0e3884c9aa14fefd99a2bf9d2
+3090 api up after 1.54 s
+3090 ready context=262144 cold_start=78.25 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2796.6 decode=115.2 ttft=11.767 total=22.861 core_max=[61.47]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2782.1 decode=126.6 ttft=11.834 total=22.993 core_max=[61.81]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2781.9 decode=114.0 ttft=11.838 total=21.971 core_max=[61.72]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2797.4 decode=127.4 ttft=11.768 total=22.924 core_max=[62.19]
+RESULT 3090 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/4.0s prefill=2664.5 decode=113.9 ttft=49.316 total=64.174 core_max=[63.56]
+RESULT 3090 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2624.1 decode=118.6 ttft=50.073 total=61.877 core_max=[63.53]
+RESULT 3090 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2623.4 decode=118.3 ttft=50.083 total=60.061 core_max=[63.59]
+RESULT 3090 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/6.0s prefill=2625.7 decode=127.7 ttft=50.039 total=61.244 core_max=[63.41]
+COMPLETE modes=3090

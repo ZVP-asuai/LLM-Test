@@ -1666,6 +1666,19 @@ class VariantRunner(unittest.TestCase):
         with self.assertRaises(rv.VariantError):
             rv.apply_variant(self.CFG, {'id': 'e', 'factors': 2, 'args': {'--spec': 12}})   # заявлено 2, изменено 1
 
+    def test_profile_factors_auto(self):
+        """Профиль GOLDEN из нескольких правок: factors='auto' — число не задаётся, а фиксируется; ноль правок — отказ."""
+        profile = {'id': 'golden', 'factors': 'auto', 'hypothesis': 'профиль',
+                   'args': {'--pool-cores': '4,18,48', '--pool-workers': 19, '--spec': 12}, 'env': {'STRATA_DOT_X4': 1},
+                   'config': {'vision': {'gpu': True}}}
+        out, d = rv.apply_variant(self.CFG, profile)
+        self.assertEqual(d['changes'], 5)                                    # 3 флага + переменная + ключ (значение то же — всё равно правка)
+        self.assertEqual(self.arg(out['args'], '--spec'), '12')
+        self.assertEqual(out['env']['STRATA_DOT_X4'], '1')
+        with self.assertRaises(rv.VariantError):
+            rv.apply_variant(self.CFG, {'id': 'empty', 'factors': 'auto'})
+        self.assertEqual(rv.apply_variant(self.CFG, {'id': 'one', 'args': {'--spec': 12}})[1]['changes'], 1)
+
     def test_load_variant_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / 'v.json'
