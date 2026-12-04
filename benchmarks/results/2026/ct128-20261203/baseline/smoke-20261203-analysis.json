@@ -1,0 +1,233 @@
+{
+ "source": "Смоук baseline 2026-12-03 23:49–23:59 MSK: режим 3080s6 (RTX 3080, слот 6, линия x16), rep 0 и rep 1 для трёх контекстов, 6 запросов + холодный старт. Анализ dmon.txt и measure.jsonl стенда run_matrix.py (sha256 run_matrix e775a79a…).",
+ "gpu_under_test": {
+  "slot": 6,
+  "uuid": "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2",
+  "bus": "0000:01:00.0",
+  "link_under_load": "Gen4 x16"
+ },
+ "requests": 6,
+ "valid": 6,
+ "cold_start_s": 60.33,
+ "cold_warmup_ttft_s": 58.648,
+ "expert_cache": {
+  "slots": 3579,
+  "vram_gib": 10.43,
+  "hit_rate_pct_min": 56.9,
+  "hit_rate_pct_max": 60.1
+ },
+ "vram_max_mib": 18319,
+ "core_max_c": 59.47,
+ "power_max_w": 291.0,
+ "pcie": {
+  "rx_peak_mb_s": 28722.0,
+  "rx_p95_mb_s": 26317.0,
+  "rx_busy_mean_mb_s": 6336.0,
+  "tx_peak_mb_s": 3514.0,
+  "rx_total_gib": 2572.0,
+  "tx_total_gib": 371.0,
+  "busy_seconds": 410,
+  "bar1_max_mib": 4.0,
+  "unit_note": "столбцы rxpci/txpci nvidia-smi dmon, MB/s за 1 с"
+ },
+ "cpu": {
+  "host_thread_cpu0_mean_pct": "99.3–99.9 во всех фазах",
+  "pool_mean_pct_by_case": {
+   "32k": "45–53",
+   "128k": "21–26",
+   "253k": "11.7"
+  },
+  "aux_cpu63_mean_pct": "48–86",
+  "phase_mean_pct": {
+   "prefill": {
+    "pool": [
+     3.6,
+     4.2
+    ],
+    "cpu0": [
+     97.1,
+     99.9
+    ],
+    "cpu63": [
+     92.5,
+     95.8
+    ]
+   },
+   "decode": {
+    "pool": [
+     96.0,
+     100.0
+    ],
+    "cpu0": [
+     98.9,
+     99.4
+    ],
+    "cpu63": [
+     2.0,
+     7.4
+    ]
+   }
+  },
+  "phase_note": "среднее за фазу запроса по 6 запросам: [минимум, максимум] в %; пул — 18 ядер пула движка, cpu0 — хост-поток, cpu63 — вспомогательный поток"
+ },
+ "rows": [
+  {
+   "case": "32k",
+   "rep": 0,
+   "prompt_tokens": 32779,
+   "prefill_tok_s": 2512.3,
+   "decode_tok_s": 100.7,
+   "ttft_s": 13.1,
+   "total_s": 27.861,
+   "core_max_c": 46.81,
+   "prefill": {
+    "cpu_mean_pct": {
+     "pool": 4.2,
+     "cpu0": 99.8,
+     "cpu63": 93.7
+    },
+    "samples": 22
+   },
+   "decode": {
+    "cpu_mean_pct": {
+     "pool": 100.0,
+     "cpu0": 99.4,
+     "cpu63": 4.5
+    },
+    "samples": 23
+   }
+  },
+  {
+   "case": "32k",
+   "rep": 1,
+   "prompt_tokens": 32786,
+   "prefill_tok_s": 2482.1,
+   "decode_tok_s": 100.7,
+   "ttft_s": 13.256,
+   "total_s": 24.047,
+   "core_max_c": 50.06,
+   "prefill": {
+    "cpu_mean_pct": {
+     "pool": 4.2,
+     "cpu0": 99.8,
+     "cpu63": 93.8
+    },
+    "samples": 22
+   },
+   "decode": {
+    "cpu_mean_pct": {
+     "pool": 98.2,
+     "cpu0": 99.3,
+     "cpu63": 3.3
+    },
+    "samples": 17
+   }
+  },
+  {
+   "case": "128k",
+   "rep": 0,
+   "prompt_tokens": 131083,
+   "prefill_tok_s": 2356.7,
+   "decode_tok_s": 96.1,
+   "ttft_s": 55.737,
+   "total_s": 73.407,
+   "core_max_c": 54.75,
+   "prefill": {
+    "cpu_mean_pct": {
+     "pool": 3.6,
+     "cpu0": 99.9,
+     "cpu63": 95.8
+    },
+    "samples": 92
+   },
+   "decode": {
+    "cpu_mean_pct": {
+     "pool": 97.2,
+     "cpu0": 99.4,
+     "cpu63": 3.1
+    },
+    "samples": 29
+   }
+  },
+  {
+   "case": "128k",
+   "rep": 1,
+   "prompt_tokens": 131090,
+   "prefill_tok_s": 2326.1,
+   "decode_tok_s": 97.3,
+   "ttft_s": 56.468,
+   "total_s": 69.533,
+   "core_max_c": 57.34,
+   "prefill": {
+    "cpu_mean_pct": {
+     "pool": 3.7,
+     "cpu0": 99.3,
+     "cpu63": 94.0
+    },
+    "samples": 94
+   },
+   "decode": {
+    "cpu_mean_pct": {
+     "pool": 99.7,
+     "cpu0": 99.3,
+     "cpu63": 2.0
+    },
+    "samples": 21
+   }
+  },
+  {
+   "case": "253k",
+   "rep": 0,
+   "prompt_tokens": 260011,
+   "prefill_tok_s": 2070.7,
+   "decode_tok_s": 99.2,
+   "ttft_s": 127.44,
+   "total_s": 139.332,
+   "core_max_c": 58.47,
+   "prefill": {
+    "cpu_mean_pct": {
+     "pool": 4.1,
+     "cpu0": 97.1,
+     "cpu63": 92.5
+    },
+    "samples": 211
+   },
+   "decode": {
+    "cpu_mean_pct": {
+     "pool": 96.0,
+     "cpu0": 98.9,
+     "cpu63": 7.4
+    },
+    "samples": 19
+   }
+  },
+  {
+   "case": "253k",
+   "rep": 1,
+   "prompt_tokens": 260018,
+   "prefill_tok_s": 2082.5,
+   "decode_tok_s": 98.0,
+   "ttft_s": 125.055,
+   "total_s": 136.822,
+   "core_max_c": 59.47,
+   "prefill": {
+    "cpu_mean_pct": {
+     "pool": 3.9,
+     "cpu0": 99.7,
+     "cpu63": 94.1
+    },
+    "samples": 207
+   },
+   "decode": {
+    "cpu_mean_pct": {
+     "pool": 97.1,
+     "cpu0": 99.4,
+     "cpu63": 4.5
+    },
+    "samples": 19
+   }
+  }
+ ],
+ "status": "exploratory",
+ "not_a_baseline": true
+}

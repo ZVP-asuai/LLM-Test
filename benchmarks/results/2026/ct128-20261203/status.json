@@ -1,0 +1,43 @@
+{
+  "updated": "2026-12-04",
+  "campaign": "LLM GPU LAB, план от 2026-12-03 (docs/plans/2026-12-03-gpu-lab-test-plan.md), часть CT128",
+  "container": "CT128 llm-test-128, LXC на Proxmox HOST 192.168.1.5; ядро 7.0.14-30-pve; 24 логических CPU из 64 (AMD EPYC 7452); 200 GiB RAM; 04.12 11:25 MSK — stopped, причина агенту не видна",
+  "driver": "NVIDIA open kernel module 620.70.06 (собран на HOST 2026-11-20), CUDA UMD 13.5; userspace через bind-mount /opt/nvidia-host",
+  "driver_update": {
+    "requested_by_owner": "2026-12-04",
+    "from": "620.70.06",
+    "to": "620.70.10",
+    "status": "planned",
+    "packages": ["libcuda1", "libnvcuvid1", "libnvidia-nvdrm1", "libnvidia-glcore", "libnvidia-imbex1", "libnvoptix1", "libnvxcrtl0", "xserver-xorg-video-nvidia"],
+    "scope": "8 пользовательских пакетов + пересборка модулей ядра 620.70.10 + GSP firmware 620.70.10 + каталог /opt/nvidia-libs/620.70.10 + переключение bind-mount CT128",
+    "why_not_packages_only": "модуль ядра и пользовательские библиотеки драйвера обязаны совпадать по версии; модуль на HOST собран вручную (root@AI, 2026-11-20), поэтому его нужно пересобрать из исходников 620.70.10",
+    "owner_of_change": "HOST-агент по промпту; агент CT128 проверяет результат изнутри контейнера",
+    "host_prompt": "docs/plans/2026-12-04-proxmox-host-nvidia-620.70.10-update.md",
+    "ct128_check": "benchmarks/results/2026/ct128-20261203/harness/after_driver_update.py",
+    "ordering": "обновление до baseline: baseline снимается на 620.70.10; массив 03.12 и прерванный прогон — на 620.70.06",
+    "rebuild_in_ct128_expected": false,
+    "rebuild_note": "исполняемые файлы лаборатории и движок связываются с libcuda динамически; пересборка в CT128 не планируется и проверяется сценарием"
+  },
+  "engine": {"name": "Strata", "package": "0.2.23", "component": "0.1.70", "control": "0.1.70", "sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"},
+  "model": {"name": "Qwen3.8 Flash Next", "variant": "UD-Q4_K_XL", "architecture": "qwen4exp", "blocks": 48, "embedding_length": 2560, "experts": 512, "experts_used_per_token": 10, "context_length": 262144, "hyper_connection_count": 4, "draft": "dflash2 q4_0-selq4"},
+  "hardware": [
+    {"config": "A", "slot": 1, "gpu": "RTX 3090", "uuid": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2", "bus": "0000:82:00.0", "vram_mib": 24576, "vbios": "94.02.42.00.A9", "power_limit_w": 300, "link_idle": "Gen1 x16", "link_max": "Gen4 x16", "link_under_load": "Gen4 x16"},
+    {"config": "B; в C — слои 0–23", "slot": 5, "gpu": "RTX 3080 20 GB", "uuid": "GPU-aa42097d-2b47-ab10-22a4-dd204c234933", "bus": "0000:C1:00.0", "vram_mib": 20480, "vbios": "94.02.27.00.14", "power_limit_w": 290, "link_idle": "Gen1 x8", "link_max": "Gen4 x16", "link_under_load": "Gen4 x8"},
+    {"config": "B; в C — слои 24–47", "slot": 6, "gpu": "RTX 3080 20 GB", "uuid": "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2", "bus": "0000:01:00.0", "vram_mib": 20480, "vbios": "94.02.27.00.14", "power_limit_w": 290, "link_idle": "Gen1 x16", "link_max": "Gen4 x16", "link_under_load": "Gen4 x16"},
+    {"config": "исключена", "slot": "7 (по плану)", "gpu": "RTX 3080 по данным драйвера (в плане — RTX 5060 Ti)", "uuid": "GPU-b7699725-1a85-e056-dfc3-74c6495187b6", "bus": "0000:81:00.0", "vram_mib": null, "vbios": "94.02.27.00.14", "power_limit_w": null, "link_under_load": null, "note": "в CT128 не проброшена (нет /dev/nvidia1), не использовалась"}
+  ],
+  "host_0312_measurements": {
+    "source": "harness-0312/measure-*.jsonl (импорт с CT128, по одному наблюдению на ячейку), драйвер 620.70.06",
+    "3090": {"32k": [2822.8, 125.1], "128k": [2688.3, 114.6], "253k": [2432.1, 118.7]},
+    "3080s5": {"32k": [2325.5, 99.9], "128k": [2245.0, 101.0], "253k": [2058.3, 97.2]},
+    "pair": {"32k": [2551.6, 112.3], "128k": [2710.2, 110.0], "253k": [2570.8, 109.0]}
+  },
+  "stages": [
+    {"id": "0", "name": "Инвентаризация части CT128 (снимок, только чтение)", "status": "exploratory", "done": "2026-12-03 22:57 MSK", "summary": "Три карты по UUID, драйвер и userspace, хеш замороженного движка совпал, harness 03.12 и фикстуры найдены; слот 5 держит линию x8; четвёртое устройство на 81:00.0 в контейнер не проброшено.", "link": "inventory/ct128-20261203-snapshot.md", "open": "Аудит HOST не получен: физические слоты, LnkCap/LnkSta слота 5 и его корневого порта, ACS/IOMMU, cmdline."},
+    {"id": "0.2", "name": "Проверка VRAM каждой карты", "status": "validated", "done": "2026-12-03 23:48 MSK", "summary": "3 из 3 PASS: ~98 % объёма, 12 шаблонов, контроль хоста, 10 минут GEMM с побитовой сверкой — ноль ошибок.", "link": "benchmarks/results/2026/ct128-20261203/vram/README-RU.md", "open": "Не проверялась одновременная нагрузка нескольких карт."},
+    {"id": "drv", "name": "Обновление драйвера NVIDIA 620.70.06 → 620.70.10 (запрос владельца 04.12)", "status": "planned", "done": null, "summary": "Промпт для HOST-агента готов: 8 пакетов, пересборка модулей ядра и GSP firmware 620.70.10, каталог /opt/nvidia-libs/620.70.10, переключение bind-mount CT128. Для CT128 готов сценарий проверки.", "link": "docs/plans/2026-12-04-proxmox-host-nvidia-620.70.10-update.md", "open": "Окно обслуживания на HOST и разрешение останавливать потребителей GPU — за владельцем."},
+    {"id": "1", "name": "Baseline A / B1 / B2 / C на штатном драйвере", "status": "incomplete", "done": null, "summary": "Стенд готов и проверен смоуком (6 из 6 запросов действительны, качество PASS, reuse = 0). Полный прогон запущен 04.12 в 00:00 и прерван: контейнер CT128 остановлен.", "link": "benchmarks/results/2026/ct128-20261203/baseline/INTERRUPTED-20261204.json", "open": "Нужен работающий CT128 после обновления драйвера; прогон повторяется с начала (около 2,5 часа) уже на 620.70.10."},
+    {"id": "2", "name": "Матрица PCIe / CUDA / P2P и потолок P2P", "status": "planned", "done": null, "summary": "Проба pcie_probe.cu и сценарий run_pcie.sh написаны и скомпилированы в CT128; потолок P2P для C оценён в 0,5–3 % (p2p-ceiling.json).", "link": "benchmarks/results/2026/ct128-20261203/harness/pcie_probe.cu", "open": "Запуск после обновления драйвера и запуска CT128."},
+    {"id": "3–10", "name": "Изменения HOST (BAR1, P2P, драйвер, IOMMU) и движок", "status": "planned", "done": null, "summary": "Не начинались. Кабинетное исследование по BAR1/P2P записано: для Strata BAR1 не используется, P2P требует неофициального патча.", "link": "decisions/2026-12-04-geforce-p2p-rebar-research.md", "open": "Решение владельца после baseline и матрицы PCIe."}
+  ]
+}

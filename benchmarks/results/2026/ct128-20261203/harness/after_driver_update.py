@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""after_driver_update.py — проверка драйвера NVIDIA в CT128 после обновления на HOST.
+
+Только чтение. Единственные записи — сборка мини-пробы cuda_init в каталоге сборки и файлы результата.
+
+    python3 after_driver_update.py <outdir> <build_dir> <harness_dir> [ожидаемая_версия]
+"""
+import hashlib
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+OUT = Path(sys.argv[1])
+BUILD = Path(sys.argv[2])
+HARNESS = Path(sys.argv[3])
+EXPECT = sys.argv[4] if len(sys.argv) > 4 else None  # нет — берём версию модуля ядра
+
+LAB = {
+    'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2': ('слот 1', 'RTX 3090', 0x82),
+    'GPU-aa42097d-2b47-ab10-22a4-dd204c234933': ('слот 5', 'RTX 3080', 0xC1),
+    'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2': ('слот 6', 'RTX 3080', 0x01),
+}
+EXCLUDED = {'GPU-b7699725-1a85-e056-dfc3-74c6495187b6': ('слот 7, исключён', 'RTX 3080', 0x81)}
+ENGINE = Path('/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata')
+ENGINE_SHA = 'b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2'
+MOUNT = '/opt/nvidia-host'
+NVIDIA_LIB = re.compile(r'libcuda|libnvidia|libnv(cuvid|optix|JitLink|vm)|libnvcuvid')
+
+
+def sh(cmd, timeout=180, env=None):
+    """(rc, вывод) — команда без оболочки."""
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
+        return r.returncode, r.stdout + r.stderr
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        return 127, f'{type(exc).__name__}: {exc}'
+
+
+def sha(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 20), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def bus_num(bdf):
+    """Номер шины из BDF вида 0000:C1:00.0 или 00000000:C1:00.0."""
+    try:
+        return int(bdf.split(':')[1], 16)
+    except (IndexError, ValueError):
+        return -1
+
+
+def proc_gpus():
+    """UUID → (bus location, minor) из /proc/driver/nvidia/gpus/*/information."""
+    res = {}
+    root = Path('/proc/driver/nvidia/gpus')
+    if root.is_dir():
+        for d in sorted(root.iterdir()):
+            info = (d / 'information').read_text()
+            uuid = re.search(r'GPU UUID\s*:\s*(\S+)', info)
+            bus = re.search(r'Bus Location\s*:\s*(\S+)', info)
+            minor = re.search(r'Device Minor\s*:\s*(\d+)', info)
+            if uuid and bus and minor:
+                res[uuid.group(1)] = (bus.group(1).lower(), int(minor.group(1)))
+    return res
+
+
+def smi_rows():
+    rc, out = sh(['nvidia-smi', '--query-gpu=index,uuid,pci.bus_id,name,driver_version,pcie.link.gen.current,'
+                  'pcie.link.width.current,memory.used,temperature.gpu', '--format=csv,noheader,nounits'])
+    rows = {}
+    if rc == 0:
+        for line in out.strip().splitlines():
+            c = [x.strip() for x in line.split(',')]
+            if len(c) == 9:
+                rows[c[1]] = dict(index=c[0], bus=c[2], name=c[3], driver=c[4], gen=c[5], width=c[6],
+                                  mem_mib=int(c[7]), core_c=float(c[8]))
+    return out.strip(), rows
+
+
+def smi_q():
+    """(вывод, firmware по UUID, replays по UUID, версия CUDA из шапки)."""
+    rc, out = sh(['nvidia-smi', '-q'], timeout=120)
+    rc2, table = sh(['nvidia-smi'], timeout=60)
+    gsp, replays, cur = {}, {}, None
+    for line in out.splitlines():
+        m = re.search(r'GPU UUID\s*:\s*(\S+)', line)
+        if m:
+            cur = m.group(1)
+        m = re.search(r'GSP Firmware Version\s*:\s*(\S+)', line)
+        if m and cur:
+            gsp[cur] = m.group(1)
+        m = re.search(r'Replays Since Reset\s*:\s*(\d+)', line)
+        if m and cur:
+            replays[cur] = int(m.group(1))
+    # серийные номера в результат не попадают
+    text = '\n'.join('Serial Number : <скрыт>' if 'Serial Number' in ln else ln for ln in out.splitlines())
+    return text + '\n' + '\n'.join(table.splitlines()[:4]), gsp, replays
+
+
+def loader():
+    """Первая (действующая) запись кэша ldconfig для каждой библиотеки."""
+    rc, out = sh(['ldconfig', '-p'])
+    first = {}
+    for line in out.splitlines():
+        m = re.match(r'\s*(\S+) \([^)]*\) => (\S+)', line)
+        if m and m.group(1) not in first:
+            first[m.group(1)] = m.group(2)
+    return {k: v for k, v in first.items() if NVIDIA_LIB.search(k)}
+
+
+def ldd(path):
+    rc, out = sh(['ldd', str(path)])
+    lines = out.splitlines()
+    return out, [ln.strip() for ln in lines if 'not found' in ln], [ln.strip() for ln in lines if NVIDIA_LIB.search(ln)]
+
+
+def probe():
+    """Сборка (если нужно) и запуск cuda_init без CUDA_VISIBLE_DEVICES."""
+    src = HARNESS / 'cuda_init.cu'
+    exe = BUILD / 'cuda_init'
+    if not exe.exists() or exe.stat().st_mtime < src.stat().st_mtime:
+        nvcc = shutil.which('nvcc') or '/usr/local/cuda/bin/nvcc'
+        rc, out = sh([nvcc, '-O2', '-gencode', 'arch=compute_86,code=[sm_86,compute_86]', '-o', str(exe), str(src)], timeout=600)
+        if rc != 0:
+            return False, f'сборка rc={rc}\n{out.strip()[-800:]}'
+    env = {k: v for k, v in os.environ.items() if k != 'CUDA_VISIBLE_DEVICES'}
+    rc, out = sh([str(exe)], timeout=300, env=env)
+    return rc == 0, out
+
+
+def main():
+    if socket.gethostname() != 'llm-test-128':
+        print(f"REFUSE hostname={socket.gethostname()}, ожидался llm-test-128")
+        return 2
+    OUT.mkdir(parents=True, exist_ok=True)
+    BUILD.mkdir(parents=True, exist_ok=True)
+    raw, checks = {}, []
+
+    def check(name, ok, detail='', critical=True):
+        checks.append({'check': name, 'ok': bool(ok), 'critical': critical, 'detail': detail})
+        print(f"{'OK  ' if ok else ('FAIL' if critical else 'WARN')}  {name}" + (f' — {detail}' if detail else ''))
+        return bool(ok)
+
+    kmd_text = Path('/proc/driver/nvidia/version').read_text()
+    m = re.search(r'(\d+\.\d+\.\d+)', kmd_text)
+    kmd = m.group(1) if m else None
+    expect = EXPECT or kmd
+    raw['kmd'] = kmd_text.strip()
+    print(f"# after_driver_update {datetime.now(timezone(timedelta(hours=3))):%Y-%m-%d %H:%M:%S} MSK — модуль ядра {kmd}, ожидалось {expect}")
+    check('модуль ядра', kmd == expect, f"{kmd_text.strip()[:110]}; ожидалось {expect}")
+
+    src, ro = '', False
+    for line in Path('/proc/self/mountinfo').read_text().splitlines():
+        f = line.split()
+        if len(f) > 5 and f[4] == MOUNT:
+            src, ro = f[3], 'ro' in f[5].split(',')
+    raw['mount'] = {'source': src, 'ro': ro}
+    check('bind-mount', bool(src) and expect in src and ro, f"источник {src or 'НЕ НАЙДЕН'}, ro={ro}; ожидалась версия {expect} в пути")
+    rc, ls = sh(['ls', '-la', MOUNT])
+    raw['mount_dir'] = ls.strip()
+
+    link = Path('/usr/local/lib/libcuda.so.1')
+    target = os.path.realpath(link) if link.exists() else ''
+    raw['libcuda_target'] = target
+    raw['libcuda_sha256'] = sha(target) if target and os.path.isfile(target) else None
+    check('libcuda.so.1', target.startswith(MOUNT + '/') and expect in os.path.basename(target),
+          f"/usr/local/lib/libcuda.so.1 → {target or 'ОТСУТСТВУЕТ'}; в имени файла ожидалась версия {expect}")
+
+    csv, rows = smi_rows()
+    raw['nvidia_smi_csv'] = csv
+    check('nvidia-smi: версия драйвера', bool(rows) and all(r['driver'] == expect for r in rows.values()),
+          ', '.join(sorted({r['driver'] for r in rows.values()})) or 'nvidia-smi не вернул строк')
+    for uuid, (slot, name, bus) in {**LAB, **EXCLUDED}.items():
+        r = rows.get(uuid)
+        here = uuid in LAB
+        ok = (r is not None and r['name'].endswith(name) and bus_num(r['bus']) == bus) if here else True
+        check(f"GPU {slot}", ok, (f"{r['bus']} {r['name']}, Gen{r['gen']} x{r['width']}, {r['mem_mib']} МиБ занято, {r['core_c']} °C" if r else 'не видна в nvidia-smi'))
+
+    q, gsp, replays = smi_q()
+    raw['nvidia_smi_q'] = q.strip()
+    raw['gsp_firmware'], raw['replays'] = gsp, replays
+    check('GSP firmware', bool(gsp) and all(v == expect for v in gsp.values()),
+          ', '.join(f'{k[4:12]}: {v}' for k, v in gsp.items()) or 'нет данных', critical=False)
+    check('Replays Since Reset = 0', bool(replays) and all(v == 0 for v in replays.values()),
+          ', '.join(str(v) for v in replays.values()) or 'нет данных', critical=False)
+
+    nodes = [f'/dev/{n}' for n in sorted(os.listdir('/dev')) if re.fullmatch(r'nvidia\d+', n)]
+    proc = proc_gpus()
+    raw['dev_nodes'], raw['proc_gpus'] = nodes, {k: list(v) for k, v in proc.items()}
+    for uuid, (slot, name, bus) in {**LAB, **EXCLUDED}.items():
+        g = proc.get(uuid)
+        node = f"/dev/nvidia{g[1]}" if g else None
+        ok = g is not None and bus_num(g[0]) == bus and ((node in nodes) == (uuid in LAB))
+        check(f"узел устройства, {slot}", ok,
+              f"{g[0]}, minor {g[1]} → {node}, {'есть' if node in nodes else 'нет'} в контейнере" if g else 'нет в /proc/driver/nvidia/gpus')
+
+    first = loader()
+    raw['ldconfig'] = first
+    check('загрузчик: libcuda.so.1', first.get('libcuda.so.1') == '/usr/local/lib/libcuda.so.1', first.get('libcuda.so.1') or 'нет в кэше ldconfig')
+    for f in ('nvidia-smi', 'libcuda.so.1'):
+        out, missing, nvidia = ldd(f'{MOUNT}/{f}')
+        raw[f'ldd_{f}'] = [ln for ln in out.splitlines() if NVIDIA_LIB.search(ln) or 'not found' in ln]
+        check(f'ldd {f}', not missing, '; '.join(missing))
+
+    if ENGINE.exists():
+        out, missing, nvidia = ldd(ENGINE)
+        raw['engine_ldd_nvidia'] = nvidia
+        check('движок: зависимости NVIDIA разрешаются', not [x for x in missing if NVIDIA_LIB.search(x)],
+              '; '.join(nvidia) or 'libcuda не найдена среди зависимостей')
+        check('движок: другие зависимости', not missing, '; '.join(missing), critical=False)
+        digest = sha(ENGINE)
+        check('движок: SHA-256 замороженного бинарника', digest == ENGINE_SHA, digest)
+    else:
+        check('движок: бинарник на месте', False, str(ENGINE))
+
+    stale = sorted(str(p) for pat in ('libcuda.so*', 'libnvidia-ml.so*') for p in Path('/usr/lib/x86_64-linux-gnu').glob(pat))
+    raw['stale_libs'] = stale
+    check('устаревшие libcuda / libnvidia-ml в /usr/lib/x86_64-linux-gnu', not stale, ', '.join(stale), critical=False)
+
+    ok, out = probe()
+    raw['cuda_init'] = out.strip()
+    uuids, bad, last = set(), 0, ''
+    for line in out.splitlines():
+        m = re.match(r'dev \d+ name=\[([^\]]+)\] uuid=([0-9a-f]{32}) grouped=(\S+) pci=(\S+) cc=(\d+\.\d+) vram_mib=(\d+) buffer_error=(\d+) (\S.*)$', line)
+        if m:
+            uuids.add(m.group(2))
+            bad += m.group(7) != '0'
+        if line.startswith('buffer_failures'):
+            last = line
+    want = {k[4:].replace('-', '') for k in LAB}
+    order = 'прямой'
+    if uuids and not want & uuids:
+        uuids = {''.join(u[i:i + 2] for i in range(30, -1, -2)) for u in uuids}
+        order = 'обратный'
+    check('CUDA: cuInit и выход пробы', ok and 'cuInit 0' in out, (out.strip().splitlines()[-1] if out.strip() else 'нет вывода'))
+    check('CUDA: видны ровно три карты лаборатории', uuids == want, f'порядок байт UUID: {order}; найдено {len(uuids)}')
+    check('CUDA: запись и чтение 64 МиБ на каждой карте', 'buffer_failures 0' in out and bad == 0, last)
+    res = {'check': 'after_driver_update', 'expected_version': EXPECT, 'kmd_version': kmd, 'libcuda_sha256': raw['libcuda_sha256'],
+           'cuda_driver_version_line': next((ln for ln in out.splitlines() if ln.startswith('cuda_driver_version')), ''),
+           'verdict': 'PASS' if checks and all(c['ok'] for c in checks if c['critical']) else 'FAIL', 'checks': checks, 'raw': raw}
+    (OUT / 'after_driver_update.json').write_text(json.dumps(res, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    (OUT / 'after_driver_update.txt').write_text('\n'.join(
+        (f"{'OK  ' if c['ok'] else ('FAIL' if c['critical'] else 'WARN')}  {c['check']}" + (f" — {c['detail']}" if c['detail'] else ''))
+        for c in checks) + f"\nVERDICT {res['verdict']}\n", encoding='utf-8')
+    print('VERDICT', res['verdict'])
+    return 0 if res['verdict'] == 'PASS' else 1
+
+
+if __name__ == '__main__':
+    sys.exit(main())

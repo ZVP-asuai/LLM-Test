@@ -1,0 +1,33 @@
+{
+  "question": "Может ли P2P (прямой обмен GPU↔GPU без трансфера через хост) дать конфигурации C прирост не ниже порога 3 %?",
+  "status": "exploratory",
+  "threshold_pct": 3,
+  "configuration": "C: одна модель на двух RTX 3080, разбиение слоёв 0–23 / 24–47",
+  "inputs": {
+    "model_shape": {"source": "метаданные GGUF, harness/gguf_meta.py", "blocks": 48, "embedding_length": 2560, "hyper_connection_count": 4, "bytes_per_value": 2,
+                    "values_per_token_per_crossing": 10240, "kib_per_token_per_crossing": 20.0,
+                    "note": "предполагается, что за один переход между картами передаётся весь остаточный поток (embedding × hyper-connection) в bf16; если движок передаёт fp32 — вдвое больше"},
+    "host_staged_gpu_to_gpu_gbps": {"source": "03.12, pcie-stock-20261203.json, 64 МиБ через хост", "slot5_to_slot6": 8.41, "slot6_to_slot5": 8.18},
+    "prefill_time_s": {"source": "03.12, pair, по одному наблюдению", "32k": 12.898, "128k": 48.485},
+    "prompt_chunk_tokens": 32768,
+    "spec_window_max_tokens": 16
+  },
+  "estimate": {
+    "prefill": {"mib_per_crossing_per_chunk": 640.0, "ms_per_crossing_at_8_2_gbps": 81.8,
+                "share_pct_one_crossing_per_chunk": {"32k": 0.63, "128k": 0.67}},
+    "decode": {"kib_per_crossing": 320.0, "us_per_crossing_transfer": 40.0, "us_host_staging_latency_assumed": [20, 50],
+               "step_time_ms_assumed": 28.0, "share_pct_per_crossing": [0.2, 0.3],
+               "crossings_per_step": "не видно снаружи; при 10 переходах за шаг — 2–3 %"}
+  },
+  "conclusion": "Оценочный потолок выигрыша P2P для конфигурации C — около 0.5–3 % при сделанных предположениях: преобладает трафик экспертов из RAM (хост↔GPU), а не обмен между картами. Порог 3 % уверенно не достигается. Точное значение даст только измерение на движке.",
+  "what_p2p_requires_on_this_host": [
+    "GeForce RTX 3080: cudaDeviceCanAccessPeer = 0 штатно (03.12); поддержка появляется только с неофициально пропатченными открытыми модулями ядра",
+    "iommu=pt в kernel cmdline HOST (сейчас параметра нет — снимок 03.12); это меняет режим IOMMU для всей машины",
+    "пересборка/установка драйвера и перезагрузка HOST — работа HOST-агента после решения владельца"
+  ],
+  "caveats": [
+    "число переходов между картами за шаг — внутренняя деталь Strata; оценка зависит от неё линейно",
+    "полоса хост-стейджинга взята из замера 03.12 на 64 МиБ; для малых посылок преобладает задержка",
+    "замеры 03.12 — по одному наблюдению на ячейку"
+  ]
+}

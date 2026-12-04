@@ -18,6 +18,8 @@
 - [План испытаний GPU LAB от 03.12.2026](docs/plans/2026-12-03-gpu-lab-test-plan.md)
 - [Промпт продолжения в новой сессии](docs/plans/2026-12-03-next-session-prompt.md)
 - [Промпт read-only аудита Proxmox HOST](docs/plans/2026-12-03-proxmox-host-readonly-audit.md)
+- [Промпт HOST-агенту: обновление драйвера NVIDIA 620.70.10](docs/plans/2026-12-04-proxmox-host-nvidia-620.70.10-update.md)
+- [GPU LAB 03–04.12.2026 — снимок, VRAM и baseline (HTML)](docs/reports/2026/2026-12-03-gpu-lab-stock.html)
 - [Журнал](journal/)
 - [Результаты](benchmarks/results/)
 - [Инвентаризация](inventory/)
@@ -27,6 +29,9 @@
 
 ## Актуальный стенд GPU на 03.12.2026 — по переданному отчёту
 В испытаниях задействованы RTX 3090 в слоте 1 и две RTX 3080 20 GB в слотах 5 и 6. RTX 5060 Ti в слоте 7 исключена из испытаний. Требуется подтвердить физическую привязку слотов, BDF/UUID и mapping CT128 по read-only аудиту HOST. Первичная сравнительная матрица Qwen 3.8 Flash Next UD-Q4_K_XL + DFlash2, xhigh, 262144 и план дальнейших испытаний опубликованы в [плане GPU LAB от 03.12.2026](docs/plans/2026-12-03-gpu-lab-test-plan.md). Результаты 03.12 пока обозначены как переданные из отчёта; до импорта исходных JSON/логов не считать их независимо подтверждённым baseline.
+
+## GPU LAB 03–04.12.2026 — выполнение плана агентом CT128
+[Снимок стенда](inventory/ct128-20261203-snapshot.md): три карты закреплены по UUID, карта слота 5 держит линию Gen4 x8 при максимуме x16. [Проверка VRAM](benchmarks/results/2026/ct128-20261203/vram/README-RU.md): 3 из 3 PASS, ноль ошибок. Baseline A / B / C запущен 04.12 и прерван — контейнер CT128 остановлен; прогон повторяется с начала после запуска контейнера и обновления драйвера до 620.70.10. Единое состояние кампании — [status.json](benchmarks/results/2026/ct128-20261203/status.json), хронология — [журнал](journal/2026/2026-12-03-ct128-gpu-lab.md), исследование BAR1 / P2P — [заметка](decisions/2026-12-04-geforce-p2p-rebar-research.md).
 
 ## Действующий регламент (24.11.2026)
 Для всех моделей три обязательных точки: 32 768, 131 072 и верхняя цель 362 000 токенов при штатной поддержке; до уточнения верхней цели модели с нативным пределом 262 144 тестировать в пределах 262 144. Главный приоритет — ускорение на 128K и выше: конфигурации, новые версии, оптимизация prefill/decode и патчи движков с A/B проверкой качества. См. [методику](docs/experiment-protocol.md).
@@ -60,6 +65,8 @@ GitHub Settings → Pages → Build and deployment → Source: GitHub Actions. W
 7. Не коммитить секреты, токены, приватные дампы и веса моделей.
 
 ## Последние отчёты
+- [GPU LAB — снимок, VRAM и baseline A / B / C, 03–04.12.2026](docs/reports/2026/2026-12-03-gpu-lab-stock.html)
+- [Проверка VRAM трёх карт, 03.12.2026](benchmarks/results/2026/ct128-20261203/vram/README-RU.md)
 - [Qwen3.8 — контрольная квалификация 30.11.2026](benchmarks/results/2026/ct128-20261201/baseline/REPORT-RU.md)
 - [Архив экспериментов 30.11–01.12.2026](benchmarks/results/2026/ct128-20261201/README.md)
 - [QSA Select — TP1 CUDA-патчи и результаты](benchmarks/results/2026/ct128-20261201/qsa-tp1/README.md)

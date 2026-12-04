@@ -1,0 +1,28 @@
+{
+  "run": "baseline-20261203",
+  "harness": "run_matrix.py sha256 05c04782af7eec9655544a563aed6b382f1073c4bdf2014e4b4ca0de151cf81b",
+  "order": ["3090", "3080s5", "3080s6", "pair"],
+  "started": "2026-12-04T00:00:21+03:00",
+  "last_observed_log_time": "2026-12-04T00:05:57+03:00",
+  "interruption": {
+    "found": "2026-12-04T11:25:53+03:00",
+    "fact": "pct status 128 → stopped; pct exec 128 → container '128' not running",
+    "cause": "не виден из канала агента: контейнер остановлен извне по отношению к стенду (сам стенд контейнер не останавливает); причины — остановка владельцем или HOST-агентом, перезагрузка HOST (у CT128 autostart выключен) или сбой — определяет аудит HOST",
+    "guard_tripped_before": false,
+    "note": "предохранитель 68 °C не срабатывал ни в одной наблюдавшейся строке журнала"
+  },
+  "data_location": "measure.jsonl, telemetry.jsonl, dmon.txt, engine.log — на диске контейнера /ct128-lab-20261203/runs/baseline-20261203/3090/ (session.json не записан, сессия не завершилась)",
+  "source": "строки RESULT журнала runner, наблюдавшиеся опросом до прерывания",
+  "observed": [
+    {"mode": "3090", "case": "32k", "rep": 0, "prompt_tokens": 32779, "prefill_tok_s": 2798.0, "decode_tok_s": 123.7, "ttft_s": 11.762, "total_s": 22.96, "core_max_c": 61.81, "valid": true, "quality": true, "reused": 0},
+    {"mode": "3090", "case": "32k", "rep": 1, "prompt_tokens": 32786, "prefill_tok_s": 2802.2, "decode_tok_s": 126.1, "ttft_s": 11.75, "total_s": 22.714, "core_max_c": 62.66, "valid": true, "quality": true, "reused": 0},
+    {"mode": "3090", "case": "32k", "rep": 2, "prompt_tokens": 32786, "prefill_tok_s": 2431.6, "decode_tok_s": 129.8, "ttft_s": 13.53, "total_s": 24.062, "core_max_c": 63.19, "valid": true, "quality": true, "reused": 0},
+    {"mode": "3090", "case": "32k", "rep": 3, "prompt_tokens": 32786, "prefill_tok_s": 2786.0, "decode_tok_s": 122.6, "ttft_s": 11.815, "total_s": 20.528, "core_max_c": 62.94, "valid": true, "quality": true, "reused": 0},
+    {"mode": "3090", "case": "32k", "rep": 4, "prompt_tokens": 32786, "prefill_tok_s": 2462.1, "decode_tok_s": 130.8, "ttft_s": 13.361, "total_s": 24.357, "core_max_c": 63.47, "valid": true, "quality": true, "reused": 0},
+    {"mode": "3090", "case": "128k", "rep": 0, "prompt_tokens": 131083, "prefill_tok_s": 2665.0, "decode_tok_s": 116.9, "ttft_s": 49.299, "total_s": 61.114, "core_max_c": 65.0, "valid": true, "quality": true, "reused": 0}
+  ],
+  "cold_start_3090_s": 60.2,
+  "status": "incomplete",
+  "not_a_baseline": true,
+  "note": "Наблюдения до прерывания. Режимы 3080s5, 3080s6 и pair не начинались. Полный прогон нужно повторить с начала в новом каталоге."
+}
