@@ -90,7 +90,8 @@ def apply(spec, write=True):
         raise SystemExit('файл состояния: не найдена строка публикации')
     if not spec.get('no_pub_row'):                             # несколько пунктов в одном коммите — строка у последнего
         i = pub[-1].end()
-        t = t[:i] + (f"| 04.12 {spec['time_msk']} | Публикация: пункты скрининга {spec['pub_range']} — сырьё с манифестами SHA-256, сверки, "
+        word = 'пункты' if '–' in spec['pub_range'] else 'пункт'                 # «пункты 6–8» / «пункт 9»
+        t = t[:i] + (f"| 04.12 {spec['time_msk']} | Публикация: {word} скрининга {spec['pub_range']} — сырьё с манифестами SHA-256, сверки, "
                      f"README скрининга, `status.json`, страница, панель; {spec['tests']} тестов | "
                      f"[журнал](../../{spec['journal_file']}), коммит этого этапа |\n") + t[i:]
     out[p] = t

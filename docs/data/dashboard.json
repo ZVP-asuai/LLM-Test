@@ -2,10 +2,10 @@
   "schema": "gpu-lab-dashboard/2",
   "campaign": "LLM GPU LAB, MASTER TASK владельца от 2026-12-04 (продолжение плана от 2026-12-03)",
   "generated_on": "2026-12-04",
-  "updated_time_msk": "21:35",
+  "updated_time_msk": "21:50",
   "mode_label": "только CT128 · HOST — по согласованию с владельцем · production не трогается",
   "container": "CT128 llm-test-128, LXC на Proxmox HOST (Debian 13, pve-manager 9.3.1, ядро 7.0.14-31-pve); 24 логических CPU из 64 (AMD EPYC 7452); 200 GiB RAM; 04.12 13:01:54 MSK — запущен владельцем через веб-интерфейс Proxmox (журнал HOST: vzstart 128 в 13:01:54; CT132 остановлен тем же путём в 13:01:06–13:01:08 — RTX 3090 освобождена), в контейнер переданы все три карты лаборатории; 17:00–17:42 — владелец менял карты слотов 5 и 7 и перезагружал HOST; 17:43:07 CT128 запущен владельцем (vzstart 128), но из-за сдвига minor получил карту слота 7 вместо RTX 3090; 17:50 агент исправил dev0 и перезапустил контейнер",
-  "note": "С 19:47:12 выполняется скрининг 18 вариантов по одному фактору: pair-peer (C), cpu-share-max-32768, cpu-share-wide, prefill-16364 (A) — ухудшение; kv-prefetch (A) — в пределах 3 %; prefill-32768 — штатное значение, без изменения; vram-reserve-1024 (A) — первый кандидат: кэш экспертов 4925 → 5267 слотов, decode +6,1 / +2,5 / +2,4 %, направлен на подтверждение 5+ повторами. Повтор контроля на A показал разброс decode между запусками до 7 % (prefill — до 0,6 %): прирост decode засчитывается только сверх этого разброса.",
+  "note": "С 19:47:12 выполняется скрининг 18 вариантов по одному фактору: pair-peer (C), cpu-share-max-32768, cpu-share-wide, prefill-16364 (A) — ухудшение; kv-prefetch, prefill-32768, kv-resident-20480 (A) — без эффекта (в пределах разброса); vram-reserve-1024 (A) — первый кандидат: кэш экспертов 4925 → 5267 слотов, decode +6,1 / +2,5 / +2,4 %, направлен на подтверждение 5+ повторами. Повтор контроля на A показал разброс decode между запусками до 7 % (prefill — до 0,6 %): прирост decode засчитывается только сверх этого разброса.",
   "env": {
     "model": {
       "name": "Qwen3.8 Flash Next",
@@ -70,7 +70,7 @@
     }
   ],
   "not_measured": [
-    "Эффект вариантов оптимизации (кусок prefill, кэш экспертов, KV, пул CPU, черновик, версия движка): скрининг screen-20261204a выполняется с 19:47:12 MSK; обработаны пункты 1–8 (четыре ухудшения, повтор контроля, два без изменений, один кандидат на подтверждение), остальные — по мере готовности.",
+    "Эффект вариантов оптимизации (кусок prefill, кэш экспертов, KV, пул CPU, черновик, версия движка): скрининг screen-20261204a выполняется с 19:47:12 MSK; обработаны пункты 1–9 (четыре ухудшения, повтор контроля, три без эффекта, один кандидат на подтверждение), остальные — по мере готовности.",
     "Разброс decode между запусками для B и C не измерен: повтор контроля снят только для A (до 7,2 % на 128K) — второй пакет.",
     "Устойчивость ответов набора качества от повтора к повтору: выполнен один прогон на конфигурацию.",
     "Продолжение диалога с префиксным кэшем отдельным сценарием с повторами не измерялось — только по одному факту в двух прогонах набора качества (задание conversation-followup: 130 886 из 131 033 токенов переиспользовано, 3,6–6,7 с против 41–64 с).",
@@ -185,9 +185,9 @@
       "name": "Изменения HOST (PCIe, P2P, BAR1, CPU, Power Limit) и движок",
       "status": "incomplete",
       "done": null,
-      "summary": "Изменения HOST не начинались: по обоим baseline потолок P2P ≤ 1,10 %, работы по IOMMU / ACS / BAR1 не оправданы (кабинетное исследование записано: для Strata BAR1 не используется, P2P требует неофициального патча). Стенд вариантов готов: run_variant.py (18 вариантов JSON; версия движка — тоже один фактор), compare_variant.py. Скрининг screen-20261204a (18 пунктов, по одному фактору, 3 тёплых повтора) выполняется с 19:47:12 MSK: pair-peer на C, контрольный повтор, cpu-share ×2, kv-prefetch, кусок prefill ×2, резерв VRAM, KV ×3, число воркеров пула, вспомогательное ядро, adaptive overlap, параметры черновика ×4. Движок: исследованы выпуски Strata 0.2.24–0.2.26 (движок Qwen 0.1.73); исходники v0.2.25 с теми же четырьмя патчами подготовлены в отдельном каталоге, сборка — между GPU-прогонами. Первый пункт — pair-peer (C, `--peer-device 1`, 19:47–20:04): decode +13,5 / +15,5 / +15,8 %, но prefill −36,0 / −23,8 / −40,9 % и время запроса +8,9…+57,0 % — вердикт «ухудшение»: буферы второй карты не вместились (резерв 600 МиБ по умолчанию), промпт считался на одной GPU. Направление доработки — `--peer-reserve-mib` / `--peer-prefill-rows` (второй пакет скрининга). Повтор контроля (пункт 2, A, 20:04–20:20, без изменений): prefill между запусками в пределах 0,6 %, decode — до 7,2 % на медиане 128K (на один и тот же промпт — разный по длине текст рассуждения, итоговые ответы совпали 12 из 12); поэтому для decode введён строгий итог: контроль объединён (baseline + повтор, 8 тёплых повторов на A), изменение засчитывается только сверх разброса между прогонами контроля. Пункт 3 cpu-share-max-32768 (A, 20:20–20:28): prefill −7,8 / −5,0 %, время запроса +11,0 / +4,2 % — ухудшение. Пункт 4 cpu-share-wide (A, 20:28–20:36): prefill −10,8 / −7,4 %, время запроса +7,5 / +7,8 % — ухудшение; вывод: на этой машине пул CPU медленнее чтения экспертов по PCIe. Пункт 6 (A, 20:52–21:01, `--prefill auto:16364`): prefill −25,6 / −18,4 %, TTFT +34,2 / +22,5 %, время запроса +20,0 / +20,3 % — «ухудшение» (строгий итог — тоже): кусок меньше штатного — на NVIDIA `--prefill auto` уже берёт до 32768. Направление «кусок меньше 32768» закрыто. Пункт 7 (A, 21:01–21:09, `--prefill auto:32768`): то же штатное значение — изменения не было (128K в пределах 3 %; «ухудшение» на 32K вызвано длиной ответа: 1395 против 1172 токенов, не скоростью). Найдено в исходнике движка: при разбиении слоёв (C) кусок ограничен 8192, `STRATA_SPLIT_CHUNK16K=1` снимает предел; для одиночных карт явное значение допускается до 65280 — оба кандидата второго пакета. Пункт 8 (A, 21:09–21:25, `--vram-reserve-mib 1024`): первый кандидат — кэш экспертов вырос с 4925 до 5267 слотов (14,36 → 15,36 ГиБ), попадания в decode 70,7 → 71,9 %, decode +6,1 / +2,5 / +2,4 % (32K / 128K / 256K; на 32K итог и строгий итог — прирост, на остальных в пределах 3 %), prefill и TTFT без изменений, ответы совпали 9 из 9, свободной VRAM после захватов осталось 843 МиБ. Направлен на подтверждение (не менее 5 повторов); для B и C резерв подбирается отдельно.",
+      "summary": "Изменения HOST не начинались: по обоим baseline потолок P2P ≤ 1,10 %, работы по IOMMU / ACS / BAR1 не оправданы (кабинетное исследование записано: для Strata BAR1 не используется, P2P требует неофициального патча). Стенд вариантов готов: run_variant.py (18 вариантов JSON; версия движка — тоже один фактор), compare_variant.py. Скрининг screen-20261204a (18 пунктов, по одному фактору, 3 тёплых повтора) выполняется с 19:47:12 MSK: pair-peer на C, контрольный повтор, cpu-share ×2, kv-prefetch, кусок prefill ×2, резерв VRAM, KV ×3, число воркеров пула, вспомогательное ядро, adaptive overlap, параметры черновика ×4. Движок: исследованы выпуски Strata 0.2.24–0.2.26 (движок Qwen 0.1.73); исходники v0.2.25 с теми же четырьмя патчами подготовлены в отдельном каталоге, сборка — между GPU-прогонами. Первый пункт — pair-peer (C, `--peer-device 1`, 19:47–20:04): decode +13,5 / +15,5 / +15,8 %, но prefill −36,0 / −23,8 / −40,9 % и время запроса +8,9…+57,0 % — вердикт «ухудшение»: буферы второй карты не вместились (резерв 600 МиБ по умолчанию), промпт считался на одной GPU. Направление доработки — `--peer-reserve-mib` / `--peer-prefill-rows` (второй пакет скрининга). Повтор контроля (пункт 2, A, 20:04–20:20, без изменений): prefill между запусками в пределах 0,6 %, decode — до 7,2 % на медиане 128K (на один и тот же промпт — разный по длине текст рассуждения, итоговые ответы совпали 12 из 12); поэтому для decode введён строгий итог: контроль объединён (baseline + повтор, 8 тёплых повторов на A), изменение засчитывается только сверх разброса между прогонами контроля. Пункт 3 cpu-share-max-32768 (A, 20:20–20:28): prefill −7,8 / −5,0 %, время запроса +11,0 / +4,2 % — ухудшение. Пункт 4 cpu-share-wide (A, 20:28–20:36): prefill −10,8 / −7,4 %, время запроса +7,5 / +7,8 % — ухудшение; вывод: на этой машине пул CPU медленнее чтения экспертов по PCIe. Пункт 6 (A, 20:52–21:01, `--prefill auto:16364`): prefill −25,6 / −18,4 %, TTFT +34,2 / +22,5 %, время запроса +20,0 / +20,3 % — «ухудшение» (строгий итог — тоже): кусок меньше штатного — на NVIDIA `--prefill auto` уже берёт до 32768. Направление «кусок меньше 32768» закрыто. Пункт 7 (A, 21:01–21:09, `--prefill auto:32768`): то же штатное значение — изменения не было (128K в пределах 3 %; «ухудшение» на 32K вызвано длиной ответа: 1395 против 1172 токенов, не скоростью). Найдено в исходнике движка: при разбиении слоёв (C) кусок ограничен 8192, `STRATA_SPLIT_CHUNK16K=1` снимает предел; для одиночных карт явное значение допускается до 65280 — оба кандидата второго пакета. Пункт 8 (A, 21:09–21:25, `--vram-reserve-mib 1024`): первый кандидат — кэш экспертов вырос с 4925 до 5267 слотов (14,36 → 15,36 ГиБ), попадания в decode 70,7 → 71,9 %, decode +6,1 / +2,5 / +2,4 % (32K / 128K / 256K; на 32K итог и строгий итог — прирост, на остальных в пределах 3 %), prefill и TTFT без изменений, ответы совпали 9 из 9, свободной VRAM после захватов осталось 843 МиБ. Направлен на подтверждение (не менее 5 повторов); для B и C резерв подбирается отдельно. Пункт 9 (A, 21:25–21:42, `--kv-resident 20480`): освободилось всего 0,15 ГиБ VRAM (кэш экспертов 4925 → 4975 слотов), prefill и decode в пределах разброса контроля, «ухудшение» на 32K вызвано длиной ответа (1382 против 1172 токенов); доля попаданий K/V в VRAM на 128K — 98,8–99,0 % против 99,1–99,2 %. Не кандидат (REJECTED): резерв 1024 МиБ даёт почти в семь раз больше памяти без изменения потока K/V.",
       "link": "decisions/2026-12-04-geforce-p2p-rebar-research.md",
-      "open": "HOST: драйвер 620.70.10, IOMMU / ACS / BAR1, P2P, hugepages — BLOCKED до согласования владельца (план и откат готовятся отдельно, направление 10 программы). Движок: скрининг screen-20261204a (пункты 9–18, на A) → этапы 2–3 новой программы."
+      "open": "HOST: драйвер 620.70.10, IOMMU / ACS / BAR1, P2P, hugepages — BLOCKED до согласования владельца (план и откат готовятся отдельно, направление 10 программы). Движок: скрининг screen-20261204a (пункты 10–18, на A) → этапы 2–3 новой программы."
     },
     {
       "id": "p1",
@@ -2540,6 +2540,419 @@
       "finished": "2026-12-04T20:52:57.119491+03:00",
       "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
       "commit": "47315d1"
+    },
+    {
+      "id": "kv-resident-20480",
+      "run": "kv-resident-20480",
+      "modes": [
+        "3090"
+      ],
+      "category": "KV-кэш",
+      "hypothesis": "резидентных ячеек KV 32768 -> 20480 (минимум): меньше VRAM под KV, больше под слоты экспертов; обмен — больше чтения KV из RAM",
+      "changes": {
+        "args": [
+          {
+            "flag": "--kv-resident",
+            "old": "32768",
+            "new": "20480"
+          }
+        ],
+        "env": [],
+        "config": [],
+        "engine": []
+      },
+      "effective": true,
+      "control_run": "baseline-raw-20261204b,control-repeat",
+      "control_runs": [
+        {
+          "run": "baseline-raw-20261204b",
+          "harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+          "variant": null
+        },
+        {
+          "run": "control-repeat",
+          "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+          "variant": {
+            "id": "control-repeat",
+            "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+            "args": [
+              {
+                "flag": "--draft-cap",
+                "old": "16",
+                "new": "16"
+              }
+            ],
+            "env": [],
+            "config": [],
+            "engine": [],
+            "user_args_synced": [
+              "--draft-cap"
+            ],
+            "effective": false,
+            "file": "control-repeat.json",
+            "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+            "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2",
+            "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+          }
+        }
+      ],
+      "complete": true,
+      "modes_not_compared": [
+        "3080s5",
+        "pair"
+      ],
+      "verdict": "loss",
+      "verdict_strict": "loss",
+      "cells": [
+        {
+          "mode": "3090",
+          "case": "128k",
+          "window_tokens": 131072,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2618.0,
+            "variant_median": 2626.2,
+            "delta_pct": 0.31,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2606.1,
+            "control_max": 2626.3,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "decode_tok_s": {
+            "control_median": 120.05,
+            "variant_median": 121.1,
+            "delta_pct": 0.87,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 112.6,
+            "control_max": 127.4,
+            "separated": false,
+            "noise_pct": 7.72
+          },
+          "ttft_s": {
+            "control_median": 50.19,
+            "variant_median": 50.033,
+            "delta_pct": -0.31,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 50.03,
+            "control_max": 50.416,
+            "separated": false,
+            "noise_pct": 0.35
+          },
+          "total_s": {
+            "control_median": 59.822,
+            "variant_median": 59.498,
+            "delta_pct": -0.54,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 58.738,
+            "control_max": 61.322,
+            "separated": false,
+            "noise_pct": 0.85
+          },
+          "expert_hit_pct": {
+            "control_median": 70.7,
+            "variant_median": 71.4,
+            "delta_pct": 0.99,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.266,
+            "variant_median": 95.12,
+            "delta_pct": 3.09,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 431312.6,
+            "variant_median": 355208.4,
+            "delta_pct": -17.64,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 16916.5,
+            "variant_median": 17047.0,
+            "delta_pct": 0.77,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 65.53,
+            "variant_median": 64.28,
+            "delta_pct": -1.91,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "neutral",
+          "verdict_strict": "neutral"
+        },
+        {
+          "mode": "3090",
+          "case": "253k",
+          "window_tokens": 262144,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2382.6,
+            "variant_median": 2376.7,
+            "delta_pct": -0.25,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2305.1,
+            "control_max": 2402.3,
+            "separated": false,
+            "noise_pct": 0.57
+          },
+          "decode_tok_s": {
+            "control_median": 117.25,
+            "variant_median": 120.6,
+            "delta_pct": 2.86,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 114.7,
+            "control_max": 120.4,
+            "separated": false,
+            "noise_pct": 1.71
+          },
+          "ttft_s": {
+            "control_median": 109.336,
+            "variant_median": 109.603,
+            "delta_pct": 0.24,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 108.438,
+            "control_max": 113.008,
+            "separated": false,
+            "noise_pct": 0.57
+          },
+          "total_s": {
+            "control_median": 120.591,
+            "variant_median": 121.307,
+            "delta_pct": 0.59,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 118.698,
+            "control_max": 123.06,
+            "separated": false,
+            "noise_pct": 1.31
+          },
+          "expert_hit_pct": {
+            "control_median": 70.65,
+            "variant_median": 71.5,
+            "delta_pct": 1.2,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 91.434,
+            "variant_median": 91.692,
+            "delta_pct": 0.28,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 612963.2,
+            "variant_median": 593876.8,
+            "delta_pct": -3.11,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 34648.0,
+            "variant_median": 34860.0,
+            "delta_pct": 0.61,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 66.675,
+            "variant_median": 64.66,
+            "delta_pct": -3.02,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "neutral",
+          "verdict_strict": "neutral"
+        },
+        {
+          "mode": "3090",
+          "case": "32k",
+          "window_tokens": 32768,
+          "control_valid": 8,
+          "variant_valid": 3,
+          "variant_invalid_reasons": [],
+          "prefill_tok_s": {
+            "control_median": 2781.05,
+            "variant_median": 2784.3,
+            "delta_pct": 0.12,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 2731.8,
+            "control_max": 2792.1,
+            "separated": false,
+            "noise_pct": 0.34
+          },
+          "decode_tok_s": {
+            "control_median": 121.05,
+            "variant_median": 124.6,
+            "delta_pct": 2.93,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 112.4,
+            "control_max": 127.7,
+            "separated": false,
+            "noise_pct": 2.59
+          },
+          "ttft_s": {
+            "control_median": 11.84,
+            "variant_median": 11.821,
+            "delta_pct": -0.16,
+            "status": "neutral",
+            "status_strict": "neutral",
+            "control_min": 11.792,
+            "control_max": 12.053,
+            "separated": false,
+            "noise_pct": 0.36
+          },
+          "total_s": {
+            "control_median": 21.379,
+            "variant_median": 22.543,
+            "delta_pct": 5.44,
+            "status": "loss",
+            "status_strict": "loss",
+            "control_min": 20.374,
+            "control_max": 23.845,
+            "separated": false,
+            "noise_pct": 1.37
+          },
+          "expert_hit_pct": {
+            "control_median": 70.8,
+            "variant_median": 71.7,
+            "delta_pct": 1.27,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "draft_accept_pct": {
+            "control_median": 92.031,
+            "variant_median": 90.019,
+            "delta_pct": -2.19,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "pcie_rx_mib": {
+            "control_median": 157353.9,
+            "variant_median": 220960.6,
+            "delta_pct": 40.42,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "energy_j": {
+            "control_median": 5996.0,
+            "variant_median": 6360.0,
+            "delta_pct": 6.07,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "core_max_c": {
+            "control_median": 62.89,
+            "variant_median": 62.41,
+            "delta_pct": -0.76,
+            "status": null,
+            "status_strict": null,
+            "control_min": null,
+            "control_max": null,
+            "separated": null,
+            "noise_pct": null
+          },
+          "answers": {
+            "identical": 3,
+            "different": 0
+          },
+          "verdict": "loss",
+          "verdict_strict": "loss"
+        }
+      ],
+      "source": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-kv-resident-20480.json",
+      "driver": "620.70.06",
+      "engine": "Strata 0.2.23 (0.1.70)",
+      "model": "Qwen3.8 Flash Next",
+      "quant": "UD-Q4_K_XL",
+      "started": "2026-12-04T21:26:00.589841+03:00",
+      "finished": "2026-12-04T21:42:13.678599+03:00",
+      "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
+      "commit": null
     },
     {
       "id": "pair-peer",
@@ -5539,7 +5952,7 @@
     {
       "path": "docs/plans/GPU-LAB-EXECUTION-STATE.md",
       "title": "Единое состояние программы",
-      "commit": "3f6c911"
+      "commit": "f603335"
     },
     {
       "path": "inventory/ct128-20261203-snapshot.md",
@@ -5554,7 +5967,7 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/status.json",
       "title": "status.json",
-      "commit": "3f6c911"
+      "commit": "f603335"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/baseline-20261204b/README-RU.md",
@@ -5642,9 +6055,14 @@
       "commit": "3f6c911"
     },
     {
+      "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-kv-resident-20480.json",
+      "title": "Скрининг: kv-resident-20480 против контроля",
+      "commit": null
+    },
+    {
       "path": "journal/2026/2026-12-04-gpu-lab-new-baseline.md",
       "title": "Журнал 04.12: новый baseline, качество, скрининг",
-      "commit": "3f6c911"
+      "commit": "f603335"
     },
     {
       "path": "configs/engines/strata/2026-12-04-upstream-releases-research.md",
@@ -5780,7 +6198,7 @@
   "summary": {
     "baseline_cells": 9,
     "baseline_cells_history": 0,
-    "variants": 8,
+    "variants": 9,
     "variants_gain": 1,
     "quality": "30/30",
     "legacy_runs": 11
