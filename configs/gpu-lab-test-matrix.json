@@ -24,7 +24,7 @@
         5
       ],
       "gpu_uuids": [
-        "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
+        "GPU-b7699725-1a85-e056-dfc3-74c6495187b6"
       ],
       "purpose": "single_gpu_reference"
     },
@@ -37,7 +37,7 @@
         6
       ],
       "gpu_uuids": [
-        "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+        "GPU-b7699725-1a85-e056-dfc3-74c6495187b6",
         "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
       ],
       "purpose": "one_model_distributed_across_two_gpus"
@@ -52,6 +52,18 @@
   "prohibited_standalone_modes": [
     "3080s6"
   ],
+  "hardware_change_20261204": {
+    "detected_at": "2026-12-04T17:45+03:00",
+    "change": "Owner physically swapped the two RTX 3080 cards between slots 5 and 7 and power-cycled HOST three times (current boot since 2026-12-04T17:42:14+03:00). Made by the owner outside the lab; found by the lab agent after a connection drop.",
+    "evidence": "HOST root ports: c0:03.1 (slot 5) LnkSta x16 with GPU-b7699725; 80:01.1 (slot 7) LnkSta x8 with GPU-aa42097d. Bus numbering unchanged (C1:00.0 = slot 5, 81:00.0 = slot 7). /etc/pve/lxc/128.conf unchanged since 2026-12-03 21:31. No Xid/AER in the kernel log.",
+    "slot_5_before": "GPU-aa42097d-2b47-ab10-22a4-dd204c234933 (PCIe x8)",
+    "slot_5_after": "GPU-b7699725-1a85-e056-dfc3-74c6495187b6 (PCIe x16)",
+    "slot_7_after": "GPU-aa42097d-2b47-ab10-22a4-dd204c234933 (excluded from the lab; used by CT127)",
+    "device_minor_shift": "The HOST reboot reassigned /dev/nvidiaN. Before: nvidia0=C1:00.0, nvidia1=81:00.0, nvidia2=82:00.0, nvidia3=01:00.0. After: nvidia0=C1:00.0, nvidia1=82:00.0, nvidia2=81:00.0, nvidia3=01:00.0. Device minors are not stable across HOST reboots: re-verify UUID -> minor after every reboot.",
+    "lab_action_on_host": "CT128 passed the wrong cards (slot 7 instead of the 3090). Backup of 128.conf saved on HOST (/root/ct128-conf-backup-20261204-1750.conf), then: pct set 128 --dev0 path=/dev/nvidia1,mode=0666; pct reboot 128 (2026-12-04 17:50 MSK). Rollback: pct set 128 --dev0 path=/dev/nvidia2,mode=0666; pct reboot 128.",
+    "affects": "Configurations B and C of baseline-20261204 and quality-20261204b were measured with the former slot-5 card (PCIe x8). Those files stay unchanged as history; they no longer describe slot 5. A new baseline and quality set for B and C are required.",
+    "single_change_rule": "This is a hardware change of one factor (the slot-5 card) made by the owner. All comparisons of B/C before and after the swap mix two factors (card and link width x8 -> x16) and are reported as such."
+  },
   "legacy_run_exception": {
     "run_id": "baseline-20261204",
     "started_before_owner_correction": true,
@@ -68,6 +80,7 @@
     "diagnostic_file": "benchmarks/results/2026/ct128-20261203/baseline/summary-legacy-slot6-diagnostic-2026-12-04.json"
   },
   "official_summary_file": "benchmarks/results/2026/ct128-20261203/baseline/summary-ABC-baseline-20261204.json",
+  "official_summary_note": "Cells B and C of this summary were measured before hardware_change_20261204 with the former slot-5 card; a repeated baseline for the current hardware is tracked in docs/plans/GPU-LAB-EXECUTION-STATE.md.",
   "legacy_quality_exception": {
     "run_id": "quality-20261204b",
     "started_before_owner_correction_was_applied": true,

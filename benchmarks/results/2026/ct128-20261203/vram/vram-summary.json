@@ -250,6 +250,94 @@
    },
    "seed": 20261204,
    "stress_s": 600
+  },
+  {
+   "part": "run2",
+   "slot": 5,
+   "uuid": "GPU-b7699725-1a85-e056-dfc3-74c6495187b6",
+   "bus": "00000000:C1:00.0",
+   "result": "PASS",
+   "exit_code": 0,
+   "wall_s": 626.3,
+   "check": {
+    "result": "PASS",
+    "exit_code": 0,
+    "note": "all checks passed",
+    "uuid": "GPU-b7699725-1a85-e056-dfc3-74c6495187b6",
+    "name": "NVIDIA GeForce RTX 3080",
+    "vram_total_mib": 20073,
+    "vram_tested_mib": 19658,
+    "vram_tested_pct": 97.9,
+    "pattern_errors": 0,
+    "gemm_iters": 12600,
+    "gemm_bad_iters": 0,
+    "gemm_spot_errors": 0,
+    "host_full_checks": 6,
+    "sweeps": 252,
+    "sweep_errors": 0,
+    "gemm_tflops_avg": 25.0,
+    "stress_s": 602.8,
+    "max_temp_c": 62,
+    "max_power_w": 316.7,
+    "thermal_pauses": 0
+   },
+   "peak": {
+    "core_c": 62.84,
+    "power_w": 317.19,
+    "mem_used_mib": 19883.0
+   },
+   "links_under_load": {
+    "x16 gen1": 1,
+    "x16 gen4": 1040
+   },
+   "throttle_masks": {
+    "0x0000000000000001": 1,
+    "0x0000000000000404": 114,
+    "0x0000000000000400": 111,
+    "0x0000000000000000": 48,
+    "0x0000000000000600": 15,
+    "0x0000000000000004": 751,
+    "0x0000000000000424": 1
+   },
+   "telemetry_samples": 1041,
+   "dmon": {
+    "0": {
+     "rx_max": 19.0,
+     "tx_max": 12.0,
+     "fb_max": 1.0,
+     "bar1_max": 1.0,
+     "lines": 548
+    },
+    "1": {
+     "rx_max": 20.0,
+     "tx_max": 22.0,
+     "fb_max": 1.0,
+     "bar1_max": 1.0,
+     "lines": 548
+    },
+    "2": {
+     "rx_max": 27.0,
+     "tx_max": 11006.0,
+     "fb_max": 19883.0,
+     "bar1_max": 4.0,
+     "lines": 548
+    }
+   },
+   "after": {
+    "core_c": 54.59,
+    "mem_used_mib": 1.0
+   },
+   "cooldown": {
+    "target_c": 40,
+    "max_s": 300,
+    "start_c": 29.72,
+    "reached": true,
+    "final_c": 29.72,
+    "wait_s": 0.1
+   },
+   "seed": 20261208,
+   "stress_s": 600,
+   "note": "card GPU-b7699725 in slot 5 after the owner swapped the slot 5 and slot 7 cards (2026-12-04 17:42 MSK); run vram-20261204b 18:00:13-18:10:43 MSK; run_vram.py fb0f5d13"
   }
  ]
 }

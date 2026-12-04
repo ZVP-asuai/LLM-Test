@@ -40,12 +40,15 @@ FIXTURES = QWEN / 'integration-qualification/heldout'
 CONTROL = LAB / 'engines/strata-control-0.1.70-linux-x86_64'
 TOKENIZER = '/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer'
 HASH = 'b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2'
+# Состав слотов с 2026-12-04 17:42 MSK: владелец поменял местами карты слотов 5 и 7 и перезагрузил HOST.
+# Подтверждено по корневым портам: c0:03.1 → x16 с картой b7699725, 80:01.1 → x8 с картой aa42097d.
+# Прогоны до замены снимались с другой картой в слоте 5 (GPU-aa42097d, линия x8) — её UUID записан в их session.json.
 UUID = {1: 'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2',
-        5: 'GPU-aa42097d-2b47-ab10-22a4-dd204c234933',
+        5: 'GPU-b7699725-1a85-e056-dfc3-74c6495187b6',
         6: 'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2'}
 SLOT_OF = {v: k for k, v in UUID.items()}
 LIMIT = {1: 300, 5: 320, 6: 320}      # ожидаемый Power Limit — предусловие, переопределяется --pl
-FOREIGN = {'GPU-b7699725-1a85-e056-dfc3-74c6495187b6'}   # слот 7 (CT127): CT128 не передаётся; видимой быть не должна
+FOREIGN = {'GPU-aa42097d-2b47-ab10-22a4-dd204c234933'}   # слот 7 (CT127): CT128 не передаётся; видимой быть не должна
 # Official matrix: A=3090/slot 1, B=3080/slot 5, C=3080 pair/slots 5+6. Slot 6 has no standalone mode.
 SLOTS = {'3090': (1,), '3080s5': (5,), 'pair': (5, 6)}
 PORT = {'3090': 18201, '3080s5': 18205, 'pair': 18207}

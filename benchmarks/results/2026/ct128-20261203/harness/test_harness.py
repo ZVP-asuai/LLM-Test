@@ -512,7 +512,7 @@ class Storage(unittest.TestCase):
 class AfterDriverUpdate(unittest.TestCase):
     def test_gsp_mismatch_is_critical_when_gsp_in_use(self):
         open_kmd = 'NVIDIA UNIX Open Kernel Module 620.70.06  Release Build'
-        self.assertEqual(adu.gsp_verdict(open_kmd, {U[1]: '620.70.06'}, '620.70.06'), (True, True, True, 'aa42097d: 620.70.06'))
+        self.assertEqual(adu.gsp_verdict(open_kmd, {U[1]: '620.70.06'}, '620.70.06'), (True, True, True, 'b7699725: 620.70.06'))
         in_use, ok, critical, detail = adu.gsp_verdict(open_kmd, {U[1]: '620.70.06'}, '620.70.10')
         self.assertEqual((in_use, ok, critical), (True, False, True))
 
@@ -723,6 +723,53 @@ class Summarizer(unittest.TestCase):
                                                                            'summary.json'])
             rec = json.loads((out / '3090' / '32k-001.json').read_text(encoding='utf-8'))
             self.assertEqual((rec['run_id'], rec['raw_result'].endswith('/baseline-raw-real-id/3090/measure.jsonl')), ('baseline-real-id', True))
+
+    def test_slot5_card_follows_the_session(self):
+        """После замены карт владельцем 04.12 запись описывает фактическую карту прогона (session.json → uuids),
+        а не текущую таблицу слотов: история не переписывается под новый состав."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            former = sb.SLOT5_FORMER
+            run = self.make_run(root, 'before-swap', {'3080s5': {'32k': (5, 0)}, '3090': {'32k': (5, 0)}})
+            for mode, slots in (('3080s5', [5]), ('3090', [1])):          # прогон до замены: в слоте 5 стояла прежняя карта
+                p = run / mode / 'session.json'
+                s = json.loads(p.read_text(encoding='utf-8'))
+                s['uuids'] = [former if slot == 5 else rm.UUID[slot] for slot in slots]
+                s['started'] = '2026-12-04T15:14:01+03:00'
+                p.write_text(json.dumps(s), encoding='utf-8')
+            p = run / '3080s5' / 'measure.jsonl'
+            p.write_text(p.read_text(encoding='utf-8').replace(rm.UUID[5], former), encoding='utf-8')
+            out = root / 'out'
+            self.summarize(run, out, root / 'prev')
+            rec = json.loads((out / '3080s5' / '32k-001.json').read_text(encoding='utf-8'))
+            self.assertEqual(rec['hardware']['uuid'], [former])
+            self.assertEqual(rec['label'], 'RTX 3080 20 GB · слот 5 (PCIe x8)')
+            self.assertIn('Gen4 x8 link', rec['limitations'][2])
+            self.assertEqual(set(rec['metrics']['pcie_rx_mib_median']), {former[-12:]})
+            a = json.loads((out / '3090' / '32k-001.json').read_text(encoding='utf-8'))
+            self.assertIn('Gen4 x8 link', a['limitations'][2])            # тот же прогон — та же линия слота 5
+            run2 = self.make_run(root, 'after-swap', {'3080s5': {'32k': (5, 0)}})
+            out2 = root / 'out2'
+            self.summarize(run2, out2, root / 'prev')
+            rec2 = json.loads((out2 / '3080s5' / '32k-001.json').read_text(encoding='utf-8'))
+            self.assertEqual((rec2['hardware']['uuid'], rec2['label']), ([rm.UUID[5]], 'RTX 3080 20 GB · слот 5 (PCIe x16)'))
+            self.assertIn('replaced by the owner', rec2['limitations'][2])
+            self.assertEqual((sb.slot5_card({'started': '2026-12-04T15:00:00+03:00'}), sb.slot5_card({'started': '2026-12-04T18:00:00+03:00'})),
+                             (former, rm.UUID[5]))
+
+    def test_card_tables_agree_across_harness(self):
+        """Во всех модулях стенда — один и тот же состав слотов. 04.12: после замены карт владельцем устаревшая
+        таблица в части стенда обвалила driver-check, тогда как остальные проверки прошли."""
+        import ast
+        table = {}                                                     # run_vram читает argv при импорте — разбираем текст
+        for node in ast.parse((HERE / 'run_vram.py').read_text(encoding='utf-8')).body:
+            if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) and node.targets[0].id in ('UUID', 'FOREIGN'):
+                table[node.targets[0].id] = ast.literal_eval(node.value)
+        self.assertEqual(table, {'UUID': rm.UUID, 'FOREIGN': rm.FOREIGN})
+        self.assertEqual(sb.UUID, rm.UUID)
+        self.assertEqual({int(slot.split()[-1]): u for u, (slot, _, _) in adu.LAB.items()}, rm.UUID)
+        self.assertEqual(set(adu.EXCLUDED), rm.FOREIGN)
+        self.assertEqual({int(slot.split()[-1]): f'0000:{bus:02X}:00.0' for _, (slot, _, bus) in adu.LAB.items()}, sb.BUS)
 
     def test_all_invalid_cell_is_failed(self):
         with tempfile.TemporaryDirectory() as tmp:

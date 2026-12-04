@@ -1,0 +1,11 @@
+2026-12-04 18:11:07–18:11:13 MSK. Probe binary ebecca1b5 (source b362f5dd, unchanged), run_pcie.sh 077ec3eb,
+21 repetitions, after the owner had swapped the slot 5 and slot 7 cards (17:42 MSK). PROBE_EXIT 0, JSON_OK,
+PCIe replay counters unchanged (replays-before.txt == replays-after.txt), 0 mismatches in every copy.
+
+Result: the slot 5 address (0000:c1:00.0) now carries the card GPU-b7699725 on a Gen4 x16 link:
+pinned 64 MiB H2D 13.0 -> 25.4 GB/s (+95 %), D2H 13.5 -> 21.1 GB/s (+56 %), i.e. the same as slot 6 and the RTX 3090.
+The other addresses are unchanged within noise. P2P remains unavailable in all 6 directions
+("peer access is not supported between these two devices").
+
+Before/after numbers per address: compare-20261204b.json (harness/pcie_compare.py against ../pcie-20261204b/pcie_probe.json).
+The former slot 5 results stay as they were measured: the x8 limit belongs to the card GPU-aa42097d (now in slot 7).

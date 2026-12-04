@@ -29,12 +29,14 @@ OUT = Path(sys.argv[1])
 STRESS_S = int(sys.argv[2]) if len(sys.argv) > 2 else 600
 SLOTS = [int(s) for s in (sys.argv[3] if len(sys.argv) > 3 else '5,6,1').split(',')]
 PL_ARGS = dict(x.split(':') for x in (sys.argv[4] if len(sys.argv) > 4 else '').split(',') if x)
+# Состав слотов с 2026-12-04 17:42 MSK (владелец поменял местами карты слотов 5 и 7; подтверждено по корневым портам).
+# Прогоны до замены снимались с другой картой в слоте 5 (GPU-aa42097d, линия x8) — см. vram-summary.json.
 UUID = {1: 'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2',
-        5: 'GPU-aa42097d-2b47-ab10-22a4-dd204c234933',
+        5: 'GPU-b7699725-1a85-e056-dfc3-74c6495187b6',
         6: 'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2'}
 LIMIT = {1: 300, 5: 320, 6: 320}      # ожидаемый Power Limit: 300 Вт для 3090, 320 Вт для 3080 (с 03.12)
 LIMIT.update({int(k): float(v) for k, v in PL_ARGS.items()})
-FOREIGN = {'GPU-b7699725-1a85-e056-dfc3-74c6495187b6'}   # слот 7 (CT127): в CT128 не передаётся
+FOREIGN = {'GPU-aa42097d-2b47-ab10-22a4-dd204c234933'}   # слот 7 (CT127): в CT128 не передаётся
 STOP_C = 68      # останов по плану испытаний
 IDLE_C = 50      # предусловие: холоднее этой температуры
 COOL_C = 40      # ожидание между картами

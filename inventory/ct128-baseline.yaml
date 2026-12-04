@@ -2,9 +2,10 @@ schema_version: 2
 inventory_status: reverified_by_host_audit
 last_verified: 2026-12-04
 verified_by:
+  - "inventory/host-20261204-gpu-swap.md — HOST и контейнеры после замены карт слотов 5 и 7, 04.12.2026 17:48–18:25 MSK"
   - "inventory/host-20261204-audit.md — pct config 128 на HOST, 04.12.2026 12:45 MSK (только чтение)"
   - "inventory/ct128-20261203-snapshot.md — изнутри CT128, 03.12.2026 22:57 MSK"
-history: "Редакция от 24.11.2026: в CT128 была видна одна RTX 3090 (/dev/nvidia1), Strata 0.2.21 / движок 0.1.67. С 03.12 контейнеру переданы три карты, замороженная сборка — Strata 0.2.23 / движок 0.1.70."
+history: "Редакция от 24.11.2026: в CT128 была видна одна RTX 3090 (/dev/nvidia1), Strata 0.2.21 / движок 0.1.67. С 03.12 контейнеру переданы три карты, замороженная сборка — Strata 0.2.23 / движок 0.1.70. 04.12.2026 17:00–17:42 владелец поменял местами карты слотов 5 и 7 и перезагрузил HOST; номера /dev/nvidiaN сместились, привязка CT128 и CT127 исправлена 17:50 и 18:10."
 container:
   id: 128
   name: llm-test-128
@@ -21,7 +22,7 @@ container:
   rootfs_free_gib: 85
   autostart: false
   hookscript: ct128-gpu-guard.sh
-  state_2026_12_04: "stopped — HOST был выключен 04.12.2026 в 00:07 и включён в 08:20; onboot=0, llm-gpu-restore приводит систему в режим PROD"
+  state_2026_12_04: "running. Днём: HOST был выключен 04.12.2026 в 00:07 и включён в 08:20; onboot=0, llm-gpu-restore приводит систему в режим PROD. 13:01:54 — запущен владельцем. 17:00–17:42 — владелец менял карты слотов 5 и 7 и перезагружал HOST; 17:43:07 владелец запустил CT128, но из-за сдвига minor контейнер получил карту слота 7 вместо RTX 3090; 17:50 агент исправил dev0 и перезапустил контейнер"
 mounts:
   - path: /mnt/models-store
     source: /mnt/ai-models/models
@@ -40,7 +41,7 @@ mounts:
     access: read-only
     note: "Версионированный каталог userspace-библиотек драйвера; тот же каталог подключён CT127, CT130 и CT132."
 gpu_devices:
-  - node: /dev/nvidia2
+  - node: /dev/nvidia1
     uuid: "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
     model: "NVIDIA GeForce RTX 3090"
     pci: "82:00.0"
@@ -50,21 +51,21 @@ gpu_devices:
   - node: /dev/nvidia-uvm
   - node: /dev/nvidia-uvm-tools
   - node: /dev/nvidia0
-    uuid: "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
+    uuid: "GPU-b7699725-1a85-e056-dfc3-74c6495187b6"
     model: "NVIDIA GeForce RTX 3080 20 GB"
     pci: "C1:00.0"
     slot: 5
-    config_role: "B1, C"
+    config_role: "B; в C — первая карта"
   - node: /dev/nvidia3
     uuid: "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
     model: "NVIDIA GeForce RTX 3080 20 GB"
     pci: "01:00.0"
     slot: 6
-    config_role: "B2, C"
+    config_role: "C — вторая карта"
 gpu_visibility:
   count: 3
   detected: ["NVIDIA GeForce RTX 3090", "NVIDIA GeForce RTX 3080 20 GB", "NVIDIA GeForce RTX 3080 20 GB"]
-  note: "Узлы и minor сверены на HOST 04.12.2026; minor меняются между загрузками — идентификатор только UUID. RTX 3090 освобождена владельцем 04.12.2026 в 13:01 MSK (службы CT132 остановлены, CT128 запущен со всеми тремя картами); пока CT132 не работает, карта занята испытаниями GPU LAB (см. docs/plans/GPU-LAB-EXECUTION-STATE.md)."
+  note: "Узлы и minor сверены на HOST 04.12.2026 (после замены карт, загрузка 17:42): /dev/nvidia0 = C1:00.0 (слот 5, GPU-b7699725), /dev/nvidia1 = 82:00.0 (RTX 3090), /dev/nvidia3 = 01:00.0 (слот 6); /dev/nvidia2 = 81:00.0 (слот 7) — только CT127. Minor меняются между загрузками HOST — идентификатор только UUID; с 04.12.2026 18:18 их приводит в порядок служба HOST gpu-lab-slots-bind.service. RTX 3090 освобождена владельцем 04.12.2026 в 13:01 (службы CT132 остановлены); пока CT132 не работает, карта занята испытаниями GPU LAB (см. docs/plans/GPU-LAB-EXECUTION-STATE.md)."
 software:
   nvidia_kmd: "620.70.06"
   cuda_umd: "13.5"
@@ -79,5 +80,7 @@ rules:
   - "Полная зона изменений агента — CT128; команды через pct exec 128 -- ... с HOST."
   - "HOST агент меняет по процедуре docs/operations.md: снять конфигурацию, сохранить исходники, подготовить откат, проверить потребителей GPU, один фактор."
   - "CT130 и CT132 — production: только чтение pct status / pct config с HOST; не входить, не менять, не останавливать, не перезапускать."
-  - "Карта слота 7 (81:00.0) исключена из испытаний."
+  - "Карта слота 7 (81:00.0) исключена из испытаний; с 04.12.2026 17:42 это GPU-aa42097d (линия x8), потребитель — CT127."
+  - "CT127 — чужой контейнер: не изменять. Исключение сделано один раз по прямому указанию владельца 04.12.2026 18:09 — привязка GPU к карте слота 7 на уровне контейнера и пяти юнитов systemd (inventory/host-20261204-gpu-swap.md)."
+  - "После каждой перезагрузки HOST или замены карт сверить UUID ↔ PCI-адрес ↔ /dev/nvidiaN; harness отказывается стартовать, если видимые карты не совпадают с таблицей."
   - "Перед изменениями повторно проверить конфигурацию и сохранить исходное состояние; исторические результаты не перезаписывать."

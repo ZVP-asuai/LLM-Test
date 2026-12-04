@@ -28,12 +28,15 @@ from pathlib import Path
 OUT = BUILD = HARNESS = None
 EXPECT = None                           # нет — берём версию модуля ядра
 
+# Состав слотов с 2026-12-04 17:42 MSK: владелец поменял местами карты слотов 5 и 7 и перезагрузил HOST.
+# Подтверждено по корневым портам: c0:03.1 → x16 с картой b7699725, 80:01.1 → x8 с картой aa42097d.
+# До этого в слоте 5 стояла GPU-aa42097d (линия x8) — прогоны того времени описаны её UUID в session.json.
 LAB = {
     'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2': ('слот 1', 'RTX 3090', 0x82),
-    'GPU-aa42097d-2b47-ab10-22a4-dd204c234933': ('слот 5', 'RTX 3080', 0xC1),
+    'GPU-b7699725-1a85-e056-dfc3-74c6495187b6': ('слот 5', 'RTX 3080', 0xC1),
     'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2': ('слот 6', 'RTX 3080', 0x01),
 }
-EXCLUDED = {'GPU-b7699725-1a85-e056-dfc3-74c6495187b6': ('слот 7, исключён', 'RTX 3080', 0x81)}
+EXCLUDED = {'GPU-aa42097d-2b47-ab10-22a4-dd204c234933': ('слот 7, исключён', 'RTX 3080', 0x81)}
 ENGINE = Path('/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata')
 ENGINE_SHA = 'b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2'
 MOUNT = '/opt/nvidia-host'

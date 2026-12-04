@@ -1,0 +1,12 @@
+[Unit]
+Description=Bind GPU device nodes of CT127 and CT128 to current /dev/nvidiaN minors by slot
+After=pve-cluster.service gpu-lxc-minor-fix.service
+Before=pve-container@128.service pve-container@127.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/gpu-lab-slots-bind.sh
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

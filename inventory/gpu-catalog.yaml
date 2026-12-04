@@ -2,9 +2,10 @@ schema_version: 2
 last_updated: 2026-12-04
 policy: "Доступность и состояние GPU подтверждать фактической проверкой; идентификатор — UUID (индексы nvidia-smi и minor меняются между загрузками)."
 sources:
+  - "inventory/host-20261204-gpu-swap.md — HOST после замены карт слотов 5 и 7, 04.12.2026 17:48–18:25 MSK"
   - "inventory/host-20261204-audit.md — HOST, 04.12.2026 12:45–12:58 MSK, только чтение"
   - "inventory/ct128-20261203-snapshot.md — изнутри CT128, 03.12.2026"
-history: "Редакция от 24.11.2026 числила RTX 3090 на шине 81:00.0 и перечисляла RTX 5060 Ti и RTX 2080 22 GB как запланированные. После перетасовки железа RTX 3090 стоит на 82:00.0 (слот 1), на 81:00.0 (слот 7) — RTX 3080 20 GB; RTX 5060 Ti и RTX 2080 22 GB в машине нет."
+history: "Редакция от 24.11.2026 числила RTX 3090 на шине 81:00.0 и перечисляла RTX 5060 Ti и RTX 2080 22 GB как запланированные. После перетасовки железа RTX 3090 стоит на 82:00.0 (слот 1), на 81:00.0 (слот 7) — RTX 3080 20 GB; RTX 5060 Ti и RTX 2080 22 GB в машине нет. 04.12.2026 17:00–17:42 владелец поменял местами карты слотов 5 и 7: в слоте 5 теперь GPU-b7699725 (линия x16), в слоте 7 — GPU-aa42097d (линия x8); лимит x8 следует за картой GPU-aa42097d, а не за слотом."
 devices:
   - id: rtx3090-slot1
     reported_model: "NVIDIA GeForce RTX 3090"
@@ -12,8 +13,8 @@ devices:
     slot: 1
     nominal_vram_gib: 24
     lab_role: config_A
-    status: blocked_production_use
-    status_note: "04.12.2026: production-контейнер CT132 держит 7931 MiB (speech-api, hermes-embed); гарда CT128 запрещает старт при занятой 3090. Замер A возможен только в окне, когда карта свободна (решение владельца)."
+    status: in_lab_use
+    status_note: "04.12.2026 12:45: production-контейнер CT132 держал 7931 MiB (speech-api, hermes-embed), гарда CT128 запрещала старт при занятой 3090. 04.12.2026 13:01 владелец остановил CT132 и запустил CT128 со всеми тремя картами — с этого времени карта занята испытаниями GPU LAB."
     pci:
       bus_id: "0000:82:00.0"
       root_port: "0000:80:03.1"
@@ -50,21 +51,22 @@ devices:
       note: "58.66 °C и 299.37 W — максимум среди двух сохранённых samples 32K теста, не полный телеметрический максимум."
   - id: rtx3080-20gb-slot5
     reported_model: "NVIDIA GeForce RTX 3080 (modified, 20 GB)"
-    uuid: "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
+    uuid: "GPU-b7699725-1a85-e056-dfc3-74c6495187b6"
     slot: 5
     nominal_vram_gib: 20
-    lab_role: "config_B1, config_C"
+    lab_role: "config_B; в config_C — первая карта"
     status: detected_vram_check_pass
-    status_note: "Проверка VRAM 03.12.2026 — PASS; на 04.12 свободна (1 MiB)."
+    status_note: "Карта переставлена владельцем из слота 7 в слот 5 04.12.2026 17:00–17:42. Проверка VRAM 04.12.2026 18:00 — PASS; линия x16 под нагрузкой. До замены в слоте 5 стояла GPU-aa42097d (линия x8): результаты baseline-20261204 и quality-20261204b для B и C измерены с той картой."
+    history: "До 04.12.2026 17:42 — слот 7 (81:00.0), потребитель CT127, линия x16. В аварийной загрузке 03.12.2026 19:46 устройство 81:00.0 (тогда — эта карта) не прошло инициализацию (NVRM: GPU failed probe-time init)."
     pci:
       bus_id: "0000:C1:00.0"
       root_port: "0000:C0:03.1"
       device_id: "10DE:2206"
       subsystem_id: "10DE:146D"
       vbios: "94.02.27.00.14"
-      max_link: "PCIe Gen4 x16 (LnkCap)"
-      observed_link: "x8 (downgraded) на устройстве и на корневом порту; PCIe-свитча нет"
-      idle_link_observed: "2.5GT/s x8"
+      max_link: "PCIe Gen4 x16"
+      observed_link: "x16 на устройстве и на корневом порту (04.12.2026 18:01, после замены); PCIe-свитча нет"
+      idle_link_observed: "Gen1 x16"
       bar1: "256 MiB"
       resizable_bar_sizes: "64/128/256MB"
       atomicops: "not supported"
@@ -86,9 +88,9 @@ devices:
     uuid: "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
     slot: 6
     nominal_vram_gib: 20
-    lab_role: "config_B2, config_C"
+    lab_role: "config_C — вторая карта; отдельно не тестируется"
     status: detected_vram_check_pass
-    status_note: "Проверка VRAM 03.12.2026 — PASS; на 04.12 свободна (1 MiB)."
+    status_note: "Проверка VRAM 03.12.2026 — PASS; 04.12 свободна (1 MiB)."
     pci:
       bus_id: "0000:01:00.0"
       root_port: "0000:00:01.1"
@@ -114,20 +116,23 @@ devices:
       gpu_hotspot: unavailable_or_not_exposed
       memory_junction: unavailable_or_not_exposed
   - id: rtx3080-20gb-slot7
-    reported_model: "NVIDIA GeForce RTX 3080 (20 GB)"
-    uuid: "GPU-b7699725-1a85-e056-dfc3-74c6495187b6"
+    reported_model: "NVIDIA GeForce RTX 3080 (modified, 20 GB)"
+    uuid: "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
     slot: 7
     nominal_vram_gib: 20
     lab_role: excluded
     status: used_by_other_container
-    status_note: "Исключена из испытаний владельцем. В CT128 не передаётся. Потребитель — CT127 (ai-lab-127): 3 llama-server + шлюз, 9530 MiB на 04.12.2026. Это RTX 3080 20 GB, а не RTX 5060 Ti. В аварийной загрузке 03.12.2026 19:46 не инициализировалась (NVRM: GPU failed probe-time init)."
+    status_note: "Исключена из испытаний владельцем. В CT128 не передаётся (04.12.2026 17:50 привязка CT128 исправлена: до этого из-за сдвига minor контейнер получал именно эту карту). Потребитель — CT127 (ai-lab-127): пять служб (llama-server, lfm-text, lfm-vision, unified, gateway), 9340 MiB на 04.12.2026 18:25; закреплены за этой картой drop-in'ами 90-gpu-slot7.conf. Это RTX 3080 20 GB, а не RTX 5060 Ti."
+    history: "До 04.12.2026 17:42 — слот 5 (C1:00.0): конфигурация B и первая карта C; проверка VRAM 03.12.2026 PASS; baseline-20261204 и quality-20261204b для B и C измерены с этой картой."
     pci:
       bus_id: "0000:81:00.0"
       root_port: "0000:80:01.1"
       device_id: "10DE:2206"
+      subsystem_id: "10DE:146D"
       vbios: "94.02.27.00.14"
-      max_link: "PCIe Gen4 x16"
-      idle_link_observed: "2.5GT/s x16"
+      max_link: "PCIe Gen4 x16 (LnkCap)"
+      observed_link: "x8 (downgraded) на устройстве и на корневом порту; та же карта в слоте 5 до 17:42 держала x8, а карта GPU-b7699725 в обоих слотах — x16: ограничение принадлежит карте, а не слоту"
+      idle_link_observed: "Gen1 x8"
 removed:
   - id: rtx5060ti
     reported_model: "NVIDIA RTX 5060 Ti"

@@ -26,14 +26,24 @@ DATE = '2026-12-04'
 MIN_VALID = 5                                                 # полный baseline: 5 действительных warm-повторов
 CASES = ('32k', '128k', '253k')
 WINDOW = {'32k': 32768, '128k': 131072, '253k': 262144}
+# Состав слотов с 2026-12-04 17:42 MSK: владелец поменял местами карты слотов 5 и 7 и перезагрузил HOST
+# (подтверждено по корневым портам). Фактические карты прогона берутся из его session.json (uuids), поэтому
+# сводки прогонов до замены пересчитываются неизменно — история не переписывается под новый состав.
 UUID = {1: 'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2',
-        5: 'GPU-aa42097d-2b47-ab10-22a4-dd204c234933',
+        5: 'GPU-b7699725-1a85-e056-dfc3-74c6495187b6',
         6: 'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2'}
+SLOT5_FORMER = 'GPU-aa42097d-2b47-ab10-22a4-dd204c234933'      # карта слота 5 до замены 04.12; теперь в слоте 7 (исключён)
+SWAP_AT = '2026-12-04T17:42'                                     # MSK: загрузка HOST после замены карт
+# ширина линии слота 5 и строка ограничений — по фактической карте прогона
+SLOT5_CARD = {
+    SLOT5_FORMER: ('x8', 'Slot 5 holds a Gen4 x8 link at LnkCap x16: confirmed by the HOST audit 2026-12-04 as a physical cause (card and root port both x8)'),
+    UUID[5]: ('x16', 'Slot 5 card replaced by the owner on 2026-12-04 (HOST power-cycled 17:42 MSK): the former x8 card GPU-aa42097d moved '
+                    'to slot 7 (excluded); results measured before the swap were measured with that other card')}
 LIMIT_DEFAULT = {1: 300, 5: 320, 6: 320}                       # если в session.json нет фактического Power Limit
 VRAM = {1: 24, 5: 20, 6: 20}
 BUS = {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
 MODE = {'3090': ('A', 'RTX 3090 · слот 1', (1,), 'measure-3090-single.jsonl'),
-        '3080s5': ('B', 'RTX 3080 20 GB · слот 5 (PCIe x8)', (5,), 'measure-3080-single.jsonl'),
+        '3080s5': ('B', 'RTX 3080 20 GB · слот 5', (5,), 'measure-3080-single.jsonl'),
         '3080s6': ('B2', 'RTX 3080 20 GB · слот 6 · диагностика', (6,), None),
         'pair': ('C', 'две RTX 3080 · слоты 5+6', (5, 6), 'measure-pair.jsonl')}
 OFFICIAL = ('3090', '3080s5', 'pair')                            # официальная матрица владельца; остальное — диагностика
@@ -134,10 +144,36 @@ def effort_confirmed(session):
     return session.get('reasoning_effort_confirmed', 'NOT AVAILABLE')
 
 
+def slot5_card(session):
+    """Фактическая карта слота 5 на момент запуска сеанса: по session.json (uuids), иначе — по времени запуска
+    относительно замены карт 04.12."""
+    uuids = session.get('uuids') or []
+    if SLOT5_FORMER in uuids:
+        return SLOT5_FORMER
+    if UUID[5] in uuids:
+        return UUID[5]
+    return SLOT5_FORMER if str(session.get('started') or '') < SWAP_AT else UUID[5]
+
+
+def run_uuids(session, slots):
+    """UUID карт, фактически измеренных в прогоне (session.json → uuids); иначе — текущая таблица слотов."""
+    uuids = session.get('uuids')
+    if isinstance(uuids, list) and len(uuids) == len(slots) and all(isinstance(u, str) and u for u in uuids):
+        return list(uuids)
+    return [UUID[s] for s in slots]
+
+
+def mode_label(label, slots, session):
+    """Подпись режима: для одиночного слота 5 — с шириной линии фактической карты прогона."""
+    if slots != (5,):
+        return label
+    return f'{label} (PCIe {SLOT5_CARD[slot5_card(session)][0]})'
+
+
 def cell(mode, letter, label, slots, case, rows, reps, session):
     warm = [r for r in rows if r['rep'] >= 1]
     good = [r for r in warm if r['valid']]
-    uuids = [UUID[s] for s in slots]
+    uuids = run_uuids(session, slots)
     limits = [session.get('power_limit_w', {}).get(str(s), LIMIT_DEFAULT[s]) for s in slots]
     replays_bad = session.get('replays_delta') and any(v for v in session['replays_delta'].values())
     args, run_limits = session.get('engine_args') or [], session.get('limits') or {}
@@ -231,7 +267,7 @@ def cell(mode, letter, label, slots, case, rows, reps, session):
               'limitations': [
                   'Synthetic single-request task; throughput and TTFT only, no concurrency',
                   'Memory junction and hotspot temperatures are not exposed by these GPUs',
-                  'Slot 5 holds a Gen4 x8 link at LnkCap x16: confirmed by the HOST audit 2026-12-04 as a physical cause (card and root port both x8)',
+                  SLOT5_CARD[slot5_card(session)][1],
                   'Rep 0 is the original 03.12 fixture after cold start and is reported separately from warm reps',
                   'Kernel log (Xid/AER) is not readable inside LXC; it is checked on the HOST separately']
               + (['PCIe replay counter changed during the session — results are questionable'] if replays_bad else [])
@@ -287,6 +323,7 @@ def main(argv=None):
         if (d / 'session.json').exists():
             session = json.loads((d / 'session.json').read_text(encoding='utf-8'))
         session.setdefault('mode', mode)
+        label = mode_label(label, slots, session)             # линия слота 5 — по фактической карте прогона
         if run_summary.exists() and not session.get('harness_sha256'):
             session['harness_sha256'] = json.loads(run_summary.read_text(encoding='utf-8')).get('harness_sha256')
         reps = max(r['rep'] for r in rows_all)

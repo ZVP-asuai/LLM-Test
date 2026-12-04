@@ -19,10 +19,8 @@ REL = 'benchmarks/results/2026/ct128-20261203/'
 CASES = ('32k', '128k', '253k')
 WINDOW = {'32k': '32 768', '128k': '131 072', '253k': '262 144'}
 WT = {'32k': 32768, '128k': 131072, '253k': 262144}                  # те же окна числом — для поиска ячейки в сводке
-CFG = {'3090': 'A · RTX 3090, слот 1', '3080s5': 'B · RTX 3080, слот 5 (x8)', 'pair': 'C · две RTX 3080, слоты 5+6'}
 LEGACY = {'3080s6': 'B2 · RTX 3080, слот 6 — диагностика'}              # официальная матрица владельца — только A / B / C
-LABEL = {**CFG, **LEGACY}
-H0312 = tuple((m, CFG[m]) for m in CFG)
+SWAP_AT = '2026-12-04T17:42'                  # MSK: загрузка HOST после того, как владелец поменял карты слотов 5 и 7
 PILL = {'validated': 'pill ok', 'exploratory': 'pill', 'incomplete': 'pill warn', 'failed': 'pill bad', 'planned': 'pill dim', 'blocked': 'pill bad'}
 RU = {'validated': 'VALIDATED', 'exploratory': 'EXPLORATORY', 'incomplete': 'INCOMPLETE', 'failed': 'FAILED', 'planned': 'PLANNED', 'blocked': 'BLOCKED'}
 
@@ -60,13 +58,35 @@ def rng(pair):
 e = html.escape
 status = load('status.json')
 vram = load('vram/vram-summary.json')
-base_full = load('baseline/summary.json')                             # полная сводка прогона (все исполненные режимы)
+BDIR = status.get('baseline_dir', 'baseline')                        # каталог официального baseline; смена — только через status.json
+base_full = load(f'{BDIR}/summary.json')                             # полная сводка прогона (все исполненные режимы)
 # официальная матрица A / B / C — отдельным файлом; если его нет (старые прогоны) — полная сводка
 base = base_full
-if base_full and (ROOT / f'baseline/summary-ABC-{base_full["run_id"]}.json').exists():
-    base = load(f'baseline/summary-ABC-{base_full["run_id"]}.json')
-legacy_files = sorted((ROOT / 'baseline').glob('summary-legacy-slot6-diagnostic-*.json'), key=lambda p: p.name) if base_full else []
+if base_full and (ROOT / f'{BDIR}/summary-ABC-{base_full["run_id"]}.json').exists():
+    base = load(f'{BDIR}/summary-ABC-{base_full["run_id"]}.json')
+legacy_files = sorted((ROOT / BDIR).glob('summary-legacy-slot6-diagnostic-*.json'), key=lambda p: p.name) if base_full else []
 legacy = load(legacy_files[-1].relative_to(ROOT).as_posix()) if legacy_files else None
+
+
+def slot5_link(source):
+    """Карта слота 5 в прогоне: 'x8' — GPU-aa42097d до замены карт 04.12 17:42 MSK, 'x16' — GPU-b7699725 после; None — режима B в прогоне нет."""
+    s = ((source or {}).get('sessions') or {}).get('3080s5')
+    if not s:
+        return None
+    label = str(s.get('label') or '')                                # сводка подписывает линию по UUID карт из session.json прогона
+    return 'x16' if '(PCIe x16)' in label else ('x8' if '(PCIe x8)' in label else ('x8' if str(s.get('started') or '') < SWAP_AT else 'x16'))
+
+
+def cfg_labels(source):
+    link_ = slot5_link(source)
+    return {'3090': 'A · RTX 3090, слот 1', '3080s5': f'B · RTX 3080, слот 5 (PCIe {link_ or "x8"})', 'pair': 'C · две RTX 3080, слоты 5+6'}
+
+
+CFG = cfg_labels(base)                                                # подпись B — по карте, которая стояла в слоте 5 в этом прогоне
+LABEL = {**CFG, **LEGACY}
+H0312 = tuple(cfg_labels({'sessions': {'3080s5': {'label': 'x', 'started': '2026-12-03T00:00'}}}).items())   # 03.12 — карта GPU-aa42097d (x8)
+hchg = status.get('hardware_change')                                  # замена карт 04.12 (владелец) — раздел страницы
+pcmp = load(hchg['pcie_compare_file']) if hchg and hchg.get('pcie_compare_file') else None
 facts = load(status['baseline_facts']) if status.get('baseline_facts') and (ROOT / status['baseline_facts']).is_file() else None
 intr = load('baseline/INTERRUPTED-20261204.json')
 smoke = load('baseline/smoke-20261203-analysis.json')
@@ -135,9 +155,9 @@ parts.append(f'''<header class="topbar"><a class="brand" href="../../index.html"
 <h1>GPU LAB: снимок стенда, VRAM,<br><span>{e(status.get('page_title', 'драйвер и baseline A / B / C'))}</span></h1>
 <p class="muted">{e(status['model']['name'])} {e(status['model']['variant'])} · Strata {e(status['engine']['component'])} (SHA {e(status['engine']['sha256'][:8])}…) · {e(status['driver'].split(',')[0])} · окно {sp(status['model']['context_length'])} · xhigh · greedy</p>
 <div class="stat-grid" style="margin-top:26px">
-<article class="stat-card"><span class="stat-label">Проверка VRAM</span><strong>{v_pass} / {len(vram['slots'])} PASS</strong><small>~98 % объёма, 10 минут GEMM на карту, ноль ошибок</small></article>
+<article class="stat-card"><span class="stat-label">Проверка VRAM</span><strong>{v_pass} / {len(vram['slots'])} PASS</strong><small>~98 % объёма, 10 минут GEMM на карту, ноль ошибок{'; слот 5 — дважды: до и после замены карты' if len(vram['slots']) > 3 else ''}</small></article>
 <article class="stat-card"><span class="stat-label">Baseline A / B / C</span><strong>{e(card2[0])}</strong><small>{e(card2[1])}</small></article>
-<article class="stat-card"><span class="stat-label">Линия слота 5</span><strong>{e(hw[5]['link_under_load'])}</strong><small>максимум карты {e(hw[5]['link_max'].split()[1])}; x8 согласован и картой, и корневым портом (аудит HOST 04.12)</small></article>
+<article class="stat-card"><span class="stat-label">Линия слота 5</span><strong>{e(hw[5]['link_under_load'])}</strong><small>{e(hw[5].get('link_note') or 'максимум карты ' + hw[5]['link_max'].split()[1])}</small></article>
 <article class="stat-card"><span class="stat-label">Драйвер NVIDIA</span><strong>{e(card4[0])}</strong><small>{e(card4[1])}</small></article>
 </div>''')
 
@@ -204,22 +224,76 @@ for g in status['hardware']:
 parts.append(section('Карты, видимые в CT128', table(['Роль', 'Карта', 'Слот', 'PCI BDF', 'UUID', 'VRAM, МиБ', 'PL, Вт', 'Линия PCIe: покой → нагрузка'], rows, num={5, 6}),
                       'Ключ — UUID: индексы nvidia-smi меняются между перезапусками контейнера. Номера слотов и корневые порты подтверждены аудитом HOST 04.12. '
                       'Power Limit RTX 3080 — штатные 320 Вт после перезагрузки HOST 04.12 (03.12 стояло 290 Вт). '
-                      'Карта слота 7 (RTX 3080 20 GB под CT127) в контейнер не проброшена и исключена из испытаний.'))
+                      'Карта слота 7 (RTX 3080 20 GB под CT127) в контейнер не проброшена и исключена из испытаний.'
+                      + (' Состав — после замены карт слотов 5 и 7 владельцем 04.12 17:42 MSK.' if hchg else '')))
+
+# --- замена карт 04.12 (владелец): состав, привязка контейнеров и служб, проверки ---
+sub = lambda t: f'<p style="margin:20px 0 6px;font-weight:600">{e(t)}</p>'                          # noqa: E731
+cap = lambda s: str(s)[:1].upper() + str(s)[1:]                                                     # noqa: E731  строка из status.json начинается со строчной
+if hchg:
+    slot_of_bus = {str(g['bus'])[-7:].lower(): g['slot'] for g in status['hardware']}
+    rows = [[f'<b>{s["slot"]}</b>', f'<code>{e(s["bus"])}</code>', f'<code>{e(s["root_port"])}</code>',
+             f'<code>{e(s["card_before"])}</code> → <code>{e(s["card_after"])}</code>', e(s['link_before']), e(s['link_after'])] for s in hchg['slots']]
+    slot_tbl = table(['Слот', 'Устройство', 'Корневой порт', 'Карта (UUID): до → после', 'Линия до', 'Линия после'], rows, num=set())
+    rows = [[e(x['time_msk']), e(x['what']), f'<code>{e(x["backup"])}</code>', f'<code>{e(x["rollback"])}</code>'] for x in hchg['fixes']]
+    fix_tbl = table(['Время, MSK', 'Что сделано', 'Резервная копия', 'Откат'], rows, num=set())
+    rows = [[f'<code>{e(u["unit"])}</code>', e(u['before']), f'<code>{e(u["message"])}</code>', sp(u['vram_mib_after'])] for u in hchg['ct127_units']]
+    unit_tbl = table(['Юнит CT127', 'До исправления', 'Сообщение', 'VRAM после, МиБ'], rows, num={3})
+    rows = [[e(x['time_msk']), e(x['name']), f'<code>{e(x["run_id"])}</code>', e(x['result']), f'{e(x["detail"])} · {link(REL + x["file"], "файл ↗")}']
+            for x in hchg['checks']]
+    chk_tbl = table(['Время, MSK', 'Проверка', 'Run', 'Итог', 'Подробности'], rows, num=set())
+    body = (f'<div class="notice"><b>Что произошло.</b> {e(hchg["what"])}</div>'
+            f'<div class="notice"><b>Указание владельца.</b> {e(hchg["owner_order"])}</div>'
+            + sub('Состав слотов: до → после') + slot_tbl
+            + f'<p class="muted">{cap(hchg["minor_shift_note"])}. Сдвиг: {e("; ".join(hchg["minor_shift"]))}.</p>'
+            + f'<div class="notice"><b>Вывод по линии x8.</b> {e(hchg["conclusion"])}</div>'
+            + sub('Исправления — по процедуре: снять конфигурацию, резервная копия, откат, другие потребители GPU, один фактор') + fix_tbl
+            + sub('Почему пришлось править юниты внутри CT127') + f'<p class="notice">{e(cap(hchg["ct127_cause"]))}.</p>' + unit_tbl
+            + f'<p class="muted">{e(hchg["ct127_after"])}. {e(cap(hchg["ct127_caveat"]))}.</p>'
+            + sub('Проверки стенда в CT128') + chk_tbl)
+    if pcmp:
+        KEYS = (('64m_h2d', 'pinned 64 МиБ → GPU'), ('64m_d2h', 'pinned 64 МиБ GPU →'), ('1m_h2d', '1 МиБ → GPU'), ('1m_d2h', '1 МиБ GPU →'),
+                ('64m_h2d_paged', 'paged 64 МиБ → GPU'))
+        def key7(dv):                                                     # сортировка по номеру слота
+            s = slot_of_bus.get(dv['bus'][-7:].lower())
+            return int(s) if s is not None and str(s).isdigit() else 99
+
+        rows = []
+        for dv in sorted(pcmp['devices'], key=key7):
+            slot = slot_of_bus.get(dv['bus'][-7:].lower(), '?')
+            cells_ = []
+            for k, _ in KEYS:
+                c = dv['copies'].get(k)
+                d = '0,0' if abs(c["change_pct"]) < 0.05 else sgn(c["change_pct"])     # sgn даёт типографский минус
+                cells_.append(f'{f1(c["old_gbps"])} → <b>{f1(c["new_gbps"])}</b> <span class="dim">({d} %)</span>' if c else '—')
+            rows.append([f'<b>{slot}</b>', f'<code>{e(dv["bus"][-7:].upper())}</code>'] + cells_)
+        body += (sub('Копирование по адресу слота, ГБ/с: до → после замены (медиана по повторам пробы)')
+                 + table(['Слот', 'Шина'] + [t for _, t in KEYS], rows, num=set(range(2, 2 + len(KEYS))))
+                 + f'<p class="muted">P2P доступен в {pcmp["p2p_available_directions_new"]} из {len(pcmp["pairs"])} направлений; расхождений {pcmp["mismatches_total_new"]}. '
+                 + link(REL + hchg['pcie_compare_file'], 'Сравнение по адресу ↗') + '</p>')
+    body += (f'<div class="notice"><b>Что это меняет для результатов.</b> {e(hchg["affects_results"])} {e(hchg["in_progress"])}</div>')
+    if hchg.get('owner_items'):
+        body += sub('Что требует решения или внимания владельца') + ul(e(x) for x in hchg['owner_items'])
+    parts.append(section(f'Замена карт слотов 5 и 7 — {e(hchg["time_msk"])} MSK: привязка контейнеров и проверки', body,
+                         f'Факты, таблицы и команды отката — {link(hchg["file"], "инвентаризация ↗")} · {link(REL + "host/README-RU.md", "служба привязки ↗")} · '
+                         f'{link("journal/2026/2026-12-04-gpu-lab-hardware-swap.md", "журнал ↗")}.'))
 
 # --- VRAM ---
+PART = {'run1': '03.12', 'slot1': '03.12', 'run2': '04.12 18:00'}                  # part из vram-summary.json → дата прогона
 rows = []
 for s in sorted(vram['slots'], key=lambda x: x['slot']):
     c = s['check']
     top = max(s['links_under_load'], key=s['links_under_load'].get)
     n = sum(s['links_under_load'].values())
-    rows.append([f'<b>{s["slot"]}</b>', e(c['name'].replace('NVIDIA GeForce ', '')), f'<code>{e(":".join(s["bus"].split(":")[-2:]))}</code>',
+    rows.append([f'<b>{s["slot"]}</b>', e(PART.get(s.get('part'), '—')), f'<code>{e(s["uuid"][4:12])}…</code>', e(c['name'].replace('NVIDIA GeForce ', '')),
+                 f'<code>{e(":".join(s["bus"].split(":")[-2:]))}</code>',
                  f'{sp(c["vram_tested_mib"])} / {sp(c["vram_total_mib"])}', f'{f1(c["vram_tested_pct"])} %', str(c['pattern_errors']),
                  f'{sp(c["gemm_iters"])} / {c["gemm_bad_iters"]}', f'{c["sweeps"]} / {c["sweep_errors"]}', f'{c["stress_s"]:.0f}',
                  f'{c["max_temp_c"]} / {c["max_power_w"]:.0f}', f'{top.split()[1].title()} {top.split()[0]} <span class="dim">({sp(n)} {zam(n)})</span>',
                  str(c['thermal_pauses']), f'<span class="pill ok">PASS</span>'])
-parts.append(section('Проверка VRAM (этап 0.2, 03.12 23:13–23:48)',
-                      table(['Слот', 'Карта', 'BDF', 'Проверено / объём, МиБ', 'Объём', 'Ошибки шаблонов', 'GEMM: итераций / ошибок', 'Проходы / ошибок',
-                             'Стресс, с', 'Пик: °C / Вт', 'Линия под нагрузкой', 'Пауз ≥ 66 °C', 'Итог'], rows, num=set(range(3, 13))),
+parts.append(section('Проверка VRAM (03.12 23:13–23:48' + ('; слот 5 повторён 04.12 18:00 после замены карты' if any(s.get('part') == 'run2' for s in vram['slots']) else '') + ')',
+                      table(['Слот', 'Прогон', 'Карта', 'BDF', 'Проверено / объём, МиБ', 'Объём', 'Ошибки шаблонов', 'GEMM: итераций / ошибок', 'Проходы / ошибок',
+                             'Стресс, с', 'Пик: °C / Вт', 'Линия под нагрузкой', 'Пауз ≥ 66 °C', 'Итог'], rows, num=set(range(5, 15))),
                       'По одной карте, по UUID. 12 шаблонов с контролем на устройстве и полным контролем через хост, затем 10 минут GEMM 8192³ с побитовой сверкой. '
                       'PASS = «ошибок не найдено за время теста», не гарантия. ' + link(REL + 'vram/README-RU.md', 'Метод и оговорки ↗')))
 
@@ -284,7 +358,8 @@ if res:
 rows = [[label] + [f'{f1(h0312[mode][c][0])} / {f1(h0312[mode][c][1])}' for c in CASES] for mode, label in H0312]
 parts.append(section(f'Матрица 03.12 — по одному запуску на ячейку (импорт, не воспроизведено; драйвер {drv["from"] if drv else "620.70.06"})',
                       table(['Конфигурация', '32 779 токенов', '131 083 токенов', '260 011 токенов'], rows),
-                      'Prefill / decode, ток/с. Исходные JSON и harness импортированы с CT128 в этапе 0. В этой матрице конфигурация B измерена только на слоте 5 (линия x8).'))
+                      'Prefill / decode, ток/с. Исходные JSON и harness импортированы с CT128 в этапе 0. В этой матрице конфигурация B измерена только на слоте 5 (линия x8).'
+                      + (' В слоте 5 тогда стояла карта GPU-aa42097d (с 04.12 17:42 — в слоте 7).' if hchg else '')))
 
 # --- baseline ---
 slot_of = {g['uuid']: g['slot'] for g in status['hardware']}
@@ -328,18 +403,21 @@ if cells:
     cold_all = sorted(s['cold_start'].get('cold_start_s') for s in sess.values() if isinstance(s.get('cold_start'), dict)
                       and s['cold_start'].get('cold_start_s') is not None)
     cold_text = f'{f1(cold_all[0])}–{f1(cold_all[-1])} с' if len(cold_all) > 1 else (f'{f1(cold_all[0])} с' if cold_all else '—')
+    # прогон до замены карт 04.12 17:42: B и C измерены с другой картой в слоте 5 — предупреждение в заметке раздела
+    card_note = (f'<b>B и C этого прогона измерены до замены карт слотов 5 и 7</b> (в слоте 5 стояла GPU-aa42097d, линия x8). {e(hchg["in_progress"])} '
+                 if slot5_link(base) == 'x8' and hchg else '')
     parts.append(section('Baseline на штатном драйвере — официальная матрица A / B / C, медиана (мин–макс) по действительным warm-повторам',
                          table(SPEED_HEAD, rows, num=set(range(2, 8))),
-                         f'Прогон <code>{e(base["run_id"])}</code>: действительны {total_valid} из {total_warm} warm-повторов; повтор 0 (исходная фикстура 03.12 после '
+                         card_note + f'Прогон <code>{e(base["run_id"])}</code>: действительны {total_valid} из {total_warm} warm-повторов; повтор 0 (исходная фикстура 03.12 после '
                          f'холодного старта) в медиану не входит. ' + effort + f'Холодный старт: {cold_text}. ' +
-                         link(REL + f'baseline/summary-ABC-{base["run_id"]}.json', 'Сводка официальной матрицы ↗') + ' · ' +
+                         link(REL + f'{BDIR}/summary-ABC-{base["run_id"]}.json', 'Сводка официальной матрицы ↗') + ' · ' +
                          link(REL + f'baseline-raw-{base["run_id"].split("-", 1)[-1]}/', 'Сырые данные прогона ↗')))
     if legacy and legacy['cells']:
         parts.append(section('Диагностика: одиночный режим слота 6 (B2) — в официальную матрицу не входит',
                              table(SPEED_HEAD, speed_rows(legacy, LEGACY), num=set(range(2, 8))),
                              'Тот же прогон и тот же стенд, что и официальная матрица. Слот 6 отдельно не тестируется (уточнение владельца 04.12): '
-                             'результат сохранён только как диагностика различия слотов (слот 5 — линия x8, слот 6 — x16), в сравнение A / B / C '
-                             'не входит и повторяться не будет. ' + link(REL + f'baseline/{legacy_files[-1].name}', 'Сводка диагностики ↗')))
+                             'результат сохранён только как диагностика различия слотов (слот 5 — линия x8, слот 6 — x16; карты одной модели, разные экземпляры), в сравнение A / B / C '
+                             'не входит и повторяться не будет. ' + link(REL + f'{BDIR}/{legacy_files[-1].name}', 'Сводка диагностики ↗')))
     sess_all = (base_full or {}).get('sessions') or {}
     rows = []
     for mode, label in LABEL.items():
@@ -356,7 +434,7 @@ if cells:
                                num={2, 3, 4, 7}),
                          'Одна конфигурация за другой, без перекрытия; перед каждым запросом — охлаждение до 50 °C (не достигнуто — повтор недействителен). '
                          'Replays Δ — изменение счётчика PCI Express replay за режим по UUID карты: 0 — ошибок передачи не зафиксировано. '
-                         'Журнал ядра (Xid, AER) из контейнера не читается — сверяется на HOST. ' + link(REL + 'baseline/README-RU.md', 'Методика и оговорки ↗')))
+                         'Журнал ядра (Xid, AER) из контейнера не читается — сверяется на HOST. ' + link(REL + f'{BDIR}/README-RU.md', 'Методика и оговорки ↗')))
     label_of = {WT[k]: k for k in WT}
     rows = []
     for cell in cells:
@@ -517,9 +595,10 @@ if cells:
                      f'Попадания в кэш экспертов на 128K: {f1(hc)} % против {f1(hb)} % — кэш C в 2,5 раза больше (8986 против 3579 слотов, журнал движка).'))
     if legacy and legacy['cells']:
         lp = [gain(cell_of(legacy, '3080s6', c)['metrics']['prefill_tokens_per_second'], m('3080s5', c, 'prefill_tokens_per_second')) for c in CASES]
-        findings.append(('Та же карта в слоте 6 (x16) даёт более высокий prefill, чем в слоте 5 (x8).',
+        findings.append(('До замены карт: карта слота 6 (x16) давала более высокий prefill, чем карта слота 5 (x8) — другой экземпляр той же модели.',
                          f'Диагностика B2 к B: prefill +{f1(min(lp))}…+{f1(max(lp))} %, decode в пределах разброса повторов. '
-                         'Вероятная причина — линия x8 слота 5; проверяется на HOST, а не в CT128.'))
+                         + ('После замены карт 04.12 17:42 выяснилось: линия x8 — свойство карты GPU-aa42097d (в любом слоте), слоты исправны.' if hchg else
+                            'Вероятная причина — линия x8 слота 5; проверяется на HOST, а не в CT128.')))
     if facts:
         ph = [c['phases'] for a in LABEL for c in (facts['modes'].get(a) or {}).values()]
         span = lambda phase, key: rng([min(p[phase][key] for p in ph), max(p[phase][key] for p in ph)])   # noqa: E731
@@ -558,10 +637,15 @@ if cells:
                      'тактовые частоты); проверяется контрольным повтором на этапе оптимизации.'))
 if smoke:
     p = smoke['pcie']
+    s5_new = next((d['copies'] for d in (pcmp or {}).get('devices', []) if d['bus'].lower().endswith('c1:00.0')), {})   # проба 18:11 — слот 5 после замены
+    s5_txt = (f'{f1(s5_new["64m_h2d"]["new_gbps"])} / {f1(s5_new["64m_d2h"]["new_gbps"])} ГБ/с H2D / D2H, проба 18:11'
+              if s5_new.get('64m_h2d') and s5_new.get('64m_d2h') else '')
     findings[0:0] = [
-        ('Слот 5 держит линию x8 при максимуме x16.',
-         f'Слот 6 при той же карте держит {e(hw[6]["link_under_load"])}. Пропускная способность копирования 03.12: {f1(13.02)} ГБ/с против {f1(25.9)} у x16-карт. '
-         'По аудиту HOST 04.12 x8 согласован и картой, и корневым портом при LnkCap x16, PCIe-свитча нет — причина физическая (слот, райзер, разводка); исправление только руками владельца.'),
+        ('До 17:42 04.12 в слоте 5 стояла карта с линией x8; сейчас слот 5 держит Gen4 x16.',
+         f'Пропускная способность копирования 03.12: {f1(13.02)} ГБ/с против {f1(25.9)} у x16-карт. '
+         + (f'Слот 6 (карта той же модели) держит {e(hw[6]["link_under_load"])}. После того как владелец поменял карты слотов 5 и 7 (17:42), оказалось: x8 держит карта GPU-aa42097d '
+            f'в любом слоте, а слот 5 с другой картой — x16 ({s5_txt}).' if hchg and s5_txt else
+            'По аудиту HOST 04.12 x8 согласован и картой, и корневым портом при LnkCap x16, PCIe-свитча нет — причина физическая (слот, райзер, разводка); исправление только руками владельца.')),
         ('Поток экспертов из RAM в GPU на пиках выходит на предел линии PCIe.',
          f'На x16-карте (смоук 03.12) приём с PCIe достигает {f1(p["rx_peak_mb_s"] / 1000)} ГБ/с, среднее под нагрузкой {f1(p["rx_busy_mean_mb_s"] / 1000)} ГБ/с; '
          f'за шесть запросов принято {sp(int(round(p["rx_total_gib"])))} ГиБ.'),
@@ -586,7 +670,9 @@ if measured:
              'менять режим IOMMU / ACS на HOST ради P2P не оправдано.</div>')
     body += ul(e(x) for x in measured['what_p2p_requires_on_this_host']) + ul(f'<b>Оговорка.</b> {e(x)}.' for x in measured.get('caveats', []))
     body += (f'<p class="muted">Метод: {e(measured["method"])}. Полоса пути через хост — из пробы PCIe 04.12, задержка 20–50 мкс — допущение; '
-             f'число переходов — из журнала движка. ' + link(REL + 'p2p-ceiling-20261204.json', 'Расчёт ↗') +
+             f'число переходов — из журнала движка. '
+             + ('Расчёт сделан по baseline-20261204 и пробе pcie-20261204b — до замены карты слота 5; пересчитывается по новому baseline. ' if hchg else '')
+             + link(REL + 'p2p-ceiling-20261204.json', 'Расчёт ↗') +
              f' · {link("decisions/2026-12-04-geforce-p2p-rebar-research.md", "Исследование BAR1 / P2P без исполнения")}.')
     if ceiling:
         body += f'<br>До baseline была только оценка по допущениям ({link(REL + "p2p-ceiling.json", "p2p-ceiling.json")}) — вывод тот же: {ru(ceiling["conclusion"])}</p>'
