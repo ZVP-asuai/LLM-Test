@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-04",
+  "owner_decision": "2026-12-04",
+  "configuration_count": 3,
+  "configurations": [
+    {
+      "id": "A",
+      "label": "RTX 3090, slot 1",
+      "harness_mode": "3090",
+      "slots": [
+        1
+      ],
+      "gpu_uuids": [
+        "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+      ],
+      "purpose": "single_gpu_reference"
+    },
+    {
+      "id": "B",
+      "label": "RTX 3080 20 GB, slot 5",
+      "harness_mode": "3080s5",
+      "slots": [
+        5
+      ],
+      "gpu_uuids": [
+        "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
+      ],
+      "purpose": "single_gpu_reference"
+    },
+    {
+      "id": "C",
+      "label": "2 x RTX 3080 20 GB, slots 5+6",
+      "harness_mode": "pair",
+      "slots": [
+        5,
+        6
+      ],
+      "gpu_uuids": [
+        "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+        "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+      ],
+      "purpose": "one_model_distributed_across_two_gpus"
+    }
+  ],
+  "slot_roles": {
+    "1": "A only",
+    "5": "B alone; first GPU in C",
+    "6": "second GPU in C only; no standalone benchmark configuration",
+    "7": "excluded; must not be used by CT128 GPU LAB"
+  },
+  "prohibited_standalone_modes": [
+    "3080s6"
+  ],
+  "legacy_run_exception": {
+    "run_id": "baseline-20261204",
+    "started_before_owner_correction": true,
+    "legacy_mode": "3080s6",
+    "classification": "auxiliary_legacy_diagnostic_only",
+    "official_configuration": false,
+    "handling": "preserve raw evidence if produced; exclude from official A/B/C comparison and rankings; do not schedule again"
+  }
+}

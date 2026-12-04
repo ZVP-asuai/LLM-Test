@@ -46,8 +46,9 @@ UUID = {1: 'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2',
 SLOT_OF = {v: k for k, v in UUID.items()}
 LIMIT = {1: 300, 5: 320, 6: 320}      # ожидаемый Power Limit — предусловие, переопределяется --pl
 FOREIGN = {'GPU-b7699725-1a85-e056-dfc3-74c6495187b6'}   # слот 7 (CT127): CT128 не передаётся; видимой быть не должна
-SLOTS = {'3090': (1,), '3080s5': (5,), '3080s6': (6,), 'pair': (5, 6)}
-PORT = {'3090': 18201, '3080s5': 18205, '3080s6': 18206, 'pair': 18207}
+# Official matrix: A=3090/slot 1, B=3080/slot 5, C=3080 pair/slots 5+6. Slot 6 has no standalone mode.
+SLOTS = {'3090': (1,), '3080s5': (5,), 'pair': (5, 6)}
+PORT = {'3090': 18201, '3080s5': 18205, 'pair': 18207}
 PREFIX = 'ct128-gpulab-'
 CASES = ('32k', '128k', '253k')
 CONTEXT, OUT_CAP = 262144, 2048      # окно модели и бюджет вывода (рассуждение + ответ)
