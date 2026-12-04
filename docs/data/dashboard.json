@@ -1,8 +1,8 @@
 {
   "schema": "gpu-lab-dashboard/2",
   "campaign": "LLM GPU LAB, MASTER TASK владельца от 2026-12-04 (продолжение плана от 2026-12-03)",
-  "generated_on": "2026-12-04",
-  "updated_time_msk": "23:07",
+  "generated_on": "2026-12-05",
+  "updated_time_msk": "00:12",
   "mode_label": "только CT128 · HOST — по согласованию с владельцем · production не трогается",
   "container": "CT128 llm-test-128, LXC на Proxmox HOST (Debian 13, pve-manager 9.3.1, ядро 7.0.14-31-pve); 24 логических CPU из 64 (AMD EPYC 7452); 200 GiB RAM; 04.12 13:01:54 MSK — запущен владельцем через веб-интерфейс Proxmox (журнал HOST: vzstart 128 в 13:01:54; CT132 остановлен тем же путём в 13:01:06–13:01:08 — RTX 3090 освобождена), в контейнер переданы все три карты лаборатории; 17:00–17:42 — владелец менял карты слотов 5 и 7 и перезагружал HOST; 17:43:07 CT128 запущен владельцем (vzstart 128), но из-за сдвига minor получил карту слота 7 вместо RTX 3090; 17:50 агент исправил dev0 и перезапустил контейнер",
   "note": "Скрининг 18 вариантов по одному фактору завершён 04.12 22:53:51 (19:47:12–22:53:51). Ухудшение: pair-peer (C), cpu-share-max-32768, cpu-share-wide, prefill-16364, kv-grow (A). Без эффекта (в пределах разброса): kv-prefetch, prefill-32768, kv-resident-20480, kv-resident-65536, pool-19, aux-auto, adapt-async-1 (A). Не запускались — REJECTED по исходнику движка: draft-cap-24/32. Кандидаты на подтверждение 5+ повторами (этап 3, на сборке S3): vram-reserve-1024 — кэш экспертов 4925 → 5267 слотов, decode +6,1 / +2,5 / +2,4 %; draft-conf-095 — decode +2,9 / +4,9 %; draft-conf-075 — decode +3,3 / +4,1 % (в парном сравнении разброс). Разброс decode между запусками контроля до 7 % (prefill — до 0,6 %): прирост decode засчитывается только сверх этого разброса. Проверка драйвера после скрининга — PASS 24 из 24 (22:57:56). С 23:11 — этап 2: полный прогон готового движка 0.1.73 с Control 0.1.74 (stage2-20261204c); для точек без патча PR #7015 поиск ограничен 8 строками (штатный движок обрывает более длинное lookup-окно — баг upstream, issue #6339).",
@@ -209,12 +209,12 @@
     },
     {
       "id": "p2",
-      "name": "Этап 2 — новая Strata: S2 (stock) и S3 (+ четыре патча)",
+      "name": "Этап 2 — новая Strata: S2 (stock), S3 (+ четыре патча), одиночные патчи",
       "status": "running",
       "done": null,
-      "summary": "Идёт с 04.12 23:04. Подготовлено (22:47:39) в изолированных каталогах CT128 (/var/lib/strata-data/ct128-lab-20261204/stage2/): пять деревьев исходников v0.2.26 (119f81f2) с патчами REF-0 (s2-stock, s2-staging, s2-pr7015, s2-equal-tail, s3-four), Control 0.1.74 и готовый движок 0.1.73 — SHA-256 сверены напрямую с релизами. Control 0.1.74 передаёт движку тот же набор аргументов, что 0.1.70 в REF-0. Смоук выявил баг upstream: без патча PR #7015 lookup-окно длиннее 8 строк с черновиком DFlash2 обрывает запрос (dflash2: draft rows out of range, issue #6339) — точки без патча идут с --lookup-max-t 8 --lookup-sizes 7,8. Первый смоук (stage2-20261204a) отказал из-за дефекта run_variant.py (исправлен, тест добавлен). Полный прогон готового движка 0.1.73 — run stage2-20261204c (с 23:11:07, A, 3 повтора, 32K/128K/253K). Фикстуры окна 64K добавлены (8 вариантов).",
+      "summary": "Идёт с 04.12 23:04; пакет stage2-20261204e — с 05.12 00:03:18 (14 записей, A). Сделано: в изолированных каталогах CT128 подготовлены деревья исходников v0.2.26 (119f81f2), Control 0.1.74 и готовый движок 0.1.73 (SHA-256 сверены с релизами); собраны пять движков по рецепту REF-0 (CUDA 13.0.88, sm_86): S2 stock, S3 с четырьмя патчами REF-0 и три одиночных патча (staging, pr7015, equal-tail) — diff, журналы сборки и хеши в stage2-20261204c/builds. Upstream сверен повторно 04.12 23:20: вышел v0.2.27, движка он не меняет. Готовый движок 0.1.73 с аргументами REF-0 (run stage2-20261204c, 3 повтора, 12 из 12 действительны) не медленнее REF-0: decode +4,0 / +3,5 / +5,1 % на 128K / 256K / 32K, prefill в пределах 0,8 %, ответы совпали 9 из 9. Смоук выявил баг upstream: без патча PR #7015 lookup-окно длиннее 8 строк с черновиком DFlash2 обрывает запрос (dflash2: draft rows out of range, issue #6339) — точки без патча идут с --lookup-max-t 8 --lookup-sizes 7,8. Написан стенд GOLDEN run_golden.py (133 теста) и проверен смоуком на S2 (run stage2-20261204d): повтор промпта — TTFT 0,127 с против 11,74 с (переиспользовано 32781 из 32786 токенов), продолжение диалога, вывод без рассуждения, два одновременных запроса работают.",
       "link": "",
-      "open": "Дождаться stage2-20261204c и сверить с REF-0; сборки S2 и S3 при свободном GPU; smoke; прогоны S2/S3; набор качества (run_quality_variant.py); одиночные патчи и опт-ины STRATA_STAGING_BLOBS / STRATA_PREFILL_EQUAL_TAIL; перед промерами — повторная сверка релиза, тега, коммита и активов upstream."
+      "open": "Дождаться конца пакета stage2-20261204e и разобрать: S3 и S2 по 3 повтора в окнах 32/64/128/253K, наборы качества pre-0173 / S2 / S3 (30 заданий), REF-0 в окне 64K, lookup 16 на S2, паритет трёх патчей (должны совпадать с S2), значения opt-инов STRATA_STAGING_BLOBS (32 / 64) и STRATA_PREFILL_EQUAL_TAIL (2048). Затем вердикт по каждому патчу, README этапа 2 и выбор движка для этапа 3 — по измерениям. Наблюдение для этапа 3: на A два одновременных запроса дали 44,2 ток/с суммарно при кэше экспертов 4200 слотов вместо 4922 — матрица 2/3/4 обязательна."
     },
     {
       "id": "p3",
@@ -3035,7 +3035,7 @@
       "started": "2026-12-04T22:38:33.210664+03:00",
       "finished": "2026-12-04T22:46:03.415188+03:00",
       "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
-      "commit": null
+      "commit": "aee7cca"
     },
     {
       "id": "draft-conf-095",
@@ -3335,7 +3335,7 @@
       "started": "2026-12-04T22:46:21.175336+03:00",
       "finished": "2026-12-04T22:53:51.195454+03:00",
       "readme": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
-      "commit": null
+      "commit": "aee7cca"
     },
     {
       "id": "kv-grow",
@@ -8308,7 +8308,7 @@
     {
       "path": "docs/plans/GPU-LAB-EXECUTION-STATE.md",
       "title": "Единое состояние программы",
-      "commit": "7549106"
+      "commit": "aee7cca"
     },
     {
       "path": "inventory/ct128-20261203-snapshot.md",
@@ -8323,7 +8323,7 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/status.json",
       "title": "status.json",
-      "commit": "7549106"
+      "commit": "aee7cca"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/baseline-20261204b/README-RU.md",
@@ -8353,7 +8353,7 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/quality/README-20261204c-RU.md",
       "title": "Набор качества на новом составе карт — отчёт",
-      "commit": "bf3703a"
+      "commit": "aee7cca"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/quality/quality-quality-20261204c.json",
@@ -8373,7 +8373,7 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/README-RU.md",
       "title": "Скрининг вариантов: методика, повтор контроля, результаты по пунктам",
-      "commit": "7549106"
+      "commit": "aee7cca"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-control-repeat.json",
@@ -8458,17 +8458,17 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-draft-conf-075.json",
       "title": "Скрининг: draft-conf-075 против контроля",
-      "commit": null
+      "commit": "aee7cca"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/screen-20261204a/compare-draft-conf-095.json",
       "title": "Скрининг: draft-conf-095 против контроля",
-      "commit": null
+      "commit": "aee7cca"
     },
     {
       "path": "journal/2026/2026-12-04-gpu-lab-new-baseline.md",
       "title": "Журнал 04.12: новый baseline, качество, скрининг",
-      "commit": "7549106"
+      "commit": "aee7cca"
     },
     {
       "path": "configs/engines/strata/2026-12-04-upstream-releases-research.md",
@@ -8599,6 +8599,16 @@
       "path": "journal/2026/2026-12-04-gpu-lab-hardware-swap.md",
       "title": "Журнал 04.12: замена карт",
       "commit": "c9c2e07"
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204c/compare-pre-0173.json",
+      "title": "Готовый движок 0.1.73 против REF-0",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204c/builds/SHA256SUMS",
+      "title": "Материалы сборок S2 / S3",
+      "commit": null
     }
   ],
   "summary": {

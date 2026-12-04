@@ -1,0 +1,1275 @@
+{
+  "profile": "variants/s2-stock.json",
+  "profile_sha256": "c0625aa8a6147bdef9c5d67e7a0761ab68efc1e3e0e9cef88dd27aa5dcc10f3e",
+  "run_dir": "s2-stock",
+  "mode": "3090",
+  "started": "2026-12-04T23:51:58.939291+03:00",
+  "harness_sha256": {
+    "run_golden.py": "460b02b8a73eeb03661847626f61e8a80829b9110d32efb48f14d038c648c77d",
+    "run_matrix.py": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+    "run_variant.py": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701"
+  },
+  "options": {
+    "reps": 1,
+    "cases": [
+      "32k"
+    ],
+    "parts": [
+      "matrix",
+      "prefix",
+      "matched",
+      "parallel"
+    ],
+    "parallel": [
+      2
+    ],
+    "parallel_reps": 1,
+    "prefix_reps": 1,
+    "matched_reps": 1,
+    "cool_max_s": 900.0,
+    "top_up": 3,
+    "pl": {}
+  },
+  "parts": {
+    "matrix": {
+      "complete": true,
+      "interrupted": null
+    },
+    "prefix": {
+      "part": "prefix",
+      "parallel": 1,
+      "started": "2026-12-04T23:54:27.882731+03:00",
+      "finished": "2026-12-04T23:56:35.851957+03:00",
+      "complete": true,
+      "error": null,
+      "guard": null,
+      "engine_stop": "stopped",
+      "telemetry_errors": 0,
+      "interrupted": null,
+      "skipped": null,
+      "notes": {
+        "matched_answers": 1,
+        "matched_reps": 1
+      },
+      "engine_flag_changes": [
+        {
+          "flag": "--conversation-cache-min-tokens",
+          "config": null,
+          "engine": "1024"
+        },
+        {
+          "flag": "--draft-cap",
+          "config": "16",
+          "engine": null
+        },
+        {
+          "flag": "--serve",
+          "config": null,
+          "engine": true
+        }
+      ]
+    },
+    "parallel2": {
+      "part": "parallel2",
+      "parallel": 2,
+      "started": "2026-12-04T23:56:52.490412+03:00",
+      "finished": "2026-12-04T23:59:23.706140+03:00",
+      "complete": true,
+      "error": null,
+      "guard": null,
+      "engine_stop": "stopped",
+      "telemetry_errors": 0,
+      "interrupted": null,
+      "skipped": null,
+      "notes": {},
+      "engine_flag_changes": [
+        {
+          "flag": "--batch",
+          "config": null,
+          "engine": "2"
+        },
+        {
+          "flag": "--conversation-cache-min-tokens",
+          "config": null,
+          "engine": "1024"
+        },
+        {
+          "flag": "--draft-cap",
+          "config": "16",
+          "engine": null
+        },
+        {
+          "flag": "--serve",
+          "config": null,
+          "engine": true
+        }
+      ]
+    }
+  },
+  "complete": true,
+  "variant": {
+    "id": "s2-stock",
+    "hypothesis": "точка S2: stock-движок из исходников upstream v0.2.26 (commit 119f81f2), собранный по рецепту REF-0 (CUDA 13.0.88, sm_86, те же опции CMake), с Control 0.1.74; база для наложения четырёх патчей. Prompt-lookup ограничен штатным потолком 8 строк (без PR #7015 более длинное окно обрывает запрос)",
+    "args": [
+      {
+        "flag": "--lookup-max-t",
+        "old": "16",
+        "new": "8"
+      },
+      {
+        "flag": "--lookup-sizes",
+        "old": "7,8,12,16",
+        "new": "7,8"
+      }
+    ],
+    "env": [],
+    "config": [],
+    "engine": [
+      {
+        "key": "control",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+      },
+      {
+        "key": "exe",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata"
+      },
+      {
+        "key": "sha256",
+        "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+        "new": "492c991c8ca0aa4171e6390c04dda6255f17e1e3845a24b45219775d4a654f5f"
+      },
+      {
+        "key": "lib_dirs",
+        "old": [
+          "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+          "/opt/nvidia-host"
+        ],
+        "new": [
+          "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build",
+          "/opt/nvidia-host"
+        ]
+      }
+    ],
+    "changes": 3,
+    "user_args_synced": [
+      "--lookup-max-t",
+      "--lookup-sizes"
+    ],
+    "effective": true,
+    "file": "s2-stock.json",
+    "file_sha256": "c0625aa8a6147bdef9c5d67e7a0761ab68efc1e3e0e9cef88dd27aa5dcc10f3e"
+  },
+  "stop": null,
+  "finished": "2026-12-04T23:59:23.707335+03:00",
+  "environment": {
+    "mode": "3090",
+    "slots": [
+      1
+    ],
+    "uuids": [
+      "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+    ],
+    "power_limit_w": {
+      "1": 300.0
+    },
+    "cpuset": [
+      0,
+      4,
+      18,
+      19,
+      20,
+      22,
+      36,
+      42,
+      43,
+      44,
+      46,
+      47,
+      48,
+      49,
+      50,
+      52,
+      53,
+      56,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "kernel_module": "620.70.06",
+    "sensors_unavailable": [
+      "hotspot",
+      "mem_c",
+      "memory_junction"
+    ],
+    "engine_exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata",
+    "engine_args": [
+      "--pack",
+      "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06",
+      "--native",
+      "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+      "--expert-profile",
+      "/var/lib/strata-data/expert-profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "auto",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--ple-io",
+      "ram",
+      "--kv-resident",
+      "32768",
+      "--vision",
+      "--vram-elastic",
+      "--conversation-cache-slots",
+      "12",
+      "--conversation-cache-mib",
+      "16384",
+      "--draft",
+      "dflash2",
+      "--draft-model",
+      "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+      "--draft-fallback",
+      "none",
+      "--mtp-draft-vocab",
+      "/var/lib/strata-data/dflash2/draft_vocab.bin",
+      "--spec",
+      "8",
+      "--draft-cap",
+      "16",
+      "--draft-conf",
+      "0.85",
+      "--aux-cpus",
+      "63",
+      "--lookup-max-t",
+      "8",
+      "--lookup-sizes",
+      "7,8",
+      "--vram-reserve-mib",
+      "2048",
+      "--pool-cores",
+      "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "--pool-workers",
+      "18",
+      "--pool-tasks",
+      "0"
+    ],
+    "engine_env": {
+      "STRATA_HC_Q8": "1",
+      "STRATA_ROUTE_TAIL_SKIP": "0",
+      "STRATA_SELECT_TWO_PASS": "1",
+      "STRATA_PREFILL_ROUTED_STREAM": "1",
+      "STRATA_ADAPT_FETCH": "2",
+      "STRATA_READ_AHEAD": 8,
+      "STRATA_ROUTE_RESIDENT": "0",
+      "STRATA_NO_ARENA_THP": "1",
+      "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+      "STRATA_DOT_X4": "0",
+      "STRATA_PREFILL_WARM": "0",
+      "STRATA_POOL_CORES": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "CUDA_VISIBLE_DEVICES": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2",
+      "CUDA_DEVICE_ORDER": "PCI_BUS_ID"
+    },
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build",
+      "/opt/nvidia-host"
+    ],
+    "variant": {
+      "id": "s2-stock",
+      "hypothesis": "точка S2: stock-движок из исходников upstream v0.2.26 (commit 119f81f2), собранный по рецепту REF-0 (CUDA 13.0.88, sm_86, те же опции CMake), с Control 0.1.74; база для наложения четырёх патчей. Prompt-lookup ограничен штатным потолком 8 строк (без PR #7015 более длинное окно обрывает запрос)",
+      "args": [
+        {
+          "flag": "--lookup-max-t",
+          "old": "16",
+          "new": "8"
+        },
+        {
+          "flag": "--lookup-sizes",
+          "old": "7,8,12,16",
+          "new": "7,8"
+        }
+      ],
+      "env": [],
+      "config": [],
+      "engine": [
+        {
+          "key": "control",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+        },
+        {
+          "key": "exe",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata"
+        },
+        {
+          "key": "sha256",
+          "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+          "new": "492c991c8ca0aa4171e6390c04dda6255f17e1e3845a24b45219775d4a654f5f"
+        },
+        {
+          "key": "lib_dirs",
+          "old": [
+            "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+            "/opt/nvidia-host"
+          ],
+          "new": [
+            "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build",
+            "/opt/nvidia-host"
+          ]
+        }
+      ],
+      "changes": 3,
+      "effective": true,
+      "file": "s2-stock.json",
+      "file_sha256": "c0625aa8a6147bdef9c5d67e7a0761ab68efc1e3e0e9cef88dd27aa5dcc10f3e"
+    }
+  },
+  "matrix": {
+    "complete": true,
+    "interrupted": null,
+    "sessions": [
+      {
+        "mode": "3090",
+        "started": "2026-12-04T23:52:00.123253+03:00",
+        "finished": "2026-12-04T23:54:11.115914+03:00",
+        "complete": true,
+        "error": null,
+        "guard": null,
+        "engine_stop": "stopped",
+        "telemetry_errors": 0,
+        "replays_delta": {
+          "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+        },
+        "cold_start": {
+          "api_up_s": 2.54,
+          "warmup_ttft_s": 78.199,
+          "warmup_total_s": 78.282,
+          "cold_start_s": 80.82,
+          "health": {
+            "status": "ok",
+            "max_context": 262144,
+            "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+            "family": null,
+            "images": true,
+            "api_key": false,
+            "image_generation": false,
+            "loaded": true,
+            "service": "strata"
+          }
+        }
+      }
+    ],
+    "cells": [
+      {
+        "case": "32k",
+        "window_tokens": 32768,
+        "reps_warm": 1,
+        "reps_valid": 1,
+        "status": "validated",
+        "valid": 1,
+        "prompt_tokens": {
+          "n": 1,
+          "p50": 32786,
+          "min": 32786,
+          "max": 32786,
+          "mean": 32786,
+          "p95": 32786
+        },
+        "cached_tokens": {
+          "n": 1,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "engine_reused": {
+          "n": 1,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "prefill_tok_s": {
+          "n": 1,
+          "p50": 2819.1,
+          "min": 2819.1,
+          "max": 2819.1,
+          "mean": 2819.1,
+          "p95": 2819.1
+        },
+        "decode_tok_s": {
+          "n": 1,
+          "p50": 122.8,
+          "min": 122.8,
+          "max": 122.8,
+          "mean": 122.8,
+          "p95": 122.8
+        },
+        "ttft_s": {
+          "n": 1,
+          "p50": 11.679,
+          "min": 11.679,
+          "max": 11.679,
+          "mean": 11.679,
+          "p95": 11.679
+        },
+        "first_visible_s": {
+          "n": 1,
+          "p50": 19.288,
+          "min": 19.288,
+          "max": 19.288,
+          "mean": 19.288,
+          "p95": 19.288
+        },
+        "total_s": {
+          "n": 1,
+          "p50": 21.121,
+          "min": 21.121,
+          "max": 21.121,
+          "mean": 21.121,
+          "p95": 21.121
+        },
+        "output_tokens": {
+          "n": 1,
+          "p50": 1162,
+          "min": 1162,
+          "max": 1162,
+          "mean": 1162,
+          "p95": 1162
+        },
+        "reasoning_tokens": null,
+        "draft_acceptance_pct": 92.5,
+        "expert_hit_rate_pct": {
+          "n": 1,
+          "p50": 72.0,
+          "min": 72.0,
+          "max": 72.0,
+          "mean": 72.0,
+          "p95": 72.0
+        },
+        "core_max_c": 59.53,
+        "power_max_w": 300.31,
+        "vram_max_mib": 22298.0,
+        "ram_min_mib": 93894,
+        "pool_cpu_mean_pct": {
+          "n": 1,
+          "p50": 41.7,
+          "min": 41.7,
+          "max": 41.7,
+          "mean": 41.7,
+          "p95": 41.7
+        },
+        "energy_j": {
+          "n": 1,
+          "p50": 5765.0,
+          "min": 5765.0,
+          "max": 5765.0,
+          "mean": 5765.0,
+          "p95": 5765.0
+        },
+        "energy_j_per_1k_output_tokens": {
+          "n": 1,
+          "p50": 4961.3,
+          "min": 4961.3,
+          "max": 4961.3,
+          "mean": 4961.3,
+          "p95": 4961.3
+        },
+        "telemetry_coverage_min_pct": 96.6,
+        "first_request": {
+          "valid": true,
+          "invalid_reasons": [],
+          "prompt_tokens": 32779,
+          "prefill_tok_s": 2815.3,
+          "decode_tok_s": 129.7,
+          "ttft_s": 11.699,
+          "first_visible_s": 20.905,
+          "total_s": 22.442,
+          "output_tokens": 1396,
+          "cached_tokens": 0
+        },
+        "quality": {
+          "passed": 2,
+          "total": 2
+        },
+        "invalid_reasons": []
+      }
+    ]
+  },
+  "prefix": [
+    {
+      "case": "32k",
+      "base": {
+        "valid": 1,
+        "prompt_tokens": {
+          "n": 1,
+          "p50": 32786,
+          "min": 32786,
+          "max": 32786,
+          "mean": 32786,
+          "p95": 32786
+        },
+        "cached_tokens": {
+          "n": 1,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "engine_reused": {
+          "n": 1,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "prefill_tok_s": {
+          "n": 1,
+          "p50": 2806.0,
+          "min": 2806.0,
+          "max": 2806.0,
+          "mean": 2806.0,
+          "p95": 2806.0
+        },
+        "decode_tok_s": {
+          "n": 1,
+          "p50": 117.2,
+          "min": 117.2,
+          "max": 117.2,
+          "mean": 117.2,
+          "p95": 117.2
+        },
+        "ttft_s": {
+          "n": 1,
+          "p50": 11.739,
+          "min": 11.739,
+          "max": 11.739,
+          "mean": 11.739,
+          "p95": 11.739
+        },
+        "first_visible_s": {
+          "n": 1,
+          "p50": 18.836,
+          "min": 18.836,
+          "max": 18.836,
+          "mean": 18.836,
+          "p95": 18.836
+        },
+        "total_s": {
+          "n": 1,
+          "p50": 21.209,
+          "min": 21.209,
+          "max": 21.209,
+          "mean": 21.209,
+          "p95": 21.209
+        },
+        "output_tokens": {
+          "n": 1,
+          "p50": 1112,
+          "min": 1112,
+          "max": 1112,
+          "mean": 1112,
+          "p95": 1112
+        },
+        "reasoning_tokens": {
+          "n": 1,
+          "p50": 879,
+          "min": 879,
+          "max": 879,
+          "mean": 879,
+          "p95": 879
+        },
+        "draft_acceptance_pct": 91.2,
+        "expert_hit_rate_pct": {
+          "n": 1,
+          "p50": 70.2,
+          "min": 70.2,
+          "max": 70.2,
+          "mean": 70.2,
+          "p95": 70.2
+        },
+        "core_max_c": 59.16,
+        "power_max_w": 301.15,
+        "vram_max_mib": 22298.0,
+        "ram_min_mib": 95123,
+        "pool_cpu_mean_pct": {
+          "n": 1,
+          "p50": 45.1,
+          "min": 45.1,
+          "max": 45.1,
+          "mean": 45.1,
+          "p95": 45.1
+        },
+        "energy_j": {
+          "n": 1,
+          "p50": 5899.0,
+          "min": 5899.0,
+          "max": 5899.0,
+          "mean": 5899.0,
+          "p95": 5899.0
+        },
+        "energy_j_per_1k_output_tokens": {
+          "n": 1,
+          "p50": 5304.9,
+          "min": 5304.9,
+          "max": 5304.9,
+          "mean": 5304.9,
+          "p95": 5304.9
+        },
+        "telemetry_coverage_min_pct": 96.2,
+        "answer_restored": 0
+      },
+      "repeat": {
+        "valid": 1,
+        "prompt_tokens": {
+          "n": 1,
+          "p50": 32786,
+          "min": 32786,
+          "max": 32786,
+          "mean": 32786,
+          "p95": 32786
+        },
+        "cached_tokens": {
+          "n": 1,
+          "p50": 32781,
+          "min": 32781,
+          "max": 32781,
+          "mean": 32781,
+          "p95": 32781
+        },
+        "engine_reused": {
+          "n": 1,
+          "p50": 32781,
+          "min": 32781,
+          "max": 32781,
+          "mean": 32781,
+          "p95": 32781
+        },
+        "prefill_tok_s": {
+          "n": 1,
+          "p50": 56.2,
+          "min": 56.2,
+          "max": 56.2,
+          "mean": 56.2,
+          "p95": 56.2
+        },
+        "decode_tok_s": {
+          "n": 1,
+          "p50": 125.3,
+          "min": 125.3,
+          "max": 125.3,
+          "mean": 125.3,
+          "p95": 125.3
+        },
+        "ttft_s": {
+          "n": 1,
+          "p50": 0.127,
+          "min": 0.127,
+          "max": 0.127,
+          "mean": 0.127,
+          "p95": 0.127
+        },
+        "first_visible_s": {
+          "n": 1,
+          "p50": 6.787,
+          "min": 6.787,
+          "max": 6.787,
+          "mean": 6.787,
+          "p95": 6.787
+        },
+        "total_s": {
+          "n": 1,
+          "p50": 8.633,
+          "min": 8.633,
+          "max": 8.633,
+          "mean": 8.633,
+          "p95": 8.633
+        },
+        "output_tokens": {
+          "n": 1,
+          "p50": 1069,
+          "min": 1069,
+          "max": 1069,
+          "mean": 1069,
+          "p95": 1069
+        },
+        "reasoning_tokens": {
+          "n": 1,
+          "p50": 836,
+          "min": 836,
+          "max": 836,
+          "mean": 836,
+          "p95": 836
+        },
+        "draft_acceptance_pct": 95.3,
+        "expert_hit_rate_pct": {
+          "n": 1,
+          "p50": 69.8,
+          "min": 69.8,
+          "max": 69.8,
+          "mean": 69.8,
+          "p95": 69.8
+        },
+        "core_max_c": 60.25,
+        "power_max_w": 298.74,
+        "vram_max_mib": 22304.0,
+        "ram_min_mib": 94973,
+        "pool_cpu_mean_pct": {
+          "n": 1,
+          "p50": 99.6,
+          "min": 99.6,
+          "max": 99.6,
+          "mean": 99.6,
+          "p95": 99.6
+        },
+        "energy_j": {
+          "n": 1,
+          "p50": 2442.0,
+          "min": 2442.0,
+          "max": 2442.0,
+          "mean": 2442.0,
+          "p95": 2442.0
+        },
+        "energy_j_per_1k_output_tokens": {
+          "n": 1,
+          "p50": 2284.4,
+          "min": 2284.4,
+          "max": 2284.4,
+          "mean": 2284.4,
+          "p95": 2284.4
+        },
+        "telemetry_coverage_min_pct": 97.3,
+        "answer_restored": 1
+      },
+      "dialogue": {
+        "valid": 1,
+        "prompt_tokens": {
+          "n": 1,
+          "p50": 33064,
+          "min": 33064,
+          "max": 33064,
+          "mean": 33064,
+          "p95": 33064
+        },
+        "cached_tokens": {
+          "n": 1,
+          "p50": 32781,
+          "min": 32781,
+          "max": 32781,
+          "mean": 32781,
+          "p95": 32781
+        },
+        "engine_reused": {
+          "n": 1,
+          "p50": 32781,
+          "min": 32781,
+          "max": 32781,
+          "mean": 32781,
+          "p95": 32781
+        },
+        "prefill_tok_s": {
+          "n": 1,
+          "p50": 370.0,
+          "min": 370.0,
+          "max": 370.0,
+          "mean": 370.0,
+          "p95": 370.0
+        },
+        "decode_tok_s": {
+          "n": 1,
+          "p50": 123.9,
+          "min": 123.9,
+          "max": 123.9,
+          "mean": 123.9,
+          "p95": 123.9
+        },
+        "ttft_s": {
+          "n": 1,
+          "p50": 0.825,
+          "min": 0.825,
+          "max": 0.825,
+          "mean": 0.825,
+          "p95": 0.825
+        },
+        "first_visible_s": {
+          "n": 1,
+          "p50": 3.533,
+          "min": 3.533,
+          "max": 3.533,
+          "mean": 3.533,
+          "p95": 3.533
+        },
+        "total_s": {
+          "n": 1,
+          "p50": 5.235,
+          "min": 5.235,
+          "max": 5.235,
+          "mean": 5.235,
+          "p95": 5.235
+        },
+        "output_tokens": {
+          "n": 1,
+          "p50": 549,
+          "min": 549,
+          "max": 549,
+          "mean": 549,
+          "p95": 549
+        },
+        "reasoning_tokens": {
+          "n": 1,
+          "p50": 316,
+          "min": 316,
+          "max": 316,
+          "mean": 316,
+          "p95": 316
+        },
+        "draft_acceptance_pct": 95.7,
+        "expert_hit_rate_pct": {
+          "n": 1,
+          "p50": 68.3,
+          "min": 68.3,
+          "max": 68.3,
+          "mean": 68.3,
+          "p95": 68.3
+        },
+        "core_max_c": 60.62,
+        "power_max_w": 297.77,
+        "vram_max_mib": 22304.0,
+        "ram_min_mib": 94825,
+        "pool_cpu_mean_pct": {
+          "n": 1,
+          "p50": 96.6,
+          "min": 96.6,
+          "max": 96.6,
+          "mean": 96.6,
+          "p95": 96.6
+        },
+        "energy_j": {
+          "n": 1,
+          "p50": 1372.0,
+          "min": 1372.0,
+          "max": 1372.0,
+          "mean": 1372.0,
+          "p95": 1372.0
+        },
+        "energy_j_per_1k_output_tokens": {
+          "n": 1,
+          "p50": 2499.1,
+          "min": 2499.1,
+          "max": 2499.1,
+          "mean": 2499.1,
+          "p95": 2499.1
+        },
+        "telemetry_coverage_min_pct": 92.5,
+        "answer_restored": 1
+      }
+    }
+  ],
+  "matched": {
+    "valid": 1,
+    "prompt_tokens": {
+      "n": 1,
+      "p50": 39,
+      "min": 39,
+      "max": 39,
+      "mean": 39,
+      "p95": 39
+    },
+    "cached_tokens": {
+      "n": 1,
+      "p50": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0,
+      "p95": 0
+    },
+    "engine_reused": {
+      "n": 1,
+      "p50": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0,
+      "p95": 0
+    },
+    "prefill_tok_s": {
+      "n": 1,
+      "p50": 70.4,
+      "min": 70.4,
+      "max": 70.4,
+      "mean": 70.4,
+      "p95": 70.4
+    },
+    "decode_tok_s": {
+      "n": 1,
+      "p50": 211.2,
+      "min": 211.2,
+      "max": 211.2,
+      "mean": 211.2,
+      "p95": 211.2
+    },
+    "ttft_s": {
+      "n": 1,
+      "p50": 0.58,
+      "min": 0.58,
+      "max": 0.58,
+      "mean": 0.58,
+      "p95": 0.58
+    },
+    "first_visible_s": {
+      "n": 1,
+      "p50": 0.58,
+      "min": 0.58,
+      "max": 0.58,
+      "mean": 0.58,
+      "p95": 0.58
+    },
+    "total_s": {
+      "n": 1,
+      "p50": 4.778,
+      "min": 4.778,
+      "max": 4.778,
+      "mean": 4.778,
+      "p95": 4.778
+    },
+    "output_tokens": {
+      "n": 1,
+      "p50": 891,
+      "min": 891,
+      "max": 891,
+      "mean": 891,
+      "p95": 891
+    },
+    "reasoning_tokens": {
+      "n": 1,
+      "p50": 0,
+      "min": 0,
+      "max": 0,
+      "mean": 0,
+      "p95": 0
+    },
+    "draft_acceptance_pct": 99.9,
+    "expert_hit_rate_pct": {
+      "n": 1,
+      "p50": 90.0,
+      "min": 90.0,
+      "max": 90.0,
+      "mean": 90.0,
+      "p95": 90.0
+    },
+    "core_max_c": 59.41,
+    "power_max_w": 299.52,
+    "vram_max_mib": 22304.0,
+    "ram_min_mib": 93769,
+    "pool_cpu_mean_pct": {
+      "n": 1,
+      "p50": 94.1,
+      "min": 94.1,
+      "max": 94.1,
+      "mean": 94.1,
+      "p95": 94.1
+    },
+    "energy_j": {
+      "n": 1,
+      "p50": 1280.0,
+      "min": 1280.0,
+      "max": 1280.0,
+      "mean": 1280.0,
+      "p95": 1280.0
+    },
+    "energy_j_per_1k_output_tokens": {
+      "n": 1,
+      "p50": 1436.6,
+      "min": 1436.6,
+      "max": 1436.6,
+      "mean": 1436.6,
+      "p95": 1436.6
+    },
+    "telemetry_coverage_min_pct": 100.0,
+    "distinct_answers": 1
+  },
+  "parallel": [
+    {
+      "parallel": 2,
+      "cases": [
+        {
+          "case": "32k",
+          "batches": 1,
+          "batches_all_valid": 1,
+          "aggregate_output_tok_s": {
+            "n": 1,
+            "p50": 44.17,
+            "min": 44.17,
+            "max": 44.17,
+            "mean": 44.17,
+            "p95": 44.17
+          },
+          "batch_wall_s": {
+            "n": 1,
+            "p50": 57.952,
+            "min": 57.952,
+            "max": 57.952,
+            "mean": 57.952,
+            "p95": 57.952
+          },
+          "batch_output_tokens": {
+            "n": 1,
+            "p50": 2560,
+            "min": 2560,
+            "max": 2560,
+            "mean": 2560,
+            "p95": 2560
+          },
+          "batch_energy_j_per_1k_output_tokens": {
+            "n": 1,
+            "p50": 5977.0,
+            "min": 5977.0,
+            "max": 5977.0,
+            "mean": 5977.0,
+            "p95": 5977.0
+          },
+          "per_request": {
+            "valid": 2,
+            "prompt_tokens": {
+              "n": 2,
+              "p50": 32786.0,
+              "min": 32786,
+              "max": 32786,
+              "mean": 32786,
+              "p95": 32786
+            },
+            "cached_tokens": {
+              "n": 2,
+              "p50": 0.0,
+              "min": 0,
+              "max": 0,
+              "mean": 0,
+              "p95": 0
+            },
+            "engine_reused": null,
+            "prefill_tok_s": {
+              "n": 2,
+              "p50": 2010.2,
+              "min": 1688.0,
+              "max": 2332.4,
+              "mean": 2010.2,
+              "p95": 2332.4
+            },
+            "decode_tok_s": {
+              "n": 2,
+              "p50": 42.6,
+              "min": 33.7,
+              "max": 51.5,
+              "mean": 42.6,
+              "p95": 51.5
+            },
+            "ttft_s": {
+              "n": 2,
+              "p50": 24.005,
+              "min": 14.19,
+              "max": 33.821,
+              "mean": 24.005,
+              "p95": 33.821
+            },
+            "first_visible_s": {
+              "n": 2,
+              "p50": 52.353,
+              "min": 49.024,
+              "max": 55.682,
+              "mean": 52.353,
+              "p95": 55.682
+            },
+            "total_s": {
+              "n": 2,
+              "p50": 56.216,
+              "min": 54.48,
+              "max": 57.952,
+              "mean": 56.216,
+              "p95": 57.952
+            },
+            "output_tokens": {
+              "n": 2,
+              "p50": 1280.0,
+              "min": 1205,
+              "max": 1355,
+              "mean": 1280,
+              "p95": 1355
+            },
+            "reasoning_tokens": {
+              "n": 2,
+              "p50": 1047.0,
+              "min": 972,
+              "max": 1122,
+              "mean": 1047,
+              "p95": 1122
+            },
+            "draft_acceptance_pct": 91.1,
+            "expert_hit_rate_pct": null,
+            "core_max_c": 61.78,
+            "power_max_w": 301.58,
+            "vram_max_mib": 22826.0,
+            "ram_min_mib": 87631,
+            "pool_cpu_mean_pct": {
+              "n": 2,
+              "p50": 45.9,
+              "min": 44.8,
+              "max": 47.0,
+              "mean": 45.9,
+              "p95": 47.0
+            },
+            "energy_j": {
+              "n": 2,
+              "p50": 14838.0,
+              "min": 14374.0,
+              "max": 15301.0,
+              "mean": 14838.0,
+              "p95": 15301.0
+            },
+            "energy_j_per_1k_output_tokens": {
+              "n": 2,
+              "p50": 11653.0,
+              "min": 10608.1,
+              "max": 12697.9,
+              "mean": 11653.0,
+              "p95": 12697.9
+            },
+            "telemetry_coverage_min_pct": 96.9
+          },
+          "wait_outside_prefill_s": {
+            "n": 2,
+            "p50": 7.265,
+            "min": 0.133,
+            "max": 14.397,
+            "mean": 7.265,
+            "p95": 14.397
+          },
+          "errors": 0,
+          "error_samples": []
+        }
+      ],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": true,
+        "interrupted": null,
+        "started": "2026-12-04T23:56:52.490412+03:00",
+        "finished": "2026-12-04T23:59:23.706140+03:00",
+        "cold_start": {
+          "api_up_s": 2.54,
+          "warmup_ttft_s": 86.477,
+          "warmup_total_s": 86.557,
+          "cold_start_s": 89.09,
+          "health": {
+            "status": "ok",
+            "max_context": 262144,
+            "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+            "family": null,
+            "images": true,
+            "api_key": false,
+            "image_generation": false,
+            "loaded": true,
+            "service": "strata"
+          }
+        }
+      },
+      "engine_flag_changes": [
+        {
+          "flag": "--batch",
+          "config": null,
+          "engine": "2"
+        },
+        {
+          "flag": "--conversation-cache-min-tokens",
+          "config": null,
+          "engine": "1024"
+        },
+        {
+          "flag": "--draft-cap",
+          "config": "16",
+          "engine": null
+        },
+        {
+          "flag": "--serve",
+          "config": null,
+          "engine": true
+        }
+      ],
+      "skipped": null,
+      "log_notes": {
+        "server.log": [
+          "[strata] Drafting: DFlash2, one guess window per request slot (spare rows only)",
+          "[strata] drafting: draft vocabulary: draft_vocab.bin (set by you)"
+        ],
+        "engine.log": [
+          "[strata] 2026-12-04 23:56:54 engine started: /var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --e",
+          "strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots",
+          "strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM",
+          "strata generate: --batch 2: the slots' K/V takes 3.09 GiB of pinned RAM each; 168.4 GiB are available, of which the engine still loads 87.7 GiB",
+          "strata generate: --batch: 2 slot sessions on CUDA0 (0.95 GiB each); 16.33 GiB free",
+          "strata generate: --batch 2: the slot sessions take 1.90 GiB of VRAM on CUDA0 that the expert cache would otherwise hold",
+          "strata generate: STRATA_BATCH_DF2: 2 slot drafters on CUDA0 (85 MiB of private K/V ring and buffers each, sharing the solo drafter's pack); 15.70 GiB free there",
+          "strata generate: expert cache auto: 14.93 GiB free, 2048 MiB reserved (+443 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4196 slots",
+          "strata generate: expert cache 4200 slots, 12.25 GiB of VRAM; policy is",
+          "strata generate: pre-filled 4200 of 4200 slots from the profile in 0.6 s (23218 MB/s); slot 0 verified",
+          "strata serve: prompt chunk auto: 30976 tokens, a 512-slot ring",
+          "strata serve: the prompt path borrows 3768 CUDA0 cache slots (10.99 GiB)",
+          "strata serve: STRATA_BATCH_DF2: 2 slot drafters ready (batch windows carry each slot's token and its spare-row drafts)",
+          "strata verify: batch rows in one launch: attention on (STRATA_BATCH_ATTN_ROWS), GDN on (STRATA_BATCH_GDN_GROUPS); the KV streams (--kv-resident), so attention keeps one launch per row",
+          "strata serve: conversation cache: SSD tier in /var/lib/strata-data/conversation-spill/129808-836619eea51e94dc, up to 20472 MiB, 1 folder of ended engines removed",
+          "strata serve: #4870 mid-coverage expert cache (4200 of 24576 slots, 17.1%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92",
+          "strata serve: STRATA_ADAPT_FETCH is off (--batch)",
+          "strata serve: KV streaming: 92.31% of 1092 block reads hit VRAM, 0.3 MiB read from RAM",
+          "strata serve: conversation cache: skip parking (19 tokens, below the 1024 minimum; parked=0)",
+          "strata serve: KV streaming: 67.29% of 30816 block reads hit VRAM, 40.6 MiB read from RAM",
+          "strata batch: slot 0 takes 32787 tokens (copied in 68.4 ms)",
+          "strata serve: KV streaming: 71.39% of 36972 block reads hit VRAM, 42.6 MiB read from RAM",
+          "strata verify: captured the batch window over slots 0,0,0,0",
+          "strata serve: conversation cache: parked 32787 tokens in 336.1 ms; parked=1 bytes=820432960 evictions=0 snapshot_bytes=820432960 reused_kv_bytes=0",
+          "strata verify: captured the batch window over slots 0,0",
+          "strata verify: captured the batch window over slots 0,0,0",
+          "strata verify: captured the batch window over slots 0",
+          "strata verify: captured the batch window over slots 0,0,0,0,0,0,0,0",
+          "strata verify: captured the batch window over slots 0,0,0,0,0,0",
+          "strata verify: captured the batch window over slots 0,0,0,0,0,0,0",
+          "strata verify: captured the batch window over slots 0,0,0,0,0",
+          "strata batch: the prompt was read in 2 parts, the slots decoding 5111 ms between them",
+          "strata batch: slot 1 takes 32786 tokens (copied in 107.3 ms)",
+          "strata serve: KV streaming: 67.23% of 30816 block reads hit VRAM, 40.7 MiB read from RAM",
+          "strata verify: captured the batch window over slots 1,1,1,1,0,0,0",
+          "strata verify: captured the batch window over slots 1,1,0,0,0,0",
+          "strata verify: captured the batch window over slots 1,1,1,0,0,0,0",
+          "strata verify: captured the batch window over slots 1,0,0,0",
+          "strata verify: captured the batch window over slots 1,1,1,1,0,0,0,0",
+          "strata verify: captured the batch window over slots 1,1,1,0,0",
+          "strata verify: captured the batch window over slots 1,1,1,0",
+          "strata verify: captured the batch window over slots 1,0,0,0,0",
+          "strata verify: captured the batch window over slots 1,0",
+          "strata verify: captured the batch window over slots 1,1,1,1,0,0",
+          "strata verify: captured the batch window over slots 1,1,1,1,0",
+          "strata verify: captured the batch window over slots 1,1,1,0,0,0",
+          "strata verify: captured the batch window over slots 1,1,0",
+          "strata verify: captured the batch window over slots 1,0,0",
+          "strata verify: captured the batch window over slots 1,1,0,0,0",
+          "strata verify: captured the batch window over slots 1,1,1,1,1,1,1",
+          "strata verify: captured the batch window over slots 1,1,1,1,1,1",
+          "strata batch: DFlash2 slots: 57 rows deferred (no spare window row), 57 catch-ups replayed 0 rows in 0.0 ms (0.00 ms each)",
+          "strata serve: conversation cache: parked 32786 tokens in 489.6 ms; parked=2 bytes=1522671376 evictions=0 snapshot_bytes=702238416 reused_kv_bytes=0",
+          "strata batch: slot 1 gave back 33745 tokens of this conversation (all it holds) in 183.3 ms",
+          "strata serve: KV streaming: 97.58% of 1805508 block reads hit VRAM, 176.1 MiB read from RAM"
+        ]
+      }
+    }
+  ]
+}

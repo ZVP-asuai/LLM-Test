@@ -1,0 +1,19 @@
+23:51:58 LAUNCH run=stage2-20261204d extra=[--parts=matrix,prefix,matched,parallel --parallel=2 --prefix-reps=1 --matched-reps=1 --parallel-reps=1] entries=s2-stock:1:32k s3-four:1:32k
+VARIANT_FILE s2-stock 492c991c8ca0aa41
+23:51:58 START s2-stock reps=1 cases=32k extra=[--parts=matrix,prefix,matched,parallel --parallel=2 --prefix-reps=1 --matched-reps=1 --parallel-reps=1]
+23:59:23 END s2-stock rc=0 valid=8 of 8 batches=1
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2815.3 decode=129.7 ttft=11.699 total=22.442 core_max=[56.84]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2819.1 decode=122.8 ttft=11.679 total=21.121 core_max=[59.53]
+COMPLETE modes=3090
+RESULT 3090-prefix base 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=2806.0 decode=117.2 ttft=11.739 total=21.209
+RESULT 3090-prefix repeat 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=32781 prefill=56.2 decode=125.3 ttft=0.127 total=8.633
+RESULT 3090-prefix dialogue 32k r1 valid=True reasons=[] quality=True prompt=33064 cached=32781 prefill=370.0 decode=123.9 ttft=0.825 total=5.235
+RESULT 3090-prefix matched matched r1 valid=True reasons=[] quality=True prompt=39 cached=0 prefill=70.4 decode=211.2 ttft=0.58 total=4.778
+RESULT 3090-parallel2 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1688.0 decode=51.5 ttft=33.821 total=57.952
+RESULT 3090-parallel2 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=2332.4 decode=33.7 ttft=14.19 total=54.48
+BATCH 3090-parallel2 32k r1 requests=2 valid=2 errors=0 wall=57.952 aggregate=44.17 tok/s
+COMPLETE parts=matrix,prefix,parallel2
+23:59:23 START s3-four reps=1 cases=32k extra=[--parts=matrix,prefix,matched,parallel --parallel=2 --prefix-reps=1 --matched-reps=1 --parallel-reps=1]
+23:59:23 END s3-four rc=1 valid=0 of 0 batches=0
+23:59:23 STAGE2_ENTRY_FAILED: s3-four
+Traceback (most recent call last):

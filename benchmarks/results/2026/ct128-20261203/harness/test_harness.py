@@ -44,6 +44,8 @@ rq = load('run_quality')
 sq = load('summarize_quality')
 ec = load('effort_check')
 rv = load('run_variant')
+rg = load('run_golden')
+rqv = load('run_quality_variant')
 cv = load('compare_variant')
 pc = load('p2p_ceiling')
 rf = load('run_facts')
@@ -1800,6 +1802,45 @@ class VariantRunner(unittest.TestCase):
             finally:
                 rv.rm.CONFIG, rv.rm.CONTROL, rv.rm.HASH = keep
 
+    def test_quality_variant_passes_engine_changes_to_make_profile(self):
+        """05.12: набор качества с версией движка (этап 2) падал бы на make_profile той же ошибкой, что смоук этапа 2
+        в run_variant.py 04.12 23:04 — правки движка не передавались в обёртку профиля."""
+        import contextlib
+        import io
+        import sys
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            control, build = root / 'control', root / 'build'
+            (control / 'python/bin').mkdir(parents=True)
+            (control / 'serve').mkdir()
+            (control / 'python/bin/python3.12').write_text('', encoding='utf-8')
+            build.mkdir()
+            exe = build / 'strata'
+            exe.write_text('bin', encoding='utf-8')
+            base = root / 'config-tested.json'
+            base.write_text(json.dumps(self.CFG), encoding='utf-8')
+            variant = root / 'v.json'
+            variant.write_text(json.dumps({'id': 'e', 'factors': 1, 'engine': {
+                'control': str(control), 'exe': str(exe), 'sha256': 'A' * 64}}), encoding='utf-8')
+            file = root / 'mode' / 'config.json'
+            file.parent.mkdir()
+            file.write_text(json.dumps({**self.CFG, 'exe': str(exe), 'cwd': str(control)}), encoding='utf-8')   # как make_profile из temp
+            original = lambda mode, sample: (file.parent, file)   # noqa: E731
+            seen = {}
+
+            def fake_quality_main():
+                seen['cfg'] = json.loads(rv.rm.make_profile('3090', {})[1].read_text())
+            keep = (rv.rm.CONFIG, rv.rm.CONTROL, rv.rm.HASH, rv.rm.make_profile, rv.rm.write_json, sys.argv)
+            rv.rm.CONFIG, rv.rm.CONTROL, rv.rm.HASH = base, Path('/old/control'), 'B' * 64
+            try:
+                quiet, plain = contextlib.redirect_stdout(io.StringIO()), lambda p, o: None
+                with quiet, Patched(rq, main=fake_quality_main), Patched(rv.rm, make_profile=original, write_json=plain):
+                    self.assertEqual(rqv.main([str(variant), str(root / 'out'), '3090']), 0)
+                self.assertEqual((seen['cfg']['exe'], seen['cfg']['cwd']), (str(exe), str(control)))
+                self.assertEqual(sorted(p.name for p in root.glob('config-tested-e-*')), [])   # временный config удалён
+            finally:
+                rv.rm.CONFIG, rv.rm.CONTROL, rv.rm.HASH, rv.rm.make_profile, rv.rm.write_json, sys.argv = keep
+
 
 class VariantCompare(unittest.TestCase):
     """Сравнение варианта с контролем: порог 3 %, воспроизводимость по повторам, одинаковость ответов, недействительные."""
@@ -2149,6 +2190,207 @@ class ScreenEntry(unittest.TestCase):
                       'Обновление драйвера', state)
         self.assertIn('скрининг вариантов `screen-20261204a` — завершён 04.12 22:53:51, обработаны пункты 1–18 (новая сводка)\n', state)
         self.assertNotIn('с 19:47:12', state)
+
+
+class Golden(unittest.TestCase):
+    """run_golden.py: аргументы, фактическая командная строка движка, timings из потока, окно без исходной фикстуры,
+    пакет одновременных запросов, сводка."""
+
+    NATIVE = '/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf'
+    ARGS = ['--serve', '--pack', '/var/lib/strata-data/packs/x', '--native', NATIVE, '--expert-profile', '/p.bin',
+            '--kv', 'int8', '--vision', '--kv-resident', '32768', '--lookup-max-t', '8', '--lookup-sizes', '7,8']
+    LINE = ' '.join(ARGS) + ' --batch 3 --extra-kv --kv-resident 16384'       # Control добавил --batch и сменил kv-resident
+
+    def test_args_defaults_and_limits(self):
+        positional, opts = rg.parse_args(['p.json', '/out', '3090', '/variants'])
+        self.assertEqual((positional, opts['reps'], opts['cases'], opts['parts'], opts['parallel']),
+                         (['p.json', '/out', '3090', '/variants'], 5, ('32k', '64k', '128k', '253k'), rg.PARTS, (2, 3, 4)))
+        _, opts = rg.parse_args(['p.json', '/out', 'pair', '/variants', '3', '--parts=matrix,prefix', '--cases=64k,253k', '--parallel=4'])
+        self.assertEqual((opts['reps'], opts['parts'], opts['cases'], opts['parallel']), (3, ('matrix', 'prefix'), ('64k', '253k'), (4,)))
+        for bad in ('--parallel=5', '--cases=360k', '--parts=golden', '--parallel=', '--reps'):
+            with self.assertRaises(SystemExit, msg=bad):
+                rg.parse_args(['p.json', '/out', '3090', '/variants', bad])
+        _, opts = rg.parse_args(['p.json', '/out', '3090', '/variants', '--parts=matrix,parallel'])
+        self.assertEqual(opts['parallel'], (2, 3, 4))                                  # уровни по умолчанию — все три
+        self.assertEqual(rg.PARALLEL_MAX, 4)
+
+    def test_engine_flags_and_what_control_changed(self):
+        f = rg.engine_flags(self.LINE)
+        self.assertEqual(f['--native'], self.NATIVE)                 # значение с пробелами — до следующего флага
+        self.assertIs(f['--vision'], True)
+        self.assertIs(f['--extra-kv'], True)
+        self.assertEqual((f['--batch'], f['--kv-resident'], f['--lookup-sizes']), ('3', '16384', '7,8'))
+        self.assertEqual(rg.flag_changes(self.ARGS, ' '.join(self.ARGS)), [])
+        self.assertEqual(rg.flag_changes(self.ARGS, self.LINE),
+                         [{'flag': '--batch', 'config': None, 'engine': '3'}, {'flag': '--extra-kv', 'config': None, 'engine': True},
+                          {'flag': '--kv-resident', 'config': '32768', 'engine': '16384'}])
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(rg.started_line(Path(d)))
+            (Path(d) / 'engine.log').write_text('[strata] 2026-12-04 23:11:11 engine started: /opt/strata --serve --kv int8\nrest\n', encoding='utf-8')
+            self.assertEqual(rg.started_line(Path(d)), '/opt/strata --serve --kv int8')
+
+    @staticmethod
+    def stream(*chunks, done=True):
+        class Response:
+            def __iter__(self):
+                lines = [b'data: ' + json.dumps(c, ensure_ascii=False).encode('utf-8') + b'\n' for c in chunks]
+                return iter(lines + ([b'data: [DONE]\n'] if done else []))
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+        return Response()
+
+    def ask(self, *chunks, **kw):
+        with Patched(rg.urllib.request, urlopen=lambda req, timeout: self.stream(*chunks, **kw)), Patched(rm, T0=0.0):
+            return rg.ask_request(18201, [dict(role='user', content='hi')], 32, True)
+
+    FINAL = {'id': '1', 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}],
+             'usage': {'prompt_tokens': 10, 'completion_tokens': 7, 'total_tokens': 17,
+                       'prompt_tokens_details': {'cached_tokens': 4}, 'completion_tokens_details': {'reasoning_tokens': 3}},
+             'timings': {'cache_n': 4, 'prompt_n': 6, 'prompt_ms': 100.0, 'prompt_per_second': 60.0, 'predicted_n': 7,
+                         'predicted_ms': 70.0, 'predicted_per_second': 100.0, 'draft_n': 10, 'draft_n_accepted': 9}}
+
+    def test_timings_come_from_the_final_chunk(self):
+        row, text = self.ask({'choices': [{'index': 0, 'delta': {'reasoning': 'think'}}]},
+                             {'choices': [{'index': 0, 'delta': {'content': '{"a":'}}]},
+                             {'choices': [{'index': 0, 'delta': {'content': '1}'}}]}, self.FINAL)
+        self.assertEqual((text, row['finish'], row['timings']['cache_n']), ('{"a":1}', 'stop', 4))   # свой timings у каждого запроса
+        self.assertEqual((row['reasoning_tokens'], row['visible_tokens']), (3, 4))
+        self.assertEqual((row['answer_sha256'], row['t_end'] >= row['t_start']), (rm.sha('{"a":1}'), True))
+        with self.assertRaises(RuntimeError):
+            self.ask({'error': {'message': 'the engine refused the slot'}})
+        with self.assertRaises(RuntimeError):
+            self.ask({'choices': [{'index': 0, 'delta': {'content': 'x'}}]}, self.FINAL, done=False)
+
+    def test_dist_nearest_rank(self):
+        self.assertEqual(rg.dist([1, 2, 3, 4, 100]), {'n': 5, 'p50': 3, 'min': 1, 'max': 100, 'mean': 22.0, 'p95': 100})
+        self.assertEqual(rg.dist(range(1, 21))['p95'], 19)
+        self.assertIsNone(rg.dist([None, None]))
+        self.assertEqual(rg.dist([None, 2.0])['n'], 1)
+
+    def test_first_request_of_a_window_without_a_heldout_fixture(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            held, variants = root / 'heldout', root / 'variants'
+            held.mkdir()
+            variants.mkdir()
+            (held / 'prompt-32k.txt').write_text('p0', encoding='utf-8')
+            (held / 'expected-32k.json').write_text('[1]', encoding='utf-8')
+            (variants / 'prompt-32k-v1.txt').write_text('p1', encoding='utf-8')
+            (variants / 'expected-32k-v1.json').write_text('[1]', encoding='utf-8')
+            (variants / 'manifest.json').write_text(json.dumps({'cases': [{'name': '64k', 'variants': [{'rep': r, 'seed': 100 + r} for r in range(1, 9)]}],
+                                                                 'cases32': []}), encoding='utf-8')
+            for rep in range(1, 9):
+                (variants / f'prompt-64k-v{rep}.txt').write_text(f'p{rep}', encoding='utf-8')
+                (variants / f'expected-64k-v{rep}.json').write_text('[2]', encoding='utf-8')
+            absent = not hasattr(rm, 'VARIANTS')                               # VARIANTS появляется только в main()
+            if absent:
+                rm.VARIANTS = None
+            try:
+                with Patched(rm, FIXTURES=held, VARIANTS=variants):
+                    load, exists = rg.golden_tasks(rm.load_task, rm.variant_exists)
+                    self.assertEqual(load('64k', 0), ('p8', [2], 108))      # первый после загрузки запрос — последний вариант (его seed из manifest)
+                    self.assertFalse(exists('64k', 8))                    # и он же не становится тёплым повтором
+                    self.assertTrue(exists('64k', 7))
+                    self.assertEqual(load('64k', 3)[0], 'p3')
+                    self.assertEqual(load('32k', 0)[0], 'p0')              # у окна с исходной фикстурой всё как раньше
+                    self.assertTrue(exists('32k', 1))
+            finally:
+                if absent:
+                    del rm.VARIANTS
+                self.assertEqual(rg.batch_variants(3, 2), [4, 5, 6])
+
+    @staticmethod
+    def fake_row(tokens=100, t0=1.0, text='{"a": 1}'):
+        t1 = t0 + 20.0
+        return dict(usage={'prompt_tokens': 32000, 'completion_tokens': tokens, 'prompt_tokens_details': {'cached_tokens': 0}},
+                    finish='stop', ttft=2.0, visible_s=9.0, total_s=20.0, reasoning_chars=500, reasoning_tokens=400,
+                    visible_tokens=tokens - 400,
+                    timings={'cache_n': 0, 'prompt_n': 32000, 'prompt_ms': 1900.0, 'prompt_per_second': 16000.0, 'predicted_n': tokens,
+                             'predicted_ms': 8000.0, 'predicted_per_second': 12.5, 'draft_n': 90, 'draft_n_accepted': 80},
+                    answer_sha256=rm.sha(text), t_start=t0, t_first=t0 + 2, t_end=t1, wall_start=1000.0 + t0, wall_end=1000.0 + t1), text
+
+    def session(self, d):
+        samples = [WindowStats.sample_row(round(i * 0.5, 2), 100) for i in range(80)]       # 40 c телеметрии
+        return rg.Session('3090-parallel2', Path(d), 18201, 2, [U[1]], [0], FakeMonitor({}, samples=samples), {'0': U[1]}, 900)
+
+    def test_batch_runs_requests_together_and_aggregates(self):
+        seen = []
+
+        def fake(port, messages, cap, thinking):
+            seen.append(messages[0]['content'])
+            if messages[0]['content'] == 'bad':
+                raise RuntimeError('HTTP Error 500: out of memory')
+            return self.fake_row()
+        with tempfile.TemporaryDirectory() as d:
+            with Patched(rg, ask_request=fake):
+                rows, batch = self.session(d).batch('32k', 1, [(1, 'one', {'a': 1}, 11), (2, 'two', {'a': 1}, 12)],
+                                                    {'reached': True, 'wait_s': 1.0})
+                bad, batch2 = self.session(d).batch('32k', 2, [(3, 'good', {'a': 1}, 13), (4, 'bad', {'a': 1}, 14)], {'reached': True})
+            self.assertEqual(len(rg.read_rows(Path(d) / 'measure.jsonl')), 4)                    # четыре строки четырёх запросов
+            self.assertEqual(sorted(seen), ['bad', 'good', 'one', 'two'])
+        self.assertEqual((batch['requests'], batch['valid'], batch['errors']), (2, 2, 0))
+        self.assertEqual((batch['output_tokens'], batch['wall_s'], batch['aggregate_output_tok_s']), (200, 20.0, 10.0))
+        self.assertEqual([(r['slot'], r['variant'], r['scenario']) for r in rows], [(0, 1, 'parallel'), (1, 2, 'parallel')])
+        self.assertEqual((batch2['valid'], batch2['errors'], batch2['output_tokens']), (1, 1, 100))
+        self.assertEqual(([r['invalid_reasons'] for r in bad if 'error' in r], bad[1]['valid']), ([['error']], False))
+        self.assertIn('out of memory', bad[1]['error'])
+
+    def test_parallel_launch_is_the_control_launch(self):
+        calls = []
+        with Patched(rm.subprocess, run=lambda call, **kw: calls.append(list(call))):
+            rm.server_start('3090', Path('/d'), Path('/d/config.json'))
+            rg.server_start_parallel('3090', Path('/d'), Path('/d/config.json'), 3)
+        one, three = calls
+        i = one.index('--lazy') - 1
+        self.assertEqual((one[i], three[i]), ('1', '3'))
+        self.assertEqual(one[:i] + one[i + 1:], three[:i] + three[i + 1:])
+
+    def test_summary_cells(self):
+        def row(case, rep, scenario, valid=True, cached=0, ttft=10.0, tokens=100, t0=1.0, **extra):
+            r, text = self.fake_row(tokens=tokens, t0=t0)
+            r['ttft'] = ttft
+            r.update(case=case, rep=rep, scenario=scenario, valid=valid, reuse={'cached_tokens': cached, 'cache_n': cached}, reply=text,
+                     whole={'energy_j': {U[1]: 600.0}, 'ram_min_mib': 90000, 'coverage_pct': 100.0}, cooldown={'reached': True})
+            r.update(extra)
+            return r
+
+        def write(path, rows):
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(''.join(json.dumps(r) + '\n' for r in rows), encoding='utf-8')
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            write(out / '3090' / 'measure.jsonl', [row('32k', 0, 'matrix', tokens=90), row('32k', 1, 'matrix'),
+                                                   row('32k', 2, 'matrix'), row('32k', 3, 'matrix', valid=False)])
+            write(out / '3090-prefix' / '3090' / 'measure.jsonl',
+                  [row('32k', 1, 'base'), row('32k', 1, 'repeat', cached=30000, ttft=1.0, answer_restored=True),
+                   row('32k', 1, 'dialogue', cached=20000, ttft=1.5, answer_restored=True),
+                   row('matched', 1, 'matched'), row('matched', 2, 'matched')])
+            write(out / '3090-parallel2' / '3090' / 'measure.jsonl', [row('32k', 1, 'parallel', t0=1.0), row('32k', 1, 'parallel', t0=1.2)])
+            write(out / '3090-parallel2' / '3090' / 'batches.jsonl',
+                  [{'case': '32k', 'rep': 1, 'parallel': 2, 'valid': 2, 'requests': 2, 'errors': 0, 'aggregate_output_tok_s': 9.9,
+                    'wall_s': 20.2, 'output_tokens': 200, 'whole': {'energy_j': {U[1]: 1200.0}}}])
+            (out / '3090-parallel2' / '3090' / 'session.json').write_text(json.dumps({'error': None, 'engine_flag_changes': [
+                {'flag': '--batch', 'config': None, 'engine': '2'}]}), encoding='utf-8')
+            opts = {'cases': ('32k',), 'reps': 5, 'parallel': (2,)}
+            cells = rg.matrix_cells(out, '3090', opts)
+            self.assertEqual(((cells[0]['reps_warm'], cells[0]['reps_valid'], cells[0]['status'], cells[0]['decode_tok_s']['p50'],
+                              cells[0]['energy_j_per_1k_output_tokens']['p50'], cells[0]['first_request']['output_tokens'])),
+                             ((3, 2, 'exploratory', 12.5, 6000.0, 90)))
+            prefix = rg.prefix_cells(out, '3090', opts)[0]
+            self.assertEqual((prefix['base']['cached_tokens']['p50'], prefix['repeat']['cached_tokens']['p50'],
+                              prefix['repeat']['ttft_s']['p50'], prefix['dialogue']['answer_restored']), (0, 30000, 1.0, 1))
+            matched = rg.matched_cell(out, '3090')
+            self.assertEqual((matched['valid'], matched['distinct_answers']), (2, 1))
+            level = rg.parallel_cells(out, '3090', opts)[0]
+            case = level['cases'][0]
+            self.assertEqual((case['batches_all_valid'], case['aggregate_output_tok_s']['p50'], case['per_request']['ttft_s']['n'],
+                              case['wait_outside_prefill_s']['p50'], case['batch_energy_j_per_1k_output_tokens']['p50']),
+                             (1, 9.9, 2, 8.1, 6000.0))
+            self.assertEqual((level['engine_flag_changes'][0]['flag'], level['parallel']), ('--batch', 2))
 
 
 class PageBuild(unittest.TestCase):

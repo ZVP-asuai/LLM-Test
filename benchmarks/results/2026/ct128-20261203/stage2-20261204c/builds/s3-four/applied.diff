@@ -1,0 +1,303 @@
+diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core/dflash2.hpp
+index 92a8649..86d0bc4 100644
+--- a/engine/include/strata/core/dflash2.hpp
++++ b/engine/include/strata/core/dflash2.hpp
+@@ -136,6 +136,10 @@ public:
+     /// then the block for `anchor` (the last committed token, at pos0 + n_new).  `drafts` / `probs` get kDrafts entries (the
+     /// selector's pick and its probability).  The taps pointer must be the same device buffer on every call (graphs are captured on it).
+     bool draft(const float* taps_dev, int n_new, int64_t pos0, int32_t anchor, int32_t* drafts, float* probs, std::string& err);
++    /// draft() for a window of more than kRows committed rows (--lookup-max-t past kVerifyNarrowT: a prompt-lookup window of up to kVerifyLongT rows):
++    /// rows 0 .. n_new - 2 become context rows, then the round runs for the last row alone, which is copied to row 0 of `taps_dev` first (row 0 is
++    /// overwritten).  n_new <= kRows is draft() unchanged.  Afterwards the ring holds every committed row, as after a shorter window.
++    bool draft_rows(float* taps_dev, int n_new, int64_t pos0, int32_t anchor, int32_t* drafts, float* probs, std::string& err);
+ 
+     /// draft() in two halves: draft_launch queues the round's graph and returns, draft_finish waits and reads the picks.  Several drafters (batch slots, each on its
+     /// own stream) can launch first and finish after, so their graphs run at the same time.
+diff --git a/engine/include/strata/core/verify.hpp b/engine/include/strata/core/verify.hpp
+index c78a852..11d500f 100644
+--- a/engine/include/strata/core/verify.hpp
++++ b/engine/include/strata/core/verify.hpp
+@@ -887,7 +887,7 @@ private:
+     int32_t *ids_ = nullptr, *hit_slot_ = nullptr, *hit_dst_ = nullptr, *hit_count_ = nullptr;
+     int32_t* plan_ = nullptr;                                     // device copy of the plan block
+     uint8_t* staging_ = nullptr;                                  // VRAM slots for the PCIe share of the misses
+-    static constexpr int64_t kStagingBlobs = 16;
++    static const int64_t kStagingBlobs;   // P1-sm86: runtime, STRATA_STAGING_BLOBS (default 16, clamp 4..64)
+     static constexpr int64_t kPcieGroupRows = 4;                  // the PCIe call's groups side by side (of <= 16)
+     uint8_t* hit_xq_ = nullptr;
+     uint8_t* nat_xq_ = nullptr;   // plan v0.3 P6: q8_1 activations for a native pack's grouped experts
+diff --git a/engine/include/strata/prefill/equal_cut_rule.hpp b/engine/include/strata/prefill/equal_cut_rule.hpp
+index b758443..96b58d5 100644
+--- a/engine/include/strata/prefill/equal_cut_rule.hpp
++++ b/engine/include/strata/prefill/equal_cut_rule.hpp
+@@ -93,6 +93,32 @@ constexpr int64_t opt_in_chunk(int64_t tokens, int64_t max_chunk, int64_t floor)
+     return rounded < max_chunk ? rounded : max_chunk;
+ }
+ 
++/// STRATA_PREFILL_EQUAL_TAIL=N (opt-in; unset, 0 or not a number: off).  A segment whose today's last chunk is under N tokens
++/// and under the floor keeps today's cut at the scan's chunk: one full chunk on the streamed walk, then the short tail on the
++/// staged walk.  On a native pack with the CPU share that tail costs less than the second streamed pass of the equal cut.
++/// RTX 4080 SUPER 16 GB (RTX 4060 Ti as --expert-cache-device1), UD-Q4_K_XL, engine 0.1.60, serve path, one round: auto
++/// chunk 17,152; a 17,075-token part 4,342 ms, a 17,225-token part (2 x 8,613) 7,239 ms.  With STRATA_PREFILL_EQUAL=0 (auto
++/// chunk 16,384) the 17,225-token part (16,384 + 841) took 5,982 ms.  The RTX 4090 IQ3_S rows above (8,192 + 87 against
++/// 2 x 4,140) point the same way.  With the switch (N = 3,072) against the same source built without it, auto chunk 16,128,
++/// three rounds, prompt ms (median): 16,194 tokens 7,193 -> 4,801, 17,594 7,276 -> 6,450, 19,094 7,374 -> 7,096.  The scan does not count the tail, so today's loan can be larger than the scan's:
++/// declined_equal() reports the equal chunk this rule turned down, and the request path keeps the equal cut when today's
++/// loan does not fit (keep_equal).
++constexpr int64_t tail_keep(const char* env) {
++    int64_t v = 0;
++    if (env == nullptr) return 0;
++    for (const char* p = env; *p != '\0'; ++p) {
++        if (*p < '0' || *p > '9' || v > 100000000) return 0;
++        v = v * 10 + (*p - '0');
++    }
++    return v;
++}
++/// `keep_tail` (tail_keep()): today's cut of `tokens` at `max_chunk` ends in a chunk under both `keep_tail` and `floor`.
++constexpr bool keeps_tail(int64_t tokens, int64_t max_chunk, int64_t floor, int64_t keep_tail) {
++    if (keep_tail <= 0 || tokens <= max_chunk || max_chunk <= 0) return false;
++    const int64_t today_last = tokens - (chunk_count(tokens, max_chunk) - 1) * max_chunk;
++    return today_last < keep_tail && today_last < floor;
++}
++
+ /// The equal cut: a segment longer than `max_chunk` is read in n = ceil(tokens / max_chunk) chunks of E = ceil(tokens / n)
+ /// tokens.  The reading loop takes E at a time, so the first n - 1 chunks hold E tokens and the last one tokens - (n - 1) * E,
+ /// between E - (n - 1) and E: the remainder of the division is taken off the last chunk, at most n - 1 tokens.  E is not
+@@ -100,9 +126,10 @@ constexpr int64_t opt_in_chunk(int64_t tokens, int64_t max_chunk, int64_t floor)
+ /// buffer stays within the size laid out for max_chunk, and exactly n chunks are read (never more than today's cut).  A
+ /// segment that fits one chunk keeps today's chunk; so does a cut whose last chunk would fall under `floor` (every chunk of the
+ /// equal cut takes the streamed walk, as today's full chunks do).
+-constexpr int64_t equal_chunk(int64_t tokens, int64_t max_chunk, int64_t floor) {
++constexpr int64_t equal_chunk(int64_t tokens, int64_t max_chunk, int64_t floor, int64_t keep_tail = 0) {
+     const int64_t plain = today_chunk(tokens, max_chunk);
+     if (tokens <= max_chunk || max_chunk <= 0) return plain;
++    if (keeps_tail(tokens, max_chunk, floor, keep_tail)) return plain;
+     const int64_t n = chunk_count(tokens, max_chunk);
+     const int64_t per = tokens / n + (tokens % n != 0);
+     const int64_t last = tokens - (n - 1) * per;
+@@ -111,14 +138,15 @@ constexpr int64_t equal_chunk(int64_t tokens, int64_t max_chunk, int64_t floor)
+     return per;
+ }
+ 
+-/// The equal chunk that only the kEqualMinChunk / kEqualMinChunk2 condition turned down (today's cut was handed back for it), 0 otherwise.
+-constexpr int64_t declined_equal(int64_t tokens, int64_t max_chunk, int64_t floor) {
++/// The equal chunk that the kEqualMinChunk / kEqualMinChunk2 condition or `keep_tail` turned down (today's cut was handed back
++/// for it), 0 otherwise.
++constexpr int64_t declined_equal(int64_t tokens, int64_t max_chunk, int64_t floor, int64_t keep_tail = 0) {
+     if (tokens <= max_chunk || max_chunk <= 0) return 0;
+     const int64_t n = chunk_count(tokens, max_chunk);
+     const int64_t per = tokens / n + (tokens % n != 0);
+     const int64_t last = tokens - (n - 1) * per;
+     if (per > max_chunk || last < floor || last <= 0) return 0;
+-    return short_equal(per, n, max_chunk) ? per : 0;
++    return short_equal(per, n, max_chunk) || keeps_tail(tokens, max_chunk, floor, keep_tail) ? per : 0;
+ }
+ 
+ /// Today's cut was handed back for a short equal chunk (declined_equal() > 0), but its loan does not fit while the equal
+@@ -131,8 +159,8 @@ constexpr bool keep_equal(int64_t today_need, int64_t equal_need, int64_t room)
+ }
+ 
+ /// The chunk a segment of `tokens` is read in under `cut`, at most `max_chunk`; `floor`: stream_all_min_tokens().
+-constexpr int64_t chunk(Cut cut, int64_t tokens, int64_t max_chunk, int64_t floor) {
+-    return cut == Cut::equal ? equal_chunk(tokens, max_chunk, floor)
++constexpr int64_t chunk(Cut cut, int64_t tokens, int64_t max_chunk, int64_t floor, int64_t keep_tail = 0) {
++    return cut == Cut::equal ? equal_chunk(tokens, max_chunk, floor, keep_tail)
+          : cut == Cut::opt_in ? opt_in_chunk(tokens, max_chunk, floor)
+                               : today_chunk(tokens, max_chunk);
+ }
+diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
+index 3652596..b136695 100644
+--- a/engine/src/core/dflash2.cpp
++++ b/engine/src/core/dflash2.cpp
+@@ -1171,6 +1171,20 @@ bool Dflash2Drafter::draft(const float* taps, int n_new, int64_t pos0, int32_t a
+     return draft_launch(taps, n_new, pos0, anchor, err) && draft_finish(drafts, probs, err);
+ }
+ 
++bool Dflash2Drafter::draft_rows(float* taps, int n_new, int64_t pos0, int32_t anchor, int32_t* drafts, float* probs, std::string& err) {
++    if (n_new <= kRows) return draft(taps, n_new, pos0, anchor, drafts, probs, err);
++    // the rows before the last go into the ring as context rows (chunks of kRows); the round then takes the last row alone, moved to row 0
++    // (its graph reads the buffer it was captured on).  The ring ends up as one round over all n_new rows would leave it.
++    if (!context(taps, n_new - 1, pos0, err)) return false;
++    const OnDevice on_device(device_);
++    const size_t row = taps_.size() * (size_t) N_;
++    if (cudaMemcpyAsync(taps, taps + (size_t) (n_new - 1) * row, row * sizeof(float), cudaMemcpyDeviceToDevice, cs_) != cudaSuccess) {
++        err = std::string("dflash2: ") + cudaGetErrorString(cudaGetLastError());
++        return false;
++    }
++    return draft(taps, 1, pos0 + n_new - 1, anchor, drafts, probs, err);
++}
++
+ bool Dflash2Drafter::draft_launch(const float* taps, int n_new, int64_t pos0, int32_t anchor, std::string& err) {
+     if (!bound_) { err = "dflash2: not bound"; return false; }
+     if (!context_wait(err)) return false;
+diff --git a/engine/src/core/expert_source.cpp b/engine/src/core/expert_source.cpp
+index 3afee19..5a4a613 100644
+--- a/engine/src/core/expert_source.cpp
++++ b/engine/src/core/expert_source.cpp
+@@ -7394,7 +7394,25 @@ ForesightSwap* foresight_swap_from_env(int64_t layers, int64_t experts, const st
+     f->depth = env_int("STRATA_FS_DEPTH", 4, 2);
+     f->verify = env_int("STRATA_FS_VERIFY", 0, 0) != 0;
+     std::string err;
+-    if (!f->init(std::min(slots, 64), layers, experts, card_of_layer, devices, err)) {
++    // P2-sm86: эластичный эксперт-кэш в момент init бывает выше своего потолка (free VRAM
++    // ниже резерва), и один cudaMalloc решает судьбу свапа навсегда. Ретраи с бэкоффом и
++    // уменьшением слотов вдвое; успех с первой попытки = прежнее поведение бит-в-бит.
++    int want = std::min(slots, 64);
++    bool ok = f->init(want, layers, experts, card_of_layer, devices, err);
++    for (int attempt = 1; !ok && attempt <= 6; ++attempt) {
++        std::this_thread::sleep_for(std::chrono::milliseconds(750 * attempt));
++        if (attempt == 3) want = std::max(1, want / 2);   // после 3-й попытки - вдвое меньше слотов
++        delete f;
++        f = new ForesightSwap();
++        f->budget = env_int("STRATA_FS_BUDGET", 32, 1);
++        f->admit = env_int("STRATA_FS_ADMIT", 1, 1);
++        f->depth = env_int("STRATA_FS_DEPTH", 4, 2);
++        f->verify = env_int("STRATA_FS_VERIFY", 0, 0) != 0;
++        err.clear();
++        std::fprintf(stderr, "strata serve: foresight swap: retry %d (slots %d) after: %s\n", attempt, want, err.c_str());
++        ok = f->init(want, layers, experts, card_of_layer, devices, err);
++    }
++    if (!ok) {
+         std::fprintf(stderr, "strata serve: foresight swap: %s - swap space off\n", err.c_str());
+         delete f;
+         return nullptr;
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index 309004e..eb6462c 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -127,6 +127,17 @@ bool window_taps(void* w, const std::vector<int>& layers, const float** tap_dev,
+ #endif
+ 
+ namespace strata::core {
++
++// P1-sm86: kStagingBlobs как runtime-значение (было constexpr 16).
++// STRATA_STAGING_BLOBS задаёт число VRAM staging-слотов PCIe-стрима экспертов.
++#include <cstdlib>
++const int64_t Verifier::kStagingBlobs = [] {
++    const char* v = std::getenv("STRATA_STAGING_BLOBS");
++    long long n = v ? std::atoll(v) : 16;
++    if (n < 4) n = 4;    // kPcieGroupRows = 4 должен влезать в staging
++    if (n > 64) n = 64;
++    return (int64_t) n;
++}();
+ namespace {
+ 
+ constexpr float EPS = 1e-6f;
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index d8fcd1e..8226ec1 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -11580,9 +11580,11 @@ int main(int argc, char** argv) {
+     // everywhere.  `request_chunk` is unchanged (STRATA_SPLIT_SMALL_OWN uses it too).
+     static const strata::prefill::equal_cut::Cut equal_cut_one = strata::prefill::equal_cut::pick(std::getenv("STRATA_PREFILL_EQUAL"), true);
+     static const strata::prefill::equal_cut::Cut equal_cut_split = strata::prefill::equal_cut::pick(std::getenv("STRATA_PREFILL_EQUAL"), false);
++    // STRATA_PREFILL_EQUAL_TAIL=N (opt-in, equal_cut_rule.hpp tail_keep): one GPU keeps today's cut when its last chunk is under N tokens and the floor
++    static const int64_t equal_keep_tail = strata::prefill::equal_cut::tail_keep(std::getenv("STRATA_PREFILL_EQUAL_TAIL"));
+     auto equal_chunk = [&](int64_t tokens, int64_t max_chunk, bool one_gpu) -> int64_t {
+         return strata::prefill::equal_cut::chunk(one_gpu ? equal_cut_one : equal_cut_split, tokens, max_chunk,
+-                                                 strata::prefill::Prefill::stream_all_min_tokens());
++                                                 strata::prefill::Prefill::stream_all_min_tokens(), one_gpu ? equal_keep_tail : 0);
+     };
+     // #2824: as below; a prompt with no host plan takes the cut above
+     auto planned_chunk = [&](int64_t tokens, int64_t cap, int64_t plan, bool one_gpu) -> int64_t {
+@@ -17055,8 +17057,9 @@ int main(int argc, char** argv) {
+             }
+         }
+         if (o.lookup_max_t > 0)
+-            std::fprintf(stderr, "strata serve: --lookup-max-t %d: MTP windows up to %d tokens, window sizes %s\n",
+-                         o.lookup_max_t, S_mtp, size_list(policy.sizes(), S).c_str());
++            std::fprintf(stderr, "strata serve: --lookup-max-t %d: %s windows up to %d tokens, window sizes %s%s\n",
++                         o.lookup_max_t, use_df2 ? "DFlash2" : "MTP", S_mtp, size_list(policy.sizes(), S).c_str(),
++                         use_df2 && S > strata::kernels::kVerifyNarrowT ? " (a lookup window past 8 rows: the drafter takes its rows as context first, the last row as its round)" : "");
+         // --lookup-max-t: a lookup window's graph is captured before its round; a size whose graph finds no VRAM is
+         // dropped for good (the policy never picks it again) and the round takes the next smaller allowed size.
+         // -1: a capture failed for another reason (err says why).
+@@ -21266,7 +21269,8 @@ int main(int argc, char** argv) {
+                 if (eq_one_gpu && equal_cut_one == strata::prefill::equal_cut::Cut::equal &&
+                     (pf_plan_chunk <= 0 || pf_plan_chunk >= o.prefill_chunk))
+                     pf_declined_eq = strata::prefill::equal_cut::declined_equal(tokens, o.prefill_chunk,
+-                                                                                strata::prefill::Prefill::stream_all_min_tokens());
++                                                                                strata::prefill::Prefill::stream_all_min_tokens(),
++                                                                                equal_keep_tail);
+                 if (eq_one_gpu) {
+                     const int64_t want_today = loan_chunk(tokens, planned_chunk(tokens, o.prefill_chunk, pf_plan_chunk, false));
+                     if (want_full != want_today && pf_parts[0].first >= 0) {
+@@ -23341,7 +23345,7 @@ int main(int argc, char** argv) {
+                 int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                 float pp[strata::core::Dflash2Drafter::kDrafts];
+                 const float* tp = df2_win_taps(a_ + 1, err);
+-                if (tp == nullptr || !df2.draft(tp, a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
++                if (tp == nullptr || !df2.draft_rows(const_cast<float*>(tp), a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
+                 for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                 if (ss.ple.ready() && ss.ple.table != nullptr) {   // the PLE rows of the next window's tokens, read ahead (as the MTP's draft does)
+                     int n_pf = 0;
+@@ -23392,7 +23396,7 @@ int main(int argc, char** argv) {
+                     } else {
+                         int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                         float pp[strata::core::Dflash2Drafter::kDrafts];
+-                        if (!df2.draft(ver.tap_dev(), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::printf("ERR %s\n", err.c_str()); return 1; }
++                        if (!df2.draft_rows(const_cast<float*>(ver.tap_dev()), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::printf("ERR %s\n", err.c_str()); return 1; }
+                         for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                     }
+                 }
+@@ -24746,7 +24750,8 @@ int main(int argc, char** argv) {
+                 // fit while the equal cut's does: keep the equal cut (keep_equal)
+                 const int64_t declined = equal_cut_one == strata::prefill::equal_cut::Cut::equal
+                                              ? strata::prefill::equal_cut::declined_equal(n_batched, chunk,
+-                                                                                          strata::prefill::Prefill::stream_all_min_tokens())
++                                                                                          strata::prefill::Prefill::stream_all_min_tokens(),
++                                                                                          equal_keep_tail)
+                                              : 0;
+                 if (declined > 0) {
+                     const int64_t eq_sized = loan_chunk(n_batched, declined);
+@@ -25689,7 +25694,7 @@ int main(int argc, char** argv) {
+                 if (wait_commit_first && !ver.wait_commit(err)) return false;
+                 int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                 float pp[strata::core::Dflash2Drafter::kDrafts];
+-                if (!df2.draft(ver.tap_dev(), a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
++                if (!df2.draft_rows(const_cast<float*>(ver.tap_dev()), a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
+                 for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                 // what the MTP does while it drafts: the PLE rows of the tokens the next window will hold are read ahead
+                 // (the window's gather would otherwise wait for them: 1.8 ms a round on strix)
+@@ -25736,7 +25741,7 @@ int main(int argc, char** argv) {
+                 } else {
+                     int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                     float pp[strata::core::Dflash2Drafter::kDrafts];
+-                    if (!df2.draft(ver.tap_dev(), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::fprintf(stderr, "strata generate: %s\n", err.c_str()); return 1; }
++                    if (!df2.draft_rows(const_cast<float*>(ver.tap_dev()), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::fprintf(stderr, "strata generate: %s\n", err.c_str()); return 1; }
+                     for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                 }
+             }
+diff --git a/engine/tests/prefill/equal_cut_rule_test.cpp b/engine/tests/prefill/equal_cut_rule_test.cpp
+index 12d0bf3..a98c02e 100644
+--- a/engine/tests/prefill/equal_cut_rule_test.cpp
++++ b/engine/tests/prefill/equal_cut_rule_test.cpp
+@@ -188,6 +188,28 @@ int main() {
+     static_assert(ec::equal_chunk(32000, 10240, 1536) == 8000, "constexpr equal cut");
+     static_assert(ec::pick("0", true) == ec::Cut::today, "constexpr switch");
+ 
++    // ---- STRATA_PREFILL_EQUAL_TAIL (tail_keep): off unless set to a positive number
++    CHECK(ec::tail_keep(nullptr) == 0 && ec::tail_keep("") == 0 && ec::tail_keep("0") == 0);
++    CHECK(ec::tail_keep("2048") == 2048 && ec::tail_keep("x") == 0 && ec::tail_keep("-5") == 0 && ec::tail_keep("12a") == 0);
++    // off: every result is the one without the argument (the default path is unchanged)
++    for (int64_t t = 1; t <= 80000; t += 37)
++        for (int64_t c : {8192, 10240, 17152}) {
++            CHECK(ec::equal_chunk(t, c, 3072, 0) == ec::equal_chunk(t, c, 3072));
++            CHECK(ec::declined_equal(t, c, 3072, 0) == ec::declined_equal(t, c, 3072));
++        }
++    // on (2048) at the 17,152 auto chunk with the CPU share's 3,072 floor (RTX 4080 SUPER, UD-Q4_K_XL):
++    CHECK(ec::equal_chunk(17225, 17152, 3072) == 8613);                                                   // default: 2 x 8,613
++    CHECK(ec::equal_chunk(17225, 17152, 3072, 2048) == 17152 && ec::declined_equal(17225, 17152, 3072, 2048) == 8613);  // 17,152 + 73
++    CHECK(ec::equal_chunk(19199, 17152, 3072, 2048) == 17152);                                            // + 2,047
++    CHECK(ec::equal_chunk(19200, 17152, 3072, 2048) == 9600 && ec::declined_equal(19200, 17152, 3072, 2048) == 0);  // + 2,048: equal
++    CHECK(ec::equal_chunk(17000, 17152, 3072, 2048) == ec::today_chunk(17000, 17152));                    // one chunk: unchanged
++    CHECK(ec::equal_chunk(34400, 17152, 3072, 2048) == 17152);                                            // 2 x 17,152 + 96
++    // a value above the floor stops at the floor: a last chunk of 3,072 or more streams and takes the equal cut
++    CHECK(ec::equal_chunk(20223, 17152, 3072, 100000) == 17152 && ec::equal_chunk(20224, 17152, 3072, 100000) == 10112);
++    CHECK(ec::chunk(ec::Cut::equal, 17225, 17152, 3072, 2048) == 17152);
++    CHECK(ec::chunk(ec::Cut::today, 17225, 17152, 3072, 2048) == 17152 && ec::chunk(ec::Cut::opt_in, 17225, 17152, 3072, 2048) == 17152);
++    static_assert(ec::equal_chunk(17225, 17152, 3072, 2048) == 17152, "constexpr tail rule");
++
+     if (failed) {
+         std::fprintf(stderr, "equal_cut_rule_test: %d check(s) failed\n", failed);
+         return 1;

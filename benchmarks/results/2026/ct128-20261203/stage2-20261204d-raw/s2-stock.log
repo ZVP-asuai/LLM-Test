@@ -1,0 +1,43 @@
+VARIANT s2-stock: {"id": "s2-stock", "hypothesis": "точка S2: stock-движок из исходников upstream v0.2.26 (commit 119f81f2), собранный по рецепту REF-0 (CUDA 13.0.88, sm_86, те же опции CMake), с Control 0.1.74; база для наложения четырёх патчей. Prompt-lookup ограничен штатным потолком 8 строк (без PR #7015 более длинное окно обрывает запрос)", "args": [{"flag": "--lookup-max-t", "old": "16", "new": "8"}, {"flag": "--lookup-sizes", "old": "7,8,12,16", "new": "7,8"}], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "492c991c8ca0aa4171e6390c04dda6255f17e1e3845a24b45219775d4a654f5f"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build", "/opt/nvidia-host"]}], "changes": 3, "user_args_synced": ["--lookup-max-t", "--lookup-sizes"], "effective": true, "file": "s2-stock.json", "file_sha256": "c0625aa8a6147bdef9c5d67e7a0761ab68efc1e3e0e9cef88dd27aa5dcc10f3e", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-04T23:51:59.052728+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 2eb29cf0aeb34c3a9ad216a2da4b14fb
+3090 api up after 2.54 s
+3090 ready context=262144 cold_start=80.82 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2815.3 decode=129.7 ttft=11.699 total=22.442 core_max=[56.84]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2819.1 decode=122.8 ttft=11.679 total=21.121 core_max=[59.53]
+COMPLETE modes=3090
+Running as unit: ct128-gpulab-3090.service; invocation ID: cc493b3512f2470590cd5ada53ac6af7
+3090-prefix ready context=262144 cold_start=79.94 s
+RESULT 3090-prefix base 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=2806.0 decode=117.2 ttft=11.739 total=21.209
+RESULT 3090-prefix repeat 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=32781 prefill=56.2 decode=125.3 ttft=0.127 total=8.633
+RESULT 3090-prefix dialogue 32k r1 valid=True reasons=[] quality=True prompt=33064 cached=32781 prefill=370.0 decode=123.9 ttft=0.825 total=5.235
+RESULT 3090-prefix matched matched r1 valid=True reasons=[] quality=True prompt=39 cached=0 prefill=70.4 decode=211.2 ttft=0.58 total=4.778
+Running as unit: ct128-gpulab-3090.service; invocation ID: e5d1971094b74701aea4f484580e2c15
+3090-parallel2 ready context=262144 cold_start=89.09 s
+RESULT 3090-parallel2 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1688.0 decode=51.5 ttft=33.821 total=57.952
+RESULT 3090-parallel2 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=2332.4 decode=33.7 ttft=14.19 total=54.48
+BATCH 3090-parallel2 32k r1 requests=2 valid=2 errors=0 wall=57.952 aggregate=44.17 tok/s
+
+### GOLDEN 3090: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 32768 | 1/1 | 2819.1 (2819.1–2819.1) | 122.8 (122.8–122.8) | 11.679 / 11.679 | 19.288 / 19.288 | 21.121 / 21.121 | — | 92.5 | 4961.3 (4961.3–4961.3) | 59.53 | 22298.0 | validated |
+
+### Повтор контекста и продолжение диалога (переиспользованные токены; TTFT p50 / p95)
+
+| Окно | Сценарий | n | Переиспользовано (cached) | Prefill, ток/с | Decode, ток/с | TTFT, с | Запрос, с | Ответ восстановлен |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 32768 | base | 1 | 0 (0–0) | 2806.0 (2806.0–2806.0) | 117.2 (117.2–117.2) | 11.739 / 11.739 | 21.209 / 21.209 | 0 |
+| 32768 | repeat | 1 | 32781 (32781–32781) | 56.2 (56.2–56.2) | 125.3 (125.3–125.3) | 0.127 / 0.127 | 8.633 / 8.633 | 1 |
+| 32768 | dialogue | 1 | 32781 (32781–32781) | 370.0 (370.0–370.0) | 123.9 (123.9–123.9) | 0.825 / 0.825 | 5.235 / 5.235 | 1 |
+
+### Matched output (без рассуждения): n=1, distinct answers=1, decode 211.2 (211.2–211.2) ток/с, TTFT 0.58 (0.58–0.58) с, вывод 891 (891–891) ток.
+
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 32768 | 1 (1) | 44.17 (44.17–44.17) | 57.952 (57.952–57.952) | 24.005 / 33.821 | 56.216 / 57.952 | 42.6 (33.7–51.5) | 7.265 (0.133–14.397) | 0 |
+COMPLETE parts=matrix,prefix,parallel2

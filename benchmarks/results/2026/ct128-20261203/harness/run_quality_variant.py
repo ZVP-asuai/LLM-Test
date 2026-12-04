@@ -35,7 +35,7 @@ def main(argv=None):
         description['file_sha256'] = hashlib.sha256(Path(argv[0]).read_bytes()).hexdigest()
         description['wrapper_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         description['control_harness_sha256'] = hashlib.sha256(Path(rm.__file__).read_bytes()).hexdigest()
-        rm.make_profile = rv.variant_make_profile(rm.make_profile, variant)
+        rm.make_profile = rv.variant_make_profile(rm.make_profile, variant, engine_diff)   # правки движка — как в run_variant.py
         rm.write_json = rv.tagged_write_json(rm.write_json, description)
         print(f'VARIANT {description["id"]}: ' + json.dumps(description, ensure_ascii=False), flush=True)
         sys.argv = [str(Path(rq.__file__).name)] + rest

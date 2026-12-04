@@ -1,0 +1,35 @@
+diff --git a/engine/include/strata/core/verify.hpp b/engine/include/strata/core/verify.hpp
+index c78a852..11d500f 100644
+--- a/engine/include/strata/core/verify.hpp
++++ b/engine/include/strata/core/verify.hpp
+@@ -887,7 +887,7 @@ private:
+     int32_t *ids_ = nullptr, *hit_slot_ = nullptr, *hit_dst_ = nullptr, *hit_count_ = nullptr;
+     int32_t* plan_ = nullptr;                                     // device copy of the plan block
+     uint8_t* staging_ = nullptr;                                  // VRAM slots for the PCIe share of the misses
+-    static constexpr int64_t kStagingBlobs = 16;
++    static const int64_t kStagingBlobs;   // P1-sm86: runtime, STRATA_STAGING_BLOBS (default 16, clamp 4..64)
+     static constexpr int64_t kPcieGroupRows = 4;                  // the PCIe call's groups side by side (of <= 16)
+     uint8_t* hit_xq_ = nullptr;
+     uint8_t* nat_xq_ = nullptr;   // plan v0.3 P6: q8_1 activations for a native pack's grouped experts
+diff --git a/engine/src/core/verify.cpp b/engine/src/core/verify.cpp
+index 309004e..eb6462c 100644
+--- a/engine/src/core/verify.cpp
++++ b/engine/src/core/verify.cpp
+@@ -127,6 +127,17 @@ bool window_taps(void* w, const std::vector<int>& layers, const float** tap_dev,
+ #endif
+ 
+ namespace strata::core {
++
++// P1-sm86: kStagingBlobs как runtime-значение (было constexpr 16).
++// STRATA_STAGING_BLOBS задаёт число VRAM staging-слотов PCIe-стрима экспертов.
++#include <cstdlib>
++const int64_t Verifier::kStagingBlobs = [] {
++    const char* v = std::getenv("STRATA_STAGING_BLOBS");
++    long long n = v ? std::atoll(v) : 16;
++    if (n < 4) n = 4;    // kPcieGroupRows = 4 должен влезать в staging
++    if (n > 64) n = 64;
++    return (int64_t) n;
++}();
+ namespace {
+ 
+ constexpr float EPS = 1e-6f;
