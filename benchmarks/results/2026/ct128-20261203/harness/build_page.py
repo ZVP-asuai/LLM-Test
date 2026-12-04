@@ -108,7 +108,7 @@ parts.append(f'''<header class="topbar"><a class="brand" href="../../index.html"
 </div>''')
 
 # --- этапы ---
-rows = [[f'<b>{e(s["id"])}</b>', e(s['name']), f'<span class="{PILL[s["status"]]}">{RU[s["status"]]}</span>', e(s['done'] or '—'),
+rows = [[f'<b style="white-space:nowrap">{e(s["id"])}</b>', e(s['name']), f'<span class="{PILL[s["status"]]}">{RU[s["status"]]}</span>', e(s['done'] or '—'),
          f'{e(s["summary"])}<br><span class="dim">Открыто: {e(s["open"])}</span>'] for s in status['stages']]
 parts.append(section('Этапы', table(['Этап', 'Что', 'Статус', 'Выполнено', 'Итог и что открыто'], rows, num=set())))
 
@@ -120,8 +120,15 @@ if drv:
         f'<b>Агент CT128:</b> проверка изнутри контейнера — {link(drv["ct128_check"], "after_driver_update.py")} (версии модуля ядра и libcuda, узлы устройств, '
         'загрузчик, зависимости движка, запись и чтение 64 МиБ на каждой карте), затем VRAM smoke, проба PCIe и смоук движка.',
         f'<b>Пересборка в CT128:</b> {"ожидается" if drv["rebuild_in_ct128_expected"] else "не ожидается"} — {e(drv["rebuild_note"])}.'])
-    parts.append(section(f'Драйвер NVIDIA: {e(drv["from"])} → {e(drv["to"])} — запрошено владельцем {e(drv["requested_by_owner"])}',
-                          f'<div class="notice"><b>Почему не только пакеты.</b> {e(drv["why_not_packages_only"])}. С библиотекой {e(drv["to"])} и модулем {e(drv["from"])} CUDA не инициализируется.</div>' +
+def up(s):
+    """Первая буква заглавной — для текста после жирного заголовка внутри плашки."""
+    return s[0].upper() + s[1:]
+
+
+hint = (f'<div class="notice"><b>Состояние HOST — не проверено агентом CT128.</b> {e(up(drv["host_state_hint"]))}</div>'
+        if drv.get('host_state_hint') else '')
+parts.append(section(f'Драйвер NVIDIA: {e(drv["from"])} → {e(drv["to"])} — запрошено владельцем {e(drv["requested_by_owner"])}',
+                          f'<div class="notice"><b>Почему не только пакеты.</b> {e(up(drv["why_not_packages_only"]))}. С библиотекой {e(drv["to"])} и модулем {e(drv["from"])} CUDA не инициализируется.</div>' + hint +
                           f'<p class="muted">Состав: {e(drv["scope"])}. Пакеты: {e(", ".join(drv["packages"]))}.</p>' + who +
                           '<p class="muted">Порядок: ' + e(drv['ordering']) + '. В CT128 пользовательская часть драйвера приходит через bind-mount <code>/opt/nvidia-libs/&lt;версия&gt; → /opt/nvidia-host</code> (только чтение).</p>',
                           'Обновление выполняется на HOST — за пределами зоны агента CT128. До и после обновления стенд проверяется одним и тем же набором: VRAM smoke, проба PCIe, смоук движка, затем полный baseline.'))

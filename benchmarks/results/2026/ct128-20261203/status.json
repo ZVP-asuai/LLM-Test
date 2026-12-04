@@ -16,7 +16,8 @@
     "ct128_check": "benchmarks/results/2026/ct128-20261203/harness/after_driver_update.py",
     "ordering": "обновление до baseline: baseline снимается на 620.70.10; массив 03.12 и прерванный прогон — на 620.70.06",
     "rebuild_in_ct128_expected": false,
-    "rebuild_note": "исполняемые файлы лаборатории и движок связываются с libcuda динамически; пересборка в CT128 не планируется и проверяется сценарием"
+    "rebuild_note": "исполняемые файлы лаборатории и движок связываются с libcuda динамически; пересборка в CT128 не планируется и проверяется сценарием",
+    "host_state_hint": "На скриншоте владельца от 04.12 пакет libcuda1 уже 620.70.10-1, остальные семь — 620.70.06-1. Если это HOST, системная библиотека CUDA уже новой версии при старом модуле ядра. CT128 это не затрагивает: его библиотеки лежат в отдельном каталоге /opt/nvidia-libs/620.70.06. Контейнеры и процессы, берущие libcuda из системных путей HOST, после перезапуска получат расхождение версий. Подтверждает HOST-агент по разделу A промпта, до всяких изменений"
   },
   "engine": {"name": "Strata", "package": "0.2.23", "component": "0.1.70", "control": "0.1.70", "sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"},
   "model": {"name": "Qwen3.8 Flash Next", "variant": "UD-Q4_K_XL", "architecture": "qwen4exp", "blocks": 48, "embedding_length": 2560, "experts": 512, "experts_used_per_token": 10, "context_length": 262144, "hyper_connection_count": 4, "draft": "dflash2 q4_0-selq4"},
