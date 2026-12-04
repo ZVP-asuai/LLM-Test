@@ -2368,7 +2368,8 @@ class Golden(unittest.TestCase):
             write(out / '3090-prefix' / '3090' / 'measure.jsonl',
                   [row('32k', 1, 'base'), row('32k', 1, 'repeat', cached=30000, ttft=1.0, answer_restored=True),
                    row('32k', 1, 'dialogue', cached=20000, ttft=1.5, answer_restored=True),
-                   row('matched', 1, 'matched'), row('matched', 2, 'matched')])
+                   row('matched', 1, 'matched'), row('matched', 2, 'matched'),
+                   row('matched-ru', 1, 'matched-ru', reply=' '.join(['слово'] * 420))])
             write(out / '3090-parallel2' / '3090' / 'measure.jsonl', [row('32k', 1, 'parallel', t0=1.0), row('32k', 1, 'parallel', t0=1.2)])
             write(out / '3090-parallel2' / '3090' / 'batches.jsonl',
                   [{'case': '32k', 'rep': 1, 'parallel': 2, 'valid': 2, 'requests': 2, 'errors': 0, 'aggregate_output_tok_s': 9.9,
@@ -2385,12 +2386,34 @@ class Golden(unittest.TestCase):
                               prefix['repeat']['ttft_s']['p50'], prefix['dialogue']['answer_restored']), (0, 30000, 1.0, 1))
             matched = rg.matched_cell(out, '3090')
             self.assertEqual((matched['valid'], matched['distinct_answers']), (2, 1))
+            ru = rg.matched_cell(out, '3090', 'matched-ru')
+            self.assertEqual((ru['valid'], ru['cyrillic_words']), (1, [420]))
+            self.assertIsNone(rg.matched_cell(out, '3090', 'nothing'))
             level = rg.parallel_cells(out, '3090', opts)[0]
             case = level['cases'][0]
             self.assertEqual((case['batches_all_valid'], case['aggregate_output_tok_s']['p50'], case['per_request']['ttft_s']['n'],
                               case['wait_outside_prefill_s']['p50'], case['batch_energy_j_per_1k_output_tokens']['p50']),
                              (1, 9.9, 2, 8.1, 6000.0))
             self.assertEqual((level['engine_flag_changes'][0]['flag'], level['parallel']), ('--batch', 2))
+
+    def test_matched_has_a_russian_prose_scenario(self):
+        self.assertFalse(rg.ru_prose_ok('Короткий текст.', {'finish': 'stop'}))
+        self.assertFalse(rg.ru_prose_ok(' '.join(['слово'] * 450), {'finish': 'length'}))
+        self.assertTrue(rg.ru_prose_ok(' '.join(['слово'] * 450), {'finish': 'stop'}))
+        self.assertGreater(rg.MATCHED_RU_CAP, rg.MATCHED_CAP)
+        calls = []
+
+        class Ctx:
+            def cooldown(self):
+                return {'reached': True}
+
+            def one(self, scenario, *rest, **kw):
+                calls.append(scenario)
+                return {'answer_sha256': scenario}, ''
+
+        self.assertEqual(rg.scenario_matched(Ctx(), {'matched_reps': 2}),
+                         {'matched_answers': 1, 'matched_reps': 2, 'matched_ru_answers': 1, 'matched_ru_reps': 2})
+        self.assertEqual(calls, ['matched', 'matched', 'matched-ru', 'matched-ru'])
 
 
 class PageBuild(unittest.TestCase):

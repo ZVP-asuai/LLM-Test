@@ -11,7 +11,9 @@
              (кэш разговора) и продолжение диалога (вопрос по предыдущему ответу): фактически переиспользованные
              токены, TTFT, восстановление ответа;
 - matched  — тем же сервером: вывод фиксированного содержания без рассуждения (одинаков в любых прогонах) —
-             скорость decode без разброса длины рассуждения;
+             скорость decode без разброса длины рассуждения; два сценария: matched (числа: запрос на русском,
+             вывод цифрами — верхняя оценка decode) и matched-ru (связный русский текст: decode на кириллице —
+             нагрузка лаборатории; сценарий для проверки черновика и его словаря);
 - parallel — свой сервер на каждое число одновременных запросов (2, 3, 4; максимум по программе 4): разные
              фикстуры одного окна стартуют вместе; по-запросные TTFT / полное время / timings из финального куска
              потока, суммарная скорость пакета, ожидание вне prefill движка (TTFT минус prompt_ms), ошибки (OOM)
@@ -52,6 +54,9 @@ PARTS = ('matrix', 'prefix', 'matched', 'parallel')
 PARALLEL_MAX = 4                     # максимум по программе (не 8)
 MATCHED_PROMPT = 'Выведи подряд натуральные числа от 1 до 200 через запятую, без пояснений и другого текста.'
 MATCHED_CAP = 1024
+MATCHED_PROMPT_RU = ('Напиши связный текст на русском языке объёмом 700–800 слов о том, как устроена видеокарта: '
+                     'из каких частей она состоит и зачем нужна каждая. Без списков, заголовков и таблиц, сплошными абзацами.')
+MATCHED_RU_CAP = 1536                # 700–800 слов по-русски ≈ 1200–1500 токенов: вывод не должен упереться в лимит
 DIALOGUE_CAP = 1024                  # на границе native-окна после промпта и ответа остаётся меньше 2048 токенов
 FOLLOW_UP = 'Не перечитывая архив заново, выведи точно такой же JSON, что в твоём предыдущем ответе, без пояснений.'
 FLAG = re.compile(r'(?:(?<=\s)|^)--[A-Za-z][\w-]*')      # флаг командной строки движка
@@ -392,9 +397,15 @@ def scenario_prefix(ctx, opts):
     return {}
 
 
+def ru_prose_ok(reply, row):
+    """Связный русский текст: не меньше 400 слов с кириллицей и вывод не оборван лимитом."""
+    return len(re.findall(r'[А-Яа-яЁё]{2,}', reply)) >= 400 and row['finish'] == 'stop'
+
+
 def scenario_matched(ctx, opts):
     """Вывод фиксированного содержания без рассуждения: decode без разброса длины рассуждения. Промпт во всех
-    повторах один и тот же, поэтому переиспользование его (короткого) префикса ожидаемо и на decode не влияет."""
+    повторах один и тот же, поэтому переиспользование его (короткого) префикса ожидаемо и на decode не влияет.
+    matched — числа (выше оценка decode), matched-ru — связный русский текст (decode на кириллице)."""
     messages = [dict(role='user', content=MATCHED_PROMPT)]
     shas = []
     for rep in range(1, opts['matched_reps'] + 1):
@@ -402,7 +413,14 @@ def scenario_matched(ctx, opts):
                          check=lambda reply, r: reply.strip().startswith('1, 2, 3') and r['finish'] == 'stop',
                          reuse_expected=True)
         shas.append(row['answer_sha256'])
-    return {'matched_answers': len(set(shas)), 'matched_reps': len(shas)}
+    messages = [dict(role='user', content=MATCHED_PROMPT_RU)]
+    ru = []
+    for rep in range(1, opts['matched_reps'] + 1):
+        row, _ = ctx.one('matched-ru', 'matched-ru', rep, messages, MATCHED_PROMPT_RU, MATCHED_RU_CAP, False,
+                         ctx.cooldown(), check=ru_prose_ok, reuse_expected=True)
+        ru.append(row['answer_sha256'])
+    return {'matched_answers': len(set(shas)), 'matched_reps': len(shas),
+            'matched_ru_answers': len(set(ru)), 'matched_ru_reps': len(ru)}
 
 
 def scenario_parallel(ctx, opts):
@@ -677,9 +695,13 @@ def prefix_cells(out, mode, opts):
     return cells
 
 
-def matched_cell(out, mode):
-    good = valid([r for r in read_rows(out / f'{mode}-prefix' / mode / 'measure.jsonl') if r.get('scenario') == 'matched'])
-    return dict(request_stats(good), distinct_answers=len({r['answer_sha256'] for r in good})) if good else None
+def matched_cell(out, mode, scenario='matched'):
+    """Сценарий matched (числа) или matched-ru (русский текст) — из сеанса prefix (тот же сервер с одним запросом)."""
+    good = valid([r for r in read_rows(out / f'{mode}-prefix' / mode / 'measure.jsonl') if r.get('scenario') == scenario])
+    if not good:
+        return None
+    return dict(request_stats(good), distinct_answers=len({r['answer_sha256'] for r in good}),
+                cyrillic_words=[len(re.findall(r'[А-Яа-яЁё]{2,}', r.get('reply') or '')) for r in good])
 
 
 def parallel_cells(out, mode, opts):
@@ -741,7 +763,8 @@ def summarize(out, mode, opts, summary, cpuset):
                                                                 'telemetry_errors', 'replays_delta', 'cold_start')}
                                         for m in matrix_session.get('modes', [])],
                            'cells': matrix_cells(out, mode, opts)},
-                   prefix=prefix_cells(out, mode, opts), matched=matched_cell(out, mode), parallel=parallel_cells(out, mode, opts))
+                   prefix=prefix_cells(out, mode, opts), matched=matched_cell(out, mode),
+                   matched_ru=matched_cell(out, mode, 'matched-ru'), parallel=parallel_cells(out, mode, opts))
     rm.write_json(out / 'golden-summary.json', summary)
     fmt = lambda d, key: '—' if not d or d.get(key) is None else f"{d[key]['p50']} ({d[key]['min']}–{d[key]['max']})"   # noqa: E731
     q = lambda d, key: '—' if not d or not d.get(key) else f"{d[key]['p50']} / {d[key]['p95']}"                           # noqa: E731
@@ -767,6 +790,11 @@ def summarize(out, mode, opts, summary, cpuset):
         m = summary['matched']
         print(f"\n### Matched output (без рассуждения): n={m['valid']}, distinct answers={m['distinct_answers']}, "
               f"decode {fmt(m, 'decode_tok_s')} ток/с, TTFT {fmt(m, 'ttft_s')} с, вывод {fmt(m, 'output_tokens')} ток.\n")
+    if summary.get('matched_ru'):
+        m = summary['matched_ru']
+        print(f"\n### Matched output, русский текст (без рассуждения): n={m['valid']}, distinct answers={m['distinct_answers']}, "
+              f"decode {fmt(m, 'decode_tok_s')} ток/с, TTFT {fmt(m, 'ttft_s')} с, вывод {fmt(m, 'output_tokens')} ток., "
+              f"слов с кириллицей {min(m['cyrillic_words'])}–{max(m['cyrillic_words'])}.\n")
     if summary['parallel']:
         print('\n### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)\n')
         print('| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |')

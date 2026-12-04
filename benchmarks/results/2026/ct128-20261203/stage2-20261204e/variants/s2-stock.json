@@ -1,0 +1,19 @@
+{
+  "id": "s2-stock",
+  "hypothesis": "точка S2: stock-движок из исходников upstream v0.2.26 (commit 119f81f2), собранный по рецепту REF-0 (CUDA 13.0.88, sm_86, те же опции CMake), с Control 0.1.74; база для наложения четырёх патчей. Prompt-lookup ограничен штатным потолком 8 строк (без PR #7015 более длинное окно обрывает запрос)",
+  "args": {
+    "--lookup-max-t": "8",
+    "--lookup-sizes": "7,8"
+  },
+  "env": {},
+  "factors": 3,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata",
+    "sha256": "492c991c8ca0aa4171e6390c04dda6255f17e1e3845a24b45219775d4a654f5f",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build",
+      "/opt/nvidia-host"
+    ]
+  }
+}

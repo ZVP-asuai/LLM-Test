@@ -1,0 +1,63 @@
+[
+  {
+    "id": "pre-0173",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/prebuilt-engine-0.1.73/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "hypothesis": "официальный готовый движок Strata 0.1.73 (релиз v0.2.25) с Control 0.1.74 против REF-0 (v0.2.23 + четыре патча, Control 0.1.70): что upstream даёт из коробки. Штатный потолок prompt-lookup — 8 строк: без патча PR #7015 окно длиннее обрывает запрос (dflash2: draft rows out of range, issue #6339), поэтому --lookup-max-t 8 --lookup-sizes 7,8 вместо 16 / 7,8,12,16"
+  },
+  {
+    "id": "s2-stock",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "hypothesis": "точка S2: stock-движок из исходников upstream v0.2.26 (commit 119f81f2), собранный по рецепту REF-0 (CUDA 13.0.88, sm_86, те же опции CMake), с Control 0.1.74; база для наложения четырёх патчей. Prompt-lookup ограничен штатным потолком 8 строк (без PR #7015 более длинное окно обрывает запрос)"
+  },
+  {
+    "id": "s3-four",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "hypothesis": "точка S3: S2 + четыре патча квалифицированной сборки (staging, foresight-retry, equal-tail, pr7015), аргументы REF-0 без изменений (lookup 16 / 7,8,12,16 — работает благодаря PR #7015); из них по умолчанию активен только pr7015 (--lookup-max-t 16), staging и equal-tail — опт-ины через окружение, foresight-retry — только при сбое cudaMalloc"
+  },
+  {
+    "id": "s2-staging",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/build/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "hypothesis": "S2 + только staging.patch (константа kStagingBlobs становится переменной окружения STRATA_STAGING_BLOBS, по умолчанию 16): цена самой правки при значении по умолчанию; значения 8/32/64 — отдельные пункты через env. Prompt-lookup — штатный потолок 8 строк, как у S2"
+  },
+  {
+    "id": "s2-pr7015",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/build/strata",
+    "hypothesis": "S2 + только pr7015.diff (draft_rows для --lookup-max-t > 8, issue #6339): аргументы REF-0 без изменений (lookup 16 / 7,8,12,16) — эффект правки отдельно от остальных трёх, включая lookup-окна 12 и 16"
+  },
+  {
+    "id": "s2-equal-tail",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-equal-tail/build/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "hypothesis": "S2 + только equal-tail.patch (PR #6249, опт-ин STRATA_PREFILL_EQUAL_TAIL=N — равные хвосты последнего куска prefill): цена правки при выключенном опт-ине; значения N — отдельные пункты через env. Prompt-lookup — штатный потолок 8 строк, как у S2"
+  },
+  {
+    "id": "pr7015-l8",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/build/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "hypothesis": "чётность кода: S2 + pr7015 при тех же аргументах, что S2 (lookup 8 / 7,8) — правка не должна ничего менять, пока её функция не используется; расхождение со S2 = цена самого кода PR #7015"
+  },
+  {
+    "id": "staging-32",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/build/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "env": {"STRATA_STAGING_BLOBS": "32"},
+    "hypothesis": "S2 + staging.patch с включённым опт-ином STRATA_STAGING_BLOBS=32 (вдвое больше VRAM-слотов staging-области PCIe-потока экспертов; по умолчанию 16): меньше простоев, когда промахи экспертного кэша читаются по PCIe. Prompt-lookup — штатный потолок 8 строк, как у S2"
+  },
+  {
+    "id": "staging-64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/build/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "env": {"STRATA_STAGING_BLOBS": "64"},
+    "hypothesis": "S2 + staging.patch с включённым опт-ином STRATA_STAGING_BLOBS=64 (верхний зажим патча 4..64): тот же механизм, что staging-32; цена — VRAM под слоты, эффект — при доле промахов, зависящей от окна (меньше экспертный кэш — больше промахов)"
+  },
+  {
+    "id": "equal-tail-2048",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-equal-tail/build/strata",
+    "args": {"--lookup-max-t": "8", "--lookup-sizes": "7,8"},
+    "env": {"STRATA_PREFILL_EQUAL_TAIL": "2048"},
+    "hypothesis": "S2 + equal-tail.patch с включённым опт-ином STRATA_PREFILL_EQUAL_TAIL=2048: если последний кусок промпта короче N, остаётся обычный рез (полный кусок + короткий хвост на staged-проходе) вместо равной нарезки (второй потоковый проход); действует на одном GPU при равной нарезке (она по умолчанию) — окно 32K (промпт 32779 токенов = 32768 + 11)"
+  }
+]

@@ -1,0 +1,87 @@
+{
+  "url": "https://api.github.com/repos/Niko1221/Strata/issues/7893",
+  "repository_url": "https://api.github.com/repos/Niko1221/Strata",
+  "labels_url": "https://api.github.com/repos/Niko1221/Strata/issues/7893/labels{/name}",
+  "comments_url": "https://api.github.com/repos/Niko1221/Strata/issues/7893/comments",
+  "events_url": "https://api.github.com/repos/Niko1221/Strata/issues/7893/events",
+  "html_url": "https://github.com/Niko1221/Strata/issues/7893",
+  "id": 6798111750,
+  "node_id": "I_kwDOUpvcvc8AAAABlTL0Bg",
+  "number": 7893,
+  "title": "[Engine] Qwen4-35B-A3B on a 2-GPU layer split starts without the MTP draft layer, silently (183 vs 226 tok/s with STRATA_MTP_KEEP=1)",
+  "user": {
+    "login": "lucasezer",
+    "id": 50345092,
+    "node_id": "MDQ6VXNlcjUwMzQ1MDky",
+    "avatar_url": "https://avatars.githubusercontent.com/u/50345092?v=4",
+    "gravatar_id": "",
+    "url": "https://api.github.com/users/lucasezer",
+    "html_url": "https://github.com/lucasezer",
+    "followers_url": "https://api.github.com/users/lucasezer/followers",
+    "following_url": "https://api.github.com/users/lucasezer/following{/other_user}",
+    "gists_url": "https://api.github.com/users/lucasezer/gists{/gist_id}",
+    "starred_url": "https://api.github.com/users/lucasezer/starred{/owner}{/repo}",
+    "subscriptions_url": "https://api.github.com/users/lucasezer/subscriptions",
+    "organizations_url": "https://api.github.com/users/lucasezer/orgs",
+    "repos_url": "https://api.github.com/users/lucasezer/repos",
+    "events_url": "https://api.github.com/users/lucasezer/events{/privacy}",
+    "received_events_url": "https://api.github.com/users/lucasezer/received_events",
+    "type": "User",
+    "user_view_type": "public",
+    "site_admin": false
+  },
+  "labels": [
+
+  ],
+  "state": "open",
+  "locked": false,
+  "assignees": [
+
+  ],
+  "milestone": null,
+  "comments": 1,
+  "created_at": "2026-12-04T17:54:40Z",
+  "updated_at": "2026-12-04T18:49:14Z",
+  "closed_at": null,
+  "assignee": null,
+  "author_association": "NONE",
+  "issue_field_values": [
+
+  ],
+  "type": null,
+  "status": {
+    "id": 2,
+    "name": "Backlog",
+    "category": "backlog"
+  },
+  "active_lock_reason": null,
+  "sub_issues_summary": {
+    "total": 0,
+    "completed": 0,
+    "percent_completed": 0
+  },
+  "issue_dependencies_summary": {
+    "blocked_by": 0,
+    "total_blocked_by": 0,
+    "blocking": 0,
+    "total_blocking": 0
+  },
+  "body": "### Area\n\n[Engine]  (speed, kernels, models, the server and API)\n\n### Desktop app, Terminal or source?\n\nSource (START-HERE.bat, setup.sh or a build)\n\n### What happened\n\nQwen4-35B-A3B UD-IQ4_XS on a **layer split over two RTX 3090** starts **without the MTP draft layer**, and nothing in the log says so. On one card the same files load it (`strata mtp: draft layer loaded (native Q8_0/Q8_0), 928 MiB of VRAM ...`); on the split that line is missing, the expert-cache line prices `+0 MiB for the draft head`, and no \"short of GPU memory ... this start runs without the draft layer\" line is printed either, although the card that would hold the drafter has ~12 GiB free after its cache.\n\n`--mtp <rt> --spec 3 --spec-min-p 0.5` are in the engine's command line (serve adds them from `qwen4_mtp`). The only drafter left is prompt lookup, so decode drops well below one card. Setting `STRATA_MTP_KEEP=1` in the run config's `env` brings the draft layer back on the split, with the same ~76% acceptance as on one card:\n\n| Qwen4-35B-A3B UD-IQ4_XS, `strata-q4-lite` 0.1.74 | decode (800 tokens, median of 3) | prompt read (22,373 tokens) | drafts accepted |\n| --- | ---: | ---: | ---: |\n| 1x RTX 3090 (setup's config) | 233.6 tok/s | 3,484 tok/s | ~75% (MTP) |\n| 2x RTX 3090, `layer_split: auto` | 183.2 tok/s | 5,943 tok/s | ~23% (lookup only, no MTP loaded) |\n| 2x RTX 3090, `layer_split: auto` + `STRATA_MTP_KEEP=1` | **225.6 tok/s** | 4,960 tok/s | ~76% (MTP) |\n\nReading `engine/src/program/generate.cpp` at 0.2.26: the only drops I found that are not about DFlash2 are the split-walk memory check (around line 8554, which prints a line before `o.mtp.clear()`) and `--spec < 2` (also prints). Neither line appears, so the drop seems to happen somewhere that does not log, or the q4_lite build takes a different path. I did not trace it further.\n\n### Smallest steps or command that reproduce it\n\n1. `setup.py --family qwen4-35b-a3b --model UD-IQ4_XS --gguf-dir <folder> --gpu 1 --mtp on --vision no --no-start --yes` (writes `strata-qwen4-35b-a3b-ud-iq4_xs.json`).\n2. Copy that config, set `\"gpu\": [1, 2]` and `\"layer_split\": \"auto\"`, nothing else changed.\n3. `serve\\server.py --engine strata --config <copy> --port 8081`, then 800-token generations: no `strata mtp: draft layer loaded` line in the log, ~183 tok/s.\n4. Add `\"env\": {\"STRATA_MTP_KEEP\": \"1\"}` to the copy and start again: the line appears, ~226 tok/s.\n\n### Reproduction status\n\nReproduced locally\n\n### Strata version\n\n0.2.26 (source clone, Terminal 0.2.26); engine `strata-q4-lite` 0.1.74 windows-x86_64-cuda-cuda13; Qwen engine 0.1.73\n\n### Graphics card, memory and system\n\n2x NVIDIA RTX 3090 24 GB (sm_86, driver 610.88), both external: CUDA0 on an M.2 adapter (link measured 6.1 GB/s), CUDA1 over USB-C (2.4 GB/s). Windows, Intel i7-12700H, 64 GB RAM.\n\n### Model, size and settings\n\nunsloth/Qwen4-35B-A3B-GGUF UD-IQ4_XS (shard 1) + the UD-Q4_K_XL shard 2 (PLE table), MTP from `MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf` (mtp-rt built by setup). Config as setup writes it: `--kv int8 --kv-resident 32768 --max-context 131072 --prefill 4096 --vram-reserve-mib 512`, `qwen4_mtp_mode: on`, `qwen4_mtp_spec: 3`, effort high. Split: layers 0-19 on CUDA0, 20-39 + head on CUDA1, expert cache 5120 slots per card (100% resident).\n\n### Logs\n\nSplit, without the env (no draft layer line):\n```\nstrata generate: layer split: layers 0-19 (CUDA0), 20-39 (CUDA1), one hand-off per window\nstrata generate: expert cache auto: 20.78 GiB free, 512 MiB reserved (+0 MiB for the draft head, +192 MiB for what is allocated after the cache) -> 5120 slots\nstrata serve: after the expert cache was written 12960 MiB were free; 1618 MiB were taken since (priced: 0 MiB of draft head and buffers + 192 MiB for the rest), 1618 MiB of it for the rest\n```\nSplit, with `STRATA_MTP_KEEP=1`:\n```\nstrata mtp: draft layer loaded (native Q8_0/Q8_0), 926 MiB of VRAM (experts 816, dense 66), files read in 0.58 s (1509 MiB/s)\n```\nOne card (setup's config), for comparison:\n```\nstrata mtp: draft layer loaded (native Q8_0/Q8_0), 928 MiB of VRAM (experts 816, dense 66), files read in 0.73 s (1205 MiB/s)\nstrata generate: expert cache auto: 18.47 GiB free, 512 MiB reserved (+7 MiB for the draft head, +192 MiB for what is allocated after the cache) -> 10240 slots\n```\n",
+  "closed_by": null,
+  "reactions": {
+    "url": "https://api.github.com/repos/Niko1221/Strata/issues/7893/reactions",
+    "total_count": 0,
+    "+1": 0,
+    "-1": 0,
+    "laugh": 0,
+    "hooray": 0,
+    "confused": 0,
+    "heart": 0,
+    "rocket": 0,
+    "eyes": 0
+  },
+  "timeline_url": "https://api.github.com/repos/Niko1221/Strata/issues/7893/timeline",
+  "performed_via_github_app": null,
+  "state_reason": null,
+  "pinned_comment": null
+}

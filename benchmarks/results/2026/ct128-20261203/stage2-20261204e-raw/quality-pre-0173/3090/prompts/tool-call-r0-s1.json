@@ -1,0 +1,41 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Запроси get_metric для площадки NORTH-2, час 17. Не придумывай значение метрики."
+    }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "xhigh"
+  },
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_metric",
+        "description": "Read one stored metric value. This test tool has no side effects.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "site": {
+              "type": "string"
+            },
+            "hour": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "site",
+            "hour"
+          ],
+          "additionalProperties": false
+        }
+      }
+    }
+  ],
+  "tool_choice": "auto"
+}

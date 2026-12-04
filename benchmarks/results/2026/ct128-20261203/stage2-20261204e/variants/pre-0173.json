@@ -1,0 +1,19 @@
+{
+  "id": "pre-0173",
+  "hypothesis": "официальный готовый движок Strata 0.1.73 (релиз v0.2.25) с Control 0.1.74 против REF-0 (v0.2.23 + четыре патча, Control 0.1.70): что upstream даёт из коробки. Штатный потолок prompt-lookup — 8 строк: без патча PR #7015 окно длиннее обрывает запрос (dflash2: draft rows out of range, issue #6339), поэтому --lookup-max-t 8 --lookup-sizes 7,8 вместо 16 / 7,8,12,16",
+  "args": {
+    "--lookup-max-t": "8",
+    "--lookup-sizes": "7,8"
+  },
+  "env": {},
+  "factors": 3,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/prebuilt-engine-0.1.73/strata",
+    "sha256": "56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/prebuilt-engine-0.1.73",
+      "/opt/nvidia-host"
+    ]
+  }
+}
