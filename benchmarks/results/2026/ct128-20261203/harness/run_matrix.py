@@ -47,6 +47,7 @@ UUID = {1: 'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2',
         5: 'GPU-b7699725-1a85-e056-dfc3-74c6495187b6',
         6: 'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2'}
 SLOT_OF = {v: k for k, v in UUID.items()}
+BUS = {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}   # слот ↔ PCI-адрес; minor /dev/nvidiaN после загрузки HOST смещаются
 LIMIT = {1: 300, 5: 320, 6: 320}      # ожидаемый Power Limit — предусловие, переопределяется --pl
 FOREIGN = {'GPU-aa42097d-2b47-ab10-22a4-dd204c234933'}   # слот 7 (CT127): CT128 не передаётся; видимой быть не должна
 # Official matrix: A=3090/slot 1, B=3080/slot 5, C=3080 pair/slots 5+6. Slot 6 has no standalone mode.
@@ -613,12 +614,15 @@ def precondition(mode, present=None):
         raise RuntimeError('GPU processes present on cards of the mode: %r' % (rows,))
     for u in mine:
         r = s[u]
+        slot = SLOT_OF[u]
+        if str(r.get('bus', ''))[-12:].lower() != BUS[slot].lower():
+            raise RuntimeError(f'slot {slot}: card {u} seen at {r.get("bus")} (expected {BUS[slot]})')
         if float(r['mem_used_mib']) >= IDLE_MIB:
-            raise RuntimeError(f'slot {SLOT_OF[u]}: VRAM busy {r["mem_used_mib"]} MiB')
+            raise RuntimeError(f'slot {slot}: VRAM busy {r["mem_used_mib"]} MiB')
         if float(r['core_c']) >= IDLE_C:
-            raise RuntimeError(f'slot {SLOT_OF[u]}: too warm {r["core_c"]} C')
-        if float(r['limit_w']) != LIMIT[SLOT_OF[u]]:
-            raise RuntimeError(f'slot {SLOT_OF[u]}: power limit {r["limit_w"]} (expected {LIMIT[SLOT_OF[u]]})')
+            raise RuntimeError(f'slot {slot}: too warm {r["core_c"]} C')
+        if float(r['limit_w']) != LIMIT[slot]:
+            raise RuntimeError(f'slot {slot}: power limit {r["limit_w"]} (expected {LIMIT[slot]})')
     if ram_mib() < RAM_START_MIB:
         raise RuntimeError(f'less than {RAM_START_MIB} MiB available RAM')
     return s

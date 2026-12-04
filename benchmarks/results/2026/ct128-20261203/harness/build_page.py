@@ -91,7 +91,9 @@ facts = load(status['baseline_facts']) if status.get('baseline_facts') and (ROOT
 intr = load('baseline/INTERRUPTED-20261204.json')
 smoke = load('baseline/smoke-20261203-analysis.json')
 ceiling = load('p2p-ceiling.json')
-measured = load('p2p-ceiling-20261204.json')
+PM = status.get('p2p_ceiling_measured') or 'p2p-ceiling-20261204.json'            # в status.json путь может быть от корня репозитория
+PM = PM[len(REL):] if PM.startswith(REL) else PM
+measured = load(PM)
 h0312 = status['host_0312_measurements']
 drv = status.get('driver_update')
 hw = {g['slot']: g for g in status['hardware']}
@@ -128,6 +130,11 @@ def ul(items):
 def up(s):
     """Первая буква заглавной — для текста после жирного заголовка внутри плашки."""
     return s[0].upper() + s[1:]
+
+
+def gain(a, b):
+    """На сколько a больше b, %."""
+    return None if a is None or not b else 100.0 * (a - b) / b
 
 
 parts = []
@@ -370,6 +377,16 @@ def cell_of(source, mode, case):
     return next((x for x in source['cells'] if x['configuration'] == mode and x['window_tokens'] == WT[case]), None)
 
 
+def cache_slots(run_id, mode):
+    """Сумма слотов кэша экспертов по журналу движка прогона (session.json сырых данных); None — файла или строк нет."""
+    p = ROOT / f'baseline-raw-{run_id.split("-", 1)[-1]}' / mode / 'session.json'
+    if not p.is_file():
+        return None
+    lines = (json.loads(p.read_text(encoding='utf-8')).get('engine_load_lines') or [])
+    n = sum(int(x) for x in re.findall(r'expert cache (\d+) slots', '\n'.join(map(str, lines))))
+    return n or None
+
+
 def speed_rows(source, labels):
     rows = []
     for mode, label in labels.items():
@@ -412,6 +429,28 @@ if cells:
                          f'холодного старта) в медиану не входит. ' + effort + f'Холодный старт: {cold_text}. ' +
                          link(REL + f'{BDIR}/summary-ABC-{base["run_id"]}.json', 'Сводка официальной матрицы ↗') + ' · ' +
                          link(REL + f'baseline-raw-{base["run_id"].split("-", 1)[-1]}/', 'Сырые данные прогона ↗')))
+    # смена карты слота 5 (04.12 17:42): прежний официальный baseline → новый. Изменились сразу два фактора — экземпляр
+    # карты и линия PCIe, — поэтому строки B и C описывают новый состав, а не эффект линии; строка A — контрольный повтор.
+    PDIR = status.get('baseline_previous_dir')
+    prev = None
+    if PDIR and PDIR != BDIR and (load(f'{PDIR}/summary.json') or {}).get('run_id'):
+        prev = load(f'{PDIR}/summary-ABC-{load(f"{PDIR}/summary.json")["run_id"]}.json')
+    if prev and all(cell_of(prev, a, c) and cell_of(base, a, c) for a in CFG for c in CASES):
+        arrow = lambda o, n: f'{f1(o)} → <b>{f1(n)}</b> <span class="dim">({sgn(gain(n, o))} %)</span>'   # noqa: E731
+        rows = []
+        for mode, label in CFG.items():
+            for case in CASES:
+                o, n = cell_of(prev, mode, case)['metrics'], cell_of(base, mode, case)['metrics']
+                rows.append([label, WINDOW[case], arrow(o['prefill_tokens_per_second'], n['prefill_tokens_per_second']),
+                             arrow(o['decode_tokens_per_second'], n['decode_tokens_per_second']),
+                             f'{f1(o["gpu_core_temperature_c"])} → {f1(n["gpu_core_temperature_c"])}',
+                             f'{sp(int(round(o["gpu_memory_peak_observed_mib"])))} → {sp(int(round(n["gpu_memory_peak_observed_mib"])))}'])
+        parts.append(section('Смена карты слота 5: прежний baseline → новый, медианы (в скобках — изменение)',
+                             table(['Конфигурация', 'Окно', 'Prefill, ток/с', 'Decode, ток/с', 'Пик ядра, °C', 'VRAM, МиБ'], rows, num=set(range(2, 6))),
+                             f'Прежний прогон <code>{e(prev["run_id"])}</code> — {e(cfg_labels(prev)["3080s5"].split(", ")[-1])}, карта GPU-aa42097d; '
+                             f'новый <code>{e(base["run_id"])}</code> — {e(CFG["3080s5"].split(", ")[-1])}, карта GPU-b7699725. Изменились сразу два фактора — '
+                             'экземпляр карты и линия PCIe: строки B и C описывают новый состав, а не эффект линии. Конфигурация A не менялась — это её контрольный повтор. ' +
+                             link(REL + f'{PDIR}/summary-ABC-{prev["run_id"]}.json', 'Прежняя сводка ↗')))
     if legacy and legacy['cells']:
         parts.append(section('Диагностика: одиночный режим слота 6 (B2) — в официальную матрицу не входит',
                              table(SPEED_HEAD, speed_rows(legacy, LEGACY), num=set(range(2, 8))),
@@ -565,9 +604,6 @@ if cells:
         c = cell_of(base, mode, case)
         return c['metrics'][key] if c else None
 
-    def gain(a, b):                                                      # на сколько a больше b, %
-        return None if a is None or not b else 100.0 * (a - b) / b
-
     def gains(x, y, key):                                                # диапазон по трём окнам, «+мин…+макс %»
         v = [gain(m(x, c, key), m(y, c, key)) for c in CASES]
         return f'+{f1(min(v))}…+{f1(max(v))} %' if all(x is not None for x in v) else '—'
@@ -585,20 +621,39 @@ if cells:
                          f'; суммарно за режим — {f1(min(agg))}–{f1(max(agg))} %. На длинных окнах решает скорость prefill.'))
     g = lambda x, y, key: gain(m(x, '32k', key), m(y, '32k', key))   # noqa: E731
     if g('3090', '3080s5', 'prefill_tokens_per_second') is not None:
-        findings.append(('RTX 3090 (A) быстрее всех на коротком окне.',
-                         f'32K: prefill +{f1(g("3090", "3080s5", "prefill_tokens_per_second"))} % к B и +{f1(g("3090", "pair", "prefill_tokens_per_second"))} % к C; '
-                         f'decode +{f1(g("3090", "3080s5", "decode_tokens_per_second"))} % к B и +{f1(g("3090", "pair", "decode_tokens_per_second"))} % к C. '
-                         f'На 262 144 токенов C впереди по prefill: +{f1(gain(m("pair", "253k", "prefill_tokens_per_second"), m("3090", "253k", "prefill_tokens_per_second")))} % к A.'))
+        top = lambda key: max(CFG, key=lambda a: m(a, '32k', key) or 0.0)      # noqa: E731  лучшая конфигурация окна 32K
+        best_pre, best_dec = top('prefill_tokens_per_second'), top('decode_tokens_per_second')
+        title = 'RTX 3090 (A) быстрее всех на коротком окне.' if best_pre == best_dec == '3090' else (
+            f'Короткое окно 32K: лучше всех по prefill — {CFG[best_pre].split(" · ")[0]}, по decode — {CFG[best_dec].split(" · ")[0]}.')
+        findings.append((title,
+                         f'32K: prefill A к B {sgn(g("3090", "3080s5", "prefill_tokens_per_second"))} %, к C {sgn(g("3090", "pair", "prefill_tokens_per_second"))} %; '
+                         f'decode A к B {sgn(g("3090", "3080s5", "decode_tokens_per_second"))} %, к C {sgn(g("3090", "pair", "decode_tokens_per_second"))} %. '
+                         f'На 262 144 токенов prefill C к A: {sgn(gain(m("pair", "253k", "prefill_tokens_per_second"), m("3090", "253k", "prefill_tokens_per_second")))} %.'))
     hb, hc = m('3080s5', '128k', 'expert_hit_rate_pct'), m('pair', '128k', 'expert_hit_rate_pct')
-    findings.append(('Две RTX 3080 (C) быстрее одной карты слота 5 (B) на всех окнах.',
+    faster = all((gain(m('pair', c, k), m('3080s5', c, k)) or 0) > 0 for c in CASES for k in ('prefill_tokens_per_second', 'decode_tokens_per_second'))
+    cs = cache_slots(base['run_id'], 'pair'), cache_slots(base['run_id'], '3080s5')
+    cache_txt = (f'кэш C в {f1(cs[0] / cs[1])} раза больше ({sp(cs[0])} против {sp(cs[1])} слотов, журнал движка)'
+                 if all(cs) and cs[1] else 'кэш C больше (журнал движка)')
+    findings.append(('Две RTX 3080 (C) быстрее одной карты слота 5 (B) на всех окнах.' if faster else 'Две RTX 3080 (C) против одной карты слота 5 (B).',
                      f'Prefill {gains("pair", "3080s5", "prefill_tokens_per_second")}, decode {gains("pair", "3080s5", "decode_tokens_per_second")}. '
-                     f'Попадания в кэш экспертов на 128K: {f1(hc)} % против {f1(hb)} % — кэш C в 2,5 раза больше (8986 против 3579 слотов, журнал движка).'))
+                     f'Попадания в кэш экспертов на 128K: {f1(hc)} % против {f1(hb)} % — {cache_txt}.'))
     if legacy and legacy['cells']:
         lp = [gain(cell_of(legacy, '3080s6', c)['metrics']['prefill_tokens_per_second'], m('3080s5', c, 'prefill_tokens_per_second')) for c in CASES]
         findings.append(('До замены карт: карта слота 6 (x16) давала более высокий prefill, чем карта слота 5 (x8) — другой экземпляр той же модели.',
                          f'Диагностика B2 к B: prefill +{f1(min(lp))}…+{f1(max(lp))} %, decode в пределах разброса повторов. '
                          + ('После замены карт 04.12 17:42 выяснилось: линия x8 — свойство карты GPU-aa42097d (в любом слоте), слоты исправны.' if hchg else
                             'Вероятная причина — линия x8 слота 5; проверяется на HOST, а не в CT128.')))
+    if prev and all(cell_of(prev, a, c) for a in CFG for c in CASES):
+        kd = ('prefill_tokens_per_second', 'decode_tokens_per_second')
+        dv = lambda a, k: [gain(m(a, c, k), cell_of(prev, a, c)['metrics'][k]) for c in CASES]                # noqa: E731  новый к прежнему
+        span = lambda a, k: f'{sgn(min(dv(a, k)))}…{sgn(max(dv(a, k)))} %'                                    # noqa: E731
+        wa = max(((c, k) for c in CASES for k in kd), key=lambda t: abs(dv('3090', t[1])[CASES.index(t[0])]))
+        findings.append((f'Конфигурация A не менялась: её ячейки в двух baseline совпали в пределах {f1(abs(dv("3090", wa[1])[CASES.index(wa[0])]))} %.',
+                         f'Наибольшее расхождение A — {WINDOW[wa[0]]}, {"prefill" if "prefill" in wa[1] else "decode"}: {sgn(dv("3090", wa[1])[CASES.index(wa[0])])} % '
+                         f'к прогону {e(prev["run_id"])}. Это же мера воспроизводимости стенда от прогона к прогону.'))
+        findings.append(('Смена карты слота 5: скорость B и C относительно прежнего состава.',
+                         f'B — prefill {span("3080s5", kd[0])}, decode {span("3080s5", kd[1])}; C — prefill {span("pair", kd[0])}, decode {span("pair", kd[1])}. '
+                         'Изменились экземпляр карты и линия PCIe (x8 → x16); вклад каждого фактора по этим данным не разделён.'))
     if facts:
         ph = [c['phases'] for a in LABEL for c in (facts['modes'].get(a) or {}).values()]
         span = lambda phase, key: rng([min(p[phase][key] for p in ph), max(p[phase][key] for p in ph)])   # noqa: E731
@@ -671,8 +726,9 @@ if measured:
     body += ul(e(x) for x in measured['what_p2p_requires_on_this_host']) + ul(f'<b>Оговорка.</b> {e(x)}.' for x in measured.get('caveats', []))
     body += (f'<p class="muted">Метод: {e(measured["method"])}. Полоса пути через хост — из пробы PCIe 04.12, задержка 20–50 мкс — допущение; '
              f'число переходов — из журнала движка. '
-             + ('Расчёт сделан по baseline-20261204 и пробе pcie-20261204b — до замены карты слота 5; пересчитывается по новому baseline. ' if hchg else '')
-             + link(REL + 'p2p-ceiling-20261204.json', 'Расчёт ↗') +
+             + ('Расчёт сделан по прогону ' + e(measured["run"]) + ' — до замены карты слота 5; пересчитывается по новому baseline. '
+                if hchg and measured.get('run') != base['run_id'] else '')
+             + link(REL + PM, 'Расчёт ↗') +
              f' · {link("decisions/2026-12-04-geforce-p2p-rebar-research.md", "Исследование BAR1 / P2P без исполнения")}.')
     if ceiling:
         body += f'<br>До baseline была только оценка по допущениям ({link(REL + "p2p-ceiling.json", "p2p-ceiling.json")}) — вывод тот же: {ru(ceiling["conclusion"])}</p>'

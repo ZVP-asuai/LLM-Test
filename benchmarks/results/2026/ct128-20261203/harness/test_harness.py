@@ -109,11 +109,16 @@ class Patched:
             setattr(self.obj, k, v)
 
 
-def gpu_row(core='40.0', mem='1', limit='320.00'):
+def gpu_row(core='40.0', mem='1', limit='320.00', bus='0'):
     row = dict(zip(rm.HEADER, ['0'] * len(rm.HEADER)))
     row.update(core_c=core, mem_used_mib=mem, limit_w=limit, power_w='30.0', util_pct='0', sm_mhz='210',
-               throttle='0x0', gen='1', width='16')
+               throttle='0x0', gen='1', width='16', bus=bus)
     return row
+
+
+def idle_rows():
+    """Три карты стенда — каждая на своём PCI-адресе, свободны и холодны."""
+    return {rm.UUID[s]: gpu_row(limit=f'{rm.LIMIT[s]}.00', bus=rm.BUS[s]) for s in rm.UUID}
 
 
 def make_monitor(mode='3090', present=None):
@@ -475,12 +480,13 @@ class Storage(unittest.TestCase):
         self.assertEqual(out['visible_slots'], [5, 6])
 
     def test_session_refuses_unknown_gpu(self):
-        with Patched(rm, sample=lambda: {**{u: gpu_row() for u in U}, 'GPU-unknown': gpu_row()}):
+        with Patched(rm, sample=lambda: {**idle_rows(), 'GPU-unknown': gpu_row()}):
             with self.assertRaisesRegex(RuntimeError, 'unexpected GPUs'):
                 rm.run_session('pair', {})
 
     def test_precondition_only_for_cards_of_mode(self):
-        rows = {U[0]: gpu_row(mem='9000', core='75', limit='300.00'), U[1]: gpu_row(limit='320.00'), U[2]: gpu_row(limit='320.00')}
+        rows = {U[0]: gpu_row(mem='9000', core='75', limit='300.00', bus=rm.BUS[1]), U[1]: gpu_row(limit='320.00', bus=rm.BUS[5]),
+                U[2]: gpu_row(limit='320.00', bus=rm.BUS[6])}
         with Patched(rm, sample=lambda: dict(rows), apps=lambda: [], ram_mib=lambda: 100000):
             self.assertEqual(rm.precondition('pair'), rows)            # чужая карта занята и горяча — режиму не мешает
             with self.assertRaisesRegex(RuntimeError, 'VRAM busy'):
@@ -491,6 +497,31 @@ class Storage(unittest.TestCase):
         with Patched(rm, sample=lambda: dict(rows), apps=lambda: [[U[1], '5', 'proc', '10']], ram_mib=lambda: 100000):
             with self.assertRaisesRegex(RuntimeError, 'GPU processes present'):
                 rm.precondition('3080s5')
+
+    def test_precondition_refuses_card_outside_its_slot(self):
+        """04.12: после загрузки HOST minor /dev/nvidiaN сместились, и контейнер получил другую карту. Карта считается
+        картой слота, только если видна на его PCI-адресе; адрес сравнивается по последним 12 знакам без учёта регистра
+        (старый драйвер печатал 16-значный домен)."""
+        good = idle_rows()
+        with Patched(rm, sample=lambda: dict(good), apps=lambda: [], ram_mib=lambda: 100000):
+            for mode in rm.SLOTS:
+                self.assertEqual(rm.precondition(mode), good)
+            long_form = {u: dict(good[u], bus='00000000:' + rm.BUS[rm.SLOT_OF[u]][5:]) for u in good}
+            with Patched(rm, sample=lambda: long_form):
+                self.assertEqual(rm.precondition('pair'), long_form)
+        moved = dict(good)
+        moved[U[1]] = dict(good[U[1]], bus='00000000:81:00.0')          # карта слота 5 видна по адресу слота 7
+        with Patched(rm, sample=lambda: moved, apps=lambda: [], ram_mib=lambda: 100000):
+            with self.assertRaisesRegex(RuntimeError, r'slot 5: card GPU-b7699725.* seen at 00000000:81:00\.0 \(expected 0000:C1:00\.0\)'):
+                rm.precondition('3080s5')
+            with self.assertRaisesRegex(RuntimeError, 'slot 5: card'):
+                rm.precondition('pair')                                  # режим C зависит от обеих карт
+            self.assertEqual(rm.precondition('3090'), moved)             # режим A картой слота 5 не пользуется
+        swapped = dict(good)
+        swapped[U[1]], swapped[U[2]] = dict(good[U[2]], limit='320.00'), dict(good[U[1]], limit='320.00')
+        with Patched(rm, sample=lambda: swapped, apps=lambda: [], ram_mib=lambda: 100000):
+            with self.assertRaisesRegex(RuntimeError, 'slot 5: card'):
+                rm.precondition('pair')
 
     def test_stop_unit_waits_then_sigkill(self):
         calls = []
@@ -770,6 +801,7 @@ class Summarizer(unittest.TestCase):
         self.assertEqual({int(slot.split()[-1]): u for u, (slot, _, _) in adu.LAB.items()}, rm.UUID)
         self.assertEqual(set(adu.EXCLUDED), rm.FOREIGN)
         self.assertEqual({int(slot.split()[-1]): f'0000:{bus:02X}:00.0' for _, (slot, _, bus) in adu.LAB.items()}, sb.BUS)
+        self.assertEqual(rm.BUS, sb.BUS)
 
     def test_all_invalid_cell_is_failed(self):
         with tempfile.TemporaryDirectory() as tmp:
