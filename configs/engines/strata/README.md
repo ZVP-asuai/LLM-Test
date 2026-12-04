@@ -1,4 +1,7 @@
-# Strata — действующий профиль Inkling 2 Mini SQ-20
+# Strata — первый лабораторный профиль Inkling 2 Mini SQ-20 (CT128, 24.11.2026)
+
+Исторический документ: профиль CT128 от 24.11, не production. Действующая сборка лаборатории (Qwen3.8 Flash Next,
+REF-0) описана в [2026-12-04-ref0-restored-build.md](2026-12-04-ref0-restored-build.md).
 
 ## Установленные версии
 - Strata package/server: 0.2.21

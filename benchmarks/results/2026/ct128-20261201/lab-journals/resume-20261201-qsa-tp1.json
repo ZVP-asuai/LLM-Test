@@ -1,0 +1,1240 @@
+{
+  "timestamp": "2026-12-01T23:57:25.502844+03:00",
+  "decision": "Keep qualified CUDA13.0 original. Neither TP1 tile-count nor TF32 key preconvert meets 5% all-cell gate; no full-model qualification or deployment.",
+  "experiments": {
+    "tiles": {
+      "summary": {
+        "parity_cases": 96,
+        "ids_compared": 43809360,
+        "rescored_compared": 1559216,
+        "kept_compared": 732221336,
+        "rows": [
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 4,
+            "base_ms": 0.384341315,
+            "ms": 0.381098675,
+            "gain_pct": 0.8508662487477947,
+            "strict_speed": true,
+            "arms": [
+              {
+                "arm": 1,
+                "ms": 0.38092801,
+                "min": 0.38024533,
+                "max": 0.38195202
+              },
+              {
+                "arm": 6,
+                "ms": 0.38126934,
+                "min": 0.38058665,
+                "max": 0.38229334
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 8,
+            "base_ms": 0.384341315,
+            "ms": 0.384341315,
+            "gain_pct": 0.0,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 0,
+                "ms": 0.38468266,
+                "min": 0.38370132,
+                "max": 0.38604799
+              },
+              {
+                "arm": 7,
+                "ms": 0.38399997,
+                "min": 0.38297603,
+                "max": 0.38434133
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 16,
+            "base_ms": 0.384341315,
+            "ms": 0.397632,
+            "gain_pct": -3.3424586049412452,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 2,
+                "ms": 0.39761066,
+                "min": 0.39697066,
+                "max": 0.39833602
+              },
+              {
+                "arm": 5,
+                "ms": 0.39765334,
+                "min": 0.39560533,
+                "max": 0.39833602
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 32,
+            "base_ms": 0.384341315,
+            "ms": 0.40106666,
+            "gain_pct": -4.170215744185768,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 3,
+                "ms": 0.40072533,
+                "min": 0.40038398,
+                "max": 0.40106666
+              },
+              {
+                "arm": 4,
+                "ms": 0.40140799,
+                "min": 0.40004265,
+                "max": 0.40209067
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 4,
+            "base_ms": 0.36485332000000004,
+            "ms": 0.36078933999999996,
+            "gain_pct": 1.1264135464756464,
+            "strict_speed": true,
+            "arms": [
+              {
+                "arm": 1,
+                "ms": 0.36113068,
+                "min": 0.36078933,
+                "max": 0.36215469
+              },
+              {
+                "arm": 6,
+                "ms": 0.360448,
+                "min": 0.359424,
+                "max": 0.36113068
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 8,
+            "base_ms": 0.36485332000000004,
+            "ms": 0.36485332000000004,
+            "gain_pct": 0.0,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 0,
+                "ms": 0.36482131,
+                "min": 0.36386132,
+                "max": 0.36523733
+              },
+              {
+                "arm": 7,
+                "ms": 0.36488533,
+                "min": 0.36386132,
+                "max": 0.36556801
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 16,
+            "base_ms": 0.36485332000000004,
+            "ms": 0.37787734,
+            "gain_pct": -3.4466263576429235,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 2,
+                "ms": 0.37751469,
+                "min": 0.37683201,
+                "max": 0.37883735
+              },
+              {
+                "arm": 5,
+                "ms": 0.37823999,
+                "min": 0.37649068,
+                "max": 0.37922132
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 32,
+            "base_ms": 0.36485332000000004,
+            "ms": 0.381098675,
+            "gain_pct": -4.262768691074548,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 3,
+                "ms": 0.38092801,
+                "min": 0.38024533,
+                "max": 0.38195202
+              },
+              {
+                "arm": 4,
+                "ms": 0.38126934,
+                "min": 0.37956265,
+                "max": 0.38161066
+              }
+            ]
+          },
+          {
+            "ctx": 65536,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 4,
+            "base_ms": 0.555839985,
+            "ms": 0.558421315,
+            "gain_pct": -0.4622549194777892,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 1,
+                "ms": 0.55944532,
+                "min": 0.55739731,
+                "max": 0.56217599
+              },
+              {
+                "arm": 6,
+                "ms": 0.55739731,
+                "min": 0.556032,
+                "max": 0.56010669
+              }
+            ]
+          },
+          {
+            "ctx": 65536,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 8,
+            "base_ms": 0.555839985,
+            "ms": 0.555839985,
+            "gain_pct": 0.0,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 0,
+                "ms": 0.55671465,
+                "min": 0.55534935,
+                "max": 0.55876267
+              },
+              {
+                "arm": 7,
+                "ms": 0.55496532,
+                "min": 0.55428267,
+                "max": 0.5563733
+              }
+            ]
+          },
+          {
+            "ctx": 65536,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 16,
+            "base_ms": 0.555839985,
+            "ms": 0.566101345,
+            "gain_pct": -1.812636569517423,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 2,
+                "ms": 0.56661332,
+                "min": 0.56593066,
+                "max": 0.571392
+              },
+              {
+                "arm": 5,
+                "ms": 0.56558937,
+                "min": 0.56315732,
+                "max": 0.56729597
+              }
+            ]
+          },
+          {
+            "ctx": 65536,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 32,
+            "base_ms": 0.555839985,
+            "ms": 0.592725305,
+            "gain_pct": -6.2230040946201886,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 3,
+                "ms": 0.59289598,
+                "min": 0.59084803,
+                "max": 0.60689068
+              },
+              {
+                "arm": 4,
+                "ms": 0.59255463,
+                "min": 0.59084803,
+                "max": 0.59562665
+              }
+            ]
+          },
+          {
+            "ctx": 131072,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 4,
+            "base_ms": 0.887807995,
+            "ms": 0.90521601,
+            "gain_pct": -1.9230785588955746,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 1,
+                "ms": 0.88064003,
+                "min": 0.88029867,
+                "max": 0.93764263
+              },
+              {
+                "arm": 6,
+                "ms": 0.92979199,
+                "min": 0.92910933,
+                "max": 0.93184
+              }
+            ]
+          },
+          {
+            "ctx": 131072,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 8,
+            "base_ms": 0.887807995,
+            "ms": 0.887807995,
+            "gain_pct": 0.0,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 0,
+                "ms": 0.85777068,
+                "min": 0.85640532,
+                "max": 0.86698669
+              },
+              {
+                "arm": 7,
+                "ms": 0.91784531,
+                "min": 0.91711998,
+                "max": 0.91955203
+              }
+            ]
+          },
+          {
+            "ctx": 131072,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 16,
+            "base_ms": 0.887807995,
+            "ms": 0.9215999850000001,
+            "gain_pct": -3.6666656412760346,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 2,
+                "ms": 0.92433065,
+                "min": 0.9239893,
+                "max": 0.92603731
+              },
+              {
+                "arm": 5,
+                "ms": 0.91886932,
+                "min": 0.91716266,
+                "max": 0.92023468
+              }
+            ]
+          },
+          {
+            "ctx": 131072,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 32,
+            "base_ms": 0.887807995,
+            "ms": 0.945301325,
+            "gain_pct": -6.082010939739247,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 3,
+                "ms": 0.94579202,
+                "min": 0.94481063,
+                "max": 0.95232004
+              },
+              {
+                "arm": 4,
+                "ms": 0.94481063,
+                "min": 0.94412804,
+                "max": 0.94584537
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 4,
+            "base_ms": 1.61450666,
+            "ms": 1.71434665,
+            "gain_pct": -5.823792405112471,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 1,
+                "ms": 1.72202671,
+                "min": 1.7073493,
+                "max": 1.73871994
+              },
+              {
+                "arm": 6,
+                "ms": 1.70666659,
+                "min": 1.70291197,
+                "max": 1.71895468
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 8,
+            "base_ms": 1.61450666,
+            "ms": 1.61450666,
+            "gain_pct": 0.0,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 0,
+                "ms": 1.55545604,
+                "min": 1.53495467,
+                "max": 1.64317858
+              },
+              {
+                "arm": 7,
+                "ms": 1.67355728,
+                "min": 1.66946137,
+                "max": 1.68309343
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 16,
+            "base_ms": 1.61450666,
+            "ms": 1.651029345,
+            "gain_pct": -2.2121160420682906,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 2,
+                "ms": 1.65410137,
+                "min": 1.64317858,
+                "max": 1.67458141
+              },
+              {
+                "arm": 5,
+                "ms": 1.64795732,
+                "min": 1.63532794,
+                "max": 1.65785599
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 0,
+            "tiles": 32,
+            "base_ms": 1.61450666,
+            "ms": 1.660757305,
+            "gain_pct": -2.78491293464459,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 3,
+                "ms": 1.65956259,
+                "min": 1.65751469,
+                "max": 1.68038404
+              },
+              {
+                "arm": 4,
+                "ms": 1.66195202,
+                "min": 1.65782404,
+                "max": 1.66946137
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 4,
+            "base_ms": 1.578154625,
+            "ms": 1.690794645,
+            "gain_pct": -6.66195746083641,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 1,
+                "ms": 1.69949865,
+                "min": 1.68789339,
+                "max": 1.70973873
+              },
+              {
+                "arm": 6,
+                "ms": 1.68209064,
+                "min": 1.67150927,
+                "max": 1.68480003
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 8,
+            "base_ms": 1.578154625,
+            "ms": 1.578154625,
+            "gain_pct": 0.0,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 0,
+                "ms": 1.51449597,
+                "min": 1.50937605,
+                "max": 1.63529599
+              },
+              {
+                "arm": 7,
+                "ms": 1.64181328,
+                "min": 1.63737595,
+                "max": 1.64693344
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 16,
+            "base_ms": 1.578154625,
+            "ms": 1.6337760700000001,
+            "gain_pct": -3.4044717646035894,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 2,
+                "ms": 1.64451206,
+                "min": 1.62338126,
+                "max": 1.65444267
+              },
+              {
+                "arm": 5,
+                "ms": 1.62304008,
+                "min": 1.61416531,
+                "max": 1.62816
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 1,
+            "tiles": 32,
+            "base_ms": 1.578154625,
+            "ms": 1.65461332,
+            "gain_pct": -4.620940377779625,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 3,
+                "ms": 1.65375996,
+                "min": 1.63601065,
+                "max": 1.65888011
+              },
+              {
+                "arm": 4,
+                "ms": 1.65546668,
+                "min": 1.63532794,
+                "max": 1.65922129
+              }
+            ]
+          },
+          {
+            "ctx": 262144,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 4,
+            "base_ms": 1.6310613150000002,
+            "ms": 1.744725285,
+            "gain_pct": -6.514720166963118,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 1,
+                "ms": 1.74626124,
+                "min": 1.72680533,
+                "max": 1.75684261
+              },
+              {
+                "arm": 6,
+                "ms": 1.74318933,
+                "min": 1.73124266,
+                "max": 1.75581872
+              }
+            ]
+          },
+          {
+            "ctx": 262144,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 8,
+            "base_ms": 1.6310613150000002,
+            "ms": 1.6310613150000002,
+            "gain_pct": 0.0,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 0,
+                "ms": 1.55784523,
+                "min": 1.55545604,
+                "max": 1.68004274
+              },
+              {
+                "arm": 7,
+                "ms": 1.7042774,
+                "min": 1.70052278,
+                "max": 1.71720541
+              }
+            ]
+          },
+          {
+            "ctx": 262144,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 16,
+            "base_ms": 1.6310613150000002,
+            "ms": 1.679360035,
+            "gain_pct": -2.876019376035688,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 2,
+                "ms": 1.68243206,
+                "min": 1.66297591,
+                "max": 1.68925869
+              },
+              {
+                "arm": 5,
+                "ms": 1.67628801,
+                "min": 1.66673076,
+                "max": 1.67799473
+              }
+            ]
+          },
+          {
+            "ctx": 262144,
+            "queries": 256,
+            "kind": 5,
+            "tiles": 32,
+            "base_ms": 1.6310613150000002,
+            "ms": 1.700522665,
+            "gain_pct": -4.08470592187019,
+            "strict_speed": false,
+            "arms": [
+              {
+                "arm": 3,
+                "ms": 1.70939732,
+                "min": 1.70803201,
+                "max": 1.71929598
+              },
+              {
+                "arm": 4,
+                "ms": 1.69164801,
+                "min": 1.68789339,
+                "max": 1.70666659
+              }
+            ]
+          }
+        ],
+        "gates": {
+          "4": {
+            "worst": -6.66195746083641,
+            "mean": -2.772646245151703,
+            "advance": false
+          },
+          "16": {
+            "worst": -3.6666656412760346,
+            "mean": -2.9658563365835993,
+            "advance": false
+          },
+          "32": {
+            "worst": -6.2230040946201886,
+            "mean": -4.60407981484488,
+            "advance": false
+          }
+        },
+        "scope": "Synthetic normal/indexer/duplicates/wide/near/ties; actual QSA two-pass GPU scorer+topk, fixed score stride 65538, baseline template8 vs opt-in4/16/32. Reference exact IDs, rescored bitwise and kept enclosure; 7 timed medians of 3 calls per arm. No model quality or speed claim."
+      },
+      "peak": {
+        "core_C": 45.88,
+        "power_W": 245.27,
+        "vram_MiB": 444.0
+      },
+      "binary_sha256": "1c77d2ff644597d28c5173bf006a303858c0437f077e8645a3e36909797184e3",
+      "patch_sha256": "3e8128c56787cbe5d479153fd69c4926008f4534a7e941c5d0f2af3ad012b8ab"
+    },
+    "preconvert": {
+      "summary": {
+        "parity_cases": 96,
+        "ids_compared": 43809360,
+        "rescored_compared": 1559216,
+        "kept_compared": 732221336,
+        "rows": [
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 0,
+            "base_ms": 0.37282135250000004,
+            "ms": 0.37102934,
+            "gain_pct": 0.48298404110036497,
+            "base_key_ms": 0.064363425,
+            "key_ms": 0.06495543000000001,
+            "amortized_32_calls_gain_pct": 0.47539703004793044,
+            "strict_speed": true,
+            "base_arms": [
+              {
+                "arm": 0,
+                "ms": 0.37307736,
+                "min": 0.37239468,
+                "max": 0.37375998,
+                "key_ms": 0.06436571
+              },
+              {
+                "arm": 3,
+                "ms": 0.37239468,
+                "min": 0.371712,
+                "max": 0.37341866,
+                "key_ms": 0.06435657
+              },
+              {
+                "arm": 5,
+                "ms": 0.37273601,
+                "min": 0.371712,
+                "max": 0.37311998,
+                "key_ms": 0.06436571
+              },
+              {
+                "arm": 6,
+                "ms": 0.37307736,
+                "min": 0.37102935,
+                "max": 0.37375998,
+                "key_ms": 0.06436571
+              }
+            ],
+            "candidate_arms": [
+              {
+                "arm": 1,
+                "ms": 0.37137067,
+                "min": 0.37000534,
+                "max": 0.371712,
+                "key_ms": 0.06509715
+              },
+              {
+                "arm": 2,
+                "ms": 0.37034667,
+                "min": 0.36966398,
+                "max": 0.37273601,
+                "key_ms": 0.06496914
+              },
+              {
+                "arm": 4,
+                "ms": 0.37137067,
+                "min": 0.37066665,
+                "max": 0.37205335,
+                "key_ms": 0.06495086
+              },
+              {
+                "arm": 7,
+                "ms": 0.37102935,
+                "min": 0.37034667,
+                "max": 0.37205335,
+                "key_ms": 0.06480457
+              }
+            ]
+          },
+          {
+            "ctx": 32768,
+            "queries": 256,
+            "kind": 1,
+            "base_ms": 0.3647866625,
+            "ms": 0.36249601,
+            "gain_pct": 0.6319110933110883,
+            "base_key_ms": 0.06641143249999999,
+            "key_ms": 0.06707199999999999,
+            "amortized_32_calls_gain_pct": 0.6226164324404815,
+            "strict_speed": true,
+            "base_arms": [
+              {
+                "arm": 0,
+                "ms": 0.36453333,
+                "min": 0.36419201,
+                "max": 0.36590934,
+                "key_ms": 0.06641372
+              },
+              {
+                "arm": 3,
+                "ms": 0.36488533,
+                "min": 0.36386132,
+                "max": 0.36625066,
+                "key_ms": 0.06640457
+              },
+              {
+                "arm": 5,
+                "ms": 0.36552534,
+                "min": 0.36386132,
+                "max": 0.36795732,
+                "key_ms": 0.06641372
+              },
+              {
+                "arm": 6,
+                "ms": 0.36420265,
+                "min": 0.36283731,
+                "max": 0.36522666,
+                "key_ms": 0.06641372
+              }
+            ],
+            "candidate_arms": [
+              {
+                "arm": 1,
+                "ms": 0.36215469,
+                "min": 0.36215469,
+                "max": 0.36315736,
+                "key_ms": 0.06699885
+              },
+              {
+                "arm": 2,
+                "ms": 0.36249602,
+                "min": 0.36181334,
+                "max": 0.364544,
+                "key_ms": 0.06699885
+              },
+              {
+                "arm": 4,
+                "ms": 0.36283731,
+                "min": 0.36215469,
+                "max": 0.36383998,
+                "key_ms": 0.06714515
+              },
+              {
+                "arm": 7,
+                "ms": 0.36249602,
+                "min": 0.36181334,
+                "max": 0.36317864,
+                "key_ms": 0.06714515
+              }
+            ]
+          },
+          {
+            "ctx": 65536,
+            "queries": 256,
+            "kind": 5,
+            "base_ms": 0.5548346774999999,
+            "ms": 0.5528746675,
+            "gain_pct": 0.3545125351578804,
+            "base_key_ms": 0.12269714749999999,
+            "key_ms": 0.122989715,
+            "amortized_32_calls_gain_pct": 0.350422822486518,
+            "strict_speed": true,
+            "base_arms": [
+              {
+                "arm": 0,
+                "ms": 0.55533868,
+                "min": 0.55500799,
+                "max": 0.55705601,
+                "key_ms": 0.12288
+              },
+              {
+                "arm": 3,
+                "ms": 0.55534935,
+                "min": 0.55398399,
+                "max": 0.55705601,
+                "key_ms": 0.12302629
+              },
+              {
+                "arm": 5,
+                "ms": 0.55432534,
+                "min": 0.55295998,
+                "max": 0.55500799,
+                "key_ms": 0.12244115
+              },
+              {
+                "arm": 6,
+                "ms": 0.55432534,
+                "min": 0.55398399,
+                "max": 0.5563733,
+                "key_ms": 0.12244115
+              }
+            ],
+            "candidate_arms": [
+              {
+                "arm": 1,
+                "ms": 0.55330133,
+                "min": 0.55193597,
+                "max": 0.55364269,
+                "key_ms": 0.12302629
+              },
+              {
+                "arm": 2,
+                "ms": 0.55330133,
+                "min": 0.55227733,
+                "max": 0.55398399,
+                "key_ms": 0.12317257
+              },
+              {
+                "arm": 4,
+                "ms": 0.55364269,
+                "min": 0.55193597,
+                "max": 0.55500799,
+                "key_ms": 0.12302629
+              },
+              {
+                "arm": 7,
+                "ms": 0.55125332,
+                "min": 0.54954666,
+                "max": 0.55195731,
+                "key_ms": 0.12273371
+              }
+            ]
+          },
+          {
+            "ctx": 131072,
+            "queries": 256,
+            "kind": 1,
+            "base_ms": 0.89342934,
+            "ms": 0.90025866,
+            "gain_pct": -0.7585953130403666,
+            "base_key_ms": 0.2459782975,
+            "key_ms": 0.246052575,
+            "amortized_32_calls_gain_pct": -0.7524266427582527,
+            "strict_speed": false,
+            "base_arms": [
+              {
+                "arm": 0,
+                "ms": 0.85606402,
+                "min": 0.85572267,
+                "max": 0.8680107,
+                "key_ms": 0.23361829
+              },
+              {
+                "arm": 3,
+                "ms": 0.900096,
+                "min": 0.89907199,
+                "max": 0.90180272,
+                "key_ms": 0.24707659
+              },
+              {
+                "arm": 5,
+                "ms": 0.91204268,
+                "min": 0.90623999,
+                "max": 0.91274667,
+                "key_ms": 0.25394744
+              },
+              {
+                "arm": 6,
+                "ms": 0.90551466,
+                "min": 0.90453333,
+                "max": 0.90692264,
+                "key_ms": 0.24927087
+              }
+            ],
+            "candidate_arms": [
+              {
+                "arm": 1,
+                "ms": 0.87582928,
+                "min": 0.87381333,
+                "max": 0.90316796,
+                "key_ms": 0.23932342
+              },
+              {
+                "arm": 2,
+                "ms": 0.90316796,
+                "min": 0.89668268,
+                "max": 0.90419197,
+                "key_ms": 0.248832
+              },
+              {
+                "arm": 4,
+                "ms": 0.92023468,
+                "min": 0.91204268,
+                "max": 0.92125869,
+                "key_ms": 0.24707659
+              },
+              {
+                "arm": 7,
+                "ms": 0.90180272,
+                "min": 0.90077871,
+                "max": 0.90282661,
+                "key_ms": 0.24897829
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 0,
+            "base_ms": 1.613056005,
+            "ms": 1.6330213550000001,
+            "gain_pct": -1.2226018930413862,
+            "base_key_ms": 0.49978285250000004,
+            "key_ms": 0.5141600225,
+            "amortized_32_calls_gain_pct": -1.2379342988038111,
+            "strict_speed": false,
+            "base_arms": [
+              {
+                "arm": 0,
+                "ms": 1.53395212,
+                "min": 1.53156269,
+                "max": 1.65511465,
+                "key_ms": 0.45933715
+              },
+              {
+                "arm": 3,
+                "ms": 1.63157332,
+                "min": 1.62713611,
+                "max": 1.67765331,
+                "key_ms": 0.51770514
+              },
+              {
+                "arm": 5,
+                "ms": 1.64147198,
+                "min": 1.63908255,
+                "max": 1.64386129,
+                "key_ms": 0.51741254
+              },
+              {
+                "arm": 6,
+                "ms": 1.6452266,
+                "min": 1.63908255,
+                "max": 1.68379736,
+                "key_ms": 0.50467658
+              }
+            ],
+            "candidate_arms": [
+              {
+                "arm": 1,
+                "ms": 1.64283741,
+                "min": 1.63498676,
+                "max": 1.64659202,
+                "key_ms": 0.50893718
+              },
+              {
+                "arm": 2,
+                "ms": 1.62235737,
+                "min": 1.62097073,
+                "max": 1.66840541,
+                "key_ms": 0.5049783
+              },
+              {
+                "arm": 4,
+                "ms": 1.63292801,
+                "min": 1.63089073,
+                "max": 1.67219198,
+                "key_ms": 0.52194744
+              },
+              {
+                "arm": 7,
+                "ms": 1.63396263,
+                "min": 1.62065065,
+                "max": 1.67523193,
+                "key_ms": 0.52077717
+              }
+            ]
+          },
+          {
+            "ctx": 260003,
+            "queries": 256,
+            "kind": 1,
+            "base_ms": 1.5992320174999999,
+            "ms": 1.6126293225000001,
+            "gain_pct": -0.830773992080891,
+            "base_key_ms": 0.4970000025,
+            "key_ms": 0.5066948675,
+            "amortized_32_calls_gain_pct": -0.8413003557678156,
+            "strict_speed": false,
+            "base_arms": [
+              {
+                "arm": 0,
+                "ms": 1.56296539,
+                "min": 1.50937605,
+                "max": 1.57457066,
+                "key_ms": 0.45814398
+              },
+              {
+                "arm": 3,
+                "ms": 1.60870397,
+                "min": 1.60699737,
+                "max": 1.62577069,
+                "key_ms": 0.51302397
+              },
+              {
+                "arm": 5,
+                "ms": 1.61416531,
+                "min": 1.60938656,
+                "max": 1.65307724,
+                "key_ms": 0.50058973
+              },
+              {
+                "arm": 6,
+                "ms": 1.6110934,
+                "min": 1.60904539,
+                "max": 1.65444267,
+                "key_ms": 0.51624233
+              }
+            ],
+            "candidate_arms": [
+              {
+                "arm": 1,
+                "ms": 1.62474668,
+                "min": 1.6110934,
+                "max": 1.66603744,
+                "key_ms": 0.51171201
+              },
+              {
+                "arm": 2,
+                "ms": 1.60426664,
+                "min": 1.59266138,
+                "max": 1.64283741,
+                "key_ms": 0.51375544
+              },
+              {
+                "arm": 4,
+                "ms": 1.60187733,
+                "min": 1.5977813,
+                "max": 1.60938656,
+                "key_ms": 0.50072229
+              },
+              {
+                "arm": 7,
+                "ms": 1.61962664,
+                "min": 1.60870397,
+                "max": 1.62338126,
+                "key_ms": 0.50058973
+              }
+            ]
+          },
+          {
+            "ctx": 262144,
+            "queries": 256,
+            "kind": 5,
+            "base_ms": 1.6445519925,
+            "ms": 1.668277325,
+            "gain_pct": -1.4221455956071272,
+            "base_key_ms": 0.49996800750000003,
+            "key_ms": 0.5198994275,
+            "amortized_32_calls_gain_pct": -1.4454045619286315,
+            "strict_speed": false,
+            "base_arms": [
+              {
+                "arm": 0,
+                "ms": 1.56672001,
+                "min": 1.5643307,
+                "max": 1.72236788,
+                "key_ms": 0.46270174
+              },
+              {
+                "arm": 3,
+                "ms": 1.65242672,
+                "min": 1.65034664,
+                "max": 1.71451724,
+                "key_ms": 0.51434058
+              },
+              {
+                "arm": 5,
+                "ms": 1.68140793,
+                "min": 1.67082655,
+                "max": 1.68686926,
+                "key_ms": 0.51448685
+              },
+              {
+                "arm": 6,
+                "ms": 1.67765331,
+                "min": 1.65717328,
+                "max": 1.7029227,
+                "key_ms": 0.50834286
+              }
+            ],
+            "candidate_arms": [
+              {
+                "arm": 1,
+                "ms": 1.68891728,
+                "min": 1.67423999,
+                "max": 1.69437873,
+                "key_ms": 0.52341026
+              },
+              {
+                "arm": 2,
+                "ms": 1.64352,
+                "min": 1.64006388,
+                "max": 1.68379736,
+                "key_ms": 0.51024455
+              },
+              {
+                "arm": 4,
+                "ms": 1.66779745,
+                "min": 1.66229331,
+                "max": 1.70188797,
+                "key_ms": 0.52297145
+              },
+              {
+                "arm": 7,
+                "ms": 1.67287457,
+                "min": 1.659904,
+                "max": 1.70359468,
+                "key_ms": 0.52297145
+              }
+            ]
+          }
+        ],
+        "mean_gain_pct": -0.3949584463143482,
+        "advance": false,
+        "extra_scratch_bytes": 33555456,
+        "scope": "Actual GPU two-pass scorer+topk; synthetic queries, fixed stride65538, ABBA BAAB, key setup separately. Extra scratch from existing attention arena; full-model fit not established. Exact IDs, rescored bits, kept bound. No model quality or speed claim."
+      },
+      "peak": {
+        "core_C": 47.38,
+        "power_W": 247.9,
+        "vram_MiB": 476.0
+      },
+      "binary_sha256": "d3e2b86f40b5b620b9b55d02954a717ce23b83a909d687eb48d9f3fb84999af9",
+      "patch_sha256": "6145f0d7c0ea3bc533b0fdee1f44b2605d5eb2f166630b0fcf74258daecf22d0"
+    }
+  },
+  "limitations": "Synthetic activation/keys, fixed 65538 score stride and 256-query target batch. 96 parity cases per patch, full exact selected IDs vs 3xTF32, checked rescored bitwise and bounds; not free model reasoning test. Compare patched same-object control, not recompiled original independent control. Candidate preconvert needs ~32MiB extra already-available attention scratch; full-model fit and insufficient-scratch branch not tested. No actual model speed claim. Initial preconvert source preparation assertion matched both CUDA and HIP stub, corrected before compile; no run data lost.",
+  "next": "Profile tp_band_kernel and topk stages independently using exact reference. Investigate histogram and memory passes, not more TP1 tile sweeps. Consider GDN/HC if band optimization lacks measured opportunity."
+}

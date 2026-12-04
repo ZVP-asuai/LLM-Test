@@ -1,0 +1,5 @@
+# патчи и их контрольные суммы должны оставаться побайтно теми же на любой платформе:
+# SHA-256 сверяется с копиями на CT128 (core.autocrlf иначе заменил бы концы строк при checkout)
+*.patch -text
+*.diff -text
+benchmarks/results/2026/ct128-20261201/baseline/effective-argv-template.txt -text

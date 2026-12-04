@@ -1,0 +1,92 @@
+diff --git a/engine/include/strata/core/dflash2.hpp b/engine/include/strata/core/dflash2.hpp
+index 92a8649140..86d0bc4b07 100644
+--- a/engine/include/strata/core/dflash2.hpp
++++ b/engine/include/strata/core/dflash2.hpp
+@@ -136,6 +136,10 @@ class Dflash2Drafter {
+     /// then the block for `anchor` (the last committed token, at pos0 + n_new).  `drafts` / `probs` get kDrafts entries (the
+     /// selector's pick and its probability).  The taps pointer must be the same device buffer on every call (graphs are captured on it).
+     bool draft(const float* taps_dev, int n_new, int64_t pos0, int32_t anchor, int32_t* drafts, float* probs, std::string& err);
++    /// draft() for a window of more than kRows committed rows (--lookup-max-t past kVerifyNarrowT: a prompt-lookup window of up to kVerifyLongT rows):
++    /// rows 0 .. n_new - 2 become context rows, then the round runs for the last row alone, which is copied to row 0 of `taps_dev` first (row 0 is
++    /// overwritten).  n_new <= kRows is draft() unchanged.  Afterwards the ring holds every committed row, as after a shorter window.
++    bool draft_rows(float* taps_dev, int n_new, int64_t pos0, int32_t anchor, int32_t* drafts, float* probs, std::string& err);
+ 
+     /// draft() in two halves: draft_launch queues the round's graph and returns, draft_finish waits and reads the picks.  Several drafters (batch slots, each on its
+     /// own stream) can launch first and finish after, so their graphs run at the same time.
+diff --git a/engine/src/core/dflash2.cpp b/engine/src/core/dflash2.cpp
+index 3652596e0f..b136695afe 100644
+--- a/engine/src/core/dflash2.cpp
++++ b/engine/src/core/dflash2.cpp
+@@ -1171,6 +1171,20 @@ bool Dflash2Drafter::draft(const float* taps, int n_new, int64_t pos0, int32_t a
+     return draft_launch(taps, n_new, pos0, anchor, err) && draft_finish(drafts, probs, err);
+ }
+ 
++bool Dflash2Drafter::draft_rows(float* taps, int n_new, int64_t pos0, int32_t anchor, int32_t* drafts, float* probs, std::string& err) {
++    if (n_new <= kRows) return draft(taps, n_new, pos0, anchor, drafts, probs, err);
++    // the rows before the last go into the ring as context rows (chunks of kRows); the round then takes the last row alone, moved to row 0
++    // (its graph reads the buffer it was captured on).  The ring ends up as one round over all n_new rows would leave it.
++    if (!context(taps, n_new - 1, pos0, err)) return false;
++    const OnDevice on_device(device_);
++    const size_t row = taps_.size() * (size_t) N_;
++    if (cudaMemcpyAsync(taps, taps + (size_t) (n_new - 1) * row, row * sizeof(float), cudaMemcpyDeviceToDevice, cs_) != cudaSuccess) {
++        err = std::string("dflash2: ") + cudaGetErrorString(cudaGetLastError());
++        return false;
++    }
++    return draft(taps, 1, pos0 + n_new - 1, anchor, drafts, probs, err);
++}
++
+ bool Dflash2Drafter::draft_launch(const float* taps, int n_new, int64_t pos0, int32_t anchor, std::string& err) {
+     if (!bound_) { err = "dflash2: not bound"; return false; }
+     if (!context_wait(err)) return false;
+diff --git a/engine/src/program/generate.cpp b/engine/src/program/generate.cpp
+index af2724f6a2..46d5ccb3e6 100644
+--- a/engine/src/program/generate.cpp
++++ b/engine/src/program/generate.cpp
+@@ -16510,8 +16510,9 @@ int main(int argc, char** argv) {
+             }
+         }
+         if (o.lookup_max_t > 0)
+-            std::fprintf(stderr, "strata serve: --lookup-max-t %d: MTP windows up to %d tokens, window sizes %s\n",
+-                         o.lookup_max_t, S_mtp, size_list(policy.sizes(), S).c_str());
++            std::fprintf(stderr, "strata serve: --lookup-max-t %d: %s windows up to %d tokens, window sizes %s%s\n",
++                         o.lookup_max_t, use_df2 ? "DFlash2" : "MTP", S_mtp, size_list(policy.sizes(), S).c_str(),
++                         use_df2 && S > strata::kernels::kVerifyNarrowT ? " (a lookup window past 8 rows: the drafter takes its rows as context first, the last row as its round)" : "");
+         // --lookup-max-t: a lookup window's graph is captured before its round; a size whose graph finds no VRAM is
+         // dropped for good (the policy never picks it again) and the round takes the next smaller allowed size.
+         // -1: a capture failed for another reason (err says why).
+@@ -22639,7 +22640,7 @@ int main(int argc, char** argv) {
+                 int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                 float pp[strata::core::Dflash2Drafter::kDrafts];
+                 const float* tp = df2_win_taps(a_ + 1, err);
+-                if (tp == nullptr || !df2.draft(tp, a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
++                if (tp == nullptr || !df2.draft_rows(const_cast<float*>(tp), a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
+                 for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                 if (ss.ple.ready() && ss.ple.table != nullptr) {   // the PLE rows of the next window's tokens, read ahead (as the MTP's draft does)
+                     int n_pf = 0;
+@@ -22683,7 +22684,7 @@ int main(int argc, char** argv) {
+                     } else {
+                         int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                         float pp[strata::core::Dflash2Drafter::kDrafts];
+-                        if (!df2.draft(ver.tap_dev(), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::printf("ERR %s\n", err.c_str()); return 1; }
++                        if (!df2.draft_rows(const_cast<float*>(ver.tap_dev()), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::printf("ERR %s\n", err.c_str()); return 1; }
+                         for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                     }
+                 }
+@@ -24960,7 +24961,7 @@ int main(int argc, char** argv) {
+                 if (wait_commit_first && !ver.wait_commit(err)) return false;
+                 int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                 float pp[strata::core::Dflash2Drafter::kDrafts];
+-                if (!df2.draft(ver.tap_dev(), a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
++                if (!df2.draft_rows(const_cast<float*>(ver.tap_dev()), a_ + 1, p, outv[(size_t) a_], dd, pp, err)) return false;
+                 for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                 // what the MTP does while it drafts: the PLE rows of the tokens the next window will hold are read ahead
+                 // (the window's gather would otherwise wait for them: 1.8 ms a round on strix)
+@@ -25007,7 +25008,7 @@ int main(int argc, char** argv) {
+                 } else {
+                     int32_t dd[strata::core::Dflash2Drafter::kDrafts];
+                     float pp[strata::core::Dflash2Drafter::kDrafts];
+-                    if (!df2.draft(ver.tap_dev(), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::fprintf(stderr, "strata generate: %s\n", err.c_str()); return 1; }
++                    if (!df2.draft_rows(const_cast<float*>(ver.tap_dev()), dfr_n, dfr_pos, dfr_anchor, dd, pp, err)) { std::fprintf(stderr, "strata generate: %s\n", err.c_str()); return 1; }
+                     for (size_t i = 0; i < drafts.size() && i < (size_t) strata::core::Dflash2Drafter::kDrafts; ++i) { drafts[i] = dd[i]; dprob[i] = pp[i]; }
+                 }
+             }
