@@ -1711,6 +1711,23 @@ class VariantRunner(unittest.TestCase):
             self.assertNotIn('variant', other)
             self.assertIs(written['summary.json'], summary)
 
+    def test_engine_only_variant_survives_make_profile(self):
+        """04.12 23:04: смоук этапа 2 упал на make_profile — вариант «только версия движка» проверялся там без правок
+        движка и не проходил правило одного фактора (0 изменений); в скрининге таких вариантов не было."""
+        eng = {'control': '/new/control', 'exe': '/new/build/strata', 'sha256': 'A' * 64, 'lib_dirs': ['/new/build']}
+        variant = {'id': 'e', 'engine': eng}
+        with tempfile.TemporaryDirectory() as tmp:
+            file = Path(tmp) / 'config.json'
+            file.write_text(json.dumps({**self.CFG, 'exe': eng['exe'], 'cwd': eng['control']}), encoding='utf-8')
+            original = lambda mode, s: (Path(tmp), file)   # noqa: E731
+            with self.assertRaises(rv.VariantError):
+                rv.variant_make_profile(original, variant)('3090', {})
+            _, diff = rv.engine_change(self.CFG, eng, None)
+            rv.variant_make_profile(original, variant, diff)('3090', {})
+            cfg = json.loads(file.read_text())
+            self.assertEqual((cfg['exe'], cfg['cwd'], cfg['args']),
+                             (eng['exe'], eng['control'], [str(a) for a in self.CFG['args']]))   # аргументы — текстом, как у Control
+
     def test_diff_mode(self):
         import contextlib
         import io
@@ -2039,7 +2056,8 @@ class ScreenEntry(unittest.TestCase):
         state = self.repo / 'docs/plans/state.md'
         state.parent.mkdir(parents=True)
         state.write_text(
-            '# Состояние\n\n> **Последняя проверка: 2026-12-04 21:30 MSK** — текст (`screen-20261204a`, обработаны пункты 1–7: старая сводка).\n\n'
+            '# Состояние\n\n> **Последняя проверка: 2026-12-04 21:30 MSK** — С 19:47:12 выполняется скрининг 18 вариантов по одному фактору '
+            '(`screen-20261204a`, обработаны пункты 1–7: старая сводка). Обновление драйвера — BLOCKED (окно владельца).\n\n'
             '| Когда | Что | Итог |\n|---|---|---|\n'
             '| 04.12 21:01:48–21:09:30 | Скрининг вариантов, пункт 7: A, штатный — [compare-7.json](../../' + rel + '/screen-20261204a/compare-7.json) |\n'
             '| 04.12 с 21:09:30 | Скрининг вариантов, пункты 8–18 — на A (run `screen-20261204a`) | выполняется; конец ориентировочно 23:15 |\n\n'
@@ -2109,6 +2127,28 @@ class ScreenEntry(unittest.TestCase):
         self.assertIn('| 04.12 21:09:30–21:25:41 | Скрининг вариантов, пункт 18: A, резерв — ', state)
         self.assertNotIn('| выполняется; конец ориентировочно', state)
         self.assertEqual(json.loads(status)['stages'][0]['open'], 'Завершить скрининг screen-20261204a (пункты 5–18, на A) → второй пакет')
+
+    def test_summary_with_inner_parentheses_leaves_no_leftovers(self):
+        """04.12 23:00: сводка с вложенными скобками «(decode +6,1 %)» обрывала якорь на первой из них — остаток прежней
+        сводки оставался в шапке и §12, и с каждой публикацией накапливались повторы."""
+        spec = dict(self.spec, summary_short='три без эффекта; кандидат (decode +6,1 %); разброс до 7 %')
+        state = self.se.apply(spec, write=False)[self.files[1]]
+        self.assertIn('обработаны пункты 1–8: три без эффекта; кандидат (decode +6,1 %); разброс до 7 %). Обновление драйвера', state)
+        self.assertIn('обработаны пункты 1–8 (три без эффекта; кандидат (decode +6,1 %); разброс до 7 %)\n', state)
+        self.assertEqual(state.count('старая сводка'), 0)
+        self.files[1].write_text(state, encoding='utf-8')                      # следующая публикация — по уже записанному файлу
+        again = self.se.apply(dict(spec, n=9, next_n=10, summary_short='вторая сводка (x)'), write=False)[self.files[1]]
+        self.assertIn('обработаны пункты 1–9: вторая сводка (x)). Обновление драйвера', again)
+        self.assertIn('обработаны пункты 1–9 (вторая сводка (x))\n', again)
+        self.assertNotIn('decode +6,1', again)
+
+    def test_screen_done_names_the_screening_finished(self):
+        spec = dict(self.spec, n=18, next_n=None, no_pub_row=True, screen_done='04.12 22:53:51')
+        state = self.se.apply(spec, write=False)[self.files[1]]
+        self.assertIn('Скрининг 18 вариантов по одному фактору завершён 04.12 22:53:51 (`screen-20261204a`, обработаны пункты 1–18: новая сводка). '
+                      'Обновление драйвера', state)
+        self.assertIn('скрининг вариантов `screen-20261204a` — завершён 04.12 22:53:51, обработаны пункты 1–18 (новая сводка)\n', state)
+        self.assertNotIn('с 19:47:12', state)
 
 
 class PageBuild(unittest.TestCase):

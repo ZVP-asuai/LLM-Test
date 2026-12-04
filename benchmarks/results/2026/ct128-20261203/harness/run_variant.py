@@ -185,11 +185,13 @@ def load_variant(path):
     return variant
 
 
-def variant_make_profile(original, variant):
-    """make_profile с подменой: после контрольной сборки config.json в него вносится правка."""
+def variant_make_profile(original, variant, engine_diff=None):
+    """make_profile с подменой: после контрольной сборки config.json в него вносится правка. engine_diff — правки
+    версии движка из install_engine(): без них вариант «только движок» не проходит правило одного фактора
+    (04.12 23:04, смоук этапа 2: config.json режима уже содержал новый движок, правок — ноль)."""
     def make_profile(mode, s):
         directory, file = original(mode, s)
-        cfg, _ = apply_variant(json.loads(file.read_text()), variant)
+        cfg, _ = apply_variant(json.loads(file.read_text()), variant, engine_diff)
         file.write_text(json.dumps(cfg, ensure_ascii=False, indent=2))   # тот же файл: владелец и права сохраняются
         return directory, file
     return make_profile
@@ -264,7 +266,7 @@ def main(argv=None):
         description['file_sha256'] = hashlib.sha256(Path(argv[0]).read_bytes()).hexdigest()
         description['wrapper_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
         description['control_harness_sha256'] = hashlib.sha256(Path(rm.__file__).read_bytes()).hexdigest()
-        rm.make_profile = variant_make_profile(rm.make_profile, variant)
+        rm.make_profile = variant_make_profile(rm.make_profile, variant, engine_diff)
         rm.write_json = tagged_write_json(rm.write_json, description)
         print(f'VARIANT {description["id"]}: ' + json.dumps(description, ensure_ascii=False), flush=True)
         sys.argv = [str(Path(rm.__file__).name)] + rest       # дальше — контрольный harness без изменений
