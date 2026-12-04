@@ -1,0 +1,5 @@
+{
+  "id": "kv-prefetch",
+  "hypothesis": "STRATA_KV_PREFETCH=1: префикс K/V следующего потокового слоя ставится в очередь на отдельном потоке CUDA во время prefill (в контроле выключено); цель — длинные окна 128K и 253K",
+  "env": {"STRATA_KV_PREFETCH": "1"}
+}

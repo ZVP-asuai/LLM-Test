@@ -1,0 +1,6 @@
+{
+  "id": "cpu-share-wide",
+  "hypothesis": "доля CPU в prefill для кусков до 32768 токенов и эксперты до 256 токенов (MAX + NT): пул берёт больше экспертов, которые иначе идут из RAM по PCIe",
+  "factors": 2,
+  "env": {"STRATA_PREFILL_CPU_SHARE_MAX": "32768", "STRATA_PREFILL_CPU_SHARE_NT": "256"}
+}
