@@ -1,0 +1,382 @@
+{
+ "control_run": "baseline-raw-20261204b,control-repeat,control-repeat",
+ "variant_run": "s2-staging",
+ "control_runs": [
+  {
+   "run": "baseline-raw-20261204b",
+   "harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+   "variant": null
+  },
+  {
+   "run": "control-repeat",
+   "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+   "variant": {
+    "id": "control-repeat",
+    "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+    "args": [
+     {
+      "flag": "--draft-cap",
+      "old": "16",
+      "new": "16"
+     }
+    ],
+    "env": [],
+    "config": [],
+    "engine": [],
+    "user_args_synced": [
+     "--draft-cap"
+    ],
+    "effective": false,
+    "file": "control-repeat.json",
+    "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+    "wrapper_sha256": "97f32bf474689aa19cdfb6772cb46948a85c86af5dd39de38d7de21e5583eed2",
+    "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+   }
+  },
+  {
+   "run": "control-repeat",
+   "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+   "variant": {
+    "id": "control-repeat",
+    "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+    "args": [
+     {
+      "flag": "--draft-cap",
+      "old": "16",
+      "new": "16"
+     }
+    ],
+    "env": [],
+    "config": [],
+    "engine": [],
+    "changes": 1,
+    "user_args_synced": [
+     "--draft-cap"
+    ],
+    "effective": false,
+    "file": "control-repeat.json",
+    "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+    "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+    "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+   }
+  }
+ ],
+ "control_harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+ "variant_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+ "variant": {
+  "id": "s2-staging",
+  "hypothesis": "S2 + только staging.patch (константа kStagingBlobs становится переменной окружения STRATA_STAGING_BLOBS, по умолчанию 16): цена самой правки при значении по умолчанию; значения 8/32/64 — отдельные пункты через env. Prompt-lookup — штатный потолок 8 строк, как у S2",
+  "args": [
+   {
+    "flag": "--lookup-max-t",
+    "old": "16",
+    "new": "8"
+   },
+   {
+    "flag": "--lookup-sizes",
+    "old": "7,8,12,16",
+    "new": "7,8"
+   }
+  ],
+  "env": [],
+  "config": [],
+  "engine": [
+   {
+    "key": "control",
+    "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+    "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+   },
+   {
+    "key": "exe",
+    "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+    "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/build/strata"
+   },
+   {
+    "key": "sha256",
+    "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+    "new": "98b845ccac3bfeb91ba6787f4d5dedb1e796a94c90bff67c119c845b24068704"
+   },
+   {
+    "key": "lib_dirs",
+    "old": [
+     "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+     "/opt/nvidia-host"
+    ],
+    "new": [
+     "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/build",
+     "/opt/nvidia-host"
+    ]
+   }
+  ],
+  "changes": 3,
+  "user_args_synced": [
+   "--lookup-max-t",
+   "--lookup-sizes"
+  ],
+  "effective": true,
+  "file": "s2-staging.json",
+  "file_sha256": "1ed7d8ceb4089e64103149cdea7b9ba54e04ac540457f8d21c6725a362129b41",
+  "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+  "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+ },
+ "threshold_pct": 3.0,
+ "modes": {
+  "3090": {
+   "32k": {
+    "control_valid": 8,
+    "variant_valid": 3,
+    "control_invalid": 0,
+    "variant_invalid": 0,
+    "variant_invalid_reasons": [],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 2781.05,
+      "variant_median": 2787.2,
+      "delta_pct": 0.22,
+      "control_values": [
+       2731.8,
+       2777.8,
+       2782.4,
+       2781.5,
+       2744.9,
+       2787.3,
+       2780.6,
+       2792.1
+      ],
+      "variant_values": [
+       2799.3,
+       2784.5,
+       2787.2
+      ],
+      "status": "neutral",
+      "reproducible": true,
+      "control_min": 2731.8,
+      "control_max": 2792.1,
+      "separated": false,
+      "noise_pct": 0.34,
+      "status_strict": "neutral"
+     },
+     "decode_tok_s": {
+      "control_median": 121.05,
+      "variant_median": 127.3,
+      "delta_pct": 5.16,
+      "control_values": [
+       127.7,
+       126.1,
+       118.9,
+       122.6,
+       112.4,
+       125.3,
+       119.5,
+       119.0
+      ],
+      "variant_values": [
+       120.7,
+       127.3,
+       128.3
+      ],
+      "status": "gain",
+      "reproducible": false,
+      "control_min": 112.4,
+      "control_max": 127.7,
+      "separated": false,
+      "noise_pct": 2.59,
+      "status_strict": "gain"
+     },
+     "ttft_s": {
+      "control_median": 11.84,
+      "variant_median": 11.811,
+      "delta_pct": -0.24,
+      "control_values": [
+       12.053,
+       11.853,
+       11.833,
+       11.839,
+       11.993,
+       11.811,
+       11.84,
+       11.792
+      ],
+      "variant_values": [
+       11.761,
+       11.822,
+       11.811
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 11.792,
+      "control_max": 12.053,
+      "separated": false,
+      "noise_pct": 0.36,
+      "status_strict": "neutral"
+     },
+     "total_s": {
+      "control_median": 21.379,
+      "variant_median": 20.891,
+      "delta_pct": -2.28,
+      "control_values": [
+       23.057,
+       20.992,
+       20.374,
+       21.524,
+       23.845,
+       22.73,
+       21.234,
+       20.769
+      ],
+      "variant_values": [
+       20.855,
+       20.891,
+       21.908
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 20.374,
+      "control_max": 23.845,
+      "separated": false,
+      "noise_pct": 1.37,
+      "status_strict": "neutral"
+     },
+     "expert_hit_pct": {
+      "control_median": 70.8,
+      "variant_median": 70.9,
+      "delta_pct": 0.14,
+      "control_values": [
+       71.7,
+       71.2,
+       70.4,
+       69.5,
+       71.5,
+       71.7,
+       69.8,
+       69.9
+      ],
+      "variant_values": [
+       70.1,
+       70.9,
+       71.5
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 92.031,
+      "variant_median": 92.476,
+      "delta_pct": 0.48,
+      "control_values": [
+       93.63636363636364,
+       92.84294234592446,
+       88.47780126849894,
+       88.96044158233671,
+       88.82450331125828,
+       92.33333333333333,
+       92.78996865203762,
+       91.72932330827068
+      ],
+      "variant_values": [
+       90.92805005213765,
+       94.64105156723964,
+       92.47594050743658
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 157353.9,
+      "variant_median": 133217.8,
+      "delta_pct": -15.34,
+      "control_values": [
+       189906.1,
+       121231.1,
+       136341.1,
+       178366.7,
+       133231.2,
+       201200.5,
+       128267.3,
+       210613.3
+      ],
+      "variant_values": [
+       131305.7,
+       133217.8,
+       229545.6
+      ]
+     },
+     "energy_j": {
+      "control_median": 5996.0,
+      "variant_median": 5832.0,
+      "delta_pct": -2.74,
+      "control_values": [
+       6495.0,
+       5983.0,
+       5605.0,
+       6009.0,
+       6534.0,
+       6358.0,
+       5812.0,
+       5799.0
+      ],
+      "variant_values": [
+       5663.0,
+       5832.0,
+       6197.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 62.89,
+      "variant_median": 64.25,
+      "delta_pct": 2.16,
+      "control_values": [
+       62.66,
+       63.25,
+       63.12,
+       63.31,
+       63.59,
+       62.19,
+       62.53,
+       62.53
+      ],
+      "variant_values": [
+       63.97,
+       64.28,
+       64.25
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1172.5,
+      "variant_median": 1157,
+      "delta_pct": -1.32,
+      "control_values": [
+       1408,
+       1155,
+       1018,
+       1190,
+       1335,
+       1371,
+       1125,
+       1071
+      ],
+      "variant_values": [
+       1100,
+       1157,
+       1298
+      ]
+     }
+    },
+    "answers": {
+     "identical": 3,
+     "different": 0
+    },
+    "verdict": "gain",
+    "verdict_strict": "gain"
+   },
+   "not_compared": [
+    "128k",
+    "253k",
+    "64k"
+   ]
+  }
+ },
+ "complete": true,
+ "modes_not_compared": [
+  "3080s5",
+  "pair"
+ ],
+ "verdict": "gain",
+ "verdict_strict": "gain"
+}

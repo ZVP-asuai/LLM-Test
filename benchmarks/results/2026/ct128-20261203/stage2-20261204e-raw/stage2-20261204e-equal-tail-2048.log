@@ -1,0 +1,22 @@
+VARIANT equal-tail-2048: {"id": "equal-tail-2048", "hypothesis": "S2 + equal-tail.patch с включённым опт-ином STRATA_PREFILL_EQUAL_TAIL=2048: если последний кусок промпта короче N, остаётся обычный рез (полный кусок + короткий хвост на staged-проходе) вместо равной нарезки (второй потоковый проход); действует на одном GPU при равной нарезке (она по умолчанию) — окно 32K (промпт 32779 токенов = 32768 + 11)", "args": [{"flag": "--lookup-max-t", "old": "16", "new": "8"}, {"flag": "--lookup-sizes", "old": "7,8,12,16", "new": "7,8"}], "env": [{"name": "STRATA_PREFILL_EQUAL_TAIL", "old": null, "new": "2048"}], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-equal-tail/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "9fe8668efdd2327077c7a5d465f54ebcff4d501082c2406df53fac08251ed052"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s2-equal-tail/build", "/opt/nvidia-host"]}], "changes": 4, "user_args_synced": ["--lookup-max-t", "--lookup-sizes"], "effective": true, "file": "equal-tail-2048.json", "file_sha256": "20f6987a7d51573b884b11e81577b4c5b6964d6cf886bf743290f8be434d4d39", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-05T02:23:15.030023+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: cfaf30eaa0ff4ff0bb58c709c34a1cee
+3090 api up after 2.54 s
+3090 ready context=262144 cold_start=82.32 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/20.0s prefill=2815.1 decode=128.9 ttft=11.689 total=20.549 core_max=[64.62]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2806.3 decode=119.9 ttft=11.733 total=20.995 core_max=[64.31]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2813.9 decode=130.4 ttft=11.697 total=19.291 core_max=[64.38]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2808.1 decode=126.7 ttft=11.723 total=22.836 core_max=[64.31]
+COMPLETE modes=3090
+
+### GOLDEN 3090: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 32768 | 3/3 | 2808.1 (2806.3–2813.9) | 126.7 (119.9–130.4) | 11.723 / 11.733 | 19.0 / 21.041 | 20.995 / 22.836 | — | 94.0 | 5141.1 (4441.8–5256.8) | 64.38 | 22298.0 | validated |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+COMPLETE parts=matrix

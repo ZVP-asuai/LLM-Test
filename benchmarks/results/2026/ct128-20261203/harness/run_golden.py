@@ -232,6 +232,28 @@ def session_notes(directory):
     return out
 
 
+def page_cache_state(meminfo=Path('/proc/meminfo'), stat=Path('/sys/fs/cgroup/memory.stat')):
+    """Состояние страничного кэша перед холодным стартом. 05.12 (этап 2): скорость загрузки одних и тех же весов
+    (1,5–4,7 ГиБ/с) зависит от того, остались ли страницы файла весов в кэше — за прогон движок наращивает
+    анонимную память (кэш диалогов), и ядро вытесняет файл из кэша; недостающее читается с диска."""
+    out = {'meminfo': {}, 'cgroup': {}}
+    try:
+        for line in meminfo.read_text().splitlines():
+            key, _, value = line.partition(':')
+            if key in ('MemTotal', 'MemFree', 'MemAvailable', 'Cached', 'Dirty'):
+                out['meminfo'][key.lower() + '_mib'] = round(int(value.split()[0]) / 1024)
+    except (OSError, ValueError, IndexError):
+        out['meminfo'] = {'error': 'meminfo unavailable'}
+    try:
+        for line in stat.read_text().splitlines():
+            key, _, value = line.partition(' ')
+            if key in ('anon', 'file', 'inactive_file', 'active_file'):
+                out['cgroup'][key + '_mib'] = round(int(value) / 2 ** 20)
+    except (OSError, ValueError):
+        out['cgroup'] = {'error': 'memory.stat unavailable'}
+    return out
+
+
 def server_start_parallel(mode, directory, config, n):
     """Запуск Control, как run_matrix.server_start, но с --parallel n (n запросов декодируют вместе)."""
     call = ['systemd-run', '--unit=' + rm.unit(mode), '--collect',
@@ -460,6 +482,7 @@ def extra_session(mode, opts, name, parallel, scenarios):
     args = cfg['args']
     pool = [rm.cpus().index(int(c)) for c in args[args.index('--pool-cores') + 1].split(',')]
     stop_event = threading.Event()
+    cache_before = page_cache_state()          # до старта движка: остался ли файл весов в страничном кэше
     rm.T0 = time.monotonic()
     if parallel == 1:
         rm.server_start(mode, directory, config_path)
@@ -484,7 +507,8 @@ def extra_session(mode, opts, name, parallel, scenarios):
                'limits': {'context_tokens': rm.CONTEXT, 'max_output_tokens': rm.OUT_CAP, 'thermal_stop_c': rm.STOP_C,
                           'cooldown_target_c': rm.COOL_C, 'cooldown_max_s': opts['cool_max_s'],
                           'coverage_min_pct': rm.COVERAGE_MIN},
-               'replays_before': {u: rep_before.get(u) for u in uuids}, 'cold_start': {}, 'complete': False}
+               'replays_before': {u: rep_before.get(u) for u in uuids},
+               'cold_start': {'page_cache_before': cache_before}, 'complete': False}
     try:
         for _ in range(240):
             try:

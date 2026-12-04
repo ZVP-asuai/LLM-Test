@@ -1964,6 +1964,62 @@ class VariantCompare(unittest.TestCase):
             self.assertEqual(out['modes']['3090']['32k']['verdict_strict'], 'neutral')
 
 
+class PhaseStats(unittest.TestCase):
+    """Разбор мощности и пауз по фазам (phase_stats.py): доля проб под потолком мощности, голова и хвост prefill
+    из телеметрии (05.12: A упирается в 300 Вт в обеих фазах; «отставание prefill» в 64K — пауза перед первым токеном)."""
+
+    def setUp(self):
+        import phase_stats as ps
+        self.ps = ps
+        self.bus, self.uuid = '00000000:82:00.0', 'GPU-test'
+        # телеметрия: шаг 0,5 с; карта занята с 1,0 с по 11,0 с, до и после — простой
+        self.tel = [{'t': i * 0.5, 'wall': 1000.0 + i * 0.5,
+                     'gpu': {self.uuid: {'bus': self.bus, 'uuid': self.uuid, 'util_pct': '100' if 1.0 <= i * 0.5 <= 11.0 else '0',
+                                         'sm_mhz': '1800', 'power_w': '290'}}} for i in range(31)]
+        gpu = lambda mean, mx, th: {'power_mean_w': mean, 'power_max_w': mx, 'util_mean_pct': 95.0, 'sm_clock_min_mhz': 1500.0, 'sm_clock_max_mhz': 1900.0, 'throttle': th}  # noqa: E731
+        self.row = {'case': '32k', 'rep': 1, 'wall_start': 1000.0, 'wall_end': 1016.0, 't_start': 200.0, 't_first': 212.0,
+                    't_end': 216.0, 'timings': {'prompt_n': 24000, 'prompt_ms': 12000, 'prompt_per_second': 2000.0,
+                                                 'predicted_per_second': 100.0},
+                    'prefill_phase': {'gpu': {self.uuid: gpu(290.0, 299.0, {'0x0000000000000004': 3, '0x0000000000000000': 1})}},
+                    'decode_phase': {'gpu': {self.uuid: gpu(285.0, 298.0, {'0x0000000000000404': 2, '0x0000000000000004': 2})}}}
+
+    def test_phase_view_cap_share(self):
+        p = self.ps.phase_view(self.row, 'prefill_phase')
+        self.assertEqual((p['power_mean_w'], p['cap_share'], p['samples']), (290.0, 0.75, 4))
+        self.assertEqual(self.ps.phase_view(self.row, 'decode_phase')['cap_share'], 1.0)   # 0x404 содержит бит 0x4
+        self.assertIsNone(self.ps.phase_view({'x': 1}, 'decode_phase')['cap_share'])
+
+    def test_gap_split_head_and_tail(self):
+        g = self.ps.gap_split(self.row, self.tel, {self.bus})
+        self.assertEqual((g['head_s'], g['tail_s'], g['samples']), (1.0, 1.0, 25))
+        self.assertEqual(g['clean_tok_s'], 2400.0)                                      # 24000 токенов за 10 с чистой обработки
+        idle = self.ps.gap_split(dict(self.row, t_first=200.5), self.tel, {self.bus})
+        self.assertEqual((idle['head_s'], idle['tail_s'], idle['clean_tok_s'], idle['samples']), (None, None, None, 2))
+
+    def test_buses_and_telemetry_phase(self):
+        self.assertEqual(self.ps.buses_of([self.row], self.tel), {self.bus})
+        self.assertEqual(self.ps.windows(self.row), (('prefill', 0.0, 12.0), ('decode', 12.0, 16.0)))
+        sm, pw = self.ps.telemetry_phase(self.tel, {self.bus}, 1000.0, 0.0, 12.0)
+        self.assertEqual((len(sm), sum(sm) / len(sm), sum(pw) / len(pw)), (21, 1800.0, 290.0))
+        self.assertEqual(self.ps.telemetry_phase(self.tel, {'00000000:01:00.0'}, 1000.0, 0.0, 12.0), ([], []))
+
+    def test_cli_accepts_comma_list(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as d:
+            for spec in ('a', 'b'):                         # сырьё: каталог прогона / режим / measure.jsonl + telemetry.jsonl
+                mode = Path(d) / spec / '3090'
+                mode.mkdir(parents=True)
+                (mode / 'measure.jsonl').write_text(json.dumps(self.row) + '\n', encoding='utf-8')
+                (mode / 'telemetry.jsonl').write_text('\n'.join(json.dumps(x) for x in self.tel) + '\n', encoding='utf-8')
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.ps.main(['phase_stats.py', d, 'a,b'])  # оба каталога в одном аргументе через запятую
+                self.ps.main(['phase_stats.py', d, 'a', 'b'])   # и отдельными аргументами
+            self.assertEqual(out.getvalue().count('== a/3090'), 2)
+            self.assertEqual(out.getvalue().count('== b/3090'), 2)
+
+
 class RunFacts(unittest.TestCase):
     """Ресурсы ячейки: сумма по картам, медианы, загрузка CPU по фазам из window_stats."""
 
@@ -2241,6 +2297,22 @@ class Golden(unittest.TestCase):
             self.assertIsNone(rg.started_line(Path(d)))
             (Path(d) / 'engine.log').write_text('[strata] 2026-12-04 23:11:11 engine started: /opt/strata --serve --kv int8\nrest\n', encoding='utf-8')
             self.assertEqual(rg.started_line(Path(d)), '/opt/strata --serve --kv int8')
+
+    def test_page_cache_state(self):
+        with tempfile.TemporaryDirectory() as d:
+            meminfo, stat = Path(d) / 'meminfo', Path(d) / 'memory.stat'
+            meminfo.write_text('MemTotal: 209715200 kB\nMemFree: 30000000 kB\nMemAvailable: 96000000 kB\nCached: 101000000 kB\n'
+                               'SwapFree: 0 kB\n', encoding='utf-8')
+            stat.write_text('anon 81875263488\nfile 101750226944\ninactive_file 67746811904\nactive_file 236879872\nslab 1\n',
+                            encoding='utf-8')
+            s = rg.page_cache_state(meminfo, stat)
+            self.assertEqual(s['meminfo'], {'memtotal_mib': 204800, 'memfree_mib': 29297, 'memavailable_mib': 93750,
+                                            'cached_mib': 98633})
+            self.assertEqual(s['cgroup'], {'anon_mib': 78082, 'file_mib': 97037, 'inactive_file_mib': 64608,
+                                           'active_file_mib': 226})
+            none = rg.page_cache_state(Path(d) / 'none', Path(d) / 'none')
+            self.assertEqual((none['meminfo'], none['cgroup']), ({'error': 'meminfo unavailable'},
+                                                                {'error': 'memory.stat unavailable'}))
 
     @staticmethod
     def stream(*chunks, done=True):
