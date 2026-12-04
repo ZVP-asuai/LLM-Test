@@ -1,0 +1,15 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Заявка № 5817 от 12.03.2026: цех №4, станок CNC-11, смена ночная. Исполнитель Ковалёв А. В. Описание: перегрев подшипника, остановка 25 минут. Приоритет высокий. Плановое завершение — 14.03.2026 18:00.\n\nВерни только JSON строго с ключами: ticket — целое число; date — ГГГГ-ММ-ДД; workshop — целое; machine — строка; shift — одно из day | evening | night; priority — одно из low | medium | high; downtime_min — целое; due — ISO 8601 \"ГГГГ-ММ-ДДЧЧ:ММ\" без зоны. Без пояснений."
+    }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "xhigh"
+  }
+}

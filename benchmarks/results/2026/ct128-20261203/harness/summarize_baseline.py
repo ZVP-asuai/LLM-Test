@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""summarize_baseline.py — сводка baseline A / B1 / B2 / C (GPU LAB, этап 1).
+"""summarize_baseline.py — сводка baseline A / B / C и диагностики B2 (GPU LAB, этап 1).
 
 Читает measure.jsonl и session.json стенда run_matrix.py, считает медиану и разброс
 по действительным warm-повторам (rep >= 1), печатает таблицы Markdown и записывает
 JSON-записи по схеме benchmarks/schema/benchmark.schema.json (одна на ячейку) и summary.json.
 История не перезаписывается: повторная сводка получает следующий номер в ID и новое имя файла.
+
+Официальная матрица владельца — A (RTX 3090, слот 1), B (RTX 3080, слот 5), C (две RTX 3080, слоты 5+6);
+она пишется отдельно (summary-ABC-<прогон>.json). Одиночный режим слота 6 (B2) не тестируется отдельно и
+в официальное сравнение не входит: если он выполнен тем же прогоном — сохраняется как диагностика
+(summary-legacy-slot6-diagnostic-<дата>.json).
 
     python -I summarize_baseline.py <каталог_прогона> <каталог_результатов> <каталог_03.12> [дата] [действительных_для_VALIDATED=5]
 """
@@ -15,6 +20,8 @@ import sys
 from pathlib import Path
 
 RUN = OUT = PREV = None
+RUN_ID = None                                                   # Run ID из summary.json прогона (run_dir), а не из имени каталога-копии
+EFFORT = None                                                   # содержимое <каталог_прогона>/effort-check.json (effort_check.py)
 DATE = '2026-12-04'
 MIN_VALID = 5                                                 # полный baseline: 5 действительных warm-повторов
 CASES = ('32k', '128k', '253k')
@@ -26,9 +33,10 @@ LIMIT_DEFAULT = {1: 300, 5: 320, 6: 320}                       # если в ses
 VRAM = {1: 24, 5: 20, 6: 20}
 BUS = {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
 MODE = {'3090': ('A', 'RTX 3090 · слот 1', (1,), 'measure-3090-single.jsonl'),
-        '3080s5': ('B1', 'RTX 3080 20 GB · слот 5', (5,), 'measure-3080-single.jsonl'),
-        '3080s6': ('B2', 'RTX 3080 20 GB · слот 6', (6,), None),
+        '3080s5': ('B', 'RTX 3080 20 GB · слот 5 (PCIe x8)', (5,), 'measure-3080-single.jsonl'),
+        '3080s6': ('B2', 'RTX 3080 20 GB · слот 6 · диагностика', (6,), None),
         'pair': ('C', 'две RTX 3080 · слоты 5+6', (5, 6), 'measure-pair.jsonl')}
+OFFICIAL = ('3090', '3080s5', 'pair')                            # официальная матрица владельца; остальное — диагностика
 REPORT = 'reports/2026/2026-12-03-gpu-lab-stock.html'
 ROOT = 'benchmarks/results/2026/ct128-20261203'                     # корень результатов программы в репозитории
 ENGINE = {'name': 'Strata', 'package_version': '0.2.23', 'component_version': '0.1.70', 'control': '0.1.70',
@@ -116,6 +124,16 @@ def next_seq(mode_dir, stem):
     return (max(used) + 1) if used else 1
 
 
+def effort_confirmed(session):
+    """runtime.reasoning_effort_confirmed: из <каталог_прогона>/effort-check.json (effort_check.py), иначе — как записал сеанс."""
+    if EFFORT:
+        n = EFFORT.get('requests_checked')
+        if EFFORT.get('verdict') == 'CONFIRMED':
+            return f'CONFIRMED: {n} запросов, промпт восстановлен токен-в-токен с инструкцией xhigh (effort-check.json)'
+        return f'NOT CONFIRMED: {n} запросов проверено (effort-check.json)'
+    return session.get('reasoning_effort_confirmed', 'NOT AVAILABLE')
+
+
 def cell(mode, letter, label, slots, case, rows, reps, session):
     warm = [r for r in rows if r['rep'] >= 1]
     good = [r for r in warm if r['valid']]
@@ -129,7 +147,7 @@ def cell(mode, letter, label, slots, case, rows, reps, session):
                    'actual_prompt_tokens_max': max(prompt_tokens) if prompt_tokens else None,
                    'cache_reused_tokens': max((r['reuse'].get('cached_tokens') or 0) for r in good) if good else None,
                    'concurrency': 1, 'thinking_enabled': True, 'reasoning_effort': 'xhigh',
-                   'reasoning_effort_confirmed': session.get('reasoning_effort_confirmed', 'NOT AVAILABLE'),
+                   'reasoning_effort_confirmed': effort_confirmed(session),
                    'temperature': 0, 'max_output_tokens': run_limits.get('max_output_tokens'),
                    'kv_dtype': arg(args, '--kv'), 'kv_resident': num(args, '--kv-resident'), 'draft': arg(args, '--draft'),
                    'spec': num(args, '--spec'), 'draft_cap': num(args, '--draft-cap'), 'draft_conf': num(args, '--draft-conf'),
@@ -206,8 +224,8 @@ def cell(mode, letter, label, slots, case, rows, reps, session):
                           'reuse_zero_all': all(r['reuse_zero'] for r in rows)},
               'window_tokens': WINDOW[case], 'reps': [per_rep(r) for r in rows],
               'report': REPORT,
-              'run_id': RUN.name,
-              'raw_result': f'{ROOT}/baseline/raw/{RUN.name}/{mode}/measure.jsonl',
+              'run_id': RUN_ID,
+              'raw_result': f'{ROOT}/baseline-raw-{RUN_ID.split("-", 1)[-1]}/{mode}/measure.jsonl',   # сырые данные лежат рядом с baseline/
               'session': {k: session.get(k) for k in ('started', 'finished', 'complete', 'error', 'guard', 'engine_stop',
                                                        'telemetry_errors', 'visible_slots', 'wait_free')},
               'limitations': [
@@ -221,16 +239,44 @@ def cell(mode, letter, label, slots, case, rows, reps, session):
     return record, good, warm
 
 
+def split_summary(summary):
+    """Полная сводка прогона → (официальная матрица A / B / C, диагностика остальных режимов).
+    Слот 6 отдельно не тестируется (уточнение владельца 04.12): его одиночный режим — только диагностика."""
+    base = {k: v for k, v in summary.items() if k not in ('cells', 'sessions')}
+    is_official = lambda mode: mode in OFFICIAL                           # noqa: E731
+    abc = dict(base, cells=[c for c in summary['cells'] if is_official(c['configuration'])],
+               sessions={m: s for m, s in summary['sessions'].items() if is_official(m)})
+    abc.update(configuration_count=len(abc['sessions']),
+               official_configurations=[{'id': MODE[m][0], 'mode': m, 'slots': list(MODE[m][2])} for m in OFFICIAL if m in abc['sessions']],
+               excluded_legacy_mode='3080s6',
+               complete=all(c['status'] == 'validated' for c in abc['cells']) and len(abc['cells']) == len(OFFICIAL) * len(CASES),
+               reasoning_effort_confirmed=(summary.get('reasoning_effort_check') or {}).get('verdict') == 'CONFIRMED')
+    legacy = dict(base, cells=[c for c in summary['cells'] if not is_official(c['configuration'])],
+                  sessions={m: s for m, s in summary['sessions'].items() if not is_official(m)})
+    legacy.update(configuration_count=len(legacy['sessions']), classification='auxiliary_legacy_diagnostic_only',
+                  official_configuration=False,
+                  note='Одиночный режим слота 6 (B2) выполнен тем же прогоном, но в официальную матрицу A / B / C не входит '
+                       'и повторяться не будет: сохранён только как диагностика (см. status.json, container_events_note).')
+    return abc, legacy
+
+
 def main(argv=None):
-    global RUN, OUT, PREV, DATE, MIN_VALID
+    global RUN, OUT, PREV, RUN_ID, DATE, MIN_VALID, EFFORT
     argv = sys.argv[1:] if argv is None else argv
     if len(argv) < 3:
         raise SystemExit(__doc__)
     RUN, OUT, PREV = Path(argv[0]), Path(argv[1]), Path(argv[2])
+    run_summary = RUN / 'summary.json'
+    RUN_ID = (json.loads(run_summary.read_text(encoding='utf-8')).get('run_dir') if run_summary.exists() else None) or RUN.name
     DATE = argv[3] if len(argv) > 3 else DATE
     MIN_VALID = int(argv[4]) if len(argv) > 4 else MIN_VALID
+    EFFORT = None
+    if (RUN / 'effort-check.json').exists():              # подтверждение фактического reasoning effort (effort_check.py)
+        EFFORT = json.loads((RUN / 'effort-check.json').read_text(encoding='utf-8'))
     OUT.mkdir(parents=True, exist_ok=True)
-    summary = {'date': DATE, 'run_id': RUN.name, 'engine': ENGINE, 'model': MODEL, 'min_valid': MIN_VALID, 'cells': [], 'sessions': {}}
+    summary = {'date': DATE, 'run_id': RUN_ID, 'engine': ENGINE, 'model': MODEL, 'min_valid': MIN_VALID, 'cells': [], 'sessions': {},
+               'reasoning_effort_check': ({k: EFFORT.get(k) for k in ('verdict', 'requests_checked', 'instruction_xhigh', 'template_sha256')}
+                                          if EFFORT else None)}
     lines = []
     for mode, (letter, label, slots, prev_file) in MODE.items():
         d = RUN / mode
@@ -241,7 +287,6 @@ def main(argv=None):
         if (d / 'session.json').exists():
             session = json.loads((d / 'session.json').read_text(encoding='utf-8'))
         session.setdefault('mode', mode)
-        run_summary = RUN / 'summary.json'
         if run_summary.exists() and not session.get('harness_sha256'):
             session['harness_sha256'] = json.loads(run_summary.read_text(encoding='utf-8')).get('harness_sha256')
         reps = max(r['rep'] for r in rows_all)
@@ -279,10 +324,16 @@ def main(argv=None):
                               m['gpu_core_temperature_c'], m['gpu_power_w'], m['start_core_c_max'], m['gpu_memory_peak_observed_mib'],
                               m['pool_cpu_busy_mean_pct'], m['draft_acceptance_pct'], record['status'],
                               record['reference_0312_single_run']))
-    # summary.json — последняя сводка (её читает страница); сводка запуска хранится отдельно и не перезаписывается
+    # summary.json — последняя сводка (полная, со всеми режимами прогона); сводка запуска хранится отдельно и не перезаписывается
     text = json.dumps(summary, ensure_ascii=False, indent=1) + '\n'
-    (OUT / f'summary-{RUN.name}.json').write_text(text, encoding='utf-8')
+    (OUT / f'summary-{RUN_ID}.json').write_text(text, encoding='utf-8')
     (OUT / 'summary.json').write_text(text, encoding='utf-8')
+    # официальная матрица A / B / C — отдельно; неофициальные режимы — только как диагностика
+    abc, legacy = split_summary(summary)
+    (OUT / f'summary-ABC-{RUN_ID}.json').write_text(json.dumps(abc, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    if legacy['cells']:
+        (OUT / f'summary-legacy-slot6-diagnostic-{DATE}.json').write_text(json.dumps(legacy, ensure_ascii=False, indent=1) + '\n',
+                                                                           encoding='utf-8')
     # ---- Markdown ----
     print('### Скорость: медиана (мин–макс) по действительным warm-повторам\n')
     print('| Конф. | Контекст | n | Prefill, ток/с | Decode, ток/с | 03.12 prefill / decode | Статус |')

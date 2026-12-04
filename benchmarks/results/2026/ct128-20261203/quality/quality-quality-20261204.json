@@ -1,0 +1,783 @@
+{
+ "run_id": "quality-20261204",
+ "engine": {
+  "name": "Strata",
+  "package_version": "0.2.23",
+  "component_version": "0.1.70",
+  "control": "0.1.70",
+  "sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+ },
+ "model": {
+  "name": "Qwen3.8 Flash Next",
+  "variant": "UD-Q4_K_XL",
+  "draft": "dflash2 q4_0-selq4"
+ },
+ "started": "2026-12-04T16:07:47.103541+03:00",
+ "finished": "2026-12-04T16:13:14.851377+03:00",
+ "complete": false,
+ "interrupted": true,
+ "harness_sha256": {
+  "run_quality.py": "3530243cbda3a28b09b8445054bfa0c41fa92b6d972167a2befa2a47cb0295d3",
+  "quality_tasks.py": "bd267f4ffe99b1d48e8c631a3637106282a015029c54355c8700fb976d279700",
+  "run_matrix.py": "6504f91bacbd01968fa8090af5bd43cf129dabbd24fefe6044954fbf4a27efa4"
+ },
+ "effort_check": null,
+ "options": {
+  "reps": 1,
+  "cool_max_s": 900.0,
+  "pl": {},
+  "tasks": [
+   "code-rules",
+   "arithmetic",
+   "tool-call",
+   "extract",
+   "format",
+   "logic-order",
+   "table",
+   "long-multihop",
+   "long-order",
+   "conversation-followup"
+  ],
+  "rows": 4660
+ },
+ "power_limit_expected": {
+  "1": 300,
+  "5": 320,
+  "6": 320
+ },
+ "manifest": {
+  "tasks": [
+   {
+    "id": "code-rules",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "arithmetic",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "tool-call",
+    "context": "short",
+    "requests": 2
+   },
+   {
+    "id": "extract",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "format",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "logic-order",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "table",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "long-multihop",
+    "context": "long",
+    "requests": 1
+   },
+   {
+    "id": "long-order",
+    "context": "long",
+    "requests": 1
+   },
+   {
+    "id": "conversation-followup",
+    "context": "long",
+    "requests": 2
+   }
+  ],
+  "output_cap_tokens": 4096,
+  "thinking": true,
+  "reasoning_effort": "xhigh",
+  "temperature": 0,
+  "prompt_sha256": {
+   "code-rules": "0974fa0f338885a843ade590ba62a049b70743450cbdc0ab2ac7f81a80cb0b8f",
+   "arithmetic": "815c42d37f906f5a8c6c662478478899117a5a05e848900827b2978e1b804385",
+   "tool-call": "174e662cfff3a138c75f138e461c68a041c459044f19cab5d1c59fab0e8aeec0",
+   "extract": "fe5a4d7ed7bc0b61a8969b5a39b4ebc5467ddbcb7e74ebdf5095c1ce396928e0",
+   "format": "247e79b16da5632e16048a3cb1ce28051849fbb484d4a07fead340d96dd79cbf",
+   "logic-order": "89e1864ec4abdc3df5cec5cbb7de6edc98c0277306dc364b534f33d0d2d9d359",
+   "table": "f25ffe6cd3cfe3ce8a383fee31a63616bab99ce61f57832f4bde5229cf480b73",
+   "long-multihop": "40fbf858388e80a177369f196ce5ecfdcab1f86125ced7274e914b8bf6ab3e39",
+   "long-order": "27d63888c27e35405ac9f2c3449d533e0232ef217430119ea738e847cb43e95c",
+   "conversation-followup": "bc86a585efe2d9612f246ee51239c2652a5d27fcd75e0a9ee620989acbec12f3"
+  },
+  "long_archives": {
+   "long-multihop": {
+    "seed": 4107,
+    "rows": 4660,
+    "marks": 6,
+    "body_sha256": "cf74712bf6b99f0a4c8762b118e3d691fa72f9a91f2209b81705c3f2fdbc5230",
+    "body_chars": 145564
+   },
+   "long-order": {
+    "seed": 4108,
+    "rows": 4660,
+    "marks": 6,
+    "body_sha256": "bae4831962eb14603369e55c5155057eb5fa7ca4547f8972d6ccb820b327810a",
+    "body_chars": 145565
+   },
+   "conversation-followup": {
+    "seed": 4109,
+    "rows": 4660,
+    "marks": 6,
+    "body_sha256": "fce2dbc5a582c35aaff855405e8b838b109b3188c7aa82c15a89cd9e9ed418ae",
+    "body_chars": 145565
+   }
+  }
+ },
+ "modes": [
+  {
+   "mode": "3090",
+   "letter": "A",
+   "label": "RTX 3090 · слот 1",
+   "slots": [
+    1
+   ],
+   "uuids": [
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+   ],
+   "passed": 8,
+   "total": 9,
+   "requests_planned": 12,
+   "requests_done": 10,
+   "missing": [
+    "conversation-followup/r0"
+   ],
+   "request_seconds": 151.6,
+   "draft_accept_pct": 85.7,
+   "complete": false,
+   "error": "interrupted by signal",
+   "skipped": null,
+   "started": "2026-12-04T16:07:48.182236+03:00",
+   "finished": "2026-12-04T16:13:14.849186+03:00",
+   "cold_start": {
+    "api_up_s": 1.55,
+    "warmup_total_s": 65.632,
+    "cold_start_s": 67.2
+   },
+   "max_context": 262144,
+   "warmup_ok": true,
+   "kmd_version": "620.70.06",
+   "power_limit_w": {
+    "1": 300.0
+   },
+   "engine_stop": "stopped",
+   "guard": null,
+   "telemetry_errors": 0,
+   "foreign_processes_other_gpus": 0,
+   "replays_before": {
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+   },
+   "replays_delta": {
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+   },
+   "limits": {
+    "context_tokens": 262144,
+    "max_output_tokens": 4096,
+    "thermal_stop_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "coverage_min_pct": 80.0,
+    "temperature_cool_fail_streak": 3
+   },
+   "core_max_c": 65.75,
+   "power_max_w": 301.45,
+   "vram_max_mib": 22400.0,
+   "energy_j": 41944.0,
+   "cooldown_not_reached": 0,
+   "tasks": [
+    {
+     "task": "code-rules",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 4.3,
+     "finished": "2026-12-04T16:08:59.645446+03:00",
+     "prompt_tokens": [
+      190
+     ],
+     "completion_tokens": [
+      337
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      895
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      226.1
+     ],
+     "decode_tok_s": [
+      97.9
+     ],
+     "request_s": [
+      4.288
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 59.75,
+     "power_max_w": 296.27,
+     "energy_j": 1063.0,
+     "detail": {
+      "check": {
+       "valid": true,
+       "passed": 288,
+       "total": 288
+      },
+      "finish": "stop"
+     }
+    },
+    {
+     "task": "arithmetic",
+     "context": "short",
+     "rep": 0,
+     "passed": false,
+     "why": "wrong answer",
+     "requests": 1,
+     "total_s": 10.1,
+     "finished": "2026-12-04T16:09:09.738668+03:00",
+     "prompt_tokens": [
+      201
+     ],
+     "completion_tokens": [
+      541
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1593
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      313.0
+     ],
+     "decode_tok_s": [
+      99.6
+     ],
+     "request_s": [
+      6.083
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 61.31,
+     "power_max_w": 299.11,
+     "energy_j": 1448.0,
+     "detail": {
+      "actual": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      },
+      "expected": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 327,
+       "a_final": 598,
+       "b_final": 287
+      }
+     }
+    },
+    {
+     "task": "tool-call",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 11.7,
+     "finished": "2026-12-04T16:09:21.452903+03:00",
+     "prompt_tokens": [
+      346,
+      189
+     ],
+     "completion_tokens": [
+      114,
+      102
+     ],
+     "reused_tokens": [
+      0,
+      0
+     ],
+     "reasoning_chars": [
+      261,
+      296
+     ],
+     "finish": [
+      "tool_calls",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      371.8,
+      347.8
+     ],
+     "decode_tok_s": [
+      90.0,
+      107.7
+     ],
+     "request_s": [
+      2.205,
+      1.496
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 60.12,
+     "power_max_w": 288.13,
+     "energy_j": 831.0,
+     "detail": {
+      "first": {
+       "finish": "tool_calls",
+       "calls": [
+        {
+         "id": "call_d2226b2572e246ee956904c8",
+         "type": "function",
+         "function": {
+          "name": "get_metric",
+          "arguments": "{\"site\":\"NORTH-2\",\"hour\":17}"
+         }
+        }
+       ],
+       "arguments": {
+        "site": "NORTH-2",
+        "hour": 17
+       }
+      },
+      "followup": {
+       "value": 63,
+       "unit": "kW"
+      }
+     }
+    },
+    {
+     "task": "extract",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 17.1,
+     "finished": "2026-12-04T16:09:38.573263+03:00",
+     "prompt_tokens": [
+      242
+     ],
+     "completion_tokens": [
+      1281
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      3060
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      394.5
+     ],
+     "decode_tok_s": [
+      102.5
+     ],
+     "request_s": [
+      13.113
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 62.5,
+     "power_max_w": 299.85,
+     "energy_j": 3537.0,
+     "detail": {
+      "actual": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      },
+      "expected": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      }
+     }
+    },
+    {
+     "task": "format",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 12.5,
+     "finished": "2026-12-04T16:09:51.087079+03:00",
+     "prompt_tokens": [
+      200
+     ],
+     "completion_tokens": [
+      200
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      374
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      317.7
+     ],
+     "decode_tok_s": [
+      107.0
+     ],
+     "request_s": [
+      2.505
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 60.66,
+     "power_max_w": 291.58,
+     "energy_j": 537.0,
+     "detail": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    {
+     "task": "logic-order",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 15.0,
+     "finished": "2026-12-04T16:10:06.049826+03:00",
+     "prompt_tokens": [
+      195
+     ],
+     "completion_tokens": [
+      796
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      2177
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      322.9
+     ],
+     "decode_tok_s": [
+      95.4
+     ],
+     "request_s": [
+      8.955
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 62.53,
+     "power_max_w": 300.03,
+     "energy_j": 2325.0,
+     "detail": {
+      "actual": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      },
+      "expected": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      }
+     }
+    },
+    {
+     "task": "table",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 15.1,
+     "finished": "2026-12-04T16:10:21.183025+03:00",
+     "prompt_tokens": [
+      351
+     ],
+     "completion_tokens": [
+      522
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      935
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      451.9
+     ],
+     "decode_tok_s": [
+      120.4
+     ],
+     "request_s": [
+      5.123
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 62.06,
+     "power_max_w": 296.72,
+     "energy_j": 1274.0,
+     "detail": {
+      "actual": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      },
+      "expected": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      }
+     }
+    },
+    {
+     "task": "long-multihop",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 57.7,
+     "finished": "2026-12-04T16:11:18.896850+03:00",
+     "prompt_tokens": [
+      130891
+     ],
+     "completion_tokens": [
+      372
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      588
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2846.2
+     ],
+     "decode_tok_s": [
+      103.0
+     ],
+     "request_s": [
+      49.698
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 65.03,
+     "power_max_w": 301.45,
+     "energy_j": 14395.0,
+     "detail": {
+      "actual": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "expected": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "rows": 4660
+     }
+    },
+    {
+     "task": "long-order",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 78.1,
+     "finished": "2026-12-04T16:12:37.016942+03:00",
+     "prompt_tokens": [
+      130870
+     ],
+     "completion_tokens": [
+      1143
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      3043
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2822.5
+     ],
+     "decode_tok_s": [
+      98.2
+     ],
+     "request_s": [
+      58.102
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 65.75,
+     "power_max_w": 301.38,
+     "energy_j": 16534.0,
+     "detail": {
+      "actual": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "expected": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "pair": [
+       "QLONG-05",
+       "QLONG-02"
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "score": {
+  "A": "8/9"
+ },
+ "matrix": {
+  "code-rules": {
+   "A": true
+  },
+  "arithmetic": {
+   "A": false
+  },
+  "tool-call": {
+   "A": true
+  },
+  "extract": {
+   "A": true
+  },
+  "format": {
+   "A": true
+  },
+  "logic-order": {
+   "A": true
+  },
+  "table": {
+   "A": true
+  },
+  "long-multihop": {
+   "A": true
+  },
+  "long-order": {
+   "A": true
+  },
+  "conversation-followup": {
+   "A": null
+  }
+ }
+}

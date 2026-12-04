@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gpulab/quality-request.schema.json",
+  "title": "GPU LAB: строка requests.jsonl набора качества — один запрос к движку (run_quality.py)",
+  "description": "Запись добавляется после каждого запроса. task=warmup — прогрев после холодного старта (без рассуждения, cap 32). Ответ приходит целиком (без потока), поэтому времени до первого токена здесь нет. cooldown.reached=false — запрос выполнен и проверен, но условие охлаждения не достигнуто (фиксируется).",
+  "type": "object",
+  "required": ["task", "rep", "step", "content", "reasoning", "reasoning_chars", "finish", "usage", "total_s",
+               "answer_sha256", "t_start", "t_end", "wall_start", "wall_end", "whole", "cooldown", "engine",
+               "request_sha256", "request_file", "roles", "max_tokens", "thinking", "tools_defined", "reasoning_effort_requested"],
+  "properties": {
+    "task": {"type": "string", "pattern": "^warmup$|^[a-z]+(-[a-z]+)*$", "description": "id задания (quality_tasks.py) или warmup"},
+    "rep": {"type": "integer", "minimum": 0},
+    "step": {"type": "integer", "minimum": 1, "description": "номер запроса внутри задания"},
+    "content": {"type": "string", "description": "видимый текст ответа"},
+    "reasoning": {"type": "string", "description": "текст рассуждения (пусто, если рассуждения не было)"},
+    "reasoning_chars": {"type": "integer", "minimum": 0},
+    "tool_calls": {"type": ["array", "null"], "description": "вызовы инструментов в формате API; инструменты не исполняются"},
+    "finish": {"type": "string", "minLength": 1, "description": "finish_reason: stop | tool_calls | length | …"},
+    "usage": {
+      "type": "object",
+      "required": ["prompt_tokens", "completion_tokens"],
+      "properties": {
+        "prompt_tokens": {"type": "integer", "minimum": 1, "description": "фактическое число входных токенов"},
+        "completion_tokens": {"type": "integer", "minimum": 0},
+        "prompt_tokens_details": {"type": "object"}
+      }
+    },
+    "total_s": {"type": "number", "minimum": 0},
+    "answer_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "t_start": {"type": "number", "description": "начало запроса, с от старта режима (monotonic)"},
+    "t_end": {"type": "number"},
+    "wall_start": {"type": "number", "description": "Unix time начала — ключ к dmon-логу"},
+    "wall_end": {"type": "number"},
+    "whole": {
+      "type": "object",
+      "required": ["samples", "gpu"],
+      "properties": {
+        "samples": {"type": "integer", "minimum": 0},
+        "coverage_pct": {"type": "number", "minimum": 0, "maximum": 100},
+        "energy_j": {"type": "object", "additionalProperties": {"type": "number"}},
+        "gpu": {"type": "object"}
+      }
+    },
+    "pcie_traffic": {"type": "object"},
+    "cooldown": {
+      "type": "object",
+      "description": "Ожидание охлаждения ядер карт режима до target_c перед запросом; reached — достигнуто ли оно за max_s",
+      "required": ["target_c", "max_s", "start_core_c", "final_core_c", "wait_s", "reached"],
+      "properties": {
+        "target_c": {"type": "number"},
+        "max_s": {"type": "number", "exclusiveMinimum": 0},
+        "start_core_c": {"type": "object", "additionalProperties": {"type": "number"}},
+        "final_core_c": {"type": "object", "additionalProperties": {"type": "number"}},
+        "wait_s": {"type": "number", "minimum": 0},
+        "reached": {"type": "boolean"}
+      }
+    },
+    "engine": {"type": "object", "description": "строки журнала движка с прошлого запроса: prompt, hit_rate, kv_stream, suspicious"},
+    "request_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 тела запроса (сообщения, tools, параметры)"},
+    "request_file": {"type": "string", "pattern": "^prompts/[a-z]+(-[a-z]+)*-r[0-9]+-s[0-9]+\\.json$",
+                     "description": "файл тела запроса в каталоге режима — по нему промпт восстанавливается токен-в-токен (effort_check.py)"},
+    "roles": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "max_tokens": {"type": "integer", "minimum": 1},
+    "thinking": {"type": "boolean"},
+    "tools_defined": {"type": "boolean"},
+    "tool_choice": {"type": ["string", "object", "null"]},
+    "reasoning_effort_requested": {"type": "string", "enum": ["xhigh", "none"]}
+  },
+  "allOf": [
+    {"if": {"properties": {"thinking": {"const": true}}, "required": ["thinking"]},
+     "then": {"properties": {"reasoning_effort_requested": {"const": "xhigh"}}}},
+    {"if": {"properties": {"thinking": {"const": false}}, "required": ["thinking"]},
+     "then": {"properties": {"reasoning_effort_requested": {"const": "none"}}}},
+    {"if": {"properties": {"task": {"const": "warmup"}}, "required": ["task"]},
+     "then": {"properties": {"thinking": {"const": false}, "roles": {"const": ["user"]}, "max_tokens": {"maximum": 64}}}}
+  ]
+}

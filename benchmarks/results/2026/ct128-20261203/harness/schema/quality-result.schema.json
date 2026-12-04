@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "gpulab/quality-result.schema.json",
+  "title": "GPU LAB: строка results.jsonl набора качества — вердикт по одному заданию (run_quality.py)",
+  "description": "Запись добавляется после каждого задания. passed=true только при верном ответе, наличии рассуждения и незавершённости по бюджету (finish=length — незачёт). detail — ожидаемый и фактический ответ либо перечень нарушений формата.",
+  "type": "object",
+  "required": ["task", "context", "rep", "passed", "detail", "requests", "total_s", "wall_start", "finished"],
+  "properties": {
+    "task": {"type": "string", "pattern": "^[a-z]+(-[a-z]+)*$"},
+    "context": {"type": "string", "enum": ["short", "long"]},
+    "rep": {"type": "integer", "minimum": 0},
+    "passed": {"type": "boolean"},
+    "detail": {"type": "object"},
+    "requests": {"type": "integer", "minimum": 1, "description": "сколько запросов ушло на задание"},
+    "total_s": {"type": "number", "minimum": 0},
+    "wall_start": {"type": "number"},
+    "finished": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}T"}
+  }
+}

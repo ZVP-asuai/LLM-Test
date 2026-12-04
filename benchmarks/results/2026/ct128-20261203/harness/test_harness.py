@@ -39,6 +39,14 @@ def repo_file(*parts):
 rm = load('run_matrix')
 adu = load('after_driver_update')
 sb = load('summarize_baseline')
+qt = load('quality_tasks')
+rq = load('run_quality')
+sq = load('summarize_quality')
+ec = load('effort_check')
+rv = load('run_variant')
+cv = load('compare_variant')
+pc = load('p2p_ceiling')
+rf = load('run_facts')
 U = list(rm.UUID.values())          # [3090, слот 5, слот 6]
 
 
@@ -617,6 +625,49 @@ class Summarizer(unittest.TestCase):
             sb.main(argv)
         return captured.getvalue()
 
+    def test_reasoning_effort_confirmed_text(self):
+        """Подтверждение xhigh берётся из effort-check.json прогона; без файла — NOT AVAILABLE;
+        негативный вердикт не выдаётся за подтверждение."""
+        keep, sb.EFFORT = sb.EFFORT, None
+        try:
+            self.assertEqual(sb.effort_confirmed({}), 'NOT AVAILABLE')
+            self.assertEqual(sb.effort_confirmed({'reasoning_effort_confirmed': 'x'}), 'x')
+            sb.EFFORT = {'verdict': 'CONFIRMED', 'requests_checked': 72}
+            self.assertTrue(sb.effort_confirmed({}).startswith('CONFIRMED: 72'))
+            sb.EFFORT = {'verdict': 'NOT CONFIRMED', 'requests_checked': 72}
+            self.assertTrue(sb.effort_confirmed({}).startswith('NOT CONFIRMED: 72'))
+        finally:
+            sb.EFFORT = keep
+
+    def test_split_official_and_legacy(self):
+        """Официальная матрица — только A / B / C; одиночный слот 6 уходит в отдельную сводку диагностики."""
+        cell = lambda mode, case: {'configuration': mode, 'window_tokens': 32768, 'status': 'validated', 'case': case}   # noqa: E731
+        full = {'date': '2026-12-04', 'run_id': 'r', 'cells': [cell(m, c) for m in sb.MODE for c in sb.CASES],
+                'sessions': {m: {'letter': sb.MODE[m][0]} for m in sb.MODE}, 'reasoning_effort_check': {'verdict': 'CONFIRMED'}}
+        abc, legacy = sb.split_summary(full)
+        self.assertEqual((len(abc['cells']), sorted(abc['sessions'])), (9, ['3080s5', '3090', 'pair']))
+        self.assertEqual([o['id'] for o in abc['official_configurations']], ['A', 'B', 'C'])
+        self.assertEqual([sb.MODE[m][0] for m in sb.MODE], ['A', 'B', 'B2', 'C'])
+        self.assertTrue(abc['complete'] and abc['reasoning_effort_confirmed'])
+        self.assertEqual([c['configuration'] for c in legacy['cells']], ['3080s6'] * 3)
+        self.assertEqual((legacy['classification'], legacy['official_configuration']), ('auxiliary_legacy_diagnostic_only', False))
+        abc2, legacy2 = sb.split_summary(dict(full, cells=[c for c in full['cells'] if c['configuration'] != '3080s6'],
+                                              sessions={m: s for m, s in full['sessions'].items() if m != '3080s6'},
+                                              reasoning_effort_check=None))
+        self.assertEqual((legacy2['cells'], legacy2['sessions'], abc2['reasoning_effort_confirmed']), ([], {}, False))
+
+    def test_main_writes_official_and_legacy_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = self.make_run(root, 'split-test', {'3090': {'32k': (5, 0)}, '3080s6': {'32k': (5, 0)}})
+            prev = root / 'prev'
+            prev.mkdir()
+            out = root / 'out'
+            self.summarize(run, out, prev)
+            self.assertEqual(sorted(p.name for p in out.glob('*.json')),
+                             ['summary-ABC-split-test.json', 'summary-legacy-slot6-diagnostic-2026-12-04.json', 'summary-split-test.json', 'summary.json'])
+            self.assertEqual([c['letter'] for c in json.loads((out / 'summary-ABC-split-test.json').read_text(encoding='utf-8'))['cells']], ['A'])
+
     def test_records_status_and_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -656,6 +707,23 @@ class Summarizer(unittest.TestCase):
             self.assertEqual(json.loads((out / '3090' / '32k-002.json').read_text(encoding='utf-8'))['id'],
                              '2026-12-04-qwen38-udq4-gpulab-3090-32k-002')
 
+    def test_run_id_from_run_summary(self):
+        """Run ID и имена сводок — из run_dir в summary.json прогона, а не из имени каталога, куда положена копия."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = self.make_run(root, 'baseline-real-id', {'3090': {'32k': (5, 0)}})
+            copy = root / 'copy-of-run'
+            run.rename(copy)
+            prev = root / 'prev'
+            prev.mkdir()
+            out = root / 'out'
+            self.summarize(copy, out, prev)
+            self.assertEqual(json.loads((out / 'summary.json').read_text(encoding='utf-8'))['run_id'], 'baseline-real-id')
+            self.assertEqual(sorted(p.name for p in out.glob('summary*')), ['summary-ABC-baseline-real-id.json', 'summary-baseline-real-id.json',
+                                                                           'summary.json'])
+            rec = json.loads((out / '3090' / '32k-001.json').read_text(encoding='utf-8'))
+            self.assertEqual((rec['run_id'], rec['raw_result'].endswith('/baseline-raw-real-id/3090/measure.jsonl')), ('baseline-real-id', True))
+
     def test_all_invalid_cell_is_failed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -672,7 +740,8 @@ class Schemas(unittest.TestCase):
 
     def setUp(self):
         self.schemas = {name: json.loads((HERE / 'schema' / f'{name}.schema.json').read_text(encoding='utf-8'))
-                        for name in ('measure-row', 'session', 'summary', 'after-driver-update')}
+                        for name in ('measure-row', 'session', 'summary', 'after-driver-update', 'quality-request',
+                                     'quality-result', 'quality-summary')}
         try:
             import jsonschema
         except ImportError:
@@ -832,6 +901,885 @@ class Schemas(unittest.TestCase):
         no_checks = self.driver('PASS', [])
         no_checks.pop('checks')
         self.assertInvalid('after-driver-update', no_checks, 'checks')
+
+    @staticmethod
+    def q_request(task='arithmetic', thinking=True, finish='stop', effort='xhigh', cap=qt.CAP, roles=None):
+        return {'task': task, 'rep': 0, 'step': 1, 'content': '{}', 'reasoning': 'думаем' if thinking else '',
+                'reasoning_chars': 6 if thinking else 0, 'tool_calls': None, 'finish': finish,
+                'usage': {'prompt_tokens': 201, 'completion_tokens': 150}, 'total_s': 4.2, 'answer_sha256': 'a' * 64,
+                't_start': 12.5, 't_end': 16.7, 'wall_start': 1700000000.0, 'wall_end': 1700000004.2,
+                'whole': {'samples': 8, 'gpu': {U[1]: {'core_max_c': 50.5}}, 'energy_j': {U[1]: 900.0}},
+                'cooldown': Schemas.cool(), 'engine': {'lines': [], 'suspicious': []}, 'request_sha256': 'b' * 64,
+                'request_file': f'prompts/{task}-r0-s1.json',
+                'roles': roles or ['user'], 'max_tokens': cap, 'thinking': thinking, 'tools_defined': False,
+                'tool_choice': None, 'reasoning_effort_requested': effort}
+
+    def test_quality_request(self):
+        self.assertValid('quality-request', self.q_request())
+        self.assertValid('quality-request', self.q_request(task='tool-call', finish='tool_calls',
+                                                           roles=['user', 'assistant', 'tool', 'user'], effort='xhigh'))
+        self.assertValid('quality-request', self.q_request(task='warmup', thinking=False, effort='none', cap=32))
+        self.assertInvalid('quality-request', self.q_request(effort='none'), 'xhigh')       # рассуждение ⇒ xhigh
+        self.assertInvalid('quality-request', self.q_request(thinking=False, effort='xhigh'), 'none')
+        self.assertInvalid('quality-request', self.q_request(task='warmup', thinking=False, effort='none', cap=4096))
+        self.assertInvalid('quality-request', self.q_request(effort='high'), 'reasoning_effort_requested')
+        broken = self.q_request()
+        del broken['cooldown']['reached']
+        self.assertInvalid('quality-request', broken, 'reached')
+        self.assertInvalid('quality-request', dict(self.q_request(), request_file='prompts/Bad.json'), 'request_file')
+        self.assertValid('quality-request', dict(self.q_request(), cooldown=self.cool(False)))   # не достигнуто — но записано
+
+    def test_quality_result(self):
+        good = {'task': 'code-rules', 'context': 'short', 'rep': 0, 'passed': True, 'detail': {'check': {'passed': 288}},
+                'requests': 1, 'total_s': 5.0, 'wall_start': 1700000000.0, 'finished': '2026-12-04T17:00:00+03:00'}
+        self.assertValid('quality-result', good)
+        self.assertValid('quality-result', dict(good, passed=False, task='long-order', context='long'))
+        self.assertInvalid('quality-result', dict(good, context='medium'), 'context')
+        self.assertInvalid('quality-result', dict(good, requests=0))
+        no_detail = dict(good)
+        del no_detail['detail']
+        self.assertInvalid('quality-result', no_detail, 'detail')
+
+    def test_quality_summary(self):
+        task = {'task': 'arithmetic', 'context': 'short', 'rep': 0, 'passed': False, 'why': 'wrong answer',
+                'requests': 1, 'prompt_tokens': [201], 'completion_tokens': [150], 'finish': ['stop']}
+        mode = {'mode': '3090', 'letter': 'A', 'label': 'RTX 3090', 'slots': [1], 'uuids': [U[1]], 'passed': 0, 'total': 1,
+                'requests_planned': 1, 'requests_done': 1, 'missing': [], 'complete': True, 'tasks': [task]}
+        base = {'run_id': 'quality-20261204', 'engine': {'name': 'Strata', 'sha256': 'c' * 64},
+                'model': {'name': 'Qwen3.8 Flash Next', 'variant': 'UD-Q4_K_XL'}, 'modes': [mode], 'score': {'A': '0/1'},
+                'matrix': {'arithmetic': {'A': False}}, 'complete': True,
+                'manifest': {'tasks': [{'id': 'arithmetic', 'context': 'short', 'requests': 1}],
+                             'prompt_sha256': {'arithmetic': 'd' * 64}, 'long_archives': {}}}
+        self.assertValid('quality-summary', base)
+        passed = dict(mode, passed=1, tasks=[dict(task, passed=True, why=None)])
+        self.assertValid('quality-summary', dict(base, modes=[passed], score={'A': '1/1'}))
+        self.assertInvalid('quality-summary', dict(base, modes=[dict(mode, tasks=[dict(task, passed=True)])]), 'why')  # сдано ⇒ why = null
+        self.assertInvalid('quality-summary', dict(base, modes=[dict(mode, tasks=[dict(task, why=None)])]), 'why')
+        self.assertInvalid('quality-summary', dict(base, modes=[dict(mode, missing=['table/r0'])]), 'missing')
+        self.assertInvalid('quality-summary', dict(base, modes=[dict(mode, error="RuntimeError('x')")]), 'not')
+        self.assertValid('quality-summary', dict(base, modes=[dict(mode, complete=False, missing=['table/r0'],
+                                                                 error='guard: RAM')], complete=False))                # оборванный режим: есть missing и error
+        self.assertInvalid('quality-summary', dict(base, score={'A': '10 из 10'}), 'score.A')
+
+
+class QualityTasks(unittest.TestCase):
+    """Задания качества: решение единственно, ожидаемые ответы выводятся из самих текстов,
+    проверки принимают эталонный ответ и отклоняют неверный, ответ без рассуждения или обрезанный."""
+    GOOD = ('def route(zone, load, temp, state):\n'
+            '    if not zone.startswith("Z"):\n'
+            '        return "skip"\n'
+            '    if state == "OFF":\n'
+            '        return "down"\n'
+            '    if temp >= 85:\n'
+            '        return "alarm"\n'
+            '    if load > 70 and temp >= 70:\n'
+            '        return "shed"\n'
+            '    if load > 70 or temp >= 70:\n'
+            '        return "warn"\n'
+            '    return "ok"\n')
+
+    @staticmethod
+    def reply(content, finish='stop', calls=None):
+        return dict(content=content, reasoning_chars=20, tool_calls=calls, finish=finish, usage={}, total_s=0.0)
+
+    @staticmethod
+    def fixture(task_id):
+        return qt.long_fixture(qt.LONG_SEEDS[task_id])
+
+    def reference(self, task):
+        j = lambda x: json.dumps(x, ensure_ascii=False)      # noqa: E731
+        call = [{'id': 'c1', 'type': 'function', 'function': {'name': 'get_metric', 'arguments': '{"site": "NORTH-2", "hour": 17}'}}]
+        if task.id in qt.LONG_SEEDS:                         # у каждого длинного задания свой журнал
+            fx = self.fixture(task.id)[1]
+            return {'long-multihop': [self.reply(j(fx['multihop_expected']))],
+                    'long-order': [self.reply(j(fx['order_expected']))],
+                    'conversation-followup': [self.reply(j(fx['multihop_expected'])), self.reply(j(fx['followup_expected']))],
+                    }[task.id]
+        return {
+            'code-rules': [self.reply('```python\n' + self.GOOD + '```')],
+            'arithmetic': [self.reply(j(qt.MATH_EXPECTED))],
+            'tool-call': [self.reply(None, 'tool_calls', call), self.reply(j({'value': 63, 'unit': 'kW'}))],
+            'extract': [self.reply(j(qt.EXTRACT_EXPECTED))],
+            'format': [self.reply('\n'.join([f'{i}. {v} л/мин' for i, v in enumerate(qt.FORMAT_VALUES, 1)] + ['TOTAL: 60.9 л/мин']))],
+            'logic-order': [self.reply(j({'order': qt.LOGIC_SOLUTION}))],
+            'table': [self.reply(j(qt.table_expected()))],
+        }[task.id]
+
+    def wrong(self):
+        j = lambda x: json.dumps(x, ensure_ascii=False)      # noqa: E731
+        call = [{'id': 'c', 'type': 'function', 'function': {'name': 'get_metric', 'arguments': '{"site": "NORTH-2", "hour": 18}'}}]
+        return {
+            'code-rules': [self.reply('def route(zone, load, temp, state):\n    return "ok"')],
+            'arithmetic': [self.reply(j(dict(qt.MATH_EXPECTED, a_final=1)))],
+            'tool-call': [self.reply(None, 'tool_calls', call), self.reply(j({'value': 63, 'unit': 'kW'}))],
+            'extract': [self.reply(j(dict(qt.EXTRACT_EXPECTED, shift='day')))],
+            'format': [self.reply('1. 12.4 л/мин\n2. 7.9 л/мин\n3. 15.6 л/мин\n4. 3.2 л/мин\n5. 21.8 л/мин\nИтого: 60.9 л/мин')],
+            'logic-order': [self.reply(j({'order': list(reversed(qt.LOGIC_SOLUTION))}))],
+            'table': [self.reply(j(dict(qt.table_expected(), above_50=['К-2', 'К-3', 'К-5', 'К-7', 'К-8'])))],
+            'long-multihop': [self.reply('{}')], 'long-order': [self.reply('{}')],
+            'conversation-followup': [self.reply('{}'), self.reply('{}')],
+        }
+
+    def run_task(self, task, replies):
+        queue, seen = list(replies), []
+
+        def request(messages, cap=None, thinking=True, tools=None, tool_choice=None):
+            seen.append(dict(messages=len(messages), tools=tools is not None, tool_choice=tool_choice, cap=cap))
+            return queue.pop(0)
+        return task.run(request), seen, len(queue)
+
+    def test_logic_and_table_expected(self):
+        self.assertEqual(qt.logic_solutions(), [qt.LOGIC_SOLUTION])
+        self.assertEqual(qt.table_expected(), {'max_station': 'К-7', 'max_value': 66.8, 'avg_active': 54.78,
+                                              'above_50': ['К-3', 'К-5', 'К-7']})
+
+    def test_long_archive_expected_from_text(self):
+        bodies = set()
+        for name, seed in qt.LONG_SEEDS.items():
+            text, fx = qt.long_fixture(seed)
+            rows, marks = qt.archive_index(text)
+            self.assertEqual((len(rows), len(marks)), (qt.LONG_ROWS, qt.LONG_MARKS), name)
+            bodies.add(fx['multihop']['prompt_sha256'])
+            ids = fx['ids']
+            self.assertEqual(len(set(ids)), 3)
+            self.assertEqual(fx['multihop_expected']['sum_values'], sum(rows[i]['value'] for i in ids), name)
+            first = fx['order_expected']['first_id']
+            second = next(i for i in fx['order_pair'] if i != first)
+            self.assertEqual(fx['order_pair'][0], second)                 # в вопросе первым назван более поздний якорь
+            segment = text[text.index(f'id={first}|'):text.index(f'id={second}|')]
+            self.assertEqual(len(qt.ROW_RE.findall(segment)), fx['order_expected']['between'], name)
+            self.assertEqual([m['id'] for m in marks], [a['id'] for a in fx['followup_expected']['anchors']])
+        self.assertEqual(len(bodies), len(qt.LONG_SEEDS))                # журналы заданий различаются
+        manifest = qt.quality_manifest()
+        self.assertEqual(manifest['prompt_sha256']['long-multihop'],
+                         qt.sha(qt.multihop_prompt(qt.LONG_SEEDS['long-multihop'])))
+        self.assertIn('rows', qt.multihop_prompt(qt.LONG_SEEDS['long-multihop'])[-900:])
+
+    def test_json_helpers(self):
+        self.assertEqual(qt.json_object('```json\n{"a": 1}\n```'), {'a': 1})
+        self.assertEqual(qt.json_object('Ответ: {"a": [1, 2]} конец'), {'a': [1, 2]})
+        self.assertIsNone(qt.json_object('no json here'))
+        self.assertIsNone(qt.json_object(None))
+        self.assertTrue(qt.same({'a': 1.0, 'b': 'x'}, {'a': 1, 'b': 'x'}))
+        self.assertFalse(qt.same({'a': True}, {'a': 1}))
+        self.assertFalse(qt.same({'a': [1, 2]}, {'a': [2, 1]}))
+        self.assertFalse(qt.same({'a': '1'}, {'a': 1}))
+        self.assertFalse(qt.same(None, {'a': 1}))
+
+    def test_pure_function_checker(self):
+        cases = qt.code_cases()
+        self.assertEqual(len(cases), 288)
+        self.assertEqual(qt.run_pure_function(self.GOOD, qt.CODE_NAME, qt.CODE_ARGS, cases),
+                         {'valid': True, 'passed': 288, 'total': 288})
+        missing_rule = self.GOOD.replace('    if temp >= 85:\n        return "alarm"\n', '')
+        check = qt.run_pure_function(missing_rule, qt.CODE_NAME, qt.CODE_ARGS, cases)
+        self.assertTrue(check['valid'] and check['passed'] < check['total'])
+        for bad in ('import os\n' + self.GOOD, 'def route(zone, load, temp, state):\n    while True:\n        pass',
+                    'def route(x):\n    return 1', 'def route(zone, load, temp, state):\n    return open(zone)',
+                    'def route(zone, load, temp, state):\n    return zone[0] != "Z"'):
+            self.assertFalse(qt.run_pure_function(bad, qt.CODE_NAME, qt.CODE_ARGS, cases)['valid'], bad)
+
+    def test_every_task_accepts_reference(self):
+        self.assertEqual([t.id for t in qt.build_tasks()], ['code-rules', 'arithmetic', 'tool-call', 'extract', 'format',
+                                                           'logic-order', 'table', 'long-multihop', 'long-order',
+                                                           'conversation-followup'])
+        for task in qt.build_tasks():
+            (passed, detail), seen, left = self.run_task(task, self.reference(task))
+            self.assertTrue(passed, (task.id, detail))
+            self.assertEqual((len(seen), left), (task.asks, 0), task.id)
+        tool_calls = self.run_task(qt.build_tasks()[2], self.reference(qt.build_tasks()[2]))[1]
+        self.assertEqual([c['tool_choice'] for c in tool_calls], ['auto', None])
+
+    def test_arithmetic_reference_follows_the_text(self):
+        # насос A работает 12 + 5 минут, насос B — 12 + 7 + 5 минут (A стоит 7 минут, B продолжает работать);
+        # первый запуск набора (quality-20261204) выявил дефект: эталон считал B работающим только 17 минут
+        self.assertEqual(qt.MATH_EXPECTED,
+                         {'a_before_transfer': 558, 'b_before_transfer': 264, 'a_final': 598, 'b_final': 224})
+        self.assertIn('насос B в это время продолжает работать', qt.MATH_PROMPT)
+
+    def test_every_task_rejects_wrong_answer(self):
+        wrong = self.wrong()
+        for task in qt.build_tasks():
+            (passed, detail), seen, left = self.run_task(task, wrong[task.id])
+            self.assertFalse(passed, (task.id, detail))
+
+    def test_reasoning_required_and_truncated_answer_fails(self):
+        no_reason = dict(content=json.dumps(qt.MATH_EXPECTED), reasoning_chars=0, tool_calls=None, finish='stop',
+                         usage={}, total_s=0.0)
+        for reply in (no_reason, dict(no_reason, reasoning_chars=5, finish='length')):
+            queue = [reply]
+            self.assertFalse(qt.build_tasks()[1].run(lambda *a, **k: queue.pop(0))[0])
+        self.assertEqual(len(qt.ROW_RE.findall(qt.telemetry_archive(4107, 100)[0])), 100)   # rows читается при вызове
+
+
+class QualityRunner(unittest.TestCase):
+    """Чистая логика run_quality.py: тело запроса, разбор ответа без потока, перехват промптов, аргументы."""
+
+    def test_payload(self):
+        p = rq.payload_for([{'role': 'user', 'content': 'x'}], None, True)
+        self.assertEqual((p['max_tokens'], p['temperature'], p['stream']), (qt.CAP, 0, False))
+        self.assertEqual(p['chat_template_kwargs'], {'enable_thinking': True, 'reasoning_effort': 'xhigh'})
+        self.assertNotIn('tools', p)
+        self.assertNotIn('tool_choice', p)
+        p = rq.payload_for([], 32, False, qt.TOOLS, 'auto')
+        self.assertEqual((p['max_tokens'], p['tools'], p['tool_choice']), (32, qt.TOOLS, 'auto'))
+        self.assertEqual(p['chat_template_kwargs'], {'enable_thinking': False, 'reasoning_effort': 'none'})
+
+    def test_save_request_creates_prompts_dir(self):            # каталог режима отдаёт make_profile; prompts/ в нём нет
+        with tempfile.TemporaryDirectory() as tmp:
+            name = rq.save_request(Path(tmp), 'prompts/warmup-r0-s1.json', {'messages': [{'role': 'user', 'content': 'PONG?'}]})
+            self.assertEqual(name, 'prompts/warmup-r0-s1.json')
+            saved = json.loads((Path(tmp) / name).read_text(encoding='utf-8'))
+            self.assertEqual(saved['messages'][0]['content'], 'PONG?')
+            rq.save_request(Path(tmp), 'prompts/table-r0-s1.json', {'a': 1})              # второй запрос — каталог уже есть
+            self.assertEqual(len(list((Path(tmp) / 'prompts').iterdir())), 2)
+
+    def run_fake_session(self, tmp, replies, tasks=('boom', 'fine', 'boom2'), suspicious=None, api_down=None, shared=None):
+        """run_session на подменённых стенде и сервере: replies — {текст запроса: ответ | исключение | функция}.
+        Движок и dmon не запускаются, охлаждение настоящее (карты холодные), журнал движка — счётчик смещений;
+        shared['monitor'] — созданный монитор (для установки защиты изнутри ответа сервера)."""
+
+        class Task:
+            def __init__(self, task_id, text):
+                self.id, self.context, self.text = task_id, 'short', text
+
+            def run(self, request):
+                answer = request([qt.user(self.text)])
+                return answer['content'] == 'OK', {'got': answer['content']}
+
+        class Monitor(FakeMonitor):
+            def __init__(self, directory, mode, present, stop_event):
+                super().__init__({u: 40 for u in U})
+                self.errors, self.foreign_other = [], []
+                self.thread = types.SimpleNamespace(start=lambda: None, join=lambda timeout=0: None)
+                if shared is not None:
+                    shared['monitor'] = self
+
+        offsets = []
+
+        def delta(path, offset):
+            offsets.append(offset)
+            return {'lines': [], 'suspicious': list(suspicious or []), 'prompt': {'reused': 0}}, offset + 10
+
+        def fetch(port, path, timeout=5):
+            if api_down and api_down():
+                raise OSError('connection refused')
+            return {'max_context': rm.CONTEXT}
+
+        def make_profile(mode, initial):
+            directory = Path(tmp) / mode
+            directory.mkdir(exist_ok=True)
+            config = directory / 'config.json'
+            rm.write_json(config, {'args': ['--pool-cores', '0,1'], 'env': {}})
+            return directory, config
+
+        class Response:
+            def __init__(self, body):
+                self.body = body
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return False
+
+            def read(self):
+                return json.dumps(self.body).encode()
+
+        def urlopen(req, timeout=0):
+            reply = replies[json.loads(req[1])['messages'][0]['content']]
+            if callable(reply):
+                reply = reply()
+            if isinstance(reply, Exception):
+                raise reply
+            return Response({'choices': [{'message': {'content': reply}, 'finish_reason': 'stop'}],
+                            'usage': {'prompt_tokens': 5, 'completion_tokens': 1}})
+
+        dmon = types.SimpleNamespace(terminate=lambda: None, wait=lambda timeout=0: None)
+        fake_sub = types.SimpleNamespace(Popen=lambda *a, **k: dmon, STDOUT=subprocess.STDOUT)
+        net = types.SimpleNamespace(Request=lambda url, data, headers: (url, data.decode(), headers), urlopen=urlopen)
+        with Patched(rm, sample=lambda: {u: {'core_c': '40.0', 'mem_used_mib': '1'} for u in U},
+                       wait_free=lambda uuids: {'reached': True}, replays=lambda: {},
+                       precondition=lambda mode, present: {u: {'index': i, 'limit_w': 320.0} for i, u in enumerate(U)},
+                       make_profile=make_profile, server_start=lambda *a: None, Monitor=Monitor, fetch=fetch,
+                       engine_delta=delta, window_stats=lambda *a: {'gpu': {u: {'core_max_c': 40.0} for u in U}},
+                       dmon_traffic=lambda *a: {}, stop_unit=lambda name: 'stopped', replay_delta=lambda a, b: {},
+                       ram_mib=lambda: 50000, kmd_version=lambda: '620.70.06', cpus=lambda: list(range(64))), \
+                Patched(rq, subprocess=fake_sub, urllib=types.SimpleNamespace(request=net)), \
+                Patched(rm.time, sleep=lambda seconds: None):
+            session = rq.run_session('3090', {'reps': 1, 'cool_max_s': 900, 'pl': {}},
+                                     [Task(task_id, 'FAIL' if task_id.startswith('boom') else 'OK?') for task_id in tasks])
+        path = Path(tmp) / '3090' / 'results.jsonl'
+        results = [json.loads(line) for line in path.read_text(encoding='utf-8').splitlines()] if path.exists() else []
+        return session, results, offsets
+
+    def test_failed_request_fails_task_not_session(self):
+        """Ошибка сервера на задании — незачёт этого задания с записью ошибки, остальные задания выполняются."""
+        from urllib.error import HTTPError
+        http_error = HTTPError('http://lab', 500, 'Internal Server Error', {}, None)
+        replies = {'Reply exactly PONG.': 'PONG', 'FAIL': http_error, 'OK?': 'OK'}
+        with tempfile.TemporaryDirectory() as tmp:
+            session, results, offsets = self.run_fake_session(tmp, replies)
+        self.assertTrue(session['complete'] and 'error' not in session, session.get('error'))
+        self.assertEqual([(r['task'], r['passed']) for r in results], [('boom', False), ('fine', True), ('boom2', False)])
+        self.assertEqual(results[0]['detail'], {'error': 'HTTPError: HTTP Error 500: Internal Server Error', 'requests': 1})
+        self.assertEqual(session['results'], ['boom/r0 FAIL', 'fine/r0', 'boom2/r0 FAIL'])
+        self.assertEqual(offsets, [0, 0, 10, 20, 30])            # журнал неудачного запроса пропущен до следующего
+
+    def test_two_failed_requests_in_row_stop_mode(self):
+        replies = {'Reply exactly PONG.': 'PONG', 'FAIL': OSError('timed out'), 'OK?': 'OK'}
+        with tempfile.TemporaryDirectory() as tmp:
+            session, results, _ = self.run_fake_session(tmp, replies, tasks=('boom', 'boom2', 'fine'))
+        self.assertFalse(session['complete'])
+        self.assertIn('2 request failures in a row, last: OSError: timed out', session['error'])
+        self.assertEqual([(r['task'], r['passed']) for r in results], [('boom', False), ('boom2', False)])   # оба сбоя записаны
+
+    def test_mode_stops_when_api_dead_suspicious_or_guard_after_failure(self):
+        """После сбоя запроса режим останавливается, если API не отвечает, журнал подозрителен или сработала защита."""
+        flag, shared = [], {}
+        fail = lambda: (flag.append('CUDA error: out of memory'), OSError('reset'))[1]        # noqa: E731  сбой, после которого «что-то не так»
+        guard_fail = lambda: (setattr(shared['monitor'], 'guard', 'CORE 68.0 C >= 68.0 on slot 1'), OSError('reset'))[1]   # noqa: E731
+        cases = {'down': (fail, {'api_down': lambda: bool(flag)}, 'model API is down after a failed request', False),
+                 'suspicious': (fail, {'suspicious': flag}, 'suspicious engine log', False),
+                 'guard': (guard_fail, {}, 'guard: CORE 68.0 C >= 68.0 on slot 1', True)}
+        for name, (reply_fail, extra, needle, guarded) in cases.items():
+            replies = {'Reply exactly PONG.': 'PONG', 'FAIL': reply_fail, 'OK?': 'OK'}
+            with tempfile.TemporaryDirectory() as tmp:
+                session, results, _ = self.run_fake_session(tmp, replies, tasks=('boom', 'fine'), shared=shared, **extra)
+            self.assertFalse(session['complete'], name)
+            self.assertIn(needle, session['error'], name)
+            self.assertEqual([r['task'] for r in results], ['boom'], name)
+            self.assertEqual(session['guard'] is not None, guarded, name)
+            flag.clear()
+
+    def test_text_of(self):
+        self.assertEqual(rq.text_of(None), '')
+        self.assertEqual(rq.text_of('abc'), 'abc')
+        self.assertEqual(rq.text_of([{'type': 'text', 'text': 'a'}, 'b']), 'ab')
+
+    def test_parse_response(self):
+        now = rm.time.monotonic
+        body = {'choices': [{'message': {'content': '{"a": 1}', 'reasoning_content': 'думаем'}, 'finish_reason': 'stop'}],
+                'usage': {'prompt_tokens': 10, 'completion_tokens': 5}}
+        row = rq.parse_response(body, now(), rm.time.time())
+        self.assertEqual((row['content'], row['reasoning_chars'], row['finish'], row['usage']['prompt_tokens']),
+                         ('{"a": 1}', 6, 'stop', 10))
+        self.assertEqual(row['answer_sha256'], qt.sha('{"a": 1}'))
+        tool = {'id': 'c1', 'type': 'function', 'function': {'name': 'f', 'arguments': '{}'}}
+        body['choices'][0] = {'message': {'content': None, 'reasoning': 'x', 'tool_calls': [tool]},
+                              'finish_reason': 'tool_calls'}
+        row = rq.parse_response(body, now(), rm.time.time())
+        self.assertEqual((row['content'], row['tool_calls'], row['finish'], row['reasoning_chars']), ('', [tool], 'tool_calls', 1))
+        for bad in ({'error': 'boom'}, {}, {'choices': [], 'usage': {}},
+                    {'choices': [{'message': {}, 'finish_reason': 'stop'}], 'usage': {}},
+                    {'choices': [{'message': {}, 'finish_reason': None}], 'usage': {}}):
+            with self.assertRaises(RuntimeError):
+                rq.parse_response(bad, now(), rm.time.time())
+
+    def test_first_messages(self):
+        for task in qt.build_tasks():
+            messages, tools = rq.first_messages(task)
+            self.assertEqual(messages[0]['role'], 'user', task.id)
+            self.assertEqual(tools is not None, task.id == 'tool-call', task.id)
+            self.assertGreater(len(messages[0]['content']), 10, task.id)
+        long_text = {t.id: rq.first_messages(t)[0][0]['content'] for t in qt.build_tasks() if t.context == 'long'}
+        self.assertEqual(len(set(long_text.values())), 3)                    # три разных журнала
+        self.assertTrue(all(text.startswith('Log TL-') for text in long_text.values()))
+        self.assertEqual(long_text['conversation-followup'], qt.multihop_prompt(qt.LONG_SEEDS['conversation-followup']))
+
+    def test_parse_args(self):
+        positional, opts = rq.parse_args(['/tmp/q', '3090,pair', '--reps=2', '--cool-max-s=300.5', '--pl=5:310',
+                                          '--tasks=arithmetic,table'])
+        self.assertEqual(positional, ['/tmp/q', '3090,pair'])
+        self.assertEqual((opts['reps'], opts['cool_max_s'], opts['pl'], opts['tasks']),
+                         (2, 300.5, {5: 310.0}, ['arithmetic', 'table']))
+        positional, opts = rq.parse_args(['--count-tokens', '/tmp/tokens.json'])
+        self.assertTrue(opts['count_tokens'] and opts['rows'] == qt.LONG_ROWS and positional == ['/tmp/tokens.json'])
+        positional, opts = rq.parse_args(['--count-tokens', '/tmp/tokens.json', '--rows=5000'])
+        self.assertTrue(opts['count_tokens'] and opts['rows'] == 5000 and positional == ['/tmp/tokens.json'])
+        for argv in (['--reps'], ['--bogus=1'], ['--pl=5']):
+            with self.assertRaises((SystemExit, ValueError)):
+                rq.parse_args(argv)
+
+
+class QualitySummary(unittest.TestCase):
+    """Сводка набора качества на синтетическом прогоне: счёт, причина незачёта, невыполненные задания."""
+
+    def make_run(self, root, name, plan):
+        """plan: {режим: [(задание, сдано, finish)]} — файлы прогона в том же виде, что пишет run_quality.py."""
+        run = root / name
+        run.mkdir(parents=True)
+        modes = []
+        for mode, items in plan.items():
+            d = run / mode
+            d.mkdir()
+            uuids = [rm.UUID[s] for s in rm.SLOTS[mode]]
+            gpu = {u: {'core_max_c': 55.0, 'power_max_w': 280.0, 'vram_max_mib': 18000.0} for u in uuids}
+            reqs = [{'task': 'warmup', 'rep': 0, 'content': 'PONG', 'finish': 'stop', 'usage': {}, 'thinking': False,
+                     'reasoning_chars': 0}]
+            results = []
+            for task, passed, finish in items:
+                t = next(x for x in qt.build_tasks() if x.id == task)
+                for step in range(t.asks):
+                    reqs.append({'task': task, 'rep': 0, 'step': step + 1, 'finish': finish, 'thinking': True,
+                                 'reasoning_chars': 120, 'usage': {'prompt_tokens': 200 + len(task), 'completion_tokens': 300},
+                                 'engine': {'prompt': {'reused': 0, 'prompt_tps': 2500.0, 'gen_tps': 100.0}},
+                                 'cooldown': {'reached': True}, 'total_s': 3.5,
+                                 'whole': {'gpu': gpu, 'energy_j': {u: 900.0 for u in uuids}}})
+                results.append({'task': task, 'context': t.context, 'rep': 0, 'passed': passed, 'detail': {'x': 1},
+                                'requests': t.asks, 'total_s': 7.0, 'finished': 'f'})
+            (d / 'requests.jsonl').write_text(chr(10).join(json.dumps(r) for r in reqs) + chr(10), encoding='utf-8')
+            (d / 'results.jsonl').write_text(chr(10).join(json.dumps(r) for r in results) + chr(10), encoding='utf-8')
+            session = {'mode': mode, 'slots': list(rm.SLOTS[mode]), 'uuids': uuids, 'complete': True, 'reps': 1,
+                       'cold_start': {'cold_start_s': 40.0, 'health': {'max_context': 262144}}, 'started': 's', 'finished': 'f'}
+            (d / 'session.json').write_text(json.dumps(session), encoding='utf-8')
+            modes.append(session)
+        (run / 'summary.json').write_text(json.dumps({'run_dir': name, 'started': 's', 'finished': 'f', 'complete': True,
+                                                      'harness_sha256': {'run_quality.py': 'a' * 64}, 'options': {'reps': 1},
+                                                      'modes': modes}), encoding='utf-8')
+        (run / 'manifest.json').write_text(json.dumps(qt.quality_manifest() | {'prompt_tokens': None}), encoding='utf-8')
+        return run
+
+    def test_summary_and_markdown(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            run = self.make_run(Path(tmp), 'quality-test',
+                                {'3090': [('code-rules', True, 'stop'), ('arithmetic', False, 'stop'), ('tool-call', False, 'length')],
+                                 'pair': [('code-rules', True, 'stop'), ('arithmetic', True, 'stop'),
+                                          ('tool-call', True, 'tool_calls')]})
+            out = Path(tmp) / 'out'
+            with contextlib.redirect_stdout(io.StringIO()) as captured:
+                sq.main([str(run), str(out)])
+            text = json.loads((out / 'quality.json').read_text(encoding='utf-8'))
+            self.assertEqual((out / 'quality-quality-test.json').exists(), True)
+            self.assertEqual(text['score'], {'A': '1/3', 'C': '3/3'})
+            a, c = text['modes']
+            self.assertEqual([t['why'] for t in a['tasks']], [None, 'wrong answer', 'output budget exhausted (finish=length)'])
+            self.assertEqual([t['why'] for t in c['tasks']], [None, None, None])
+            self.assertEqual((a['requests_done'], a['requests_planned'], a['energy_j']), (4, 12, 3600.0))
+            self.assertEqual(a['passed'], 1)
+            self.assertEqual((a['core_max_c'], a['max_context'], a['warmup_ok']), (55.0, 262144, True))
+            self.assertEqual(len(a['missing']), 7)                        # в плане три задания из десяти
+            self.assertEqual(text['matrix']['code-rules'], {'A': True, 'C': True})
+            self.assertEqual(text['manifest']['tasks'][0], {'id': 'code-rules', 'context': 'short', 'requests': 1})
+            report = captured.getvalue()
+            self.assertIn('| A | 1/3 | 4/12 | 40.0 |', report)
+            self.assertIn('| arithmetic (короткий) | нет | да | 210 | wrong answer |', report)          # токены — своего задания
+            self.assertIn('| tool-call (короткий) | нет | да | 209 → 209 | output budget exhausted (finish=length) |', report)
+            self.assertEqual(text['effort_check'], None)                                                # файла проверки в прогоне нет
+            self.assertNotIn('Уровень рассуждения', report)
+            self.assertEqual((a['request_seconds'], a['draft_accept_pct'], c['request_seconds']), (14.0, None, 14.0))
+            self.assertIn('| code-rules (короткий) | 3.5 (300) | 3.5 (300) |', report)                 # время без ожидания охлаждения
+            self.assertIn('| tool-call (короткий) | 7.0 (600) | 7.0 (600) |', report)                  # сумма шагов задания
+            self.assertIn('| Сумма запросов | 14.0 | 14.0 |', report)
+
+    def test_effort_check_in_summary(self):
+        """Вердикт effort_check.py попадает в сводку и в таблицу, если в прогоне есть effort-check.json;
+        Run ID и имя сводки — из run_dir в summary.json прогона, а не из имени каталога-копии."""
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            run = self.make_run(root, 'quality-effort', {'3090': [('code-rules', True, 'stop')]})
+            (run / 'effort-check.json').write_text(json.dumps({'verdict': 'CONFIRMED', 'requests_checked': 3, 'requests_mismatched': 0,
+                                                               'run_kind': 'quality', 'requests': []}), encoding='utf-8')
+            text = sq.summarize(run)
+            self.assertEqual(text['effort_check'], {'verdict': 'CONFIRMED', 'requests_checked': 3, 'requests_mismatched': 0,
+                                                    'run_kind': 'quality', 'template_sha256': None, 'instruction_xhigh': None})
+            self.assertIn('Уровень рассуждения (effort_check.py): CONFIRMED — 3 из 3 запросов', sq.markdown(text))
+            copy = root / 'copy-of-run'
+            run.rename(copy)
+            out = root / 'out'
+            with contextlib.redirect_stdout(io.StringIO()):
+                sq.main([str(copy), str(out)])
+            self.assertEqual(json.loads((out / 'quality.json').read_text(encoding='utf-8'))['run_id'], 'quality-effort')
+            self.assertEqual([p.name for p in out.glob('*.json')], ['quality-quality-effort.json', 'quality.json'])
+
+    def test_why_failed(self):
+        step = lambda finish='stop', reasoning=120, thinking=True: {'finish': finish, 'reasoning_chars': reasoning, 'thinking': thinking}   # noqa: E731
+        self.assertEqual(sq.why_failed({'passed': False}, [step()]), 'wrong answer')
+        self.assertEqual(sq.why_failed({'passed': False}, [step(), step('length')]), 'output budget exhausted (finish=length)')
+        self.assertEqual(sq.why_failed({'passed': False}, [step(reasoning=0)]), 'no reasoning')
+        self.assertEqual(sq.why_failed({'passed': False}, [step('error')]), 'abnormal finish: error')
+        self.assertEqual(sq.why_failed({'passed': False, 'detail': {'error': 'HTTPError: HTTP Error 500', 'requests': 1}}, []),
+                         'request failed: HTTPError: HTTP Error 500')
+
+
+class EffortCheck(unittest.TestCase):
+    """Проверка reasoning effort на подделанных шаблоне и токенизаторе: вердикт и разбор запросов набора качества."""
+
+    class Template:                                   # рендер кодирует уровень, флаг рассуждения и наличие tools
+        def render(self, messages, tools=None, enable_thinking=True, reasoning_effort='xhigh'):
+            return f'<{reasoning_effort}|{enable_thinking}|{tools is not None}>' + messages[0]['content'] + \
+                   ''.join(str(m.get('content') or '') for m in messages[1:])
+
+    class Tok:
+        @staticmethod
+        def encode(text, parse_special=True):
+            return list(range(len(text)))
+
+    def counts(self, content, thinking=True, tools=False):
+        return ec.message_counts(self.Tok(), self.Template(), [{'role': 'user', 'content': content}], [{'x': 1}] if tools else None,
+                                 thinking)
+
+    def test_verdict(self):
+        ok = lambda thinking=True, **kw: dict(thinking=thinking, matches=['xhigh'] if thinking else ['none'], **kw)   # noqa: E731
+        self.assertEqual(ec.verdict_of([ok(), ok(False)]), 'CONFIRMED')
+        self.assertEqual(ec.verdict_of([]), 'NOT CONFIRMED')
+        self.assertEqual(ec.verdict_of([ok(), dict(thinking=True, matches=['xhigh', 'medium'])]), 'NOT CONFIRMED')
+        self.assertEqual(ec.verdict_of([dict(thinking=True, matches=['medium'])]), 'NOT CONFIRMED')
+        self.assertEqual(ec.verdict_of([dict(thinking=True, matches=[])]), 'NOT CONFIRMED')
+        self.assertEqual(ec.verdict_of([ok(), dict(thinking=False, matches=['xhigh', 'none'])]), 'NOT CONFIRMED')
+
+    def test_message_counts_distinguish_levels(self):
+        with_tools = self.counts('вопрос', True, True)
+        self.assertEqual(list(with_tools), ['xhigh', 'medium', 'low'])
+        self.assertGreater(with_tools['xhigh'], with_tools['low'])                # инструкция xhigh длиннее инструкции low
+        self.assertEqual(abs(with_tools['xhigh'] - self.counts('вопрос')['xhigh']), 1)   # tools меняют рендер
+        self.assertEqual(list(self.counts('вопрос', False)), ['none'])
+
+    def test_quality_requests_from_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / 'quality-test'
+            d = run / '3090'
+            (d / 'prompts').mkdir(parents=True)
+            rows = []
+            for name, messages, tools, thinking, delta in (
+                    ('warmup-r0-s1.json', [{'role': 'user', 'content': 'PONG?'}], None, False, 0),
+                    ('table-r0-s1.json', [{'role': 'user', 'content': 'x' * 50}], None, True, 0),
+                    ('tool-call-r0-s1.json', [{'role': 'user', 'content': 'вызови'}], [{'x': 1}], True, 0),
+                    ('tool-call-r0-s2.json', [{'role': 'user', 'content': 'вызови'}, {'role': 'assistant', 'content': '{}'},
+                                              {'role': 'tool', 'content': '{"v":1}'}], None, True, 3)):   # 3 — «чужой» промпт
+                (d / 'prompts' / name).write_text(json.dumps({'messages': messages, 'tools': tools, 'thinking': thinking}), encoding='utf-8')
+                live = len(self.Template().render(messages, tools, thinking, 'xhigh' if thinking else 'none')) + delta
+                rows.append({'task': name.split('-r')[0], 'rep': 0, 'step': int(name[-6]), 'request_file': 'prompts/' + name,
+                             'request_sha256': name, 'usage': {'prompt_tokens': live}})
+            (d / 'requests.jsonl').write_text(chr(10).join(json.dumps(r) for r in rows) + chr(10), encoding='utf-8')
+            got = ec.quality_requests(run, self.Tok(), self.Template())
+            self.assertEqual([g['matches'] for g in got], [['none'], ['xhigh'], ['xhigh'], []])
+            self.assertEqual(ec.verdict_of(got), 'NOT CONFIRMED')
+            self.assertEqual([g['mode'] for g in got], ['3090'] * 4)
+            (d / 'prompts/tool-call-r0-s2.json').write_text(json.dumps({'messages': [{'role': 'user', 'content': 'вызови'},
+                                                                                    {'role': 'assistant', 'content': '{}'},
+                                                                                    {'role': 'tool', 'content': '{"v":1}'}],
+                                                                        'tools': None, 'thinking': True}), encoding='utf-8')
+            rows[3]['usage']['prompt_tokens'] -= 3                 # запись исправлена — всё совпадает
+            (d / 'requests.jsonl').write_text(chr(10).join(json.dumps(r) for r in rows) + chr(10), encoding='utf-8')
+            self.assertEqual(ec.verdict_of(ec.quality_requests(run, self.Tok(), self.Template())), 'CONFIRMED')
+
+    def test_request_view_follows_server(self):
+        """Сообщения для шаблона готовит функция сервера (аргументы инструмента — объект), thinking — из chat_template_kwargs."""
+        seen = []
+
+        def to_messages(payload):                               # заглушка openai_to_messages: тело уходит в неё как записано
+            seen.append(payload['messages'][1]['tool_calls'][0]['function']['arguments'])
+            return [{'role': 'user', 'content': 'ok'}], [{'x': 1}], {'reasoning_effort': 'xhigh'}
+        payload = {'messages': [{'role': 'user', 'content': 'вызови'},
+                                {'role': 'assistant', 'tool_calls': [{'function': {'name': 'f', 'arguments': '{"a":1}'}}]}],
+                   'tools': [{'x': 1}], 'chat_template_kwargs': {'enable_thinking': True, 'reasoning_effort': 'xhigh'}}
+        self.assertEqual(ec.request_view(payload, to_messages), ([{'role': 'user', 'content': 'ok'}], [{'x': 1}], True))
+        self.assertEqual(seen, ['{"a":1}'])
+        off = dict(payload, chat_template_kwargs={'enable_thinking': False, 'reasoning_effort': 'none'})
+        self.assertEqual(ec.request_view(off, to_messages)[2], False)
+        plain = {'messages': [{'role': 'user', 'content': 'x'}], 'tools': None, 'thinking': True}
+        self.assertEqual(ec.request_view(plain), (plain['messages'], None, True))
+        self.assertEqual(ec.request_view({'messages': plain['messages']})[2], True)      # флага нет — рассуждение включено
+
+
+class VariantRunner(unittest.TestCase):
+    """Обёртка одного фактора: правка аргументов и окружения, правило одного фактора, поле variant в итогах."""
+
+    CFG = {'exe': '/x/strata', 'args': ['--kv', 'int8', '--kv-grow', '--spec', '8', '--draft-cap', 16,
+                                        '--pool-cores', '4,18', '--pool-workers', '18', '--draft-fallback', 'none'],
+           'user_args': ['--spec', '8', '--draft-cap', 16, '--draft-conf', 0.85],
+           'env': {'STRATA_HC_Q8': '1', 'CUDA_VISIBLE_DEVICES': 'GPU-x'}, 'gpu': 0, 'port': 18201,
+           'layer_split': 'auto'}
+
+    @staticmethod
+    def control_merge(args, user):                    # strata_control/user_args.py: merge — группы user_args поверх args
+        def groups(a):
+            out = []
+            for t in a:
+                if str(t).startswith('--') or not out:
+                    out.append([str(t)])
+                else:
+                    out[-1].append(str(t))
+            return out
+        mine = {g[0] for g in groups(user)}
+        return [t for g in groups(args) if g[0] not in mine for t in g] + [t for g in groups(user) for t in g]
+
+    def arg(self, args, flag):
+        return args[args.index(flag) + 1]
+
+    def test_args_replace_add_drop(self):
+        out, d = rv.apply_variant(self.CFG, {'id': 'cap', 'hypothesis': 'шире окно', 'args': {'--draft-cap': 24}})
+        self.assertEqual(self.arg(out['args'], '--draft-cap'), '24')
+        self.assertEqual(d['args'], [{'flag': '--draft-cap', 'old': '16', 'new': '24'}])   # 16 в config.json записано числом
+        self.assertEqual(d['id'], 'cap')
+        self.assertEqual(d['hypothesis'], 'шире окно')
+        out, d = rv.apply_variant(self.CFG, {'id': 'new', 'args': {'--kv-resident': 65536}})
+        self.assertEqual(out['args'][-2:], ['--kv-resident', '65536'])        # нового флага не было — добавлен в конец
+        self.assertEqual(d['args'][0]['old'], None)
+        out, _ = rv.apply_variant(self.CFG, {'id': 'bare', 'args': {'--no-trim-stage-weights': True}})
+        self.assertEqual(out['args'][-1], '--no-trim-stage-weights')          # true — флаг без значения
+        self.assertEqual(rv.apply_variant(self.CFG, {'id': 'b', 'args': {'--kv-grow': True}})[0]['args'],
+                         [str(a) for a in self.CFG['args']])
+        out, d = rv.apply_variant(self.CFG, {'id': 'drop', 'args': {'--kv-grow': None}})
+        self.assertNotIn('--kv-grow', out['args'])
+        self.assertEqual(len(out['args']), len(self.CFG['args']) - 1)
+        self.assertEqual(d['args'], [{'flag': '--kv-grow', 'old': None, 'new': None}])
+        out, _ = rv.apply_variant(self.CFG, {'id': 'drop2', 'args': {'--draft-fallback': False}})
+        self.assertEqual(out['args'][-2:], ['--pool-workers', '18'])
+        out, _ = rv.apply_variant(self.CFG, {'id': 'unvalue', 'args': {'--kv': True}})
+        self.assertEqual(out['args'][:2], ['--kv', '--kv-grow'])              # у флага убрано значение
+        with self.assertRaises(rv.VariantError):
+            rv.apply_variant(self.CFG, {'id': 'x', 'args': {'--absent': None}})
+        with self.assertRaises(rv.VariantError):
+            rv.apply_variant(self.CFG, {'id': 'x', 'args': {'kv': 'fp16'}})
+
+    def test_env_and_config(self):
+        out, d = rv.apply_variant(self.CFG, {'id': 'env', 'env': {'STRATA_NEW': 1}})
+        self.assertEqual(out['env'], {'STRATA_HC_Q8': '1', 'CUDA_VISIBLE_DEVICES': 'GPU-x', 'STRATA_NEW': '1'})
+        self.assertEqual(d['env'], [{'name': 'STRATA_NEW', 'old': None, 'new': '1'}])
+        out, d = rv.apply_variant(self.CFG, {'id': 'env2', 'env': {'STRATA_HC_Q8': None}})
+        self.assertEqual(out['env'], {'CUDA_VISIBLE_DEVICES': 'GPU-x'})
+        self.assertEqual(d['env'][0]['old'], '1')
+        out, d = rv.apply_variant(self.CFG, {'id': 'cfg', 'config': {'layer_split': '20,28'}})
+        self.assertEqual(out['layer_split'], '20,28')
+        self.assertEqual(d['config'], [{'key': 'layer_split', 'old': 'auto', 'new': '20,28'}])
+        for key in ('gpu', 'port', 'args', 'user_args', 'exe'):
+            with self.assertRaises(rv.VariantError, msg=key):
+                rv.apply_variant(self.CFG, {'id': 'x', 'config': {key: 5}})
+        with self.assertRaises(rv.VariantError):                              # карты режима варианту менять нельзя
+            rv.apply_variant(self.CFG, {'id': 'x', 'env': {'CUDA_VISIBLE_DEVICES': 'GPU-y'}})
+        out, _ = rv.apply_variant(self.CFG, {'id': 'x', 'args': {'--spec': 12}})
+        self.assertEqual(self.arg(out['args'], '--spec'), '12')
+        self.assertEqual(self.CFG['args'][4], '8')                                # вход не изменён
+
+    def test_user_args_follow_args(self):
+        # Control кладёт user_args поверх args при каждом старте: флаг, правленный только в args, вернулся бы к старому значению
+        out, d = rv.apply_variant(self.CFG, {'id': 'cap', 'args': {'--draft-cap': 24}})
+        self.assertEqual(out['user_args'], ['--spec', '8', '--draft-cap', '24', '--draft-conf', '0.85'])
+        self.assertEqual(d['user_args_synced'], ['--draft-cap'])
+        effective = self.control_merge(out['args'], out['user_args'])
+        self.assertEqual(effective[effective.index('--draft-cap') + 1], '24')
+        out, d = rv.apply_variant(self.CFG, {'id': 'new', 'args': {'--kv-resident': 65536}})
+        self.assertEqual(out['user_args'], self.CFG['user_args'])                 # нового флага в user_args нет
+        self.assertEqual(d['user_args_synced'], [])
+        out, _ = rv.apply_variant(self.CFG, {'id': 'drop', 'args': {'--draft-conf': None}})
+        self.assertNotIn('--draft-conf', out['user_args'] + out['args'])
+        effective = self.control_merge(self.CFG['args'], self.CFG['user_args'])  # сам по себе merge меняет порядок групп
+        self.assertEqual(self.arg(effective, '--draft-cap'), '16')
+
+    def test_one_factor_rule(self):
+        pool = {'id': 'pool', 'args': {'--pool-cores': '4,18,48', '--pool-workers': 19}}
+        with self.assertRaises(rv.VariantError):
+            rv.apply_variant(self.CFG, pool)
+        pool['factors'] = 2
+        out, d = rv.apply_variant(self.CFG, pool)
+        self.assertEqual(self.arg(out['args'], '--pool-workers'), '19')
+        self.assertEqual(len(d['args']), 2)
+        same = rv.apply_variant(self.CFG, {'id': 'same', 'args': {'--spec': 8}})[1]      # то же значение — контрольный повтор
+        self.assertEqual(same['args'], [{'flag': '--spec', 'old': '8', 'new': '8'}])
+        self.assertFalse(same['effective'])
+        self.assertTrue(d['effective'])
+        with self.assertRaises(rv.VariantError):
+            rv.apply_variant(self.CFG, {'id': 'e', 'factors': 2, 'args': {'--spec': 12}})   # заявлено 2, изменено 1
+
+    def test_load_variant_file(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'v.json'
+            path.write_text(json.dumps({'id': 'a', 'extra': 1}), encoding='utf-8')
+            with self.assertRaises(rv.VariantError):
+                rv.load_variant(path)
+            path.write_text(json.dumps({'args': {}}), encoding='utf-8')
+            with self.assertRaises(rv.VariantError):
+                rv.load_variant(path)
+            path.write_text(json.dumps({'id': 'ok', 'args': {'--spec': 12}}), encoding='utf-8')
+            self.assertEqual(rv.load_variant(path)['id'], 'ok')
+
+    def test_make_profile_patch_and_tagged_write(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = Path(tmp)
+            file = directory / 'config.json'
+            file.write_text(json.dumps(self.CFG), encoding='utf-8')
+            original = lambda mode, s: (directory, file)   # noqa: E731
+            make = rv.variant_make_profile(original, {'id': 'cap', 'args': {'--draft-cap': 24}})
+            self.assertIs(make('3090', {})[1], file)
+            self.assertEqual(self.arg(json.loads(file.read_text())['args'], '--draft-cap'), '24')
+            written = {}
+            write = rv.tagged_write_json(lambda path, obj: written.setdefault(Path(path).name, obj), {'id': 'cap'})
+            session, summary, other = {'mode': '3090'}, {'modes': []}, {'x': 1}
+            write(directory / 'session.json', session)
+            write(directory / 'summary.json', summary)
+            write(directory / 'health-after-load.json', other)
+            self.assertEqual(session['variant'], {'id': 'cap'})
+            self.assertEqual(summary['variant'], {'id': 'cap'})
+            self.assertNotIn('variant', other)
+            self.assertIs(written['summary.json'], summary)
+
+    def test_diff_mode(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            variant, config = Path(tmp) / 'v.json', Path(tmp) / 'config.json'
+            variant.write_text(json.dumps({'id': 'cap', 'hypothesis': 'окно', 'args': {'--draft-cap': 24}}), encoding='utf-8')
+            config.write_text(json.dumps(self.CFG), encoding='utf-8')
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                self.assertEqual(rv.main([str(variant), '--diff', '--config=' + str(config)]), 0)
+            self.assertEqual(out.getvalue().splitlines()[:2],
+                             ['variant cap: окно', '  arg  --draft-cap: 16 -> 24'])
+
+
+class VariantCompare(unittest.TestCase):
+    """Сравнение варианта с контролем: порог 3 %, воспроизводимость по повторам, одинаковость ответов, недействительные."""
+
+    @staticmethod
+    def row(case, rep, prefill, decode, ttft, total, valid=True, sha='a', reason=None):
+        return {'case': case, 'rep': rep, 'valid': valid, 'invalid_reasons': [reason] if reason else [], 'answer_sha256': sha,
+                'timings': {'prompt_per_second': prefill, 'predicted_per_second': decode}, 'ttft': ttft, 'total_s': total,
+                'usage': {'prompt_tokens': 1000, 'completion_tokens': 500},
+                'engine': {'hit_rate': {'pct': 60.0}, 'prompt': {'drafts': 10, 'drafts_accepted': 8}},
+                'pcie_traffic': {'u': {'rx_mib': 100.0}},
+                'whole': {'energy_j': {'u': 500.0}, 'gpu': {'u': {'core_max_c': 55.0}}}}
+
+    def control(self, n=3):
+        return [self.row('32k', r, 2000.0, 100.0, 10.0, 20.0) for r in range(1, n + 1)]
+
+    def test_status_threshold(self):
+        self.assertEqual([cv.status(x) for x in (3.0, 2.99, -3.0, -2.9, 0.0, None)],
+                         ['gain', 'neutral', 'loss', 'neutral', 'neutral', 'NOT AVAILABLE'])
+
+    def test_cell_gain_loss_reproducible(self):
+        variant = [self.row('32k', r, 2100.0, d, 9.5, 19.0) for r, d in zip((1, 2, 3), (104.0, 106.0, 105.0))]
+        cell = cv.compare_cell(self.control(), variant)
+        m = cell['metrics']
+        self.assertEqual((m['prefill_tok_s']['delta_pct'], m['decode_tok_s']['delta_pct']), (5.0, 5.0))
+        self.assertEqual((m['ttft_s']['delta_pct'], m['ttft_s']['status']), (-5.0, 'gain'))        # меньше — лучше
+        self.assertEqual(m['decode_tok_s']['control_median'], 100.0)
+        self.assertTrue(m['decode_tok_s']['reproducible'])
+        self.assertEqual((cell['answers']['identical'], cell['answers']['different'], cell['verdict']), (3, 0, 'gain'))
+        self.assertEqual((m['draft_accept_pct']['variant_median'], m['core_max_c']['variant_median']), (80.0, 55.0))
+        variant[0].update(timings={'prompt_per_second': 2100.0, 'predicted_per_second': 90.0})    # один повтор ниже медианы контроля
+        m = cv.compare_cell(self.control(), variant)['metrics']
+        self.assertEqual(m['decode_tok_s']['status'], 'gain')                                     # медиана всё ещё +5 %
+        self.assertFalse(m['decode_tok_s']['reproducible'])
+        variant[1].update(answer_sha256='b')
+        cell = cv.compare_cell(self.control(), variant)
+        self.assertEqual((cell['answers']['identical'], cell['answers']['different']), (2, 1))
+        slow = [self.row('32k', r, 2000.0, 96.0, 10.0, 21.0) for r in (1, 2, 3)]
+        cell = cv.compare_cell(self.control(), slow)
+        self.assertEqual((cell['verdict'], cell['metrics']['decode_tok_s']['status']), ('loss', 'loss'))
+
+    def test_invalid_excluded_and_counted(self):
+        variant = [self.row('32k', 1, 2100.0, 105.0, 9.5, 19.0), self.row('32k', 2, 2100.0, 105.0, 9.5, 19.0),
+                   self.row('32k', 3, 1500.0, 50.0, 9.5, 19.0, valid=False, reason='cooldown not reached')]
+        cell = cv.compare_cell(self.control(), variant)
+        self.assertEqual((cell['control_valid'], cell['variant_valid'], cell['variant_invalid']), (3, 2, 1))
+        self.assertEqual(cell['variant_invalid_reasons'], ['cooldown not reached'])
+        self.assertEqual(cell['metrics']['decode_tok_s']['delta_pct'], 5.0)
+        empty = cv.compare_cell(self.control(), [])
+        self.assertEqual(empty['verdict'], 'neutral')
+        self.assertEqual(empty['metrics']['decode_tok_s']['delta_pct'], None)
+        self.assertEqual(empty['metrics']['decode_tok_s']['status'], 'NOT AVAILABLE')
+
+    def test_compare_runs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            runs = []
+            for name, rows, modes in (('control', self.control(), ('3090', 'pair')),
+                                      ('variant', [self.row('32k', r, 2100.0, 104.0, 9.5, 19.0) for r in (1, 2, 3)], ('3090',))):
+                run = Path(tmp) / name
+                for mode in modes:
+                    (run / mode).mkdir(parents=True)
+                    (run / mode / 'measure.jsonl').write_text(
+                        chr(10).join(json.dumps(r) for r in rows) + chr(10), encoding='utf-8')
+                (run / 'summary.json').write_text(json.dumps({'harness_sha256': name, 'complete': True, 'variant': {'id': 'x'}}), encoding='utf-8')
+                runs.append(run)
+            out = cv.compare(*runs)
+            self.assertEqual(out['verdict'], 'gain')
+            self.assertEqual(out['modes_not_compared'], ['pair'])
+            self.assertEqual(out['control_harness_sha256'], 'control')
+            self.assertEqual(out['variant']['id'], 'x')
+            text = cv.markdown(out)
+            self.assertIn('| 3090 | 32k | 3/3 | +5.0 % | +4.0 % | -5.0 % | -5.0 % | 60.0 | 80.0 | 3/0 | gain |', text)
+            self.assertIn('Итог: gain.', text)
+
+
+class RunFacts(unittest.TestCase):
+    """Ресурсы ячейки: сумма по картам, медианы, загрузка CPU по фазам из window_stats."""
+
+    @staticmethod
+    def row(**over):
+        phase = lambda host, pool, aux: {'cpu_mean_pct': {'cpu0': host, 'pool': pool, 'cpu63': aux}}   # noqa: E731
+        row = {'case': '128k', 'rep': 1, 'valid': True, 't_start': 60.0, 't_first': 72.0, 't_end': 82.0,
+               'usage': {'prompt_tokens': 131090, 'completion_tokens': 1000},
+               'whole': {'coverage_pct': 98.0, 'energy_j': {'u1': 10000.0, 'u2': 5000.0}, 'ram_min_mib': 80000,
+                         'cpu_mean_pct': {'pool': 50.0, 'cpu0': 80.0}},
+               'pcie_traffic': {'u1': {'rx_mib': 1000, 'tx_mib': 100}, 'u2': {'rx_mib': 500, 'tx_mib': 50}},
+               'cooldown': {'reached': True, 'wait_s': 4.0}, 'engine': {'hit_rate': {'pct': 70.0}, 'kv_stream': {'hit_vram_pct': 12.0},
+                                                                      'prompt': {'drafts': 10, 'drafts_accepted': 9}},
+               'prefill_phase': phase(99.0, 3.0, 93.0), 'decode_phase': phase(99.0, 99.0, 6.0)}
+        row.update(over)
+        return row
+
+    def test_cell_and_phases(self):
+        c = rf.cell([self.row(), self.row(cooldown={'reached': True, 'wait_s': 8.0})])
+        self.assertEqual((c['n'], c['tokens'], c['energy_kj'], c['energy_kj_min'], c['energy_kj_max']), (2, 132090, 15.0, 15.0, 15.0))
+        self.assertEqual((c['pcie_rx_gib'], c['pcie_tx_gib']), (1.46, 0.15))                    # 1500 / 150 МиБ на обеих картах
+        self.assertEqual((c['cooldown_wait_s'], c['cooldown_wait_max_s'], c['cooldown_reached']), (6.0, 8.0, True))
+        self.assertEqual(c['draft_accept_pct'], 90.0)
+        self.assertEqual(c['phases'], {'prefill': {'host_pct': 99.0, 'pool_pct': 3.0, 'aux_pct': 93.0, 'seconds': 12.0},
+                                       'decode': {'host_pct': 99.0, 'pool_pct': 99.0, 'aux_pct': 6.0, 'seconds': 10.0}})
+
+    def test_load_skips_warmup_cold_and_invalid(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            for mode, rows in (('3090', [dict(case='warmup', rep=0, valid=True), dict(case='32k', rep=0, valid=True),
+                                         dict(case='32k', rep=1, valid=True), dict(case='32k', rep=2, valid=False)]),
+                               ('pair', [dict(case='32k', rep=1, valid=True)])):
+                (run / mode).mkdir()
+                (run / mode / 'measure.jsonl').write_text(chr(10).join(json.dumps(r) for r in rows) + chr(10), encoding='utf-8')
+            got = rf.load(run)
+        self.assertEqual({m: {c: [r['rep'] for r in rs] for c, rs in cs.items()} for m, cs in got.items()},
+                         {'3090': {'32k': [1]}, 'pair': {'32k': [1]}})
+        text = rf.markdown({'run': 'x', 'modes': {'3090': {'32k': rf.cell([self.row()])}},
+                            'totals': {'3090': {'requests': 18, 'energy_mj': 0.345, 'tokens': 2565743, 'seconds': 1207.4, 'tok_s': 2125.0}}})
+        self.assertIn('| 3090 | 32k | 99.0 / 93.0 / 3.0 | 12.00 | 99.0 / 6.0 / 99.0 | 10.00 |', text)
+        self.assertIn('| 3090 | 18 | 0.345 | 2565743 | 1207.4 | 2125.0 |', text)
+        self.assertIn('15.00 (15.00–15.00)', text)
+
+
+class P2PCeiling(unittest.TestCase):
+    """Потолок P2P для C: перевод полосы (ГБ/с → КиБ/с), шаги decode, доля времени переходов."""
+
+    ROW = {'timings': {'prompt_ms': 12000.0, 'predicted_ms': 2000.0, 'prompt_n': 32779, 'predicted_n': 1000},
+           'engine': {'prompt': {'drafts_accepted': 800}}}
+
+    def test_cell_arithmetic(self):
+        cell = pc.cell([dict(self.ROW)], 8192, 5.68, 20)               # 8192 ток. × 20 КиБ = 160 МиБ за переход
+        self.assertAlmostEqual(cell['handoff_prefill_us'], 160 * 1024 / (5.68 * 1e9 / 1024) * 1e6 + 20, places=1)   # ≈29.6 мс
+        self.assertEqual((cell['chunks'], cell['decode_steps'], cell['tokens_per_step'], cell['step_ms']), (5, 200, 5.0, 10.0))
+        self.assertAlmostEqual(cell['handoff_decode_us'], 38.0, places=1)                        # 5 ток. × 20 КиБ + 20 мкс
+        self.assertAlmostEqual(cell['share_prefill_pct'], 100 * cell['chunks'] * cell['handoff_prefill_us'] / 1000 / 12000, places=3)
+        self.assertAlmostEqual(cell['share_decode_pct'], 100 * 200 * cell['handoff_decode_us'] / 1000 / 2000, places=3)
+        share = (cell['handoff_time_ms']['prefill'] + cell['handoff_time_ms']['decode']) / 14000
+        self.assertAlmostEqual(cell['ceiling_gain_pct'], 100 * share / (1 - share), places=2)
+        self.assertTrue(1.0 < cell['ceiling_gain_pct'] < 1.5, cell['ceiling_gain_pct'])             # 5 переходов по 29.6 мс из 14 с
+        slower = pc.cell([dict(self.ROW)], 8192, 1.0, 20)                                       # медленный путь — граница выше
+        self.assertGreater(slower['ceiling_gain_pct'], cell['ceiling_gain_pct'])
+        self.assertEqual(pc.cell([dict(self.ROW)], 32768, 5.68, 20)['chunks'], 2)               # кусок 32768: переходов вдвое меньше
+
+    def test_pair_bandwidths(self):
+        probe = {'pairs': [{'a': '0000:c1:00.0', 'b': '0000:01:00.0', 'can_access_peer': 0, 'via_host_64m': {'med_gbps': 5.678},
+                            'peer_copy_64m': {'med_gbps': 7.654}},
+                           {'a': '0000:01:00.0', 'b': '0000:82:00.0', 'via_host_64m': {'med_gbps': 1.0}},
+                           {'a': '0000:01:00.0', 'b': '0000:c1:00.0', 'via_host_64m': {'med_gbps': 6.111}, 'peer_copy_64m': {'med_gbps': 7.941}}]}
+        got = pc.pair_bandwidths(probe)                                                           # только пара слот 5 ↔ слот 6
+        self.assertEqual(got, {'5->6': {'via_host_gbps': 5.678, 'driver_staged_gbps': 7.654, 'can_access_peer': 0},
+                               '6->5': {'via_host_gbps': 6.111, 'driver_staged_gbps': 7.941, 'can_access_peer': None}})
+        self.assertEqual(pc.pair_bandwidths({}), {})
 
 
 if __name__ == '__main__':

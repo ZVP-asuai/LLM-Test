@@ -1,0 +1,38 @@
+{
+  "messages": [
+    {
+      "role": "user",
+      "content": "Запроси get_metric для площадки NORTH-2, час 17. Не придумывай значение метрики."
+    },
+    {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_41589cf863894c6f89b949e2",
+          "type": "function",
+          "function": {
+            "name": "get_metric",
+            "arguments": "{\"site\":\"NORTH-2\",\"hour\":17}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_41589cf863894c6f89b949e2",
+      "content": "{\"site\": \"NORTH-2\", \"hour\": 17, \"value\": 63, \"unit\": \"kW\"}"
+    },
+    {
+      "role": "user",
+      "content": "Верни только JSON {\"value\":число,\"unit\":\"...\"} по результату функции."
+    }
+  ],
+  "max_tokens": 4096,
+  "temperature": 0,
+  "stream": false,
+  "chat_template_kwargs": {
+    "enable_thinking": true,
+    "reasoning_effort": "xhigh"
+  }
+}

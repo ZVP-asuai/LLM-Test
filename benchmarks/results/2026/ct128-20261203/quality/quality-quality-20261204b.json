@@ -1,0 +1,3067 @@
+{
+ "run_id": "quality-20261204b",
+ "engine": {
+  "name": "Strata",
+  "package_version": "0.2.23",
+  "component_version": "0.1.70",
+  "control": "0.1.70",
+  "sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+ },
+ "model": {
+  "name": "Qwen3.8 Flash Next",
+  "variant": "UD-Q4_K_XL",
+  "draft": "dflash2 q4_0-selq4"
+ },
+ "started": "2026-12-04T16:15:04.865898+03:00",
+ "finished": "2026-12-04T16:39:07.430742+03:00",
+ "complete": true,
+ "interrupted": null,
+ "harness_sha256": {
+  "run_quality.py": "3530243cbda3a28b09b8445054bfa0c41fa92b6d972167a2befa2a47cb0295d3",
+  "quality_tasks.py": "b891fad9795781e2f3242d9c87a1f69b03936056bd7ab60848a3e76888637e72",
+  "run_matrix.py": "6504f91bacbd01968fa8090af5bd43cf129dabbd24fefe6044954fbf4a27efa4"
+ },
+ "effort_check": {
+  "verdict": "CONFIRMED",
+  "requests_checked": 52,
+  "requests_mismatched": 0,
+  "run_kind": "quality",
+  "template_sha256": "12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce",
+  "instruction_xhigh": "Reasoning effort is set to xhigh. Please think carefully through the task, validate key assumptions, consider plausible alternatives, and prioritize correctness, consistency, and clarity in the final answer."
+ },
+ "options": {
+  "reps": 1,
+  "cool_max_s": 900.0,
+  "pl": {},
+  "tasks": [
+   "code-rules",
+   "arithmetic",
+   "tool-call",
+   "extract",
+   "format",
+   "logic-order",
+   "table",
+   "long-multihop",
+   "long-order",
+   "conversation-followup"
+  ],
+  "rows": 4660
+ },
+ "power_limit_expected": {
+  "1": 300,
+  "5": 320,
+  "6": 320
+ },
+ "manifest": {
+  "tasks": [
+   {
+    "id": "code-rules",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "arithmetic",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "tool-call",
+    "context": "short",
+    "requests": 2
+   },
+   {
+    "id": "extract",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "format",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "logic-order",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "table",
+    "context": "short",
+    "requests": 1
+   },
+   {
+    "id": "long-multihop",
+    "context": "long",
+    "requests": 1
+   },
+   {
+    "id": "long-order",
+    "context": "long",
+    "requests": 1
+   },
+   {
+    "id": "conversation-followup",
+    "context": "long",
+    "requests": 2
+   }
+  ],
+  "output_cap_tokens": 4096,
+  "thinking": true,
+  "reasoning_effort": "xhigh",
+  "temperature": 0,
+  "prompt_sha256": {
+   "code-rules": "0974fa0f338885a843ade590ba62a049b70743450cbdc0ab2ac7f81a80cb0b8f",
+   "arithmetic": "ce1efdd29b8e901da891f086211a356a83299e8e3114a39591b4e2798279f158",
+   "tool-call": "174e662cfff3a138c75f138e461c68a041c459044f19cab5d1c59fab0e8aeec0",
+   "extract": "fe5a4d7ed7bc0b61a8969b5a39b4ebc5467ddbcb7e74ebdf5095c1ce396928e0",
+   "format": "247e79b16da5632e16048a3cb1ce28051849fbb484d4a07fead340d96dd79cbf",
+   "logic-order": "89e1864ec4abdc3df5cec5cbb7de6edc98c0277306dc364b534f33d0d2d9d359",
+   "table": "f25ffe6cd3cfe3ce8a383fee31a63616bab99ce61f57832f4bde5229cf480b73",
+   "long-multihop": "40fbf858388e80a177369f196ce5ecfdcab1f86125ced7274e914b8bf6ab3e39",
+   "long-order": "27d63888c27e35405ac9f2c3449d533e0232ef217430119ea738e847cb43e95c",
+   "conversation-followup": "bc86a585efe2d9612f246ee51239c2652a5d27fcd75e0a9ee620989acbec12f3"
+  },
+  "long_archives": {
+   "long-multihop": {
+    "seed": 4107,
+    "rows": 4660,
+    "marks": 6,
+    "body_sha256": "cf74712bf6b99f0a4c8762b118e3d691fa72f9a91f2209b81705c3f2fdbc5230",
+    "body_chars": 145564
+   },
+   "long-order": {
+    "seed": 4108,
+    "rows": 4660,
+    "marks": 6,
+    "body_sha256": "bae4831962eb14603369e55c5155057eb5fa7ca4547f8972d6ccb820b327810a",
+    "body_chars": 145565
+   },
+   "conversation-followup": {
+    "seed": 4109,
+    "rows": 4660,
+    "marks": 6,
+    "body_sha256": "fce2dbc5a582c35aaff855405e8b838b109b3188c7aa82c15a89cd9e9ed418ae",
+    "body_chars": 145565
+   }
+  }
+ },
+ "modes": [
+  {
+   "mode": "3090",
+   "letter": "A",
+   "label": "RTX 3090 · слот 1",
+   "slots": [
+    1
+   ],
+   "uuids": [
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+   ],
+   "passed": 10,
+   "total": 10,
+   "requests_planned": 12,
+   "requests_done": 12,
+   "missing": [],
+   "request_seconds": 203.6,
+   "draft_accept_pct": 87.5,
+   "complete": true,
+   "error": null,
+   "skipped": null,
+   "started": "2026-12-04T16:15:05.959372+03:00",
+   "finished": "2026-12-04T16:21:29.332961+03:00",
+   "cold_start": {
+    "api_up_s": 1.54,
+    "warmup_total_s": 61.521,
+    "cold_start_s": 63.07
+   },
+   "max_context": 262144,
+   "warmup_ok": true,
+   "kmd_version": "620.70.06",
+   "power_limit_w": {
+    "1": 300.0
+   },
+   "engine_stop": "stopped",
+   "guard": null,
+   "telemetry_errors": 0,
+   "foreign_processes_other_gpus": 0,
+   "replays_before": {
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+   },
+   "replays_delta": {
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+   },
+   "limits": {
+    "context_tokens": 262144,
+    "max_output_tokens": 4096,
+    "thermal_stop_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "coverage_min_pct": 80.0,
+    "temperature_cool_fail_streak": 3
+   },
+   "core_max_c": 65.47,
+   "power_max_w": 301.69,
+   "vram_max_mib": 22406.0,
+   "energy_j": 56036.0,
+   "cooldown_not_reached": 0,
+   "tasks": [
+    {
+     "task": "code-rules",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 8.3,
+     "finished": "2026-12-04T16:16:17.249904+03:00",
+     "prompt_tokens": [
+      190
+     ],
+     "completion_tokens": [
+      337
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      895
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      229.0
+     ],
+     "decode_tok_s": [
+      98.9
+     ],
+     "request_s": [
+      4.246
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 61.62,
+     "power_max_w": 292.83,
+     "energy_j": 868.0,
+     "detail": {
+      "check": {
+       "valid": true,
+       "passed": 288,
+       "total": 288
+      },
+      "finish": "stop"
+     }
+    },
+    {
+     "task": "arithmetic",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 13.0,
+     "finished": "2026-12-04T16:16:30.282243+03:00",
+     "prompt_tokens": [
+      210
+     ],
+     "completion_tokens": [
+      423
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1164
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      318.3
+     ],
+     "decode_tok_s": [
+      97.0
+     ],
+     "request_s": [
+      5.026
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 62.5,
+     "power_max_w": 298.9,
+     "energy_j": 1279.0,
+     "detail": {
+      "actual": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      },
+      "expected": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      }
+     }
+    },
+    {
+     "task": "tool-call",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 18.4,
+     "finished": "2026-12-04T16:16:48.660434+03:00",
+     "prompt_tokens": [
+      346,
+      189
+     ],
+     "completion_tokens": [
+      122,
+      104
+     ],
+     "reused_tokens": [
+      0,
+      0
+     ],
+     "reasoning_chars": [
+      303,
+      303
+     ],
+     "finish": [
+      "tool_calls",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      242.9,
+      325.3
+     ],
+     "decode_tok_s": [
+      92.2,
+      101.8
+     ],
+     "request_s": [
+      2.756,
+      1.609
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 60.59,
+     "power_max_w": 286.81,
+     "energy_j": 842.0,
+     "detail": {
+      "first": {
+       "finish": "tool_calls",
+       "calls": [
+        {
+         "id": "call_41589cf863894c6f89b949e2",
+         "type": "function",
+         "function": {
+          "name": "get_metric",
+          "arguments": "{\"site\":\"NORTH-2\",\"hour\":17}"
+         }
+        }
+       ],
+       "arguments": {
+        "site": "NORTH-2",
+        "hour": 17
+       }
+      },
+      "followup": {
+       "value": 63,
+       "unit": "kW"
+      }
+     }
+    },
+    {
+     "task": "extract",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 10.0,
+     "finished": "2026-12-04T16:16:58.695778+03:00",
+     "prompt_tokens": [
+      242
+     ],
+     "completion_tokens": [
+      646
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1386
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      390.0
+     ],
+     "decode_tok_s": [
+      119.6
+     ],
+     "request_s": [
+      6.028
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 61.38,
+     "power_max_w": 300.42,
+     "energy_j": 1580.0,
+     "detail": {
+      "actual": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      },
+      "expected": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      }
+     }
+    },
+    {
+     "task": "format",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 8.4,
+     "finished": "2026-12-04T16:17:07.139889+03:00",
+     "prompt_tokens": [
+      200
+     ],
+     "completion_tokens": [
+      200
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      374
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      333.5
+     ],
+     "decode_tok_s": [
+      109.2
+     ],
+     "request_s": [
+      2.437
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 61.53,
+     "power_max_w": 293.78,
+     "energy_j": 588.0,
+     "detail": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    {
+     "task": "logic-order",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 11.9,
+     "finished": "2026-12-04T16:17:19.056847+03:00",
+     "prompt_tokens": [
+      195
+     ],
+     "completion_tokens": [
+      522
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1454
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      327.1
+     ],
+     "decode_tok_s": [
+      98.4
+     ],
+     "request_s": [
+      5.909
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 61.41,
+     "power_max_w": 298.29,
+     "energy_j": 1555.0,
+     "detail": {
+      "actual": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      },
+      "expected": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      }
+     }
+    },
+    {
+     "task": "table",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 11.4,
+     "finished": "2026-12-04T16:17:30.453482+03:00",
+     "prompt_tokens": [
+      351
+     ],
+     "completion_tokens": [
+      505
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      942
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      439.1
+     ],
+     "decode_tok_s": [
+      110.4
+     ],
+     "request_s": [
+      5.382
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 62.03,
+     "power_max_w": 297.73,
+     "energy_j": 1220.0,
+     "detail": {
+      "actual": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      },
+      "expected": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      }
+     }
+    },
+    {
+     "task": "long-multihop",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 60.8,
+     "finished": "2026-12-04T16:18:31.302877+03:00",
+     "prompt_tokens": [
+      130891
+     ],
+     "completion_tokens": [
+      728
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1466
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2847.4
+     ],
+     "decode_tok_s": [
+      107.6
+     ],
+     "request_s": [
+      52.835
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 65.28,
+     "power_max_w": 301.39,
+     "energy_j": 15167.0,
+     "detail": {
+      "actual": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "expected": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "rows": 4660
+     }
+    },
+    {
+     "task": "long-order",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 76.6,
+     "finished": "2026-12-04T16:19:47.900769+03:00",
+     "prompt_tokens": [
+      130870
+     ],
+     "completion_tokens": [
+      1127
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      3183
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2821.6
+     ],
+     "decode_tok_s": [
+      93.1
+     ],
+     "request_s": [
+      58.582
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 65.47,
+     "power_max_w": 300.97,
+     "energy_j": 16579.0,
+     "detail": {
+      "actual": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "expected": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "pair": [
+       "QLONG-05",
+       "QLONG-02"
+      ]
+     }
+    },
+    {
+     "task": "conversation-followup",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 96.9,
+     "finished": "2026-12-04T16:21:24.766367+03:00",
+     "prompt_tokens": [
+      130891,
+      131033
+     ],
+     "completion_tokens": [
+      729,
+      470
+     ],
+     "reused_tokens": [
+      0,
+      130886
+     ],
+     "reasoning_chars": [
+      1247,
+      853
+     ],
+     "finish": [
+      "stop",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2767.7,
+      251.2
+     ],
+     "decode_tok_s": [
+      111.8,
+      109.2
+     ],
+     "request_s": [
+      53.906,
+      4.924
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 65.41,
+     "power_max_w": 301.69,
+     "energy_j": 16358.0,
+     "detail": {
+      "actual": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "expected": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "first_answer_correct": true
+     }
+    }
+   ]
+  },
+  {
+   "mode": "3080s5",
+   "letter": "B",
+   "label": "RTX 3080 20 GB · слот 5",
+   "slots": [
+    5
+   ],
+   "uuids": [
+    "GPU-aa42097d-2b47-ab10-22a4-dd204c234933"
+   ],
+   "passed": 10,
+   "total": 10,
+   "requests_planned": 12,
+   "requests_done": 12,
+   "missing": [],
+   "request_seconds": 243.9,
+   "draft_accept_pct": 86.3,
+   "complete": true,
+   "error": null,
+   "skipped": null,
+   "started": "2026-12-04T16:21:30.474572+03:00",
+   "finished": "2026-12-04T16:27:15.485781+03:00",
+   "cold_start": {
+    "api_up_s": 1.67,
+    "warmup_total_s": 73.656,
+    "cold_start_s": 75.33
+   },
+   "max_context": 262144,
+   "warmup_ok": true,
+   "kmd_version": "620.70.06",
+   "power_limit_w": {
+    "5": 320.0
+   },
+   "engine_stop": "stopped",
+   "guard": null,
+   "telemetry_errors": 0,
+   "foreign_processes_other_gpus": 0,
+   "replays_before": {
+    "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 0
+   },
+   "replays_delta": {
+    "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 0
+   },
+   "limits": {
+    "context_tokens": 262144,
+    "max_output_tokens": 4096,
+    "thermal_stop_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "coverage_min_pct": 80.0,
+    "temperature_cool_fail_streak": 3
+   },
+   "core_max_c": 59.78,
+   "power_max_w": 319.39,
+   "vram_max_mib": 18323.0,
+   "energy_j": 67502.0,
+   "cooldown_not_reached": 0,
+   "tasks": [
+    {
+     "task": "code-rules",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 5.6,
+     "finished": "2026-12-04T16:22:51.229102+03:00",
+     "prompt_tokens": [
+      190
+     ],
+     "completion_tokens": [
+      337
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      895
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      157.2
+     ],
+     "decode_tok_s": [
+      77.3
+     ],
+     "request_s": [
+      5.576
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 43.25,
+     "power_max_w": 255.51,
+     "energy_j": 1009.0,
+     "detail": {
+      "check": {
+       "valid": true,
+       "passed": 288,
+       "total": 288
+      },
+      "finish": "stop"
+     }
+    },
+    {
+     "task": "arithmetic",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 7.1,
+     "finished": "2026-12-04T16:22:58.301368+03:00",
+     "prompt_tokens": [
+      210
+     ],
+     "completion_tokens": [
+      454
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1186
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      129.6
+     ],
+     "decode_tok_s": [
+      83.6
+     ],
+     "request_s": [
+      7.06
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 43.72,
+     "power_max_w": 252.43,
+     "energy_j": 1441.0,
+     "detail": {
+      "actual": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      },
+      "expected": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      }
+     }
+    },
+    {
+     "task": "tool-call",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 4.6,
+     "finished": "2026-12-04T16:23:02.883687+03:00",
+     "prompt_tokens": [
+      346,
+      189
+     ],
+     "completion_tokens": [
+      116,
+      67
+     ],
+     "reused_tokens": [
+      0,
+      0
+     ],
+     "reasoning_chars": [
+      271,
+      229
+     ],
+     "finish": [
+      "tool_calls",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      250.5,
+      221.7
+     ],
+     "decode_tok_s": [
+      76.1,
+      84.0
+     ],
+     "request_s": [
+      2.915,
+      1.656
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 43.62,
+     "power_max_w": 231.08,
+     "energy_j": 958.0,
+     "detail": {
+      "first": {
+       "finish": "tool_calls",
+       "calls": [
+        {
+         "id": "call_66257e62486d44a6af7d006e",
+         "type": "function",
+         "function": {
+          "name": "get_metric",
+          "arguments": "{\"site\":\"NORTH-2\",\"hour\":17}"
+         }
+        }
+       ],
+       "arguments": {
+        "site": "NORTH-2",
+        "hour": 17
+       }
+      },
+      "followup": {
+       "value": 63,
+       "unit": "kW"
+      }
+     }
+    },
+    {
+     "task": "extract",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 12.8,
+     "finished": "2026-12-04T16:23:15.646767+03:00",
+     "prompt_tokens": [
+      242
+     ],
+     "completion_tokens": [
+      995
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      2148
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      268.8
+     ],
+     "decode_tok_s": [
+      84.0
+     ],
+     "request_s": [
+      12.756
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 47.34,
+     "power_max_w": 298.73,
+     "energy_j": 3241.0,
+     "detail": {
+      "actual": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      },
+      "expected": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      }
+     }
+    },
+    {
+     "task": "format",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 3.1,
+     "finished": "2026-12-04T16:23:18.704486+03:00",
+     "prompt_tokens": [
+      200
+     ],
+     "completion_tokens": [
+      199
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      373
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      229.8
+     ],
+     "decode_tok_s": [
+      91.5
+     ],
+     "request_s": [
+      3.051
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 46.16,
+     "power_max_w": 235.73,
+     "energy_j": 641.0,
+     "detail": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    {
+     "task": "logic-order",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 7.6,
+     "finished": "2026-12-04T16:23:26.270728+03:00",
+     "prompt_tokens": [
+      195
+     ],
+     "completion_tokens": [
+      544
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1503
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      228.9
+     ],
+     "decode_tok_s": [
+      81.2
+     ],
+     "request_s": [
+      7.559
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 49.41,
+     "power_max_w": 300.51,
+     "energy_j": 1871.0,
+     "detail": {
+      "actual": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      },
+      "expected": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      }
+     }
+    },
+    {
+     "task": "table",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 7.8,
+     "finished": "2026-12-04T16:23:34.051158+03:00",
+     "prompt_tokens": [
+      351
+     ],
+     "completion_tokens": [
+      552
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1065
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      295.7
+     ],
+     "decode_tok_s": [
+      83.9
+     ],
+     "request_s": [
+      7.774
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 48.66,
+     "power_max_w": 259.54,
+     "energy_j": 1667.0,
+     "detail": {
+      "actual": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      },
+      "expected": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      }
+     }
+    },
+    {
+     "task": "long-multihop",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 60.0,
+     "finished": "2026-12-04T16:24:34.093680+03:00",
+     "prompt_tokens": [
+      130891
+     ],
+     "completion_tokens": [
+      564
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      902
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2437.1
+     ],
+     "decode_tok_s": [
+      90.6
+     ],
+     "request_s": [
+      60.03
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 56.75,
+     "power_max_w": 319.39,
+     "energy_j": 17964.0,
+     "detail": {
+      "actual": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "expected": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "rows": 4660
+     }
+    },
+    {
+     "task": "long-order",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 71.3,
+     "finished": "2026-12-04T16:25:45.377412+03:00",
+     "prompt_tokens": [
+      130870
+     ],
+     "completion_tokens": [
+      1076
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      3012
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2399.2
+     ],
+     "decode_tok_s": [
+      85.2
+     ],
+     "request_s": [
+      67.269
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 59.19,
+     "power_max_w": 318.02,
+     "energy_j": 19339.0,
+     "detail": {
+      "actual": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "expected": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "pair": [
+       "QLONG-05",
+       "QLONG-02"
+      ]
+     }
+    },
+    {
+     "task": "conversation-followup",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 86.3,
+     "finished": "2026-12-04T16:27:11.704658+03:00",
+     "prompt_tokens": [
+      130891,
+      131033
+     ],
+     "completion_tokens": [
+      748,
+      337
+     ],
+     "reused_tokens": [
+      0,
+      130886
+     ],
+     "reasoning_chars": [
+      1322,
+      454
+     ],
+     "finish": [
+      "stop",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2370.2,
+      178.0
+     ],
+     "decode_tok_s": [
+      89.8,
+      88.9
+     ],
+     "request_s": [
+      63.643,
+      4.652
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 59.78,
+     "power_max_w": 318.09,
+     "energy_j": 19371.0,
+     "detail": {
+      "actual": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "expected": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "first_answer_correct": true
+     }
+    }
+   ]
+  },
+  {
+   "mode": "3080s6",
+   "letter": "B2",
+   "label": "RTX 3080 20 GB · слот 6 — диагностика",
+   "slots": [
+    6
+   ],
+   "uuids": [
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+   ],
+   "passed": 10,
+   "total": 10,
+   "requests_planned": 12,
+   "requests_done": 12,
+   "missing": [],
+   "request_seconds": 231.4,
+   "draft_accept_pct": 85.8,
+   "complete": true,
+   "error": null,
+   "skipped": null,
+   "started": "2026-12-04T16:27:16.593650+03:00",
+   "finished": "2026-12-04T16:33:16.737867+03:00",
+   "cold_start": {
+    "api_up_s": 1.62,
+    "warmup_total_s": 73.29,
+    "cold_start_s": 74.92
+   },
+   "max_context": 262144,
+   "warmup_ok": true,
+   "kmd_version": "620.70.06",
+   "power_limit_w": {
+    "6": 320.0
+   },
+   "engine_stop": "stopped",
+   "guard": null,
+   "telemetry_errors": 0,
+   "foreign_processes_other_gpus": 0,
+   "replays_before": {
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+   },
+   "replays_delta": {
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+   },
+   "limits": {
+    "context_tokens": 262144,
+    "max_output_tokens": 4096,
+    "thermal_stop_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "coverage_min_pct": 80.0,
+    "temperature_cool_fail_streak": 3
+   },
+   "core_max_c": 61.88,
+   "power_max_w": 320.31,
+   "vram_max_mib": 18325.0,
+   "energy_j": 66416.0,
+   "cooldown_not_reached": 0,
+   "tasks": [
+    {
+     "task": "code-rules",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 5.2,
+     "finished": "2026-12-04T16:28:36.641601+03:00",
+     "prompt_tokens": [
+      190
+     ],
+     "completion_tokens": [
+      337
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      895
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      206.0
+     ],
+     "decode_tok_s": [
+      78.2
+     ],
+     "request_s": [
+      5.24
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 44.84,
+     "power_max_w": 275.06,
+     "energy_j": 1101.0,
+     "detail": {
+      "check": {
+       "valid": true,
+       "passed": 288,
+       "total": 288
+      },
+      "finish": "stop"
+     }
+    },
+    {
+     "task": "arithmetic",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 6.8,
+     "finished": "2026-12-04T16:28:43.482318+03:00",
+     "prompt_tokens": [
+      210
+     ],
+     "completion_tokens": [
+      504
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1367
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      304.7
+     ],
+     "decode_tok_s": [
+      82.1
+     ],
+     "request_s": [
+      6.835
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 46.53,
+     "power_max_w": 271.65,
+     "energy_j": 1652.0,
+     "detail": {
+      "actual": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      },
+      "expected": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      }
+     }
+    },
+    {
+     "task": "tool-call",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 4.4,
+     "finished": "2026-12-04T16:28:47.914343+03:00",
+     "prompt_tokens": [
+      346,
+      189
+     ],
+     "completion_tokens": [
+      116,
+      67
+     ],
+     "reused_tokens": [
+      0,
+      0
+     ],
+     "reasoning_chars": [
+      271,
+      229
+     ],
+     "finish": [
+      "tool_calls",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      310.0,
+      279.1
+     ],
+     "decode_tok_s": [
+      70.5,
+      69.2
+     ],
+     "request_s": [
+      2.77,
+      1.652
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 46.94,
+     "power_max_w": 246.34,
+     "energy_j": 930.0,
+     "detail": {
+      "first": {
+       "finish": "tool_calls",
+       "calls": [
+        {
+         "id": "call_542acbb7bd624f68a26ce3a5",
+         "type": "function",
+         "function": {
+          "name": "get_metric",
+          "arguments": "{\"site\":\"NORTH-2\",\"hour\":17}"
+         }
+        }
+       ],
+       "arguments": {
+        "site": "NORTH-2",
+        "hour": 17
+       }
+      },
+      "followup": {
+       "value": 63,
+       "unit": "kW"
+      }
+     }
+    },
+    {
+     "task": "extract",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 8.8,
+     "finished": "2026-12-04T16:28:56.675712+03:00",
+     "prompt_tokens": [
+      242
+     ],
+     "completion_tokens": [
+      739
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1573
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      341.1
+     ],
+     "decode_tok_s": [
+      91.9
+     ],
+     "request_s": [
+      8.755
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 50.56,
+     "power_max_w": 307.02,
+     "energy_j": 2342.0,
+     "detail": {
+      "actual": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      },
+      "expected": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      }
+     }
+    },
+    {
+     "task": "format",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 2.8,
+     "finished": "2026-12-04T16:28:59.450816+03:00",
+     "prompt_tokens": [
+      200
+     ],
+     "completion_tokens": [
+      200
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      374
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      316.3
+     ],
+     "decode_tok_s": [
+      93.9
+     ],
+     "request_s": [
+      2.769
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 50.0,
+     "power_max_w": 270.37,
+     "energy_j": 592.0,
+     "detail": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    {
+     "task": "logic-order",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 7.3,
+     "finished": "2026-12-04T16:29:06.719832+03:00",
+     "prompt_tokens": [
+      195
+     ],
+     "completion_tokens": [
+      530
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1360
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      303.8
+     ],
+     "decode_tok_s": [
+      80.1
+     ],
+     "request_s": [
+      7.263
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 52.69,
+     "power_max_w": 312.74,
+     "energy_j": 2058.0,
+     "detail": {
+      "actual": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      },
+      "expected": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      }
+     }
+    },
+    {
+     "task": "table",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 8.3,
+     "finished": "2026-12-04T16:29:15.055533+03:00",
+     "prompt_tokens": [
+      351
+     ],
+     "completion_tokens": [
+      501
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      909
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      400.6
+     ],
+     "decode_tok_s": [
+      92.0
+     ],
+     "request_s": [
+      6.329
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 52.12,
+     "power_max_w": 285.43,
+     "energy_j": 1444.0,
+     "detail": {
+      "actual": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      },
+      "expected": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      }
+     }
+    },
+    {
+     "task": "long-multihop",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 60.2,
+     "finished": "2026-12-04T16:30:15.211032+03:00",
+     "prompt_tokens": [
+      130891
+     ],
+     "completion_tokens": [
+      575
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      929
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2552.6
+     ],
+     "decode_tok_s": [
+      85.0
+     ],
+     "request_s": [
+      58.142
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 59.47,
+     "power_max_w": 320.31,
+     "energy_j": 17516.0,
+     "detail": {
+      "actual": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "expected": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "rows": 4660
+     }
+    },
+    {
+     "task": "long-order",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 73.7,
+     "finished": "2026-12-04T16:31:28.935974+03:00",
+     "prompt_tokens": [
+      130870
+     ],
+     "completion_tokens": [
+      1005
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      2643
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2513.4
+     ],
+     "decode_tok_s": [
+      87.1
+     ],
+     "request_s": [
+      63.71
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 61.78,
+     "power_max_w": 319.52,
+     "energy_j": 19066.0,
+     "detail": {
+      "actual": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "expected": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "pair": [
+       "QLONG-05",
+       "QLONG-02"
+      ]
+     }
+    },
+    {
+     "task": "conversation-followup",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 104.0,
+     "finished": "2026-12-04T16:33:12.926678+03:00",
+     "prompt_tokens": [
+      130891,
+      131033
+     ],
+     "completion_tokens": [
+      731,
+      552
+     ],
+     "reused_tokens": [
+      0,
+      130886
+     ],
+     "reasoning_chars": [
+      1264,
+      978
+     ],
+     "finish": [
+      "stop",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2477.7,
+      223.7
+     ],
+     "decode_tok_s": [
+      87.5,
+      92.4
+     ],
+     "request_s": [
+      61.275,
+      6.668
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 61.88,
+     "power_max_w": 320.29,
+     "energy_j": 19715.0,
+     "detail": {
+      "actual": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "expected": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "first_answer_correct": true
+     }
+    }
+   ]
+  },
+  {
+   "mode": "pair",
+   "letter": "C",
+   "label": "две RTX 3080 · слоты 5+6",
+   "slots": [
+    5,
+    6
+   ],
+   "uuids": [
+    "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+   ],
+   "passed": 10,
+   "total": 10,
+   "requests_planned": 12,
+   "requests_done": 12,
+   "missing": [],
+   "request_seconds": 214.1,
+   "draft_accept_pct": 85.0,
+   "complete": true,
+   "error": null,
+   "skipped": null,
+   "started": "2026-12-04T16:33:33.703057+03:00",
+   "finished": "2026-12-04T16:39:07.427694+03:00",
+   "cold_start": {
+    "api_up_s": 1.54,
+    "warmup_total_s": 71.463,
+    "cold_start_s": 73.02
+   },
+   "max_context": 262144,
+   "warmup_ok": true,
+   "kmd_version": "620.70.06",
+   "power_limit_w": {
+    "5": 320.0,
+    "6": 320.0
+   },
+   "engine_stop": "stopped",
+   "guard": null,
+   "telemetry_errors": 0,
+   "foreign_processes_other_gpus": 0,
+   "replays_before": {
+    "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 0,
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+   },
+   "replays_delta": {
+    "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 0,
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+   },
+   "limits": {
+    "context_tokens": 262144,
+    "max_output_tokens": 4096,
+    "thermal_stop_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "coverage_min_pct": 80.0,
+    "temperature_cool_fail_streak": 3
+   },
+   "core_max_c": 58.97,
+   "power_max_w": 318.07,
+   "vram_max_mib": 18403.0,
+   "energy_j": 95819.0,
+   "cooldown_not_reached": 0,
+   "tasks": [
+    {
+     "task": "code-rules",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 5.1,
+     "finished": "2026-12-04T16:34:51.765719+03:00",
+     "prompt_tokens": [
+      190
+     ],
+     "completion_tokens": [
+      343
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      930
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      176.1
+     ],
+     "decode_tok_s": [
+      86.1
+     ],
+     "request_s": [
+      5.07
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 44.53,
+     "power_max_w": 243.49,
+     "energy_j": 1861.0,
+     "detail": {
+      "check": {
+       "valid": true,
+       "passed": 288,
+       "total": 288
+      },
+      "finish": "stop"
+     }
+    },
+    {
+     "task": "arithmetic",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 5.6,
+     "finished": "2026-12-04T16:34:57.380248+03:00",
+     "prompt_tokens": [
+      210
+     ],
+     "completion_tokens": [
+      414
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1120
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      279.1
+     ],
+     "decode_tok_s": [
+      85.4
+     ],
+     "request_s": [
+      5.608
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 46.0,
+     "power_max_w": 243.36,
+     "energy_j": 2145.0,
+     "detail": {
+      "actual": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      },
+      "expected": {
+       "a_before_transfer": 558,
+       "b_before_transfer": 264,
+       "a_final": 598,
+       "b_final": 224
+      }
+     }
+    },
+    {
+     "task": "tool-call",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 4.1,
+     "finished": "2026-12-04T16:35:01.433405+03:00",
+     "prompt_tokens": [
+      346,
+      189
+     ],
+     "completion_tokens": [
+      116,
+      67
+     ],
+     "reused_tokens": [
+      0,
+      0
+     ],
+     "reasoning_chars": [
+      271,
+      229
+     ],
+     "finish": [
+      "tool_calls",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      309.4,
+      305.3
+     ],
+     "decode_tok_s": [
+      73.6,
+      94.3
+     ],
+     "request_s": [
+      2.702,
+      1.338
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 46.41,
+     "power_max_w": 228.57,
+     "energy_j": 1295.0,
+     "detail": {
+      "first": {
+       "finish": "tool_calls",
+       "calls": [
+        {
+         "id": "call_975da57877134d8fbc3d8c8d",
+         "type": "function",
+         "function": {
+          "name": "get_metric",
+          "arguments": "{\"site\":\"NORTH-2\",\"hour\":17}"
+         }
+        }
+       ],
+       "arguments": {
+        "site": "NORTH-2",
+        "hour": 17
+       }
+      },
+      "followup": {
+       "value": 63,
+       "unit": "kW"
+      }
+     }
+    },
+    {
+     "task": "extract",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 9.0,
+     "finished": "2026-12-04T16:35:10.396112+03:00",
+     "prompt_tokens": [
+      242
+     ],
+     "completion_tokens": [
+      876
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1850
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      362.1
+     ],
+     "decode_tok_s": [
+      105.8
+     ],
+     "request_s": [
+      8.956
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 48.88,
+     "power_max_w": 257.41,
+     "energy_j": 3900.0,
+     "detail": {
+      "actual": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      },
+      "expected": {
+       "ticket": 5817,
+       "date": "2026-03-12",
+       "workshop": 4,
+       "machine": "CNC-11",
+       "shift": "night",
+       "priority": "high",
+       "downtime_min": 25,
+       "due": "2026-03-14T18:00"
+      }
+     }
+    },
+    {
+     "task": "format",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 2.9,
+     "finished": "2026-12-04T16:35:13.264290+03:00",
+     "prompt_tokens": [
+      200
+     ],
+     "completion_tokens": [
+      200
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      374
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      256.4
+     ],
+     "decode_tok_s": [
+      96.4
+     ],
+     "request_s": [
+      2.862
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 48.72,
+     "power_max_w": 239.9,
+     "energy_j": 1139.0,
+     "detail": {
+      "ok": true,
+      "problems": []
+     }
+    },
+    {
+     "task": "logic-order",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 6.6,
+     "finished": "2026-12-04T16:35:19.846509+03:00",
+     "prompt_tokens": [
+      195
+     ],
+     "completion_tokens": [
+      513
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1353
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      297.2
+     ],
+     "decode_tok_s": [
+      86.8
+     ],
+     "request_s": [
+      6.575
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 50.44,
+     "power_max_w": 260.7,
+     "energy_j": 2861.0,
+     "detail": {
+      "actual": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      },
+      "expected": {
+       "order": [
+        "Вера",
+        "Глеб",
+        "Боря",
+        "Аня",
+        "Даша"
+       ]
+      }
+     }
+    },
+    {
+     "task": "table",
+     "context": "short",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 7.9,
+     "finished": "2026-12-04T16:35:27.712026+03:00",
+     "prompt_tokens": [
+      351
+     ],
+     "completion_tokens": [
+      544
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1045
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      135.6
+     ],
+     "decode_tok_s": [
+      103.4
+     ],
+     "request_s": [
+      7.859
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 50.66,
+     "power_max_w": 251.37,
+     "energy_j": 2328.0,
+     "detail": {
+      "actual": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      },
+      "expected": {
+       "max_station": "К-7",
+       "max_value": 66.8,
+       "avg_active": 54.78,
+       "above_50": [
+        "К-3",
+        "К-5",
+        "К-7"
+       ]
+      }
+     }
+    },
+    {
+     "task": "long-multihop",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 54.2,
+     "finished": "2026-12-04T16:36:21.872329+03:00",
+     "prompt_tokens": [
+      130891
+     ],
+     "completion_tokens": [
+      608
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      1009
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2851.8
+     ],
+     "decode_tok_s": [
+      98.8
+     ],
+     "request_s": [
+      52.147
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 56.38,
+     "power_max_w": 316.74,
+     "energy_j": 24505.0,
+     "detail": {
+      "actual": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "expected": {
+       "rows": [
+        {
+         "id": "T001395",
+         "sensor": 66,
+         "value": 6755
+        },
+        {
+         "id": "T002796",
+         "sensor": 33,
+         "value": 8592
+        },
+        {
+         "id": "T004197",
+         "sensor": 120,
+         "value": 429
+        }
+       ],
+       "sum_values": 15776,
+       "alarm_high": 0
+      },
+      "rows": 4660
+     }
+    },
+    {
+     "task": "long-order",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 1,
+     "total_s": 65.1,
+     "finished": "2026-12-04T16:37:26.934902+03:00",
+     "prompt_tokens": [
+      130870
+     ],
+     "completion_tokens": [
+      1286
+     ],
+     "reused_tokens": [
+      0
+     ],
+     "reasoning_chars": [
+      3332
+     ],
+     "finish": [
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2804.0
+     ],
+     "decode_tok_s": [
+      90.1
+     ],
+     "request_s": [
+      61.045
+     ],
+     "cooldown_reached": [
+      true
+     ],
+     "core_max_c": 58.5,
+     "power_max_w": 318.07,
+     "energy_j": 28486.0,
+     "detail": {
+      "actual": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "expected": {
+       "first_id": "QLONG-02",
+       "first_after_row": "T001398",
+       "between": 1972
+      },
+      "pair": [
+       "QLONG-05",
+       "QLONG-02"
+      ]
+     }
+    },
+    {
+     "task": "conversation-followup",
+     "context": "long",
+     "rep": 0,
+     "passed": true,
+     "why": null,
+     "requests": 2,
+     "total_s": 96.0,
+     "finished": "2026-12-04T16:39:02.912002+03:00",
+     "prompt_tokens": [
+      130891,
+      131033
+     ],
+     "completion_tokens": [
+      706,
+      470
+     ],
+     "reused_tokens": [
+      0,
+      130886
+     ],
+     "reasoning_chars": [
+      1245,
+      853
+     ],
+     "finish": [
+      "stop",
+      "stop"
+     ],
+     "prefill_tok_s": [
+      2757.5,
+      209.7
+     ],
+     "decode_tok_s": [
+      99.6,
+      103.2
+     ],
+     "request_s": [
+      54.653,
+      5.291
+     ],
+     "cooldown_reached": [
+      true,
+      true
+     ],
+     "core_max_c": 58.97,
+     "power_max_w": 313.04,
+     "energy_j": 27299.0,
+     "detail": {
+      "actual": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "expected": {
+       "anchors": [
+        {
+         "id": "QLONG-01",
+         "code": "32643900-M1"
+        },
+        {
+         "id": "QLONG-02",
+         "code": "32748629-M2"
+        },
+        {
+         "id": "QLONG-03",
+         "code": "32853358-M3"
+        },
+        {
+         "id": "QLONG-04",
+         "code": "32958087-M4"
+        },
+        {
+         "id": "QLONG-05",
+         "code": "33062816-M5"
+        },
+        {
+         "id": "QLONG-06",
+         "code": "33167545-M6"
+        }
+       ]
+      },
+      "first_answer_correct": true
+     }
+    }
+   ]
+  }
+ ],
+ "score": {
+  "A": "10/10",
+  "B": "10/10",
+  "B2": "10/10",
+  "C": "10/10"
+ },
+ "matrix": {
+  "code-rules": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "arithmetic": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "tool-call": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "extract": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "format": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "logic-order": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "table": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "long-multihop": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "long-order": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  },
+  "conversation-followup": {
+   "A": true,
+   "B": true,
+   "B2": true,
+   "C": true
+  }
+ }
+}

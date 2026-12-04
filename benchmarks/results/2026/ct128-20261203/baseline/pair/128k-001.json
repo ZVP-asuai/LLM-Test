@@ -1,0 +1,606 @@
+{
+  "id": "2026-12-04-qwen38-udq4-gpulab-pair-128k-001",
+  "date": "2026-12-04",
+  "status": "validated",
+  "test_type": "single_request_repeated",
+  "configuration": "pair",
+  "letter": "C",
+  "label": "две RTX 3080 · слоты 5+6",
+  "model": {
+    "name": "Qwen3.8 Flash Next",
+    "variant": "UD-Q4_K_XL",
+    "draft": "dflash2 q4_0-selq4"
+  },
+  "engine": {
+    "name": "Strata",
+    "package_version": "0.2.23",
+    "component_version": "0.1.70",
+    "control": "0.1.70",
+    "sha256": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+  },
+  "hardware": {
+    "gpu": "две RTX 3080",
+    "slots": [
+      5,
+      6
+    ],
+    "uuid": [
+      "GPU-aa42097d-2b47-ab10-22a4-dd204c234933",
+      "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+    ],
+    "pci_bus_id": [
+      "0000:C1:00.0",
+      "0000:01:00.0"
+    ],
+    "nominal_vram_gib": [
+      20,
+      20
+    ],
+    "power_limit_w": [
+      320.0,
+      320.0
+    ],
+    "cpu": "AMD EPYC 7452 (24 logical CPUs in cpuset)",
+    "driver": "NVIDIA kernel module 620.70.06"
+  },
+  "runtime": {
+    "configured_context_tokens": 262144.0,
+    "actual_prompt_tokens": 131090,
+    "actual_prompt_tokens_min": 131090,
+    "actual_prompt_tokens_max": 131090,
+    "cache_reused_tokens": 0,
+    "concurrency": 1,
+    "thinking_enabled": true,
+    "reasoning_effort": "xhigh",
+    "reasoning_effort_confirmed": "CONFIRMED: 72 запросов, промпт восстановлен токен-в-токен с инструкцией xhigh (effort-check.json)",
+    "temperature": 0,
+    "max_output_tokens": 2048,
+    "kv_dtype": "int8",
+    "kv_resident": 32768.0,
+    "draft": "dflash2",
+    "spec": 8.0,
+    "draft_cap": 16.0,
+    "draft_conf": 0.85,
+    "vram_reserve_mib": 2048.0,
+    "thermal_guard_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "reps_warm": 5,
+    "reps_valid": 5,
+    "min_valid_for_validated": 5,
+    "reps_invalid_reasons": [],
+    "rep0_original_fixture": {
+      "rep": 0,
+      "seed": null,
+      "valid": true,
+      "invalid_reasons": [],
+      "prompt_tokens": 131083,
+      "completion_tokens": 1461,
+      "prefill_tok_s": 2709.7,
+      "decode_tok_s": 105.8,
+      "ttft_s": 48.49,
+      "visible_s": 59.765,
+      "total_s": 62.28,
+      "ttft_engine_s": 48.376,
+      "draft_accepted": 1155,
+      "draft_offered": 1273,
+      "engine_reused": 0,
+      "cached_tokens": 0,
+      "cache_n": 0,
+      "quality_pass": true,
+      "start_core_c": {
+        "dd204c234933": 46.78,
+        "5cc3cf7297b2": 55.09
+      },
+      "cooldown_reached": true,
+      "cooldown_wait_s": 4.0,
+      "cooldown_final_core_c": {
+        "dd204c234933": 42.69,
+        "5cc3cf7297b2": 49.81
+      },
+      "peak_core_c": 58.66,
+      "peak_power_w": 318.42,
+      "vram_max_mib": 18403.0,
+      "pool_cpu_mean_pct": 23.9,
+      "telemetry_coverage_pct": 98.3,
+      "energy_j": 28915.0,
+      "energy_j_per_1k_output_tokens": 19791.2,
+      "prefill_energy_j_per_1k_prompt_tokens": 176.7,
+      "hit_rate_pct": 87.6,
+      "pcie_rx_mib": {
+        "dd204c234933": 459156.0,
+        "5cc3cf7297b2": 619834.9
+      },
+      "pcie_tx_mib": {
+        "dd204c234933": 67343.7,
+        "5cc3cf7297b2": 57583.8
+      },
+      "pcie_rx_mean_mb_s": {
+        "dd204c234933": 8502.9,
+        "5cc3cf7297b2": 11478.4
+      },
+      "pcie_tx_mean_mb_s": {
+        "dd204c234933": 1247.1,
+        "5cc3cf7297b2": 1066.4
+      }
+    },
+    "layer_split": "auto",
+    "power_limit_w": [
+      320.0,
+      320.0
+    ],
+    "sensors_unavailable": [
+      "hotspot",
+      "mem_c",
+      "memory_junction"
+    ],
+    "pcie_replays_delta": {
+      "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 0,
+      "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+    },
+    "telemetry_errors_in_session": 0,
+    "harness_sha256": "6504f91bacbd01968fa8090af5bd43cf129dabbd24fefe6044954fbf4a27efa4"
+  },
+  "metrics": {
+    "prefill_tokens_per_second": 2662.6,
+    "prefill_min": 2642.1,
+    "prefill_max": 2668.3,
+    "decode_tokens_per_second": 110.1,
+    "decode_min": 108.0,
+    "decode_max": 118.2,
+    "ttft_first_visible_text_s": 58.1,
+    "ttft_first_token_s": 49.3,
+    "ttft_engine_prefill_s": 49.234,
+    "total_response_time_s": 60.4,
+    "total_min_s": 58.037,
+    "total_max_s": 62.916,
+    "prompt_ms": 49234.0,
+    "decode_ms": 10723.2,
+    "output_tokens": 1181,
+    "draft_acceptance_pct": 92.8,
+    "expert_hit_rate_pct": 87.7,
+    "gpu_core_temperature_c": 59.78,
+    "gpu_power_w": 318.8,
+    "start_core_c_max": 58.0,
+    "cooldown_wait_s_max": 20.0,
+    "cooldown_reached_all": true,
+    "gpu_memory_peak_observed_mib": 18403.0,
+    "pool_cpu_busy_mean_pct": 22.4,
+    "ram_min_available_mib": 78989,
+    "energy_j_per_1k_output_tokens": 23378.5,
+    "prefill_energy_j_per_1k_prompt_tokens": 177.3,
+    "links_under_load": [
+      "x16g1",
+      "x16g4",
+      "x8g1",
+      "x8g2",
+      "x8g4"
+    ],
+    "throttle_masks": [
+      "0x0000000000000000",
+      "0x0000000000000001",
+      "0x0000000000000004",
+      "0x0000000000000400",
+      "0x0000000000000404",
+      "0x0000000000000424",
+      "0x0000000000000600",
+      "0x0000000000000604"
+    ],
+    "pcie_rx_mib_median": {
+      "dd204c234933": 450147.6,
+      "5cc3cf7297b2": 525497.4
+    },
+    "pcie_tx_mib_median": {
+      "dd204c234933": 57034.5,
+      "5cc3cf7297b2": 64353.0
+    },
+    "pcie_rx_mean_mb_s_median": {
+      "dd204c234933": 8079.1,
+      "5cc3cf7297b2": 9949.7
+    },
+    "pcie_tx_mean_mb_s_median": {
+      "dd204c234933": 1096.8,
+      "5cc3cf7297b2": 1237.6
+    },
+    "pcie_scope": "pcie_*_mib — объём за окно запроса (±1 с); *_mean_mb_s — объём / секунды окна; столбцы rxpci/txpci nvidia-smi dmon",
+    "telemetry_coverage_min_pct": 99.2,
+    "thermal_scope": "whole request window of every valid rep",
+    "telemetry_samples": 499
+  },
+  "quality": {
+    "test": "heldout PLC archive: 8 anchors + digest, exact JSON match",
+    "passed": 6,
+    "total": 6,
+    "finish_reason": "stop",
+    "reasoning_present_all": true,
+    "reuse_zero_all": true
+  },
+  "window_tokens": 131072,
+  "reps": [
+    {
+      "rep": 0,
+      "seed": null,
+      "valid": true,
+      "invalid_reasons": [],
+      "prompt_tokens": 131083,
+      "completion_tokens": 1461,
+      "prefill_tok_s": 2709.7,
+      "decode_tok_s": 105.8,
+      "ttft_s": 48.49,
+      "visible_s": 59.765,
+      "total_s": 62.28,
+      "ttft_engine_s": 48.376,
+      "draft_accepted": 1155,
+      "draft_offered": 1273,
+      "engine_reused": 0,
+      "cached_tokens": 0,
+      "cache_n": 0,
+      "quality_pass": true,
+      "start_core_c": {
+        "dd204c234933": 46.78,
+        "5cc3cf7297b2": 55.09
+      },
+      "cooldown_reached": true,
+      "cooldown_wait_s": 4.0,
+      "cooldown_final_core_c": {
+        "dd204c234933": 42.69,
+        "5cc3cf7297b2": 49.81
+      },
+      "peak_core_c": 58.66,
+      "peak_power_w": 318.42,
+      "vram_max_mib": 18403.0,
+      "pool_cpu_mean_pct": 23.9,
+      "telemetry_coverage_pct": 98.3,
+      "energy_j": 28915.0,
+      "energy_j_per_1k_output_tokens": 19791.2,
+      "prefill_energy_j_per_1k_prompt_tokens": 176.7,
+      "hit_rate_pct": 87.6,
+      "pcie_rx_mib": {
+        "dd204c234933": 459156.0,
+        "5cc3cf7297b2": 619834.9
+      },
+      "pcie_tx_mib": {
+        "dd204c234933": 67343.7,
+        "5cc3cf7297b2": 57583.8
+      },
+      "pcie_rx_mean_mb_s": {
+        "dd204c234933": 8502.9,
+        "5cc3cf7297b2": 11478.4
+      },
+      "pcie_tx_mean_mb_s": {
+        "dd204c234933": 1247.1,
+        "5cc3cf7297b2": 1066.4
+      }
+    },
+    {
+      "rep": 1,
+      "seed": 317,
+      "valid": true,
+      "invalid_reasons": [],
+      "prompt_tokens": 131090,
+      "completion_tokens": 1504,
+      "prefill_tok_s": 2653.0,
+      "decode_tok_s": 112.1,
+      "ttft_s": 49.522,
+      "visible_s": 60.691,
+      "total_s": 62.916,
+      "ttft_engine_s": 49.412,
+      "draft_accepted": 1199,
+      "draft_offered": 1290,
+      "engine_reused": 0,
+      "cached_tokens": 0,
+      "cache_n": 0,
+      "quality_pass": true,
+      "start_core_c": {
+        "dd204c234933": 49.0,
+        "5cc3cf7297b2": 57.03
+      },
+      "cooldown_reached": true,
+      "cooldown_wait_s": 14.0,
+      "cooldown_final_core_c": {
+        "dd204c234933": 43.03,
+        "5cc3cf7297b2": 50.0
+      },
+      "peak_core_c": 59.31,
+      "peak_power_w": 317.68,
+      "vram_max_mib": 18403.0,
+      "pool_cpu_mean_pct": 25.1,
+      "telemetry_coverage_pct": 99.2,
+      "energy_j": 29055.0,
+      "energy_j_per_1k_output_tokens": 19318.5,
+      "prefill_energy_j_per_1k_prompt_tokens": 177.5,
+      "hit_rate_pct": 88.5,
+      "pcie_rx_mib": {
+        "dd204c234933": 450147.6,
+        "5cc3cf7297b2": 580304.1
+      },
+      "pcie_tx_mib": {
+        "dd204c234933": 65317.2,
+        "5cc3cf7297b2": 73465.3
+      },
+      "pcie_rx_mean_mb_s": {
+        "dd204c234933": 8038.3,
+        "5cc3cf7297b2": 10362.6
+      },
+      "pcie_tx_mean_mb_s": {
+        "dd204c234933": 1166.4,
+        "5cc3cf7297b2": 1311.9
+      }
+    },
+    {
+      "rep": 2,
+      "seed": 428,
+      "valid": true,
+      "invalid_reasons": [],
+      "prompt_tokens": 131090,
+      "completion_tokens": 942,
+      "prefill_tok_s": 2662.6,
+      "decode_tok_s": 108.1,
+      "ttft_s": 49.347,
+      "visible_s": 55.893,
+      "total_s": 58.037,
+      "ttft_engine_s": 49.234,
+      "draft_accepted": 754,
+      "draft_offered": 827,
+      "engine_reused": 0,
+      "cached_tokens": 0,
+      "cache_n": 0,
+      "quality_pass": true,
+      "start_core_c": {
+        "dd204c234933": 50.31,
+        "5cc3cf7297b2": 57.59
+      },
+      "cooldown_reached": true,
+      "cooldown_wait_s": 18.0,
+      "cooldown_final_core_c": {
+        "dd204c234933": 42.03,
+        "5cc3cf7297b2": 49.91
+      },
+      "peak_core_c": 59.12,
+      "peak_power_w": 317.9,
+      "vram_max_mib": 18403.0,
+      "pool_cpu_mean_pct": 17.8,
+      "telemetry_coverage_pct": 99.2,
+      "energy_j": 26868.0,
+      "energy_j_per_1k_output_tokens": 28522.3,
+      "prefill_energy_j_per_1k_prompt_tokens": 177.3,
+      "hit_rate_pct": 87.4,
+      "pcie_rx_mib": {
+        "dd204c234933": 415136.3,
+        "5cc3cf7297b2": 517384.5
+      },
+      "pcie_tx_mib": {
+        "dd204c234933": 57034.5,
+        "5cc3cf7297b2": 64353.0
+      },
+      "pcie_rx_mean_mb_s": {
+        "dd204c234933": 7983.4,
+        "5cc3cf7297b2": 9949.7
+      },
+      "pcie_tx_mean_mb_s": {
+        "dd204c234933": 1096.8,
+        "5cc3cf7297b2": 1237.6
+      }
+    },
+    {
+      "rep": 3,
+      "seed": 539,
+      "valid": true,
+      "invalid_reasons": [],
+      "prompt_tokens": 131090,
+      "completion_tokens": 1181,
+      "prefill_tok_s": 2642.1,
+      "decode_tok_s": 110.1,
+      "ttft_s": 49.727,
+      "visible_s": 58.128,
+      "total_s": 60.428,
+      "ttft_engine_s": 49.616,
+      "draft_accepted": 949,
+      "draft_offered": 1034,
+      "engine_reused": 0,
+      "cached_tokens": 0,
+      "cache_n": 0,
+      "quality_pass": true,
+      "start_core_c": {
+        "dd204c234933": 49.31,
+        "5cc3cf7297b2": 57.72
+      },
+      "cooldown_reached": true,
+      "cooldown_wait_s": 18.0,
+      "cooldown_final_core_c": {
+        "dd204c234933": 42.16,
+        "5cc3cf7297b2": 48.59
+      },
+      "peak_core_c": 59.22,
+      "peak_power_w": 318.35,
+      "vram_max_mib": 18403.0,
+      "pool_cpu_mean_pct": 22.4,
+      "telemetry_coverage_pct": 99.3,
+      "energy_j": 27815.0,
+      "energy_j_per_1k_output_tokens": 23552.1,
+      "prefill_energy_j_per_1k_prompt_tokens": 178.1,
+      "hit_rate_pct": 87.7,
+      "pcie_rx_mib": {
+        "dd204c234933": 504557.6,
+        "5cc3cf7297b2": 525497.4
+      },
+      "pcie_tx_mib": {
+        "dd204c234933": 58868.4,
+        "5cc3cf7297b2": 55628.8
+      },
+      "pcie_rx_mean_mb_s": {
+        "dd204c234933": 9520.0,
+        "5cc3cf7297b2": 9915.0
+      },
+      "pcie_tx_mean_mb_s": {
+        "dd204c234933": 1110.7,
+        "5cc3cf7297b2": 1049.6
+      }
+    },
+    {
+      "rep": 4,
+      "seed": 650,
+      "valid": true,
+      "invalid_reasons": [],
+      "prompt_tokens": 131090,
+      "completion_tokens": 1173,
+      "prefill_tok_s": 2662.7,
+      "decode_tok_s": 118.2,
+      "ttft_s": 49.342,
+      "visible_s": 57.092,
+      "total_s": 59.25,
+      "ttft_engine_s": 49.232,
+      "draft_accepted": 963,
+      "draft_offered": 1014,
+      "engine_reused": 0,
+      "cached_tokens": 0,
+      "cache_n": 0,
+      "quality_pass": true,
+      "start_core_c": {
+        "dd204c234933": 49.69,
+        "5cc3cf7297b2": 57.66
+      },
+      "cooldown_reached": true,
+      "cooldown_wait_s": 18.0,
+      "cooldown_final_core_c": {
+        "dd204c234933": 43.31,
+        "5cc3cf7297b2": 48.28
+      },
+      "peak_core_c": 59.34,
+      "peak_power_w": 317.89,
+      "vram_max_mib": 18403.0,
+      "pool_cpu_mean_pct": 19.9,
+      "telemetry_coverage_pct": 99.2,
+      "energy_j": 27423.0,
+      "energy_j_per_1k_output_tokens": 23378.5,
+      "prefill_energy_j_per_1k_prompt_tokens": 177.0,
+      "hit_rate_pct": 88.6,
+      "pcie_rx_mib": {
+        "dd204c234933": 420110.7,
+        "5cc3cf7297b2": 469122.9
+      },
+      "pcie_tx_mib": {
+        "dd204c234933": 52022.9,
+        "5cc3cf7297b2": 56104.7
+      },
+      "pcie_rx_mean_mb_s": {
+        "dd204c234933": 8079.1,
+        "5cc3cf7297b2": 9021.6
+      },
+      "pcie_tx_mean_mb_s": {
+        "dd204c234933": 1000.4,
+        "5cc3cf7297b2": 1078.9
+      }
+    },
+    {
+      "rep": 5,
+      "seed": 761,
+      "valid": true,
+      "invalid_reasons": [],
+      "prompt_tokens": 131090,
+      "completion_tokens": 1252,
+      "prefill_tok_s": 2668.3,
+      "decode_tok_s": 108.0,
+      "ttft_s": 49.241,
+      "visible_s": 58.366,
+      "total_s": 60.813,
+      "ttft_engine_s": 49.13,
+      "draft_accepted": 1015,
+      "draft_offered": 1091,
+      "engine_reused": 0,
+      "cached_tokens": 0,
+      "cache_n": 0,
+      "quality_pass": true,
+      "start_core_c": {
+        "dd204c234933": 49.84,
+        "5cc3cf7297b2": 58.0
+      },
+      "cooldown_reached": true,
+      "cooldown_wait_s": 20.0,
+      "cooldown_final_core_c": {
+        "dd204c234933": 41.94,
+        "5cc3cf7297b2": 48.12
+      },
+      "peak_core_c": 59.78,
+      "peak_power_w": 318.8,
+      "vram_max_mib": 18403.0,
+      "pool_cpu_mean_pct": 22.7,
+      "telemetry_coverage_pct": 99.6,
+      "energy_j": 27940.0,
+      "energy_j_per_1k_output_tokens": 22316.3,
+      "prefill_energy_j_per_1k_prompt_tokens": 175.8,
+      "hit_rate_pct": 87.1,
+      "pcie_rx_mib": {
+        "dd204c234933": 481326.1,
+        "5cc3cf7297b2": 543418.9
+      },
+      "pcie_tx_mib": {
+        "dd204c234933": 53970.3,
+        "5cc3cf7297b2": 67723.3
+      },
+      "pcie_rx_mean_mb_s": {
+        "dd204c234933": 8913.4,
+        "5cc3cf7297b2": 10063.3
+      },
+      "pcie_tx_mean_mb_s": {
+        "dd204c234933": 999.5,
+        "5cc3cf7297b2": 1254.1
+      }
+    }
+  ],
+  "report": "reports/2026/2026-12-03-gpu-lab-stock.html",
+  "run_id": "baseline-20261204",
+  "raw_result": "benchmarks/results/2026/ct128-20261203/baseline-raw-20261204/pair/measure.jsonl",
+  "session": {
+    "started": "2026-12-04T15:41:56.915573+03:00",
+    "finished": "2026-12-04T16:07:02.681118+03:00",
+    "complete": true,
+    "error": null,
+    "guard": null,
+    "engine_stop": "stopped",
+    "telemetry_errors": 0,
+    "visible_slots": [
+      1,
+      5,
+      6
+    ],
+    "wait_free": {
+      "wait_s": 21.0,
+      "timeout_s": 300,
+      "reached": true,
+      "start": {
+        "vram_mib": {
+          "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 1.0,
+          "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 18319.0
+        },
+        "core_c": {
+          "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 31.81,
+          "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 54.59
+        },
+        "apps": []
+      },
+      "final": {
+        "vram_mib": {
+          "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 1.0,
+          "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 1.0
+        },
+        "core_c": {
+          "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": 31.84,
+          "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 47.81
+        },
+        "apps": []
+      }
+    }
+  },
+  "limitations": [
+    "Synthetic single-request task; throughput and TTFT only, no concurrency",
+    "Memory junction and hotspot temperatures are not exposed by these GPUs",
+    "Slot 5 holds a Gen4 x8 link at LnkCap x16: confirmed by the HOST audit 2026-12-04 as a physical cause (card and root port both x8)",
+    "Rep 0 is the original 03.12 fixture after cold start and is reported separately from warm reps",
+    "Kernel log (Xid/AER) is not readable inside LXC; it is checked on the HOST separately"
+  ],
+  "reference_0312_single_run": {
+    "prefill_tok_s": 2710.2,
+    "decode_tok_s": 110.0
+  }
+}

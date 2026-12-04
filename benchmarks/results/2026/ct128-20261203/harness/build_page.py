@@ -8,6 +8,7 @@
 """
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -17,8 +18,11 @@ GH = 'https://github.com/ZVP-asuai/LLM-Test/blob/gpu-lab-20261203/'
 REL = 'benchmarks/results/2026/ct128-20261203/'
 CASES = ('32k', '128k', '253k')
 WINDOW = {'32k': '32 768', '128k': '131 072', '253k': '262 144'}
-CFG = {'3090': 'A · RTX 3090', '3080s5': 'B1 · RTX 3080, слот 5 (x8)', '3080s6': 'B2 · RTX 3080, слот 6', 'pair': 'C · две RTX 3080'}
-H0312 = (('3090', 'A · RTX 3090'), ('3080s5', 'B1 · RTX 3080, слот 5 (x8)'), ('pair', 'C · две RTX 3080'))
+WT = {'32k': 32768, '128k': 131072, '253k': 262144}                  # те же окна числом — для поиска ячейки в сводке
+CFG = {'3090': 'A · RTX 3090, слот 1', '3080s5': 'B · RTX 3080, слот 5 (x8)', 'pair': 'C · две RTX 3080, слоты 5+6'}
+LEGACY = {'3080s6': 'B2 · RTX 3080, слот 6 — диагностика'}              # официальная матрица владельца — только A / B / C
+LABEL = {**CFG, **LEGACY}
+H0312 = tuple((m, CFG[m]) for m in CFG)
 PILL = {'validated': 'pill ok', 'exploratory': 'pill', 'incomplete': 'pill warn', 'failed': 'pill bad', 'planned': 'pill dim', 'blocked': 'pill bad'}
 RU = {'validated': 'VALIDATED', 'exploratory': 'EXPLORATORY', 'incomplete': 'INCOMPLETE', 'failed': 'FAILED', 'planned': 'PLANNED', 'blocked': 'BLOCKED'}
 
@@ -36,6 +40,19 @@ def f1(v):
     return '—' if v is None else f'{v:,.1f}'.replace(',', ' ').replace('.', ',')
 
 
+def fn(v, digits=1):
+    """Число с d знаками после запятой (2–3): для кДж, ГиБ, МДж."""
+    return '—' if v is None else f'{v:,.{digits}f}'.replace(',', ' ').replace('.', ',')
+
+
+def sgn(v):
+    """Число со знаком — для отклонений, %; минус типографский."""
+    return '—' if v is None else f'{v:+,.1f}'.replace(',', ' ').replace('.', ',').replace('-', '−')
+
+
+f2 = lambda v: fn(v, 2)   # noqa: E731
+
+
 def rng(pair):
     return f'{f1(pair[0])}–{f1(pair[1])}'
 
@@ -43,10 +60,18 @@ def rng(pair):
 e = html.escape
 status = load('status.json')
 vram = load('vram/vram-summary.json')
-base = load('baseline/summary.json')
+base_full = load('baseline/summary.json')                             # полная сводка прогона (все исполненные режимы)
+# официальная матрица A / B / C — отдельным файлом; если его нет (старые прогоны) — полная сводка
+base = base_full
+if base_full and (ROOT / f'baseline/summary-ABC-{base_full["run_id"]}.json').exists():
+    base = load(f'baseline/summary-ABC-{base_full["run_id"]}.json')
+legacy_files = sorted((ROOT / 'baseline').glob('summary-legacy-slot6-diagnostic-*.json'), key=lambda p: p.name) if base_full else []
+legacy = load(legacy_files[-1].relative_to(ROOT).as_posix()) if legacy_files else None
+facts = load(status['baseline_facts']) if status.get('baseline_facts') and (ROOT / status['baseline_facts']).is_file() else None
 intr = load('baseline/INTERRUPTED-20261204.json')
 smoke = load('baseline/smoke-20261203-analysis.json')
 ceiling = load('p2p-ceiling.json')
+measured = load('p2p-ceiling-20261204.json')
 h0312 = status['host_0312_measurements']
 drv = status.get('driver_update')
 hw = {g['slot']: g for g in status['hardware']}
@@ -90,12 +115,12 @@ v_pass = sum(1 for s in vram['slots'] if s['result'] == 'PASS')
 cells = base['cells'] if base else []
 n_valid = sum(1 for c in cells if c['status'] == 'validated')
 if cells:
-    card2 = (f'{n_valid} / {len(cells)}', f'ячеек baseline VALIDATED (≥ {base.get("min_valid", 5)} действительных warm-повторов)')
+    card2 = (f'{n_valid} / {len(cells)}', f'ячеек официальной матрицы A / B / C VALIDATED (≥ {base.get("min_valid", 5)} действительных warm-повторов)')
 elif intr:
     # сводка baseline ещё не записана: надпись и пояснение — из status.json (прерванный прогон остаётся историей)
     card2 = (status.get('baseline_card_label', 'прерван'), status.get('baseline_card', 'HOST выключен 04.12 в 00:07'))
 else:
-    card2 = ('не начат', 'baseline A / B1 / B2 / C')
+    card2 = ('не начат', 'baseline A / B / C')
 if drv and drv['status'] == 'blocked':
     card4 = (f'→ {drv["to"]}: BLOCKED', drv['blocked_short'])
 elif drv and drv['status'] != 'done':
@@ -111,7 +136,7 @@ parts.append(f'''<header class="topbar"><a class="brand" href="../../index.html"
 <p class="muted">{e(status['model']['name'])} {e(status['model']['variant'])} · Strata {e(status['engine']['component'])} (SHA {e(status['engine']['sha256'][:8])}…) · {e(status['driver'].split(',')[0])} · окно {sp(status['model']['context_length'])} · xhigh · greedy</p>
 <div class="stat-grid" style="margin-top:26px">
 <article class="stat-card"><span class="stat-label">Проверка VRAM</span><strong>{v_pass} / {len(vram['slots'])} PASS</strong><small>~98 % объёма, 10 минут GEMM на карту, ноль ошибок</small></article>
-<article class="stat-card"><span class="stat-label">Baseline A / B1 / B2 / C</span><strong>{e(card2[0])}</strong><small>{e(card2[1])}</small></article>
+<article class="stat-card"><span class="stat-label">Baseline A / B / C</span><strong>{e(card2[0])}</strong><small>{e(card2[1])}</small></article>
 <article class="stat-card"><span class="stat-label">Линия слота 5</span><strong>{e(hw[5]['link_under_load'])}</strong><small>максимум карты {e(hw[5]['link_max'].split()[1])}; x8 согласован и картой, и корневым портом (аудит HOST 04.12)</small></article>
 <article class="stat-card"><span class="stat-label">Драйвер NVIDIA</span><strong>{e(card4[0])}</strong><small>{e(card4[1])}</small></article>
 </div>''')
@@ -262,12 +287,19 @@ parts.append(section(f'Матрица 03.12 — по одному запуску
                       'Prefill / decode, ток/с. Исходные JSON и harness импортированы с CT128 в этапе 0. В этой матрице конфигурация B измерена только на слоте 5 (линия x8).'))
 
 # --- baseline ---
-if cells:
+slot_of = {g['uuid']: g['slot'] for g in status['hardware']}
+
+
+def cell_of(source, mode, case):
+    """Ячейка сводки по режиму и окну (сводка пишет window_tokens числом; метка окна — только на странице)."""
+    return next((x for x in source['cells'] if x['configuration'] == mode and x['window_tokens'] == WT[case]), None)
+
+
+def speed_rows(source, labels):
     rows = []
-    for mode, label in CFG.items():
+    for mode, label in labels.items():
         for case in CASES:
-            # саммари пишет window_tokens числом; метка окна ('32k'…) — только на странице
-            cell = next((x for x in cells if x['configuration'] == mode and x['window_tokens'] == int(WINDOW[case].replace(' ', ''))), None)
+            cell = cell_of(source, mode, case)
             if not cell:
                 continue
             m, rt = cell['metrics'], cell['runtime']
@@ -276,15 +308,94 @@ if cells:
                          f'{f1(m["decode_tokens_per_second"])} <span class="dim">({f1(m["decode_min"])}–{f1(m["decode_max"])})</span>',
                          f1(m['ttft_first_token_s']), f1(m['total_response_time_s']), f1(m['gpu_core_temperature_c']),
                          f'<span class="{PILL[cell["status"]]}">{RU[cell["status"]]}</span>'])
-    parts.append(section('Baseline на штатном драйвере — медиана (мин–макс) по действительным warm-повторам',
-                          table(['Конфигурация', 'Окно', 'n', 'Prefill, ток/с', 'Decode, ток/с', 'TTFT, с', 'Полное время, с', 'Пик ядра, °C', 'Статус'], rows, num=set(range(2, 8)))))
+    return rows
+
+
+SPEED_HEAD = ['Конфигурация', 'Окно', 'n', 'Prefill, ток/с', 'Decode, ток/с', 'TTFT, с', 'Полное время, с', 'Пик ядра, °C', 'Статус']
+if cells:
+    rows = speed_rows(base, CFG)
+    sess = base.get('sessions') or {}
+    total_valid = sum(c['runtime']['reps_valid'] for c in cells)
+    total_warm = sum(c['runtime']['reps_warm'] for c in cells)
+    eff = base.get('reasoning_effort_check')
+    if eff and eff.get('verdict') == 'CONFIRMED':
+        effort = (f'Reasoning effort xhigh подтверждён для всех {eff["requests_checked"]} запросов: промпт каждого запроса заново собран тем же шаблоном '
+                  'диалога и токенизатором, что применяет движок, и совпал по числу токенов только с уровнем xhigh. ')
+    elif eff:
+        effort = f'Подтверждение reasoning effort: {e(str(eff.get("verdict")))} (проверено {eff.get("requests_checked")} запросов). '
+    else:
+        effort = 'Подтверждение reasoning effort для этого прогона не выполнялось (NOT AVAILABLE). '
+    cold_all = sorted(s['cold_start'].get('cold_start_s') for s in sess.values() if isinstance(s.get('cold_start'), dict)
+                      and s['cold_start'].get('cold_start_s') is not None)
+    cold_text = f'{f1(cold_all[0])}–{f1(cold_all[-1])} с' if len(cold_all) > 1 else (f'{f1(cold_all[0])} с' if cold_all else '—')
+    parts.append(section('Baseline на штатном драйвере — официальная матрица A / B / C, медиана (мин–макс) по действительным warm-повторам',
+                         table(SPEED_HEAD, rows, num=set(range(2, 8))),
+                         f'Прогон <code>{e(base["run_id"])}</code>: действительны {total_valid} из {total_warm} warm-повторов; повтор 0 (исходная фикстура 03.12 после '
+                         f'холодного старта) в медиану не входит. ' + effort + f'Холодный старт: {cold_text}. ' +
+                         link(REL + f'baseline/summary-ABC-{base["run_id"]}.json', 'Сводка официальной матрицы ↗') + ' · ' +
+                         link(REL + f'baseline-raw-{base["run_id"].split("-", 1)[-1]}/', 'Сырые данные прогона ↗')))
+    if legacy and legacy['cells']:
+        parts.append(section('Диагностика: одиночный режим слота 6 (B2) — в официальную матрицу не входит',
+                             table(SPEED_HEAD, speed_rows(legacy, LEGACY), num=set(range(2, 8))),
+                             'Тот же прогон и тот же стенд, что и официальная матрица. Слот 6 отдельно не тестируется (уточнение владельца 04.12): '
+                             'результат сохранён только как диагностика различия слотов (слот 5 — линия x8, слот 6 — x16), в сравнение A / B / C '
+                             'не входит и повторяться не будет. ' + link(REL + f'baseline/{legacy_files[-1].name}', 'Сводка диагностики ↗')))
+    sess_all = (base_full or {}).get('sessions') or {}
+    rows = []
+    for mode, label in LABEL.items():
+        s = sess_all.get(mode)
+        if not s:
+            continue
+        cs, rp = s.get('cold_start') or {}, s.get('replays_delta') or {}
+        rows.append([label, f'{e(str(s.get("started"))[11:19])}–{e(str(s.get("finished"))[11:19])}', f1(cs.get('api_up_s')),
+                     f1(cs.get('cold_start_s')), f1(cs.get('warmup_ttft_s')), e(str(s.get('engine_stop') or '—')),
+                     'не срабатывала' if s.get('guard') is None else e(str(s.get('guard'))), str(s.get('telemetry_errors')),
+                     ', '.join(f'слот {slot_of.get(k, k[-5:])}: {v:+d}' for k, v in rp.items()) or '—'])
+    parts.append(section('Условия прогона baseline — холодный старт, защита, счётчики',
+                         table(['Конфигурация', 'Старт–финиш, MSK', 'API, с', 'Готов, с', 'Warmup TTFT, с', 'Останов движка', 'Защита', 'Ошибок телеметрии', 'Replays Δ'], rows,
+                               num={2, 3, 4, 7}),
+                         'Одна конфигурация за другой, без перекрытия; перед каждым запросом — охлаждение до 50 °C (не достигнуто — повтор недействителен). '
+                         'Replays Δ — изменение счётчика PCI Express replay за режим по UUID карты: 0 — ошибок передачи не зафиксировано. '
+                         'Журнал ядра (Xid, AER) из контейнера не читается — сверяется на HOST. ' + link(REL + 'baseline/README-RU.md', 'Методика и оговорки ↗')))
+    label_of = {WT[k]: k for k in WT}
+    rows = []
+    for cell in cells:
+        m = cell['metrics']
+        rx = m.get('pcie_rx_mean_mb_s_median') or {}
+        rows.append([LABEL[cell['configuration']], WINDOW[label_of[cell['window_tokens']]],
+                     f1(m['energy_j_per_1k_output_tokens']), f1(m['prefill_energy_j_per_1k_prompt_tokens']),
+                     f1(sum(rx.values())) if rx else '—', f1(m['expert_hit_rate_pct']), f1(m['pool_cpu_busy_mean_pct']),
+                     f1(m['cooldown_wait_s_max']), f1(m['gpu_memory_peak_observed_mib']), f1(m['draft_acceptance_pct'])])
+    parts.append(section('Baseline — ресурсы на запрос, официальная матрица (медиана по действительным повторам)',
+                         table(['Конфигурация', 'Окно', 'Энергия, Дж / 1000 ток. вывода', 'Энергия prefill, Дж / 1000 ток. промпта', 'PCIe RX, МБ/с',
+                                'Кэш экспертов, %', 'CPU пул, % (весь запрос)', 'Ожидание охлаждения, с', 'VRAM, МиБ', 'Приём черновика, %'], rows, num=set(range(2, 10))),
+                         'Энергия — сумма мощности карт режима за окно запроса. PCIe RX — nvidia-smi dmon, сумма по картам режима. '
+                         'Приём черновика — доля принятых токенов DFlash2 из предложенных.'))
+    if facts:
+        trio = lambda p: ' / '.join(f1(p[k]) for k in ('host_pct', 'aux_pct', 'pool_pct'))   # noqa: E731
+        totals = facts.get('totals') or {}
+        rows = []
+        for mode, label in LABEL.items():
+            for case, c in (facts['modes'].get(mode) or {}).items():
+                pre, dec = c['phases']['prefill'], c['phases']['decode']
+                rows.append([label, WINDOW.get(case, case), f2(c['energy_kj']), f1(c['energy_j_per_ktok']), f2(c['pcie_rx_gib']), f2(c['pcie_tx_gib']),
+                             f1(c['ram_min_gib']), trio(pre), trio(dec), f'{f1(pre["seconds"])} / {f1(dec["seconds"])}'])
+        per_mode = '; '.join(f'{LABEL[k].split(" · ")[0]} — {fn(t["energy_mj"], 3)} МДж и {sp(int(round(t["tok_s"])))} ток/с за {t["requests"]} запросов'
+                            for k, t in ((k, totals[k]) for k in LABEL) if k in totals)
+        parts.append(section('Baseline — энергия, трафик PCIe и загрузка CPU по фазам запроса (медиана по действительным повторам)',
+                             table(['Конфигурация', 'Окно', 'Энергия, кДж / запрос', 'Дж / 1000 ток. (вход + вывод)', 'PCIe rx / tx, ГиБ / запрос', 'RAM мин., ГиБ',
+                                    'Prefill: хост / вспом. ядро / пул, %', 'Decode: хост / вспом. ядро / пул, %', 'Prefill / decode, с'], rows,
+                                   num=set(range(2, 10))),
+                             'Источник — ' + link(REL + status['baseline_facts'], 'run-facts.json ↗') + ' (harness/run_facts.py по measure.jsonl сырого прогона). '
+                             'Хост-поток — CPU 0, вспомогательное ядро — <code>--aux-cpus</code> (CPU 63), пул — средняя по 18 воркерам. '
+                             + (f'Суммарно по режиму (вход + выход токенов / время запросов): {per_mode}.' if per_mode else '')))
 else:
     rows = []
     if intr:
         for r in intr['observed']:
-            rows.append([CFG[r['mode']], WINDOW[r['case']], str(r['rep']), sp(r['prompt_tokens']), f1(r['prefill_tok_s']), f1(r['decode_tok_s']),
+            rows.append([LABEL[r['mode']], WINDOW[r['case']], str(r['rep']), sp(r['prompt_tokens']), f1(r['prefill_tok_s']), f1(r['decode_tok_s']),
                          f1(r['ttft_s']), f1(r['total_s']), f1(r['core_max_c']), 'да' if r['quality'] else 'нет'])
-    parts.append(section('Baseline A / B1 / B2 / C на штатном драйвере — прерван',
+    parts.append(section('Baseline A / B / C на штатном драйвере — прерван',
                           '<div class="notice">Полный прогон запущен 04.12 в 00:00 MSK и не завершён: HOST был штатно выключен в 00:07 и включён в 08:20 '
                           '(у CT128 onboot=0, после загрузки режим PROD) — причина установлена аудитом HOST 04.12. ' +
                           e(status.get('interruption_followup', '')) + '</div>' +
@@ -292,6 +403,60 @@ else:
                           'Точки, наблюдавшиеся в журнале стенда до прерывания (режим A, RTX 3090, драйвер ' + (drv['from'] if drv else '620.70.06') +
                           '). Все — с нулевым переиспользованием префикса и точным ответом. Это не baseline: телеметрия и полные записи остались на диске контейнера до его запуска. '
                           + link(REL + 'baseline/INTERRUPTED-20261204.json', 'Журнал прерывания ↗')))
+
+# --- набор качества ---
+CONTEXT_RU = {'short': 'короткий', 'long': '~128K'}
+quality = load('quality/quality.json')                                   # summarize_quality.py пишет <корень>/quality/quality.json
+if quality and quality.get('modes'):
+    qm = quality['modes']
+    rows = [[f'{m["letter"]} · {e(m["label"])}', f'{m["passed"]} / {m["total"]}', f'{m["requests_done"]} / {m["requests_planned"]}',
+             f1(m['cold_start'].get('cold_start_s')), f1(m['core_max_c']), f1(m['power_max_w']),
+             f1(m['energy_j'] / 1000) if m.get('energy_j') else '—', f1(m.get('draft_accept_pct')),
+             e(str(m.get('engine_stop') or '—'))] for m in qm]
+    effort = quality.get('effort_check') or {}
+    effort_text = (f' Reasoning effort xhigh подтверждён восстановлением промпта токен-в-токен: {e(effort["verdict"])} — '
+                   f'{effort["requests_checked"] - (effort["requests_mismatched"] or 0)} из {effort["requests_checked"]} запросов '
+                   '(у разогрева — отсутствие рассуждения; effort_check.py).' if effort.get('requests_checked') else '')
+    parts.append(section(f'Набор качества — {len((quality.get("manifest") or {}).get("tasks", []))} типов заданий, по одному прогону на конфигурацию',
+                         table(['Конфигурация', 'Сдано', 'Запросов', 'Холодный старт, с', 'Пик ядра, °C', 'Пик мощности, Вт', 'Энергия, кДж',
+                                'Черновик принят, %', 'Останов движка'], rows, num=set(range(1, 8))),
+                         f'Прогон <code>{e(quality["run_id"])}</code>. Задание сдано, только если ответ верный, рассуждение было и ответ не обрезан '
+                         '(бюджет вывода 4096 токенов, greedy). Ответ проверяется программно, код модели не исполняется.'
+                         + effort_text
+                         + ' B2 (одиночный режим слота 6) — диагностика, в официальную матрицу A / B / C не входит. '
+                         + link(REL + f'quality/quality-{quality["run_id"]}.json', 'Сводка ↗') + ' · ' + link(REL + 'quality/README-RU.md', 'README ↗')))
+    letters = [m['letter'] for m in qm]
+    rows = []
+    for t in (quality.get('manifest') or {}).get('tasks', []):
+        line = []
+        for m in qm:
+            r = next((r for r in m['tasks'] if r['task'] == t['id'] and r['rep'] == 0), None)
+            if r is None:
+                line.append('—')
+            elif r['passed']:
+                line.append(f'<span class="pill ok">да</span> <span class="dim">{f1(sum(r["request_s"]))} с · {sp(sum(r["completion_tokens"]))} ток.</span>')
+            else:
+                line.append(f'<span class="pill bad">нет</span> <span class="dim">{e(str(r.get("why")))}</span>')
+        tokens = next((r['prompt_tokens'] for m in qm for r in m['tasks'] if r['task'] == t['id'] and r.get('prompt_tokens')), None)
+        rows.append([f'<code>{e(t["id"])}</code>', CONTEXT_RU.get(t['context'], e(t['context']))] + line
+                     + [' → '.join(sp(x) for x in tokens) if tokens else '—'])
+    parts.append(section('Набор качества — по типам заданий', table(['Задание', 'Контекст'] + letters + ['Промпт, токенов'], rows, num=set()),
+                         'В ячейке — время запроса задания (без ожидания охлаждения) и токены вывода с рассуждением. '
+                         '<b>Время между конфигурациями не сравнивается</b>: при greedy разные карты дают расхождения в младших разрядах, '
+                         'и рассуждение уходит в разные ветви. Поиск по длинному промпту (PLC) измеряется в baseline отдельно. '
+                         'Длинные задания — три разных синтетических журнала по ~131 000 токенов; инструменты — только формат вызова в API, '
+                         'внешних действий нет. ' + link(REL + 'harness/quality_tasks.py', 'Задания и автопроверка ↗')))
+    follow = [(m['letter'], r) for m in qm for r in m['tasks'] if r['task'] == 'conversation-followup' and len(r.get('request_s') or []) > 1]
+    if follow:
+        parts.append(section('Продолжение диалога с кэшем префикса — первый фактический замер (задание conversation-followup)',
+                             table(['Конфигурация', 'Новый промпт: токенов', 'Переиспользовано', 'Время, с', 'Продолжение: токенов',
+                                    'Переиспользовано', 'Время, с', 'Ответ'],
+                                   [[l, sp(r['prompt_tokens'][0]), sp(r['reused_tokens'][0]), f1(r['request_s'][0]),
+                                     sp(r['prompt_tokens'][1]), sp(r['reused_tokens'][1]), f1(r['request_s'][1]),
+                                     '<span class="pill ok">да</span>' if r['passed'] else '<span class="pill bad">нет</span>'] for l, r in follow],
+                                   num=set(range(1, 7))),
+                             'Тот же журнал ~128K и новый вопрос: заново читаются только добавленные токены. Один прогон без повторов — '
+                             'наблюдение, а не измерение; сценарий «новый промпт против продолжения» с повторами — в плане этапа оптимизации.'))
 
 # --- смоук ---
 cpu = {}
@@ -316,32 +481,119 @@ if smoke:
                           'Телеметрия 0,5 с, dmon 1 с. ' + link(REL + 'baseline/smoke-20261203-analysis.json', 'Анализ ↗')))
 
 # --- находки ---
-if smoke and intr:
-    p, ec = smoke['pcie'], smoke['expert_cache']
-    v3090 = next(s for s in vram['slots'] if s['slot'] == 1)['check']
-    pre = [r['prefill_tok_s'] for r in intr['observed'] if r['case'] == '32k']
-    findings = [
+findings = []
+if cells:
+    def m(mode, case, key):
+        c = cell_of(base, mode, case)
+        return c['metrics'][key] if c else None
+
+    def gain(a, b):                                                      # на сколько a больше b, %
+        return None if a is None or not b else 100.0 * (a - b) / b
+
+    def gains(x, y, key):                                                # диапазон по трём окнам, «+мин…+макс %»
+        v = [gain(m(x, c, key), m(y, c, key)) for c in CASES]
+        return f'+{f1(min(v))}…+{f1(max(v))} %' if all(x is not None for x in v) else '—'
+
+    if facts:
+        # доля prefill во времени запроса — по фазам measure.jsonl (t_start..t_first от t_start..t_end), официальная матрица
+        fcells = [(a, case, x) for a in CFG for case, x in (facts['modes'].get(a) or {}).items()]
+        sh = lambda x: 100.0 * x['phases']['prefill']['seconds'] / max(1e-9, x['phases']['prefill']['seconds'] + x['phases']['decode']['seconds'])   # noqa: E731
+        by_case = {c: [sh(x) for _, case, x in fcells if case == c] for c in CASES}
+        agg = [100.0 * sum(x['phases']['prefill']['seconds'] for a, _, x in fcells if a == mode)
+               / max(1e-9, sum(x['phases']['prefill']['seconds'] + x['phases']['decode']['seconds'] for a, _, x in fcells if a == mode)) for mode in CFG]
+        findings.append((f'Prefill — {f1(min(sh(x) for *_, x in fcells))}–{f1(max(sh(x) for *_, x in fcells))} % времени запроса: доля растёт с окном.',
+                         'Время до первого токена в полном времени запроса (медианы ячеек): ' +
+                         '; '.join(f'{WINDOW[c]} токенов — {f1(min(v))}–{f1(max(v))} %' for c, v in by_case.items() if v) +
+                         f'; суммарно за режим — {f1(min(agg))}–{f1(max(agg))} %. На длинных окнах решает скорость prefill.'))
+    g = lambda x, y, key: gain(m(x, '32k', key), m(y, '32k', key))   # noqa: E731
+    if g('3090', '3080s5', 'prefill_tokens_per_second') is not None:
+        findings.append(('RTX 3090 (A) быстрее всех на коротком окне.',
+                         f'32K: prefill +{f1(g("3090", "3080s5", "prefill_tokens_per_second"))} % к B и +{f1(g("3090", "pair", "prefill_tokens_per_second"))} % к C; '
+                         f'decode +{f1(g("3090", "3080s5", "decode_tokens_per_second"))} % к B и +{f1(g("3090", "pair", "decode_tokens_per_second"))} % к C. '
+                         f'На 262 144 токенов C впереди по prefill: +{f1(gain(m("pair", "253k", "prefill_tokens_per_second"), m("3090", "253k", "prefill_tokens_per_second")))} % к A.'))
+    hb, hc = m('3080s5', '128k', 'expert_hit_rate_pct'), m('pair', '128k', 'expert_hit_rate_pct')
+    findings.append(('Две RTX 3080 (C) быстрее одной карты слота 5 (B) на всех окнах.',
+                     f'Prefill {gains("pair", "3080s5", "prefill_tokens_per_second")}, decode {gains("pair", "3080s5", "decode_tokens_per_second")}. '
+                     f'Попадания в кэш экспертов на 128K: {f1(hc)} % против {f1(hb)} % — кэш C в 2,5 раза больше (8986 против 3579 слотов, журнал движка).'))
+    if legacy and legacy['cells']:
+        lp = [gain(cell_of(legacy, '3080s6', c)['metrics']['prefill_tokens_per_second'], m('3080s5', c, 'prefill_tokens_per_second')) for c in CASES]
+        findings.append(('Та же карта в слоте 6 (x16) даёт более высокий prefill, чем в слоте 5 (x8).',
+                         f'Диагностика B2 к B: prefill +{f1(min(lp))}…+{f1(max(lp))} %, decode в пределах разброса повторов. '
+                         'Вероятная причина — линия x8 слота 5; проверяется на HOST, а не в CT128.'))
+    if facts:
+        ph = [c['phases'] for a in LABEL for c in (facts['modes'].get(a) or {}).values()]
+        span = lambda phase, key: rng([min(p[phase][key] for p in ph), max(p[phase][key] for p in ph)])   # noqa: E731
+        findings.append(('Prefill занят хост-потоком и вспомогательным ядром, decode — всем пулом CPU.',
+                         f'В prefill хост-поток (CPU 0) — {span("prefill", "host_pct")} %, вспомогательное ядро (CPU 63) — {span("prefill", "aux_pct")} %, '
+                         f'пул — {span("prefill", "pool_pct")} %. В decode пул — {span("decode", "pool_pct")} %, хост-поток — {span("decode", "host_pct")} %. '
+                         'Ограничитель prefill — не пул: доставка экспертов по PCIe и вычисления GPU.'))
+        t = facts.get('totals') or {}
+        if all(k in t for k in ('pair', '3080s5', '3090')):
+            a, b, c = t['3090'], t['3080s5'], t['pair']
+            findings.append((f'C даёт +{f1(gain(c["tok_s"], b["tok_s"]))} % суммарной скорости к B за +{f1(gain(c["energy_mj"], b["energy_mj"]))} % энергии.',
+                             f'За {c["requests"]} запросов режима: C — {fn(c["energy_mj"], 3)} МДж и {sp(int(round(c["tok_s"])))} ток/с; B — {fn(b["energy_mj"], 3)} МДж и '
+                             f'{sp(int(round(b["tok_s"])))} ток/с; A — {sp(int(round(a["tok_s"])))} ток/с ({sgn(gain(a["tok_s"], c["tok_s"]))} % к C) при '
+                             f'{f1(100 * a["energy_mj"] / c["energy_mj"])} % энергии C.'))
+    temps = [m(a, c, 'gpu_core_temperature_c') for a in CFG for c in CASES]
+    if temps:
+        findings.append((f'Пик ядра по официальной матрице — {f1(max(temps))} °C при пределе останова 68 °C.',
+                         'Защита не сработала ни разу; цель 70 °C на окне 262 144 достигается с запасом около 3 °C (датчики hotspot и Memory Junction картами не отдаются).'))
+    worst = max(cells, key=lambda c: (c['metrics']['prefill_max'] - c['metrics']['prefill_min']) / max(1.0, c['metrics']['prefill_max']))
+    wm = worst['metrics']
+    old = [r['prefill_tok_s'] for r in (intr or {}).get('observed', []) if r['case'] == '32k']
+    was = f' В прерванном прогоне 04.12 на {len(old)} наблюдениях 32K выглядело как {f1(100 * (max(old) - min(old)) / max(old))} % — с повторами не подтвердилось.' if len(old) > 1 else ''
+    findings.append((f'Разброс prefill между повторами — до {f1(100 * (wm["prefill_max"] - wm["prefill_min"]) / wm["prefill_max"])} % от лучшего значения.',
+                     f'Максимум — {LABEL[worst["configuration"]]}, окно {WINDOW[label_of[worst["window_tokens"]]]}: {f1(wm["prefill_min"])}–{f1(wm["prefill_max"])} ток/с '
+                     f'по {worst["runtime"]["reps_valid"]} повторам.' + was))
+    dev = []
+    for c in cells:
+        ref = c.get('reference_0312_single_run')
+        if ref:
+            for name, key in (('prefill', 'prefill_tokens_per_second'), ('decode', 'decode_tokens_per_second')):
+                d = gain(c['metrics'][key], ref[f'{name}_tok_s'])
+                if d is not None and abs(d) >= 3:
+                    dev.append(f'{LABEL[c["configuration"]].split(" · ")[0]}, {WINDOW[label_of[c["window_tokens"]]]} токенов, {name}: {sgn(d)} %')
+    findings.append(('Воспроизводимость матрицы 03.12: все отклонения от 3 % и больше перечислены.',
+                     ('; '.join(dev) if dev else 'отклонений от 3 % и больше нет') + '. Причина отклонения не установлена (кандидаты — адаптивная политика кэша экспертов, '
+                     'тактовые частоты); проверяется контрольным повтором на этапе оптимизации.'))
+if smoke:
+    p = smoke['pcie']
+    findings[0:0] = [
         ('Слот 5 держит линию x8 при максимуме x16.',
          f'Слот 6 при той же карте держит {e(hw[6]["link_under_load"])}. Пропускная способность копирования 03.12: {f1(13.02)} ГБ/с против {f1(25.9)} у x16-карт. '
          'По аудиту HOST 04.12 x8 согласован и картой, и корневым портом при LnkCap x16, PCIe-свитча нет — причина физическая (слот, райзер, разводка); исправление только руками владельца.'),
         ('Поток экспертов из RAM в GPU на пиках выходит на предел линии PCIe.',
-         f'На x16-карте приём с PCIe достигает {f1(p["rx_peak_mb_s"] / 1000)} ГБ/с, среднее под нагрузкой {f1(p["rx_busy_mean_mb_s"] / 1000)} ГБ/с; '
-         f'за шесть запросов принято {sp(p["rx_total_gib"])} ГиБ.'),
-        ('Decode занят пулом CPU, prefill — одним хост-потоком.',
-         f'В decode пул из 18 ядер загружен на {rng(cpu["decode"]["pool"])} %, хост-поток на CPU 0 — на {rng(cpu["decode"]["cpu0"])} %. В prefill хост-поток {rng(cpu["prefill"]["cpu0"])} %, '
-         f'вспомогательный поток на CPU 63 — {rng(cpu["prefill"]["cpu63"])} %. Попадания в кэш экспертов на RTX 3080 — {f1(ec["hit_rate_pct_min"])}–{f1(ec["hit_rate_pct_max"])} % '
-         f'({sp(ec["slots"])} слотов, {f1(ec["vram_gib"])} ГиБ VRAM).'),
-        ('RTX 3090 у Power Limit 300 Вт подходит к 66 °C.',
-         f'В VRAM-тесте — {v3090["thermal_pauses"]} самопаузы на {v3090["max_temp_c"]} °C; в прерванном прогоне движка на 128K — {f1(max(r["core_max_c"] for r in intr["observed"]))} °C. Цель 70 °C достижима, запас 3–4 °C.'),
-        ('Движок не использует BAR1.', f'Во время работы движка BAR1 = {f1(p["bar1_max_mib"])} МиБ. Resizable BAR для Strata выгоды не даёт.'),
-        (f'Разброс prefill на RTX 3090 — около {(max(pre) - min(pre)) / max(pre) * 100:.0f} % от лучшего значения.',
-         f'В прерванном прогоне 32K: {f1(min(pre))}–{f1(max(pre))} ток/с на одинаковой длине промпта. Причина не установлена (температура старта 62–63 °C, состояние кэшей, соседи по SMT). '
-         'Полный baseline с повторами даст разброс по всем конфигурациям.'),
+         f'На x16-карте (смоук 03.12) приём с PCIe достигает {f1(p["rx_peak_mb_s"] / 1000)} ГБ/с, среднее под нагрузкой {f1(p["rx_busy_mean_mb_s"] / 1000)} ГБ/с; '
+         f'за шесть запросов принято {sp(int(round(p["rx_total_gib"])))} ГиБ.'),
+        ('Движок не использует BAR1.', f'Во время работы движка BAR1 = {f1(p["bar1_max_mib"])} МиБ (смоук 03.12). Resizable BAR для Strata выгоды не даёт.'),
     ]
+if findings:
     parts.append(section('Что найдено', '<ul class="find">' + ''.join(f'<li><b>{e(a)}</b> {b}</li>' for a, b in findings) + '</ul>'))
 
 # --- P2P ---
-if ceiling:
+if measured:
+    rows = []
+    for case, c in measured['cases'].items():
+        sc = list(c['scenarios'].values())
+        lo, hi = min(s['ceiling_gain_pct'] for s in sc), max(s['ceiling_gain_pct'] for s in sc)
+        top = max(sc, key=lambda s: s['ceiling_gain_pct'])
+        rows.append([WINDOW[case], str(c['valid_reps']), f'{top["chunks"]} × {f1(top["kib_per_handoff_chunk"] / 1024)} МиБ',
+                     f1(top['handoff_time_ms']['prefill'] + top['handoff_time_ms']['decode']), f'{f1(lo)}–{f1(hi)}'])
+    body = table(['Окно', 'n', 'Переходы в prefill: число × объём', 'Время переходов за запрос, мс (худший сценарий)', 'Потолок выигрыша, % (мин–макс по сценариям)'],
+                 rows, num=set(range(1, 5)))
+    ru = lambda s: re.sub(r'(\d)\.(\d)', r'\1,\2', e(s))   # noqa: E731  в строках сводок десятичная точка — только между цифрами
+    body += (f'<div class="notice"><b>Итог.</b> {ru(measured["conclusion"])} Порог плана — {measured["threshold_pct"]:.0f} %: '
+             'менять режим IOMMU / ACS на HOST ради P2P не оправдано.</div>')
+    body += ul(e(x) for x in measured['what_p2p_requires_on_this_host']) + ul(f'<b>Оговорка.</b> {e(x)}.' for x in measured.get('caveats', []))
+    body += (f'<p class="muted">Метод: {e(measured["method"])}. Полоса пути через хост — из пробы PCIe 04.12, задержка 20–50 мкс — допущение; '
+             f'число переходов — из журнала движка. ' + link(REL + 'p2p-ceiling-20261204.json', 'Расчёт ↗') +
+             f' · {link("decisions/2026-12-04-geforce-p2p-rebar-research.md", "Исследование BAR1 / P2P без исполнения")}.')
+    if ceiling:
+        body += f'<br>До baseline была только оценка по допущениям ({link(REL + "p2p-ceiling.json", "p2p-ceiling.json")}) — вывод тот же: {ru(ceiling["conclusion"])}</p>'
+    else:
+        body += '</p>'
+    parts.append(section('Потолок выигрыша P2P для конфигурации C — по измеренному baseline', body))
+elif ceiling:
     est = ceiling['estimate']
     rows = [['Prefill, один переход на чанк 32 768 токенов', f'{f1(est["prefill"]["mib_per_crossing_per_chunk"])} МиБ → {f1(est["prefill"]["ms_per_crossing_at_8_2_gbps"])} мс',
              f'{f1(est["prefill"]["share_pct_one_crossing_per_chunk"]["32k"])} % (32K) · {f1(est["prefill"]["share_pct_one_crossing_per_chunk"]["128k"])} % (128K)'],
