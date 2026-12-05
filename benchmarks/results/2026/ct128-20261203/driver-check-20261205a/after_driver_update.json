@@ -1,0 +1,280 @@
+{
+ "check": "after_driver_update",
+ "expected_version": null,
+ "kmd_version": "620.70.06",
+ "libcuda_sha256": "aa6bd5117c0c66bb804ec63b31b8b5d54130259b1079941b9e00e6b928e8ed71",
+ "cuda_driver_version_line": "cuda_driver_version 13050",
+ "gsp_in_use": true,
+ "verdict": "PASS",
+ "checks": [
+  {
+   "check": "модуль ядра",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.70.06  Release Build  (root@AI)  Fri Dec  4 08:41; ожидалось 620.70.06"
+  },
+  {
+   "check": "bind-mount",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "источник /opt/nvidia-libs/620.70.06, ro=True; ожидалась версия 620.70.06 в пути"
+  },
+  {
+   "check": "libcuda.so.1",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "/usr/local/lib/libcuda.so.1 → /opt/nvidia-host/libcuda.so.620.70.06; в имени файла ожидалась версия 620.70.06"
+  },
+  {
+   "check": "nvidia-smi: версия драйвера",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "620.70.06"
+  },
+  {
+   "check": "GPU слот 1",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "00000000:82:00.0 NVIDIA GeForce RTX 3090, Gen4 x16, 1 МиБ занято, 48.12 °C"
+  },
+  {
+   "check": "узел устройства, слот 1",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "0000:82:00.0, minor 1 → /dev/nvidia1, есть в контейнере"
+  },
+  {
+   "check": "GPU слот 5",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "00000000:C1:00.0 NVIDIA GeForce RTX 3080, Gen1 x16, 1 МиБ занято, 34.16 °C"
+  },
+  {
+   "check": "узел устройства, слот 5",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "0000:c1:00.0, minor 0 → /dev/nvidia0, есть в контейнере"
+  },
+  {
+   "check": "GPU слот 6",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "00000000:01:00.0 NVIDIA GeForce RTX 3080, Gen1 x16, 1 МиБ занято, 34.62 °C"
+  },
+  {
+   "check": "узел устройства, слот 6",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "0000:01:00.0, minor 3 → /dev/nvidia3, есть в контейнере"
+  },
+  {
+   "check": "GPU слот 7, исключён",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "не видна в nvidia-smi"
+  },
+  {
+   "check": "узел устройства, слот 7, исключён",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "0000:81:00.0, minor 2 → /dev/nvidia2, нет в контейнере"
+  },
+  {
+   "check": "GSP firmware",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "используется: 367a0837: 620.70.06; c09aac19: 620.70.06; b7699725: 620.70.06"
+  },
+  {
+   "check": "загрузчик: libcuda.so.1",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "/usr/local/lib/libcuda.so.1"
+  },
+  {
+   "check": "ldd nvidia-smi",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": ""
+  },
+  {
+   "check": "ldd libcuda.so.1",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": ""
+  },
+  {
+   "check": "движок: зависимости NVIDIA разрешаются",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "libcudart.so.13 => /usr/local/cuda-13.0/targets/x86_64-linux/lib/libcudart.so.13 (0x000079d290a00000)"
+  },
+  {
+   "check": "движок: другие зависимости",
+   "status": "OK",
+   "ok": true,
+   "critical": false,
+   "skip": false,
+   "detail": ""
+  },
+  {
+   "check": "движок: SHA-256 замороженного бинарника",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2"
+  },
+  {
+   "check": "устаревшие libcuda / libnvidia-ml в /usr/lib/x86_64-linux-gnu",
+   "status": "OK",
+   "ok": true,
+   "critical": false,
+   "skip": false,
+   "detail": ""
+  },
+  {
+   "check": "CUDA: cuInit и выход пробы",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "buffer_failures 0"
+  },
+  {
+   "check": "CUDA: видны ровно переданные карты лаборатории (3)",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "порядок байт UUID: прямой; найдено 3"
+  },
+  {
+   "check": "CUDA: запись и чтение 64 МиБ на каждой карте",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "buffer_failures 0"
+  },
+  {
+   "check": "Replays Since Reset: изменение за пробу",
+   "status": "OK",
+   "ok": true,
+   "critical": true,
+   "skip": false,
+   "detail": "367a0837: 0 → 0; c09aac19: 0 → 0; b7699725: 0 → 0"
+  }
+ ],
+ "raw": {
+  "kmd": "NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.70.06  Release Build  (root@AI)  Fri Dec  4 08:41:48 AM MSK 2026\nGCC version:  gcc version 14.2.0 (Debian 14.2.0-19)",
+  "mount": {
+   "source": "/opt/nvidia-libs/620.70.06",
+   "ro": true
+  },
+  "mount_dir": "total 220368\ndrwxr-xr-x  2 nobody nogroup      4096 Nov 20 11:55 .\ndrwxr-xr-x 20 root   root         4096 Nov 25 13:47 ..\nlrwxrwxrwx  1 nobody nogroup        20 Nov 20 11:55 libcuda.so.1 -> libcuda.so.620.70.06\n-rw-r--r--  1 nobody nogroup 100989288 Nov 20 11:55 libcuda.so.620.70.06\nlrwxrwxrwx  1 nobody nogroup        25 Nov 20 11:55 libnvidia-ml.so.1 -> libnvidia-ml.so.620.70.06\n-rw-r--r--  1 nobody nogroup   3077328 Nov 20 11:55 libnvidia-ml.so.620.70.06\nlrwxrwxrwx  1 nobody nogroup        27 Nov 20 11:55 libnvidia-nvvm.so.4 -> libnvidia-nvvm.so.620.70.06\n-rw-r--r--  1 nobody nogroup  78367304 Nov 20 11:55 libnvidia-nvvm.so.620.70.06\nlrwxrwxrwx  1 nobody nogroup        37 Nov 20 11:55 libnvidia-ptxjitcompiler.so.1 -> libnvidia-ptxjitcompiler.so.620.70.06\n-rw-r--r--  1 nobody nogroup  41767608 Nov 20 11:55 libnvidia-ptxjitcompiler.so.620.70.06\n-rwxr-xr-x  1 nobody nogroup   1436920 Nov 20 11:55 nvidia-smi",
+  "libcuda_target": "/opt/nvidia-host/libcuda.so.620.70.06",
+  "libcuda_sha256": "aa6bd5117c0c66bb804ec63b31b8b5d54130259b1079941b9e00e6b928e8ed71",
+  "nvidia_smi_csv": "0, GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2, 00000000:01:00.0, NVIDIA GeForce RTX 3080, 620.70.06, 1, 16, 1, 34.62\n1, GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 00000000:82:00.0, NVIDIA GeForce RTX 3090, 620.70.06, 4, 16, 1, 48.12\n2, GPU-b7699725-1a85-e056-dfc3-74c6495187b6, 00000000:C1:00.0, NVIDIA GeForce RTX 3080, 620.70.06, 1, 16, 1, 34.16",
+  "dev_nodes": [
+   "/dev/nvidia0",
+   "/dev/nvidia1",
+   "/dev/nvidia3"
+  ],
+  "proc_gpus": {
+   "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": [
+    "0000:01:00.0",
+    3
+   ],
+   "GPU-aa42097d-2b47-ab10-22a4-dd204c234933": [
+    "0000:81:00.0",
+    2
+   ],
+   "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": [
+    "0000:82:00.0",
+    1
+   ],
+   "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": [
+    "0000:c1:00.0",
+    0
+   ]
+  },
+  "passed": {
+   "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": true,
+   "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": true,
+   "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": true
+  },
+  "nvidia_smi_q": "==============NVSMI LOG==============\n\nTimestamp                                              : Sat Dec  5 03:08:52 2026\nDriver Version                                         : 620.70.06 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]\nCUDA Version                                           : 13.5 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]\nKMD Version                                            : 620.70.06\nCUDA UMD Version                                       : 13.5\n\nAttached GPUs                                          : 3\nGPU 00000000:01:00.0\n    Product Name                                       : NVIDIA GeForce RTX 3080\n    Product Brand                                      : GeForce\n    Product Architecture                               : Ampere\n    Display Mode                                       : Requested functionality has been deprecated\n    Display Attached                                   : No\n    Display Active                                     : Disabled\n    Persistence Mode                                   : Disabled\n    Addressing Mode                                    : HMM\n    MIG Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    Accounting Mode                                    : Disabled\n    Accounting Mode Buffer Size                        : 4000\n    Driver Model\n        Current                                        : N/A\n        Pending                                        : N/A\nSerial Number : <скрыт>\n    GPU UUID                                           : GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2\n    GPU PDI                                            : 0xfda730fe2b86df12\n    Minor Number                                       : 3\n    VBIOS Version                                      : 94.02.27.00.14\n    MultiGPU Board                                     : No\n    Board ID                                           : 0x100\n    Board Part Number                                  : N/A\n    GPU Part Number                                    : 2206-200-A1\n    FRU Part Number                                    : N/A\n    Platform Info\nSerial Number : <скрыт>\n        Slot Number                                    : N/A\n        Tray Index                                     : N/A\n        Host ID                                        : N/A\n        Peer Type                                      : N/A\n        Module Id                                      : 1\n        GPU Fabric GUID                                : N/A\n    Inforom Version\n        Image Version                                  : G001.0000.03.03\n        OEM Object                                     : 2.0\n        ECC Object                                     : N/A\n        Power Management Object                        : N/A\n    Inforom BBX Object Flush\n        Latest Timestamp                               : N/A\n        Latest Duration                                : N/A\n    Inforom Time Data\n        Time Run                                       : N/A\n    GPU Uptime                                         : 33993 seconds\n    GPU Operation Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    GPU C2C Mode                                       : N/A\n    GPU Virtualization Mode\n        Virtualization Mode                            : None\n        Host VGPU Mode                                 : N/A\n        vGPU Heterogeneous Mode                        : N/A\n    GPU Recovery Action                                : None\n    GSP Firmware Version                               : 620.70.06\n    IBMNPU\n        Relaxed Ordering Mode                          : N/A\n    PCI\n        Bus                                            : 0x01\n        Device                                         : 0x00\n        Domain                                         : 0x0000\n        Base Classcode                                 : 0x3\n        Sub Classcode                                  : 0x0\n        Device Id                                      : 0x220610DE\n        Bus Id                                         : 00000000:01:00.0\n        CXL Device                                     : No\n        Sub System Id                                  : 0x146D10DE\n        GPU Link Info\n            PCIe Generation\n                Max                                    : 4\n                Current                                : 1\n                Device Current                         : 1\n                Device Max                             : 4\n                Host Max                               : 4\n            Link Width\n                Max                                    : 16x\n                Current                                : 16x\n        Bridge Chip\n            Type                                       : N/A\n            Firmware                                   : N/A\n        Replays Since Reset                            : 0\n        Replay Number Rollovers                        : 0\n        Tx Throughput                                  : 585 KB/s\n        Rx Throughput                                  : 390 KB/s\n        Atomic Caps Outbound                           : N/A\n        Atomic Caps Inbound                            : N/A\n    Fan Speed                                          : 0 %\n    Performance State                                  : P8\n    Clocks Event Reasons\n        Idle                                           : Not Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Not Active\n        Display Clock Setting                          : Not Active\n        Board Limit                                    : Not Active\n        Reliability                                    : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 32023348686 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 352893167 us\n        HW Thermal Slowdown                            : 0 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    FB Memory Usage\n        Total                                          : 20480 MiB\n        Reserved                                       : 407 MiB\n        Used                                           : 1 MiB\n        Free                                           : 20073 MiB\n    BAR1 Memory Usage\n        Total                                          : 256 MiB\n        Used                                           : 1 MiB\n        Free                                           : 255 MiB\n    Conf Compute Protected Memory Usage\n        Total                                          : 0 MiB\n        Used                                           : 0 MiB\n        Free                                           : 0 MiB\n    Compute Mode                                       : Default\n    Utilization\n        GPU                                            : 0 %\n        Memory                                         : 0 %\n        Encoder                                        : 0 %\n        Decoder                                        : 0 %\n        JPEG                                           : 0 %\n        OFA                                            : 0 %\n    Encoder Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    FBC Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    DRAM Encryption Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Errors\n        Volatile\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n        Aggregate\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n            SRAM Threshold Exceeded                    : N/A\n        Aggregate Uncorrectable SRAM Sources\n            SRAM L2                                    : N/A\n            SRAM SM                                    : N/A\n            SRAM Microcontroller                       : N/A\n            SRAM PCIE                                  : N/A\n            SRAM Other                                 : N/A\n        Channel Repair Pending                         : No\n        TPC Repair Pending                             : No\n        Unrepairable Memory                            : N/A\n    Retired Pages\n        Single Bit ECC                                 : N/A\n        Double Bit ECC                                 : N/A\n        Pending Page Blacklist                         : N/A\n    Remapped Rows                                      : N/A\n    Remapped Banks                                     : N/A\n    Temperature\n        GPU Current Temp                               : 34.62 C\n        GPU Current Max Temp                           : N/A\n        GPU Current T.Limit Temp                       : N/A\n        GPU Shutdown Temp                              : 98 C\n        GPU Slowdown Temp                              : 95 C\n        GPU Max Operating Temp                         : 93 C\n        GPU Target Temperature Specification           : 83 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating Temp                      : N/A\n    GPU Power Readings\n        Average Power Draw                             : 31.55 W\n        Instantaneous Power Draw                       : 31.62 W\n        GPU Ceiling Power Limit\n            Current Power Limit                        : 320.00 W\n            Requested Power Limit                      : 320.00 W\n            Default Power Limit                        : 320.00 W\n        GPU Base Power\n            Current Base Power                         : N/A\n            Requested Base Power                       : N/A\n            Default Base Power                         : N/A\n        Min Power Limit                                : 100.00 W\n        Max Power Limit                                : 320.00 W\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    Power Smoothing                                    : N/A\n    Workload Power Profiles\n        Requested Profiles                             : N/A\n        Enforced Profiles                              : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 210 MHz\n        SM                                             : 210 MHz\n        Memory                                         : 405 MHz\n        Video                                          : 555 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 2100 MHz\n        SM                                             : 2100 MHz\n        Memory                                         : 9501 MHz\n        Video                                          : 1950 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n    DLA Clocks\n        Engine                                         : N/A\n        Max Engine                                     : N/A\n    Fabric\n        State                                          : N/A\n        Status                                         : N/A\n        CliqueId                                       : N/A\n        ClusterUUID                                    : N/A\n        Health\n            Summary                                    : N/A\n            Bandwidth                                  : N/A\n            Route Recovery in progress                 : N/A\n            Route Unhealthy                            : N/A\n            Access Timeout Recovery                    : N/A\n            Incorrect Configuration                    : N/A\n            Partition Assigned                         : N/A\n            Global Fabric Manager State                : N/A\n        Cliques                                        : \n    Processes                                          : None\n    Capabilities\n        EGM                                            : disabled\n\nGPU 00000000:82:00.0\n    Product Name                                       : NVIDIA GeForce RTX 3090\n    Product Brand                                      : GeForce\n    Product Architecture                               : Ampere\n    Display Mode                                       : Requested functionality has been deprecated\n    Display Attached                                   : No\n    Display Active                                     : Disabled\n    Persistence Mode                                   : Disabled\n    Addressing Mode                                    : HMM\n    MIG Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    Accounting Mode                                    : Disabled\n    Accounting Mode Buffer Size                        : 4000\n    Driver Model\n        Current                                        : N/A\n        Pending                                        : N/A\nSerial Number : <скрыт>\n    GPU UUID                                           : GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2\n    GPU PDI                                            : 0xbed35e46707c7ee6\n    Minor Number                                       : 1\n    VBIOS Version                                      : 94.02.42.00.A9\n    MultiGPU Board                                     : No\n    Board ID                                           : 0x8200\n    Board Part Number                                  : N/A\n    GPU Part Number                                    : 2204-300-A1\n    FRU Part Number                                    : N/A\n    Platform Info\nSerial Number : <скрыт>\n        Slot Number                                    : N/A\n        Tray Index                                     : N/A\n        Host ID                                        : N/A\n        Peer Type                                      : N/A\n        Module Id                                      : 1\n        GPU Fabric GUID                                : N/A\n    Inforom Version\n        Image Version                                  : G001.0000.03.03\n        OEM Object                                     : 2.0\n        ECC Object                                     : N/A\n        Power Management Object                        : N/A\n    Inforom BBX Object Flush\n        Latest Timestamp                               : N/A\n        Latest Duration                                : N/A\n    Inforom Time Data\n        Time Run                                       : N/A\n    GPU Uptime                                         : 33993 seconds\n    GPU Operation Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    GPU C2C Mode                                       : N/A\n    GPU Virtualization Mode\n        Virtualization Mode                            : None\n        Host VGPU Mode                                 : N/A\n        vGPU Heterogeneous Mode                        : N/A\n    GPU Recovery Action                                : None\n    GSP Firmware Version                               : 620.70.06\n    IBMNPU\n        Relaxed Ordering Mode                          : N/A\n    PCI\n        Bus                                            : 0x82\n        Device                                         : 0x00\n        Domain                                         : 0x0000\n        Base Classcode                                 : 0x3\n        Sub Classcode                                  : 0x0\n        Device Id                                      : 0x220410DE\n        Bus Id                                         : 00000000:82:00.0\n        CXL Device                                     : No\n        Sub System Id                                  : 0x87AF1043\n        GPU Link Info\n            PCIe Generation\n                Max                                    : 4\n                Current                                : 4\n                Device Current                         : 4\n                Device Max                             : 4\n                Host Max                               : 4\n            Link Width\n                Max                                    : 16x\n                Current                                : 16x\n        Bridge Chip\n            Type                                       : N/A\n            Firmware                                   : N/A\n        Replays Since Reset                            : 0\n        Replay Number Rollovers                        : 0\n        Tx Throughput                                  : 439 KB/s\n        Rx Throughput                                  : 439 KB/s\n        Atomic Caps Outbound                           : N/A\n        Atomic Caps Inbound                            : N/A\n    Fan Speed                                          : 53 %\n    Performance State                                  : P0\n    Clocks Event Reasons\n        Idle                                           : Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Not Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Not Active\n        Display Clock Setting                          : Not Active\n        Board Limit                                    : Not Active\n        Reliability                                    : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 15857321110 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 0 us\n        HW Thermal Slowdown                            : 0 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    FB Memory Usage\n        Total                                          : 24576 MiB\n        Reserved                                       : 431 MiB\n        Used                                           : 1 MiB\n        Free                                           : 24145 MiB\n    BAR1 Memory Usage\n        Total                                          : 256 MiB\n        Used                                           : 1 MiB\n        Free                                           : 255 MiB\n    Conf Compute Protected Memory Usage\n        Total                                          : 0 MiB\n        Used                                           : 0 MiB\n        Free                                           : 0 MiB\n    Compute Mode                                       : Default\n    Utilization\n        GPU                                            : 0 %\n        Memory                                         : 0 %\n        Encoder                                        : 0 %\n        Decoder                                        : 0 %\n        JPEG                                           : 0 %\n        OFA                                            : 0 %\n    Encoder Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    FBC Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    DRAM Encryption Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Errors\n        Volatile\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n        Aggregate\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n            SRAM Threshold Exceeded                    : N/A\n        Aggregate Uncorrectable SRAM Sources\n            SRAM L2                                    : N/A\n            SRAM SM                                    : N/A\n            SRAM Microcontroller                       : N/A\n            SRAM PCIE                                  : N/A\n            SRAM Other                                 : N/A\n        Channel Repair Pending                         : No\n        TPC Repair Pending                             : No\n        Unrepairable Memory                            : N/A\n    Retired Pages\n        Single Bit ECC                                 : N/A\n        Double Bit ECC                                 : N/A\n        Pending Page Blacklist                         : N/A\n    Remapped Rows                                      : N/A\n    Remapped Banks                                     : N/A\n    Temperature\n        GPU Current Temp                               : 48.34 C\n        GPU Current Max Temp                           : N/A\n        GPU Current T.Limit Temp                       : N/A\n        GPU Shutdown Temp                              : 98 C\n        GPU Slowdown Temp                              : 95 C\n        GPU Max Operating Temp                         : 93 C\n        GPU Target Temperature Specification           : 83 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating Temp                      : N/A\n    GPU Power Readings\n        Average Power Draw                             : 76.11 W\n        Instantaneous Power Draw                       : 136.60 W\n        GPU Ceiling Power Limit\n            Current Power Limit                        : 300.00 W\n            Requested Power Limit                      : 300.00 W\n            Default Power Limit                        : 390.00 W\n        GPU Base Power\n            Current Base Power                         : N/A\n            Requested Base Power                       : N/A\n            Default Base Power                         : N/A\n        Min Power Limit                                : 100.00 W\n        Max Power Limit                                : 480.00 W\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    Power Smoothing                                    : N/A\n    Workload Power Profiles\n        Requested Profiles                             : N/A\n        Enforced Profiles                              : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 1860 MHz\n        SM                                             : 1860 MHz\n        Memory                                         : 9751 MHz\n        Video                                          : 1620 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 2130 MHz\n        SM                                             : 2130 MHz\n        Memory                                         : 9751 MHz\n        Video                                          : 1980 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n    DLA Clocks\n        Engine                                         : N/A\n        Max Engine                                     : N/A\n    Fabric\n        State                                          : N/A\n        Status                                         : N/A\n        CliqueId                                       : N/A\n        ClusterUUID                                    : N/A\n        Health\n            Summary                                    : N/A\n            Bandwidth                                  : N/A\n            Route Recovery in progress                 : N/A\n            Route Unhealthy                            : N/A\n            Access Timeout Recovery                    : N/A\n            Incorrect Configuration                    : N/A\n            Partition Assigned                         : N/A\n            Global Fabric Manager State                : N/A\n        Cliques                                        : \n    Processes                                          : None\n    Capabilities\n        EGM                                            : disabled\n\nGPU 00000000:C1:00.0\n    Product Name                                       : NVIDIA GeForce RTX 3080\n    Product Brand                                      : GeForce\n    Product Architecture                               : Ampere\n    Display Mode                                       : Requested functionality has been deprecated\n    Display Attached                                   : No\n    Display Active                                     : Disabled\n    Persistence Mode                                   : Disabled\n    Addressing Mode                                    : HMM\n    MIG Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    Accounting Mode                                    : Disabled\n    Accounting Mode Buffer Size                        : 4000\n    Driver Model\n        Current                                        : N/A\n        Pending                                        : N/A\nSerial Number : <скрыт>\n    GPU UUID                                           : GPU-b7699725-1a85-e056-dfc3-74c6495187b6\n    GPU PDI                                            : 0x271fdab5d5b5b23c\n    Minor Number                                       : 0\n    VBIOS Version                                      : 94.02.27.00.14\n    MultiGPU Board                                     : No\n    Board ID                                           : 0xc100\n    Board Part Number                                  : N/A\n    GPU Part Number                                    : 2206-200-A1\n    FRU Part Number                                    : N/A\n    Platform Info\nSerial Number : <скрыт>\n        Slot Number                                    : N/A\n        Tray Index                                     : N/A\n        Host ID                                        : N/A\n        Peer Type                                      : N/A\n        Module Id                                      : 1\n        GPU Fabric GUID                                : N/A\n    Inforom Version\n        Image Version                                  : G001.0000.03.03\n        OEM Object                                     : 2.0\n        ECC Object                                     : N/A\n        Power Management Object                        : N/A\n    Inforom BBX Object Flush\n        Latest Timestamp                               : N/A\n        Latest Duration                                : N/A\n    Inforom Time Data\n        Time Run                                       : N/A\n    GPU Uptime                                         : 33993 seconds\n    GPU Operation Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    GPU C2C Mode                                       : N/A\n    GPU Virtualization Mode\n        Virtualization Mode                            : None\n        Host VGPU Mode                                 : N/A\n        vGPU Heterogeneous Mode                        : N/A\n    GPU Recovery Action                                : None\n    GSP Firmware Version                               : 620.70.06\n    IBMNPU\n        Relaxed Ordering Mode                          : N/A\n    PCI\n        Bus                                            : 0xC1\n        Device                                         : 0x00\n        Domain                                         : 0x0000\n        Base Classcode                                 : 0x3\n        Sub Classcode                                  : 0x0\n        Device Id                                      : 0x220610DE\n        Bus Id                                         : 00000000:C1:00.0\n        CXL Device                                     : No\n        Sub System Id                                  : 0x146D10DE\n        GPU Link Info\n            PCIe Generation\n                Max                                    : 4\n                Current                                : 1\n                Device Current                         : 1\n                Device Max                             : 4\n                Host Max                               : 4\n            Link Width\n                Max                                    : 16x\n                Current                                : 16x\n        Bridge Chip\n            Type                                       : N/A\n            Firmware                                   : N/A\n        Replays Since Reset                            : 0\n        Replay Number Rollovers                        : 0\n        Tx Throughput                                  : 12841 KB/s\n        Rx Throughput                                  : 390 KB/s\n        Atomic Caps Outbound                           : N/A\n        Atomic Caps Inbound                            : N/A\n    Fan Speed                                          : 0 %\n    Performance State                                  : P8\n    Clocks Event Reasons\n        Idle                                           : Active\n        Applications Clocks Setting                    : Not Active\n        SW Power Cap                                   : Not Active\n        HW Slowdown                                    : Not Active\n            HW Thermal Slowdown                        : Not Active\n            HW Power Brake Slowdown                    : Not Active\n        Sync Boost                                     : Not Active\n        SW Thermal Slowdown                            : Not Active\n        Display Clock Setting                          : Not Active\n        Board Limit                                    : Not Active\n        Reliability                                    : Not Active\n    Clocks Event Reasons Counters\n        SW Power Capping                               : 1762757722 us\n        Sync Boost                                     : 0 us\n        SW Thermal Slowdown                            : 0 us\n        HW Thermal Slowdown                            : 0 us\n        HW Power Braking                               : 0 us\n    Sparse Operation Mode                              : N/A\n    FB Memory Usage\n        Total                                          : 20480 MiB\n        Reserved                                       : 407 MiB\n        Used                                           : 1 MiB\n        Free                                           : 20073 MiB\n    BAR1 Memory Usage\n        Total                                          : 256 MiB\n        Used                                           : 1 MiB\n        Free                                           : 255 MiB\n    Conf Compute Protected Memory Usage\n        Total                                          : 0 MiB\n        Used                                           : 0 MiB\n        Free                                           : 0 MiB\n    Compute Mode                                       : Default\n    Utilization\n        GPU                                            : 0 %\n        Memory                                         : 0 %\n        Encoder                                        : 0 %\n        Decoder                                        : 0 %\n        JPEG                                           : 0 %\n        OFA                                            : 0 %\n    Encoder Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    FBC Stats\n        Active Sessions                                : 0\n        Average FPS                                    : 0\n        Average Latency                                : 0\n    DRAM Encryption Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Mode\n        Current                                        : N/A\n        Pending                                        : N/A\n    ECC Errors\n        Volatile\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n        Aggregate\n            SRAM Correctable                           : N/A\n            SRAM Uncorrectable Parity                  : N/A\n            SRAM Uncorrectable SEC-DED                 : N/A\n            DRAM Correctable                           : N/A\n            DRAM Uncorrectable                         : N/A\n            SRAM Threshold Exceeded                    : N/A\n        Aggregate Uncorrectable SRAM Sources\n            SRAM L2                                    : N/A\n            SRAM SM                                    : N/A\n            SRAM Microcontroller                       : N/A\n            SRAM PCIE                                  : N/A\n            SRAM Other                                 : N/A\n        Channel Repair Pending                         : No\n        TPC Repair Pending                             : No\n        Unrepairable Memory                            : N/A\n    Retired Pages\n        Single Bit ECC                                 : N/A\n        Double Bit ECC                                 : N/A\n        Pending Page Blacklist                         : N/A\n    Remapped Rows                                      : N/A\n    Remapped Banks                                     : N/A\n    Temperature\n        GPU Current Temp                               : 34.16 C\n        GPU Current Max Temp                           : N/A\n        GPU Current T.Limit Temp                       : N/A\n        GPU Shutdown Temp                              : 98 C\n        GPU Slowdown Temp                              : 95 C\n        GPU Max Operating Temp                         : 93 C\n        GPU Target Temperature Specification           : 83 C\n        Memory Current Temp                            : N/A\n        Memory Max Operating Temp                      : N/A\n    GPU Power Readings\n        Average Power Draw                             : 28.33 W\n        Instantaneous Power Draw                       : 28.44 W\n        GPU Ceiling Power Limit\n            Current Power Limit                        : 320.00 W\n            Requested Power Limit                      : 320.00 W\n            Default Power Limit                        : 320.00 W\n        GPU Base Power\n            Current Base Power                         : N/A\n            Requested Base Power                       : N/A\n            Default Base Power                         : N/A\n        Min Power Limit                                : 100.00 W\n        Max Power Limit                                : 320.00 W\n    GPU Memory Power Readings \n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n    Module Power Readings\n        Average Power Draw                             : N/A\n        Instantaneous Power Draw                       : N/A\n        Current Power Limit                            : N/A\n        Requested Power Limit                          : N/A\n        Default Power Limit                            : N/A\n        Min Power Limit                                : N/A\n        Max Power Limit                                : N/A\n    Power Smoothing                                    : N/A\n    Workload Power Profiles\n        Requested Profiles                             : N/A\n        Enforced Profiles                              : N/A\n    EDPp Multiplier                                    : N/A\n    Clocks\n        Graphics                                       : 210 MHz\n        SM                                             : 210 MHz\n        Memory                                         : 405 MHz\n        Video                                          : 555 MHz\n    Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Default Applications Clocks\n        Graphics                                       : Requested functionality has been deprecated\n        Memory                                         : Requested functionality has been deprecated\n    Deferred Clocks\n        Memory                                         : N/A\n    Max Clocks\n        Graphics                                       : 2100 MHz\n        SM                                             : 2100 MHz\n        Memory                                         : 9501 MHz\n        Video                                          : 1950 MHz\n    Max Customer Boost Clocks\n        Graphics                                       : N/A\n    Clock Policy\n        Auto Boost                                     : N/A\n        Auto Boost Default                             : N/A\n    DLA Clocks\n        Engine                                         : N/A\n        Max Engine                                     : N/A\n    Fabric\n        State                                          : N/A\n        Status                                         : N/A\n        CliqueId                                       : N/A\n        ClusterUUID                                    : N/A\n        Health\n            Summary                                    : N/A\n            Bandwidth                                  : N/A\n            Route Recovery in progress                 : N/A\n            Route Unhealthy                            : N/A\n            Access Timeout Recovery                    : N/A\n            Incorrect Configuration                    : N/A\n            Partition Assigned                         : N/A\n            Global Fabric Manager State                : N/A\n        Cliques                                        : \n    Processes                                          : None\n    Capabilities\n        EGM                                            : disabled\n\nSat Dec  5 03:08:52 2026       \n+-----------------------------------------------------------------------------------------+\n| NVIDIA-SMI 620.70.06              KMD Version: 620.70.06     CUDA UMD Version: 13.5     |\n+-----------------------------------------+------------------------+----------------------+",
+  "gsp_firmware": {
+   "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": "620.70.06",
+   "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": "620.70.06",
+   "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": "620.70.06"
+  },
+  "replays_before": {
+   "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0,
+   "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0,
+   "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 0
+  },
+  "gsp_in_use": true,
+  "ldconfig": {
+   "libnvidia-ptxjitcompiler.so.1": "/usr/local/lib/libnvidia-ptxjitcompiler.so.1",
+   "libnvidia-nvvm.so.4": "/usr/local/lib/libnvidia-nvvm.so.4",
+   "libnvidia-ml.so.1": "/usr/local/lib/libnvidia-ml.so.1",
+   "libcudart.so.13": "/usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.13",
+   "libcudart.so.12": "/lib/x86_64-linux-gnu/libcudart.so.12",
+   "libcudart.so": "/usr/local/cuda/targets/x86_64-linux/lib/libcudart.so",
+   "libcuda.so.1": "/usr/local/lib/libcuda.so.1"
+  },
+  "ldd_nvidia-smi": [],
+  "ldd_libcuda.so.1": [],
+  "engine_ldd_nvidia": [
+   "libcudart.so.13 => /usr/local/cuda-13.0/targets/x86_64-linux/lib/libcudart.so.13 (0x000079d290a00000)"
+  ],
+  "stale_libs": [],
+  "cuda_init": "cuda_runtime_version 13000\ncuda_driver_version 13050\ncuInit 0\ndevice_count 3 error 0 no error\ndev 0 name=[NVIDIA GeForce RTX 3090] uuid=c09aac19fd84407a8c4c064b2b6eb6f2 grouped=c09aac19-fd84-407a-8c4c-064b2b6eb6f2 pci=0000:82:00.0 cc=8.6 vram_mib=24145 buffer_error=0 no error bad=0\ndev 1 name=[NVIDIA GeForce RTX 3080] uuid=367a083721e464b8d5225cc3cf7297b2 grouped=367a0837-21e4-64b8-d522-5cc3cf7297b2 pci=0000:01:00.0 cc=8.6 vram_mib=20073 buffer_error=0 no error bad=0\ndev 2 name=[NVIDIA GeForce RTX 3080] uuid=b76997251a85e056dfc374c6495187b6 grouped=b7699725-1a85-e056-dfc3-74c6495187b6 pci=0000:c1:00.0 cc=8.6 vram_mib=20073 buffer_error=0 no error bad=0\nbuffer_failures 0",
+  "replays_after": {
+   "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0,
+   "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0,
+   "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 0
+  },
+  "replays_delta": {
+   "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0,
+   "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0,
+   "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 0
+  }
+ }
+}

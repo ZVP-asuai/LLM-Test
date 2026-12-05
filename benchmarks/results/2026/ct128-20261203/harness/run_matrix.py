@@ -385,6 +385,67 @@ def server_start(mode, directory, config):
     subprocess.run(call, check=True, timeout=12)
 
 
+WEIGHT_FLAGS = ('--pack', '--native', '--expert-profile', '--draft-model', '--mtp-draft-vocab')   # читаются при загрузке
+COLD_CACHE = 'natural'          # natural — только снимок кэша; warm — до старта движка прочитать файлы весов
+
+
+def page_cache_state(meminfo=Path('/proc/meminfo'), stat=Path('/sys/fs/cgroup/memory.stat')):
+    """Состояние страничного кэша перед холодным стартом. 05.12 (этап 2): скорость загрузки одних и тех же весов
+    (1,5–5,3 ГиБ/с) зависит от того, остались ли страницы файла весов в кэше — за прогон движок наращивает анонимную
+    память (кэш диалогов), и ядро вытесняет файл из кэша; недостаточное читается с диска."""
+    out = {'meminfo': {}, 'cgroup': {}}
+    try:
+        for line in meminfo.read_text().splitlines():
+            key, _, value = line.partition(':')
+            if key in ('MemTotal', 'MemFree', 'MemAvailable', 'Cached', 'Dirty'):
+                out['meminfo'][key.lower() + '_mib'] = round(int(value.split()[0]) / 1024)
+    except (OSError, ValueError, IndexError):
+        out['meminfo'] = {'error': 'meminfo unavailable'}
+    try:
+        for line in stat.read_text().splitlines():
+            key, _, value = line.partition(' ')
+            if key in ('anon', 'file', 'inactive_file', 'active_file'):
+                out['cgroup'][key + '_mib'] = round(int(value) / 2 ** 20)
+    except (OSError, ValueError):
+        out['cgroup'] = {'error': 'memory.stat unavailable'}
+    return out
+
+
+def weight_files(args):
+    """Файлы, которые движок читает при загрузке (веса, профиль экспертов, черновик, словарь); каталог — целиком."""
+    files = []
+    for flag in WEIGHT_FLAGS:
+        if flag in args and args.index(flag) + 1 < len(args):
+            p = Path(args[args.index(flag) + 1])
+            if p.is_dir():
+                files += sorted((q for q in p.rglob('*') if q.is_file()), key=str)
+            elif p.is_file():
+                files.append(p)
+    return files
+
+
+def prepare_cold_cache(args, policy=None):
+    """cold_start сеанса: снимок страничного кэша перед стартом движка; при COLD_CACHE == 'warm' файлы весов сначала
+    прочитываются (в кэш), чтобы холодный старт измерялся при известном состоянии кэша. Время прогрева в cold start
+    не входит — идёт до T0."""
+    policy = COLD_CACHE if policy is None else policy
+    out = {'cache_policy': policy, 'page_cache_before': page_cache_state()}
+    if policy == 'warm':
+        files = weight_files(args)
+        t0, total = time.monotonic(), 0
+        buf = bytearray(1 << 24)
+        for p in files:
+            with open(p, 'rb', buffering=0) as f:
+                while True:
+                    n = f.readinto(buf)
+                    if not n:
+                        break
+                    total += n
+        out['prewarm'] = {'files': len(files), 'bytes': total, 'seconds': round(time.monotonic() - t0, 2),
+                          'page_cache_after': page_cache_state()}
+    return out
+
+
 def ask(mode, prompt, cap, thinking):
     port = PORT[mode]
     payload = dict(messages=[dict(role='user', content=prompt)], max_tokens=cap, temperature=0, stream=True,
@@ -650,6 +711,7 @@ def run_session(mode, opts):
     args = cfg['args']
     pool = [cpus().index(int(c)) for c in args[args.index('--pool-cores') + 1].split(',')]
     stop_event = threading.Event()
+    cold = prepare_cold_cache(args)        # снимок страничного кэша (и прогрев весов при COLD_CACHE == 'warm')
     T0 = time.monotonic()
     server_start(mode, directory, config_path)
     dmon_log = (directory / 'dmon.txt').open('w')
@@ -669,7 +731,7 @@ def run_session(mode, opts):
                'limits': {'context_tokens': CONTEXT, 'max_output_tokens': OUT_CAP, 'thermal_stop_c': STOP_C,
                           'cooldown_target_c': COOL_C, 'cooldown_max_s': opts['cool_max_s'],
                           'coverage_min_pct': COVERAGE_MIN, 'temperature_cool_fail_streak': COOL_FAILS},
-               'replays_before': {u: rep_before.get(u) for u in uuids}, 'cold_start': {}, 'runs': [],
+               'replays_before': {u: rep_before.get(u) for u in uuids}, 'cold_start': cold, 'runs': [],
                'options': {k: v for k, v in opts.items() if k != 'pl'}, 'complete': False}
     index_to_uuid = {initial[u]['index']: u for u in initial}
     log_offset = 0

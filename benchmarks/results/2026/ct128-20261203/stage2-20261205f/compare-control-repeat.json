@@ -1,0 +1,282 @@
+{
+ "control_run": "control-repeat",
+ "variant_run": "control-repeat",
+ "control_runs": [
+  {
+   "run": "control-repeat",
+   "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+   "variant": {
+    "id": "control-repeat",
+    "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+    "args": [
+     {
+      "flag": "--draft-cap",
+      "old": "16",
+      "new": "16"
+     }
+    ],
+    "env": [],
+    "config": [],
+    "engine": [],
+    "changes": 1,
+    "user_args_synced": [
+     "--draft-cap"
+    ],
+    "effective": false,
+    "file": "control-repeat.json",
+    "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+    "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+    "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+   }
+  }
+ ],
+ "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+ "variant_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+ "variant": {
+  "id": "control-repeat",
+  "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %",
+  "args": [
+   {
+    "flag": "--draft-cap",
+    "old": "16",
+    "new": "16"
+   }
+  ],
+  "env": [],
+  "config": [],
+  "engine": [],
+  "changes": 1,
+  "user_args_synced": [
+   "--draft-cap"
+  ],
+  "effective": false,
+  "file": "control-repeat.json",
+  "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec",
+  "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+  "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+ },
+ "threshold_pct": 3.0,
+ "modes": {
+  "3090": {
+   "64k": {
+    "control_valid": 3,
+    "variant_valid": 5,
+    "control_invalid": 1,
+    "variant_invalid": 1,
+    "variant_invalid_reasons": [
+     "cache_reuse"
+    ],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 2794.2,
+      "variant_median": 2741.2,
+      "delta_pct": -1.9,
+      "control_values": [
+       2798.5,
+       2794.2,
+       2742.0
+      ],
+      "variant_values": [
+       2794.4,
+       2786.5,
+       2737.3,
+       2741.2,
+       2733.9
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 2742.0,
+      "control_max": 2798.5,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "decode_tok_s": {
+      "control_median": 126.8,
+      "variant_median": 122.2,
+      "delta_pct": -3.63,
+      "control_values": [
+       126.8,
+       126.7,
+       128.0
+      ],
+      "variant_values": [
+       123.2,
+       119.7,
+       126.1,
+       119.7,
+       122.2
+      ],
+      "status": "loss",
+      "reproducible": true,
+      "control_min": 126.7,
+      "control_max": 128.0,
+      "separated": true,
+      "noise_pct": null,
+      "status_strict": "loss"
+     },
+     "ttft_s": {
+      "control_median": 23.533,
+      "variant_median": 23.981,
+      "delta_pct": 1.9,
+      "control_values": [
+       23.498,
+       23.533,
+       23.978
+      ],
+      "variant_values": [
+       23.528,
+       23.594,
+       24.016,
+       23.981,
+       24.048
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 23.498,
+      "control_max": 23.978,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "total_s": {
+      "control_median": 33.674,
+      "variant_median": 33.551,
+      "delta_pct": -0.37,
+      "control_values": [
+       33.674,
+       34.446,
+       33.575
+      ],
+      "variant_values": [
+       33.551,
+       35.165,
+       33.726,
+       32.605,
+       33.429
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 33.575,
+      "control_max": 34.446,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "expert_hit_pct": {
+      "control_median": 71.3,
+      "variant_median": 71.3,
+      "delta_pct": 0.0,
+      "control_values": [
+       71.4,
+       71.3,
+       71.2
+      ],
+      "variant_values": [
+       71.3,
+       71.4,
+       71.6,
+       69.2,
+       69.8
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 93.081,
+      "variant_median": 92.603,
+      "delta_pct": -0.51,
+      "control_values": [
+       94.2883046237534,
+       93.08072487644152,
+       92.31473010064045
+      ],
+      "variant_values": [
+       92.60299625468164,
+       93.9469320066335,
+       92.75092936802974,
+       90.04329004329004,
+       90.90019569471625
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 277719.5,
+      "variant_median": 202849.4,
+      "delta_pct": -26.96,
+      "control_values": [
+       184460.6,
+       311056.1,
+       277719.5
+      ],
+      "variant_values": [
+       137957.6,
+       201138.5,
+       202849.4,
+       261321.1,
+       306604.4
+      ]
+     },
+     "energy_j": {
+      "control_median": 9567.0,
+      "variant_median": 9375.0,
+      "delta_pct": -2.01,
+      "control_values": [
+       9567.0,
+       9729.0,
+       9471.0
+      ],
+      "variant_values": [
+       9375.0,
+       9723.0,
+       9417.0,
+       9088.0,
+       9259.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 64.75,
+      "variant_median": 65.41,
+      "delta_pct": 1.02,
+      "control_values": [
+       64.25,
+       64.91,
+       64.75
+      ],
+      "variant_values": [
+       65.53,
+       65.69,
+       65.41,
+       65.41,
+       65.25
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1293,
+      "variant_median": 1227,
+      "delta_pct": -5.1,
+      "control_values": [
+       1293,
+       1386,
+       1231
+      ],
+      "variant_values": [
+       1238,
+       1388,
+       1227,
+       1035,
+       1149
+      ]
+     }
+    },
+    "answers": {
+     "identical": 3,
+     "different": 0
+    },
+    "verdict": "loss",
+    "verdict_strict": "loss"
+   }
+  }
+ },
+ "complete": true,
+ "modes_not_compared": [],
+ "verdict": "loss",
+ "verdict_strict": "loss"
+}

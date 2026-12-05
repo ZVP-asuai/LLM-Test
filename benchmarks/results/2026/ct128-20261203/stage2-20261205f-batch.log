@@ -1,0 +1,67 @@
+02:27:57 LAUNCH run=stage2-20261205f script=stage2_run3.sh extra=[--parts=matrix] entries=s2-pr7015:3:64k s2-staging:3:64k s2-equal-tail:3:64k s3-four:5:64k control-repeat:5:64k s2-stock:5:64k
+VARIANT_FILE s2-stock 492c991c8ca0aa41
+VARIANT_FILE s3-four be109d2768567026
+VARIANT_FILE s2-staging 98b845ccac3bfeb9
+VARIANT_FILE s2-pr7015 81c38ea8af28a9d0
+VARIANT_FILE s2-equal-tail 9fe8668efdd23270
+02:27:58 START s2-pr7015 reps=3 cases=64k extra=[--parts=matrix]
+02:33:35 END s2-pr7015 rc=0 valid=4 of 5 batches=0
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2805.6 decode=127.9 ttft=23.433 total=32.686 core_max=[65.03]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2796.3 decode=126.8 ttft=23.513 total=34.406 core_max=[64.91]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2789.5 decode=127.7 ttft=23.571 total=34.352 core_max=[65.16]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2730.6 decode=126.2 ttft=23.908 total=38.079 core_max=[65.47]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2736.4 decode=126.7 ttft=24.025 total=33.191 core_max=[65.31]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+02:33:35 START s2-staging reps=3 cases=64k extra=[--parts=matrix]
+02:39:41 END s2-staging rc=0 valid=4 of 5 batches=0
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2804.0 decode=126.9 ttft=23.446 total=32.74 core_max=[65.06]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2793.7 decode=124.9 ttft=23.535 total=33.435 core_max=[64.94]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2792.0 decode=127.8 ttft=23.548 total=34.328 core_max=[65.22]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/20.0s prefill=2730.4 decode=128.7 ttft=23.887 total=37.805 core_max=[65.44]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2738.0 decode=128.9 ttft=24.012 total=33.508 core_max=[65.31]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+02:39:41 START s2-equal-tail reps=3 cases=64k extra=[--parts=matrix]
+02:45:31 END s2-equal-tail rc=0 valid=4 of 5 batches=0
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2805.2 decode=127.6 ttft=23.437 total=32.683 core_max=[65.19]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2789.0 decode=123.2 ttft=23.576 total=33.614 core_max=[65.09]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2787.6 decode=112.8 ttft=23.587 total=34.503 core_max=[65.03]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2728.3 decode=126.0 ttft=23.878 total=38.124 core_max=[65.5]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2744.4 decode=127.7 ttft=23.956 total=33.547 core_max=[65.59]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+02:45:31 START s3-four reps=5 cases=64k extra=[--parts=matrix]
+02:53:12 END s3-four rc=0 valid=6 of 7 batches=0
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2803.6 decode=128.3 ttft=23.453 total=32.641 core_max=[65.22]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2795.2 decode=127.1 ttft=23.523 total=32.782 core_max=[65.09]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2788.2 decode=123.6 ttft=23.578 total=35.469 core_max=[65.31]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2733.0 decode=128.0 ttft=23.89 total=37.857 core_max=[65.34]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2739.7 decode=127.8 ttft=23.995 total=33.574 core_max=[65.56]
+RESULT 3090 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2737.1 decode=122.2 ttft=24.02 total=33.797 core_max=[65.59]
+RESULT 3090 64k r6 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2733.1 decode=121.3 ttft=24.053 total=33.51 core_max=[65.66]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+02:53:12 START control-repeat reps=5 cases=64k extra=[--parts=matrix]
+03:00:46 END control-repeat rc=0 valid=6 of 7 batches=0
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2801.8 decode=127.4 ttft=23.463 total=32.754 core_max=[65.56]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2794.4 decode=123.2 ttft=23.528 total=33.551 core_max=[65.53]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2786.5 decode=119.7 ttft=23.594 total=35.165 core_max=[65.69]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2730.1 decode=127.9 ttft=23.921 total=37.886 core_max=[65.44]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2737.3 decode=126.1 ttft=24.016 total=33.726 core_max=[65.41]
+RESULT 3090 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2741.2 decode=119.7 ttft=23.981 total=32.605 core_max=[65.41]
+RESULT 3090 64k r6 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2733.9 decode=122.2 ttft=24.048 total=33.429 core_max=[65.25]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+03:00:46 START s2-stock reps=5 cases=64k extra=[--parts=matrix]
+03:08:35 END s2-stock rc=0 valid=6 of 7 batches=0
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2804.6 decode=126.8 ttft=23.441 total=32.745 core_max=[65.41]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2794.9 decode=123.9 ttft=23.527 total=33.501 core_max=[65.34]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2633.5 decode=122.1 ttft=24.961 total=36.467 core_max=[65.16]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2731.3 decode=129.9 ttft=23.878 total=37.673 core_max=[65.5]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2727.2 decode=127.5 ttft=24.107 total=33.743 core_max=[65.94]
+RESULT 3090 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2536.5 decode=120.8 ttft=25.914 total=34.426 core_max=[65.06]
+RESULT 3090 64k r6 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2737.5 decode=117.1 ttft=24.016 total=34.737 core_max=[65.72]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+03:08:35 STAGE2_BATCH_DONE failed=0 of 6

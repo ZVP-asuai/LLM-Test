@@ -2,10 +2,10 @@
   "schema": "gpu-lab-dashboard/2",
   "campaign": "LLM GPU LAB, MASTER TASK владельца от 2026-12-04 (продолжение плана от 2026-12-03)",
   "generated_on": "2026-12-05",
-  "updated_time_msk": "02:36",
+  "updated_time_msk": "03:28",
   "mode_label": "только CT128 · HOST — по согласованию с владельцем · production не трогается",
   "container": "CT128 llm-test-128, LXC на Proxmox HOST (Debian 13, pve-manager 9.3.1, ядро 7.0.14-31-pve); 24 логических CPU из 64 (AMD EPYC 7452); 200 GiB RAM; 04.12 13:01:54 MSK — запущен владельцем через веб-интерфейс Proxmox (журнал HOST: vzstart 128 в 13:01:54; CT132 остановлен тем же путём в 13:01:06–13:01:08 — RTX 3090 освобождена), в контейнер переданы все три карты лаборатории; 17:00–17:42 — владелец менял карты слотов 5 и 7 и перезагружал HOST; 17:43:07 CT128 запущен владельцем (vzstart 128), но из-за сдвига minor получил карту слота 7 вместо RTX 3090; 17:50 агент исправил dev0 и перезапустил контейнер",
-  "note": "Этап 2 (05.12): движок этапа 3 = S3 (v0.2.26 + четыре патча REF-0). К REF-0 decode S3 +6,2 / +1,7 / +6,1 / +4,0 %, S2 (stock) +3,4 / −3,7 / +3,6 / +2,2 % (32/64/128/253K); ответы совпали. Патчи по отдельности на скорость не влияют, PR #7015 — функциональный. Находка: A под потолком Power Limit 300 Вт (заводской default 390 Вт) — запрос владельцу. Качество трёх движков: 30 из 30, ответы 39 из 39. Скрининг 18 вариантов по одному фактору завершён 04.12 22:53:51 (19:47:12–22:53:51). Ухудшение: pair-peer (C), cpu-share-max-32768, cpu-share-wide, prefill-16364, kv-grow (A). Без эффекта (в пределах разброса): kv-prefetch, prefill-32768, kv-resident-20480, kv-resident-65536, pool-19, aux-auto, adapt-async-1 (A). Не запускались — REJECTED по исходнику движка: draft-cap-24/32. Кандидаты на подтверждение 5+ повторами (этап 3, на сборке S3): vram-reserve-1024 — кэш экспертов 4925 → 5267 слотов, decode +6,1 / +2,5 / +2,4 %; draft-conf-095 — decode +2,9 / +4,9 %; draft-conf-075 — decode +3,3 / +4,1 % (в парном сравнении разброс). Разброс decode между запусками контроля до 7 % (prefill — до 0,6 %): прирост decode засчитывается только сверх этого разброса. Проверка драйвера после скрининга — PASS 24 из 24 (22:57:56). С 23:11 — этап 2: полный прогон готового движка 0.1.73 с Control 0.1.74 (stage2-20261204c); для точек без патча PR #7015 поиск ограничен 8 строками (штатный движок обрывает более длинное lookup-окно — баг upstream, issue #6339).",
+  "note": "Этап 2 закрыт (05.12): движок этапа 3 = S3 (v0.2.26 + четыре патча REF-0). К REF-0 decode S3 +6,2 / +1,7 / +6,1 / +4,0 %, S2 (stock) +3,4 / −3,7 / +3,6 / +2,2 % (32/64/128/253K); окно 64K при повторе — нейтрально (разброс между прогонами, не движок); патчи по отдельности на скорость не влияют, PR #7015 — функциональный. Находки: A под потолком Power Limit 300 Вт (заводской default 390 Вт) — запрос владельцу; холодный старт зависит от страничного кэша. Остановки перед первым токеном у сборок v0.2.26 (4 из 25 запросов 64K против 0 из 8 у REF-0) — причина не установлена, ведётся пробник. Качество трёх движков: 30 из 30, ответы 39 из 39. Этап 3: запущен 05.12 03:08:59 (pid 205464), первая запись A `s3-dv-lab` завершена 03:21:54 (12 из 12 действительны), идёт C `s3-peer-r4096`. Скрининг 18 вариантов по одному фактору завершён 04.12 22:53:51 (19:47:12–22:53:51). Ухудшение: pair-peer (C), cpu-share-max-32768, cpu-share-wide, prefill-16364, kv-grow (A). Без эффекта (в пределах разброса): kv-prefetch, prefill-32768, kv-resident-20480, kv-resident-65536, pool-19, aux-auto, adapt-async-1 (A). Не запускались — REJECTED по исходнику движка: draft-cap-24/32. Кандидаты на подтверждение 5+ повторами (этап 3, на сборке S3): vram-reserve-1024 — кэш экспертов 4925 → 5267 слотов, decode +6,1 / +2,5 / +2,4 %; draft-conf-095 — decode +2,9 / +4,9 %; draft-conf-075 — decode +3,3 / +4,1 % (в парном сравнении разброс). Разброс decode между запусками контроля до 7 % (prefill — до 0,6 %): прирост decode засчитывается только сверх этого разброса. Проверка драйвера после скрининга — PASS 24 из 24 (22:57:56). С 23:11 — этап 2: полный прогон готового движка 0.1.73 с Control 0.1.74 (stage2-20261204c); для точек без патча PR #7015 поиск ограничен 8 строками (штатный движок обрывает более длинное lookup-окно — баг upstream, issue #6339).",
   "env": {
     "model": {
       "name": "Qwen3.8 Flash Next",
@@ -210,18 +210,18 @@
     {
       "id": "p2",
       "name": "Этап 2 — новая Strata: S2 (stock), S3 (+ четыре патча), одиночные патчи",
-      "status": "running",
-      "done": null,
-      "summary": "Этап 2: пакет stage2-20261204e завершён (05.12 02:27:41), движок этапа 3 — S3 (v0.2.26 + четыре патча REF-0, lookup 16). К объединённому контролю REF-0 decode (32/64/128/253K): S2 (stock) +3,4 / −3,7 / +3,6 / +2,2 %; S3 +6,2 / +1,7 / +6,1 / +4,0 %; ответы совпали во всех окнах. Вердикт по патчам: staging, equal-tail, foresight-retry на скорость не влияют (по исходникам и по замеру), PR #7015 — функциональный (снимает обрыв #6339). Opt-ины STRATA_STAGING_BLOBS 32 / 64 и STRATA_PREFILL_EQUAL_TAIL 2048 — внутри разброса. Качество: pre-0173, S2, S3 — 30 из 30, ответы 39 из 39 совпали с REF-0. Находки: A работает под потолком Power Limit 300 Вт в обеих фазах при заводском default карты 390 Вт (из CT128 не меняется — запрос владельцу); отставание prefill S3 в 64K — пауза 1,4–1,6 с перед первым токеном в 2 запросах из 5; холодный старт 72–110 с зависит от страничного кэша (файл весов вытесняется за прогон).",
+      "status": "validated",
+      "done": "2026-12-05 03:08:35",
+      "summary": "Этап 2 закрыт (05.12 03:08:35). Движок этапа 3 — S3 (v0.2.26 + четыре патча REF-0, lookup 16). К объединённому контролю REF-0 decode (32/64/128/253K): S2 (stock) +3,4 / −3,7 / +3,6 / +2,2 %; S3 +6,2 / +1,7 / +6,1 / +4,0 %; ответы совпали во всех окнах. Вердикт по патчам: staging, equal-tail, foresight-retry на скорость не влияют (по исходникам и по замеру), PR #7015 — функциональный (снимает обрыв #6339). Пакет f (окно 64K, REF-0 в двух прогонах): S3 −0,8 %, S2 −2,0 %, S3 против S2 +1,2 % — строго нейтрально; decode в 64K меняется от прогона к прогону у любой сборки (REF-0 119,7–128,0 ток/с); пауза перед первым токеном периодически возникает у сборок v0.2.26 (4 из 25 запросов 64K, у REF-0 — 0 из 8; причина не установлена, ведёт пробник остановок). Качество: pre-0173, S2, S3 — 30 из 30, ответы 39 из 39 совпали с REF-0. Находки: A работает под потолком Power Limit 300 Вт в обеих фазах при заводском default карты 390 Вт (из CT128 не меняется — запрос владельцу); холодный старт 73–109 с зависит от страничного кэша, а не от сборки (в harness добавлен --cold-cache=warm).",
       "link": "benchmarks/results/2026/ct128-20261203/stage2-20261204e/README-RU.md",
-      "open": "Пакет f stage2-20261205f (разбор окна 64K): патчи по одному в 64K, повторы S3 / REF-0 / S2 по 5 повторов — повторяемость паузы перед первым токеном, разброс контроля 64K, скорость загрузки. Разделы 7 и 9.4 README этапа 2. Правило answer_room Control сработало на одном фикстуре 64K у S3 и у контроля — одинаково для обеих сторон."
+      "open": "Сравнение версий CUDA и флагов сборки (SM86) не проводилось: A упирается в потолок мощности, поэтому эффект таких оптимизаций проверяется на этапе 4 против GOLDEN (реестр, пункт 14). Холодный старт «с диска» не воспроизводится из CT128 без побочного эффекта на общие файлы. Причина остановок перед первым токеном у сборок v0.2.26 не установлена (в CT128 пишет пробник остановок)."
     },
     {
       "id": "p3",
       "name": "Этап 3 — оптимизация S3 для A, B, C и GOLDEN-A/B/C",
-      "status": "pending",
+      "status": "running",
       "done": null,
-      "summary": "GPU-прогоны не начаты (идут пакеты этапа 2). Подготовлено: движок этапа 3 — S3; таблица 13 вариантов (словарь черновика с кириллицей s3-dv-lab / s3-dv-cyr, STRATA_L3_PF, снятие STRATA_DOT_X4=0, STRATA_KQ256, резерв VRAM 1024, порог черновика 0.95 / 0.75, режим peer с резервом 4096 и сигнализацией, STRATA_SPLIT_CHUNK16K, aux-cpus auto) — harness/variants/stage3-variants.json; драйверы пакетов stage3_run.sh / stage3_launch.sh (сухой прогон OK); реестр 31 направления этапа 4 и справочник опций v0.2.26 в docs. В скрининг A добавлено окно 64K. Словарь черновика: в словаре по умолчанию 141 кириллический токен из 18 519, 8,11 % токенов рассуждения вне словаря; собран лабораторный словарь (0,06 % вне).",
+      "summary": "Пакет a stage3-20261205a: запущен 05.12 03:08:59 (pid 205464), первая запись A `s3-dv-lab` завершена 03:21:54 (12 из 12 действительны), идёт C `s3-peer-r4096`. Подготовлено: движок этапа 3 — S3; таблица 13 вариантов (словарь черновика с кириллицей s3-dv-lab / s3-dv-cyr, STRATA_L3_PF, снятие STRATA_DOT_X4=0, STRATA_KQ256, резерв VRAM 1024, порог черновика 0.95 / 0.75, режим peer с резервом 4096 и сигнализацией, STRATA_SPLIT_CHUNK16K, aux-cpus auto) — harness/variants/stage3-variants.json; драйверы пакетов stage3_run.sh / stage3_launch.sh; реестр 31 направления этапа 4 и справочник опций v0.2.26 в docs.",
       "link": "",
       "open": "Второй пакет скрининга, повторы контроля B и C, матрица 32/64/128/256K, 1–4 запроса, ≥5 повторов, качество, отдельный commit/tag."
     },
@@ -8308,7 +8308,7 @@
     {
       "path": "docs/plans/GPU-LAB-EXECUTION-STATE.md",
       "title": "Единое состояние программы",
-      "commit": "ee6bb7b"
+      "commit": "13ec926"
     },
     {
       "path": "inventory/ct128-20261203-snapshot.md",
@@ -8323,7 +8323,7 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/status.json",
       "title": "status.json",
-      "commit": "ee6bb7b"
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/baseline-20261204b/README-RU.md",
@@ -8643,17 +8643,17 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e/README-RU.md",
       "title": "README этапа 2",
-      "commit": "ee6bb7b"
+      "commit": "13ec926"
     },
     {
       "path": "journal/2026/2026-12-05-gpu-lab-stage2-s2-s3.md",
       "title": "Журнал 05.12: S2 и S3, 64K, качество, подготовка этапа 3",
-      "commit": "ee6bb7b"
+      "commit": "13ec926"
     },
     {
       "path": "docs/plans/2026-12-05-stage4-directions-register.md",
       "title": "Реестр 31 направления этапа 4",
-      "commit": "8443564"
+      "commit": "13ec926"
     },
     {
       "path": "docs/research/2026-12-05-strata-v0.2.26-options-semantics.md",
@@ -8693,51 +8693,121 @@
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e/compare-s2-staging.json",
       "title": "stock + staging против REF-0",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e-raw/s2-staging/SHA256SUMS",
       "title": "Сырьё: s2-staging",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e/compare-s2-equal-tail.json",
       "title": "stock + equal-tail против REF-0",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e-raw/s2-equal-tail/SHA256SUMS",
       "title": "Сырьё: s2-equal-tail",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e/compare-staging-32.json",
       "title": "STRATA_STAGING_BLOBS=32 против REF-0",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e-raw/staging-32/SHA256SUMS",
       "title": "Сырьё: staging-32",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e/compare-staging-64.json",
       "title": "STRATA_STAGING_BLOBS=64 против REF-0",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e-raw/staging-64/SHA256SUMS",
       "title": "Сырьё: staging-64",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e/compare-equal-tail-2048.json",
       "title": "STRATA_PREFILL_EQUAL_TAIL=2048 против REF-0",
-      "commit": null
+      "commit": "13ec926"
     },
     {
       "path": "benchmarks/results/2026/ct128-20261203/stage2-20261204e-raw/equal-tail-2048/SHA256SUMS",
       "title": "Сырьё: equal-tail-2048",
+      "commit": "13ec926"
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f/compare-s2-pr7015.json",
+      "title": "Пакет f (64K): stock + PR #7015 против REF-0 в двух прогонах",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f/compare-s2-staging.json",
+      "title": "Пакет f (64K): stock + staging против REF-0 в двух прогонах",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f/compare-s2-equal-tail.json",
+      "title": "Пакет f (64K): stock + equal-tail против REF-0 в двух прогонах",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f/compare-s3-four.json",
+      "title": "Пакет f (64K): S3 против REF-0 в двух прогонах",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f/compare-control-repeat.json",
+      "title": "Пакет f (64K): REF-0, второй прогон против REF-0 в двух прогонах",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f/compare-s2-stock.json",
+      "title": "Пакет f (64K): S2 против REF-0 в двух прогонах",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f-raw/s2-pr7015/SHA256SUMS",
+      "title": "Сырьё: пакет f, s2-pr7015",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f-raw/s2-staging/SHA256SUMS",
+      "title": "Сырьё: пакет f, s2-staging",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f-raw/s2-equal-tail/SHA256SUMS",
+      "title": "Сырьё: пакет f, s2-equal-tail",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f-raw/s3-four/SHA256SUMS",
+      "title": "Сырьё: пакет f, s3-four",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f-raw/control-repeat/SHA256SUMS",
+      "title": "Сырьё: пакет f, control-repeat",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f-raw/s2-stock/SHA256SUMS",
+      "title": "Сырьё: пакет f, s2-stock",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f/compare-s3-four-vs-s2-stock.json",
+      "title": "Пакет f (64K): S3 против S2",
+      "commit": null
+    },
+    {
+      "path": "benchmarks/results/2026/ct128-20261203/stage2-20261205f-batch.log",
+      "title": "Журнал пакета f",
       "commit": null
     }
   ],

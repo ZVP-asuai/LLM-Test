@@ -1,0 +1,348 @@
+{
+ "control_run": "s2-stock",
+ "variant_run": "s2-staging",
+ "control_runs": [
+  {
+   "run": "s2-stock",
+   "harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+   "variant": {
+    "id": "s2-stock",
+    "hypothesis": "точка S2: stock-движок из исходников upstream v0.2.26 (commit 119f81f2), собранный по рецепту REF-0 (CUDA 13.0.88, sm_86, те же опции CMake), с Control 0.1.74; база для наложения четырёх патчей. Prompt-lookup ограничен штатным потолком 8 строк (без PR #7015 более длинное окно обрывает запрос)",
+    "args": [
+     {
+      "flag": "--lookup-max-t",
+      "old": "16",
+      "new": "8"
+     },
+     {
+      "flag": "--lookup-sizes",
+      "old": "7,8,12,16",
+      "new": "7,8"
+     }
+    ],
+    "env": [],
+    "config": [],
+    "engine": [
+     {
+      "key": "control",
+      "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+      "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+     },
+     {
+      "key": "exe",
+      "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+      "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build/strata"
+     },
+     {
+      "key": "sha256",
+      "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+      "new": "492c991c8ca0aa4171e6390c04dda6255f17e1e3845a24b45219775d4a654f5f"
+     },
+     {
+      "key": "lib_dirs",
+      "old": [
+       "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+       "/opt/nvidia-host"
+      ],
+      "new": [
+       "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/build",
+       "/opt/nvidia-host"
+      ]
+     }
+    ],
+    "changes": 3,
+    "user_args_synced": [
+     "--lookup-max-t",
+     "--lookup-sizes"
+    ],
+    "effective": true,
+    "file": "s2-stock.json",
+    "file_sha256": "e74914684b508befddbddfb63eae1cdcee2566643c3c99a9b0de7a9f1c057dbc",
+    "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+    "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+   }
+  }
+ ],
+ "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+ "variant_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+ "variant": {
+  "id": "s2-staging",
+  "hypothesis": "S2 + только staging.patch (константа kStagingBlobs становится переменной окружения STRATA_STAGING_BLOBS, по умолчанию 16): цена самой правки при значении по умолчанию; значения 8/32/64 — отдельные пункты через env. Prompt-lookup — штатный потолок 8 строк, как у S2",
+  "args": [
+   {
+    "flag": "--lookup-max-t",
+    "old": "16",
+    "new": "8"
+   },
+   {
+    "flag": "--lookup-sizes",
+    "old": "7,8,12,16",
+    "new": "7,8"
+   }
+  ],
+  "env": [],
+  "config": [],
+  "engine": [
+   {
+    "key": "control",
+    "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+    "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+   },
+   {
+    "key": "exe",
+    "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+    "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/build/strata"
+   },
+   {
+    "key": "sha256",
+    "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+    "new": "98b845ccac3bfeb91ba6787f4d5dedb1e796a94c90bff67c119c845b24068704"
+   },
+   {
+    "key": "lib_dirs",
+    "old": [
+     "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+     "/opt/nvidia-host"
+    ],
+    "new": [
+     "/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/build",
+     "/opt/nvidia-host"
+    ]
+   }
+  ],
+  "changes": 3,
+  "user_args_synced": [
+   "--lookup-max-t",
+   "--lookup-sizes"
+  ],
+  "effective": true,
+  "file": "s2-staging.json",
+  "file_sha256": "1ed7d8ceb4089e64103149cdea7b9ba54e04ac540457f8d21c6725a362129b41",
+  "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+  "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"
+ },
+ "threshold_pct": 3.0,
+ "modes": {
+  "3090": {
+   "64k": {
+    "control_valid": 5,
+    "variant_valid": 3,
+    "control_invalid": 1,
+    "variant_invalid": 1,
+    "variant_invalid_reasons": [
+     "cache_reuse"
+    ],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 2727.2,
+      "variant_median": 2792.0,
+      "delta_pct": 2.38,
+      "control_values": [
+       2794.9,
+       2633.5,
+       2727.2,
+       2536.5,
+       2737.5
+      ],
+      "variant_values": [
+       2793.7,
+       2792.0,
+       2738.0
+      ],
+      "status": "neutral",
+      "reproducible": true,
+      "control_min": 2536.5,
+      "control_max": 2794.9,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "decode_tok_s": {
+      "control_median": 122.1,
+      "variant_median": 127.8,
+      "delta_pct": 4.67,
+      "control_values": [
+       123.9,
+       122.1,
+       127.5,
+       120.8,
+       117.1
+      ],
+      "variant_values": [
+       124.9,
+       127.8,
+       128.9
+      ],
+      "status": "gain",
+      "reproducible": true,
+      "control_min": 117.1,
+      "control_max": 127.5,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "gain"
+     },
+     "ttft_s": {
+      "control_median": 24.107,
+      "variant_median": 23.548,
+      "delta_pct": -2.32,
+      "control_values": [
+       23.527,
+       24.961,
+       24.107,
+       25.914,
+       24.016
+      ],
+      "variant_values": [
+       23.535,
+       23.548,
+       24.012
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 23.527,
+      "control_max": 25.914,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "total_s": {
+      "control_median": 34.426,
+      "variant_median": 33.508,
+      "delta_pct": -2.67,
+      "control_values": [
+       33.501,
+       36.467,
+       33.743,
+       34.426,
+       34.737
+      ],
+      "variant_values": [
+       33.435,
+       34.328,
+       33.508
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 33.501,
+      "control_max": 36.467,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "expert_hit_pct": {
+      "control_median": 70.7,
+      "variant_median": 71.4,
+      "delta_pct": 0.99,
+      "control_values": [
+       71.0,
+       70.7,
+       71.3,
+       69.1,
+       69.7
+      ],
+      "variant_values": [
+       71.1,
+       71.4,
+       71.4
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 92.231,
+      "variant_median": 93.116,
+      "delta_pct": 0.96,
+      "control_values": [
+       92.50693802035153,
+       90.7716785998409,
+       94.02985074626865,
+       92.23085460599334,
+       89.06666666666666
+      ],
+      "variant_values": [
+       93.11627906976744,
+       92.8688524590164,
+       94.99054820415878
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 285247.8,
+      "variant_median": 230492.6,
+      "delta_pct": -19.2,
+      "control_values": [
+       311591.1,
+       285247.8,
+       295480.7,
+       180768.0,
+       165836.3
+      ],
+      "variant_values": [
+       214589.1,
+       261290.6,
+       230492.6
+      ]
+     },
+     "energy_j": {
+      "control_median": 9362.0,
+      "variant_median": 9424.0,
+      "delta_pct": 0.66,
+      "control_values": [
+       9300.0,
+       9962.0,
+       9362.0,
+       9175.0,
+       9622.0
+      ],
+      "variant_values": [
+       9424.0,
+       9723.0,
+       9412.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 65.34,
+      "variant_median": 65.22,
+      "delta_pct": -0.18,
+      "control_values": [
+       65.34,
+       65.16,
+       65.94,
+       65.06,
+       65.72
+      ],
+      "variant_values": [
+       64.94,
+       65.22,
+       65.31
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1239,
+      "variant_median": 1239,
+      "delta_pct": 0.0,
+      "control_values": [
+       1239,
+       1408,
+       1231,
+       1031,
+       1258
+      ],
+      "variant_values": [
+       1239,
+       1380,
+       1227
+      ]
+     }
+    },
+    "answers": {
+     "identical": 3,
+     "different": 0
+    },
+    "verdict": "gain",
+    "verdict_strict": "gain"
+   }
+  }
+ },
+ "complete": true,
+ "modes_not_compared": [],
+ "verdict": "gain",
+ "verdict_strict": "gain"
+}

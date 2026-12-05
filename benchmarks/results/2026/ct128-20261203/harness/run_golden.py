@@ -22,11 +22,15 @@
     taskset -c 52 python3 run_golden.py <профиль.json> <каталог_результатов> <режим> <каталог_вариантов> [повторов=5]
         [--cases=32k,64k,128k,253k] [--parts=matrix,prefix,matched,parallel] [--parallel=2,3,4] [--parallel-reps=2]
         [--prefix-reps=2] [--matched-reps=3] [--cool-max-s=900] [--top-up=3] [--pl=1:300,5:320,6:320]
+        [--cold-cache=natural|warm]
 
 Профиль — файл варианта run_variant.py (args / env / config / engine; "factors": "auto"). Каталог результатов
 не перезаписывается. Матрица идёт целиком через run_variant.py → run_matrix.py; остальные части — сеансы из тех
 же блоков (профиль, телеметрия, защита 68 °C, охлаждение, останов движка) с parallel=N. Итог каждой части —
 её session.json, общая сводка — <каталог>/golden-summary.json.
+--cold-cache: natural — снимок страничного кэша перед холодным стартом (как было); warm — до старта движка
+файлы весов читаются в кэш, и холодный старт измеряется при известном состоянии кэша (05.12: скорость загрузки
+одних и тех же весов 1,5–5,3 ГиБ/с зависела от того, что осталось в кэше).
 """
 import contextlib
 import fcntl
@@ -68,7 +72,7 @@ BASE_ENGINE = (rm.CONFIG, rm.CONTROL, rm.HASH)                  # до подм�
 def parse_args(argv):
     """Позиционные: профиль, каталог, режим, варианты, [повторов]; именованные — см. docstring."""
     positional, opts = [], {'reps': 5, 'cases': CASES, 'parts': PARTS, 'parallel': (2, 3, 4), 'parallel_reps': 2,
-                            'prefix_reps': 2, 'matched_reps': 3, 'cool_max_s': rm.COOL_MAX_S, 'top_up': 3, 'pl': {}}
+                            'prefix_reps': 2, 'matched_reps': 3, 'cool_max_s': rm.COOL_MAX_S, 'top_up': 3, 'pl': {}, 'cold_cache': 'natural'}
     for a in argv:
         if not a.startswith('--'):
             positional.append(a)
@@ -83,6 +87,10 @@ def parse_args(argv):
             opts[key] = tuple(value.split(','))
         elif key == 'parallel':
             opts[key] = tuple(int(x) for x in value.split(','))
+        elif key == 'cool_cache':
+            if value not in ('natural', 'warm'):
+                raise SystemExit('--cold-cache must be natural or warm')
+            opts[key] = value
         elif key == 'cool_max_s':
             opts[key] = float(value)
         elif key in ('reps', 'parallel_reps', 'prefix_reps', 'matched_reps', 'top_up'):
@@ -232,26 +240,7 @@ def session_notes(directory):
     return out
 
 
-def page_cache_state(meminfo=Path('/proc/meminfo'), stat=Path('/sys/fs/cgroup/memory.stat')):
-    """Состояние страничного кэша перед холодным стартом. 05.12 (этап 2): скорость загрузки одних и тех же весов
-    (1,5–4,7 ГиБ/с) зависит от того, остались ли страницы файла весов в кэше — за прогон движок наращивает
-    анонимную память (кэш диалогов), и ядро вытесняет файл из кэша; недостающее читается с диска."""
-    out = {'meminfo': {}, 'cgroup': {}}
-    try:
-        for line in meminfo.read_text().splitlines():
-            key, _, value = line.partition(':')
-            if key in ('MemTotal', 'MemFree', 'MemAvailable', 'Cached', 'Dirty'):
-                out['meminfo'][key.lower() + '_mib'] = round(int(value.split()[0]) / 1024)
-    except (OSError, ValueError, IndexError):
-        out['meminfo'] = {'error': 'meminfo unavailable'}
-    try:
-        for line in stat.read_text().splitlines():
-            key, _, value = line.partition(' ')
-            if key in ('anon', 'file', 'inactive_file', 'active_file'):
-                out['cgroup'][key + '_mib'] = round(int(value) / 2 ** 20)
-    except (OSError, ValueError):
-        out['cgroup'] = {'error': 'memory.stat unavailable'}
-    return out
+page_cache_state = rm.page_cache_state                      # определение — в run_matrix (общее для матрицы и частей)
 
 
 def server_start_parallel(mode, directory, config, n):
@@ -482,7 +471,7 @@ def extra_session(mode, opts, name, parallel, scenarios):
     args = cfg['args']
     pool = [rm.cpus().index(int(c)) for c in args[args.index('--pool-cores') + 1].split(',')]
     stop_event = threading.Event()
-    cache_before = page_cache_state()          # до старта движка: остался ли файл весов в страничном кэше
+    cold = rm.prepare_cold_cache(args)         # до старта движка: снимок страничного кэша (и прогрев весов при --cold-cache=warm)
     rm.T0 = time.monotonic()
     if parallel == 1:
         rm.server_start(mode, directory, config_path)
@@ -508,7 +497,7 @@ def extra_session(mode, opts, name, parallel, scenarios):
                           'cooldown_target_c': rm.COOL_C, 'cooldown_max_s': opts['cool_max_s'],
                           'coverage_min_pct': rm.COVERAGE_MIN},
                'replays_before': {u: rep_before.get(u) for u in uuids},
-               'cold_start': {'page_cache_before': cache_before}, 'complete': False}
+               'cold_start': cold, 'complete': False}
     try:
         for _ in range(240):
             try:
@@ -852,6 +841,7 @@ def main(argv=None):
     rm.CASES = CASES
     rm.load_task, rm.variant_exists = golden_tasks(rm.load_task, rm.variant_exists)
     rm.LIMIT.update(opts['pl'])
+    rm.COLD_CACHE = opts['cold_cache']
     summary = {'profile': str(profile), 'profile_sha256': sha_file(profile), 'run_dir': out.name, 'mode': mode,
                'started': datetime.now().astimezone().isoformat(),
                'harness_sha256': {'run_golden.py': sha_file(__file__), 'run_matrix.py': sha_file(rm.__file__),

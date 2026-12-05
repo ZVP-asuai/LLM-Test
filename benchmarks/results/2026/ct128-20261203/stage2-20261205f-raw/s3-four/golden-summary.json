@@ -1,0 +1,428 @@
+{
+  "profile": "variants/s3-four.json",
+  "profile_sha256": "c3204ce8ec845d2e59d07b3b2723e33d4159d43ddaef93eef3a2272996d70a83",
+  "run_dir": "s3-four",
+  "mode": "3090",
+  "started": "2026-12-05T02:45:31.523740+03:00",
+  "harness_sha256": {
+    "run_golden.py": "460b02b8a73eeb03661847626f61e8a80829b9110d32efb48f14d038c648c77d",
+    "run_matrix.py": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f",
+    "run_variant.py": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701"
+  },
+  "options": {
+    "reps": 5,
+    "cases": [
+      "64k"
+    ],
+    "parts": [
+      "matrix"
+    ],
+    "parallel": [
+      2,
+      3,
+      4
+    ],
+    "parallel_reps": 2,
+    "prefix_reps": 2,
+    "matched_reps": 3,
+    "cool_max_s": 900.0,
+    "top_up": 3,
+    "pl": {}
+  },
+  "parts": {
+    "matrix": {
+      "complete": true,
+      "interrupted": null
+    }
+  },
+  "complete": true,
+  "stop": null,
+  "finished": "2026-12-05T02:53:12.855305+03:00",
+  "environment": {
+    "mode": "3090",
+    "slots": [
+      1
+    ],
+    "uuids": [
+      "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+    ],
+    "power_limit_w": {
+      "1": 300.0
+    },
+    "cpuset": [
+      0,
+      4,
+      18,
+      19,
+      20,
+      22,
+      36,
+      42,
+      43,
+      44,
+      46,
+      47,
+      48,
+      49,
+      50,
+      52,
+      53,
+      56,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "kernel_module": "620.70.06",
+    "sensors_unavailable": [
+      "hotspot",
+      "mem_c",
+      "memory_junction"
+    ],
+    "engine_exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "engine_args": [
+      "--pack",
+      "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06",
+      "--native",
+      "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+      "--expert-profile",
+      "/var/lib/strata-data/expert-profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "auto",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--ple-io",
+      "ram",
+      "--kv-resident",
+      "32768",
+      "--vision",
+      "--vram-elastic",
+      "--conversation-cache-slots",
+      "12",
+      "--conversation-cache-mib",
+      "16384",
+      "--draft",
+      "dflash2",
+      "--draft-model",
+      "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+      "--draft-fallback",
+      "none",
+      "--mtp-draft-vocab",
+      "/var/lib/strata-data/dflash2/draft_vocab.bin",
+      "--spec",
+      "8",
+      "--draft-cap",
+      "16",
+      "--draft-conf",
+      "0.85",
+      "--aux-cpus",
+      "63",
+      "--lookup-max-t",
+      "16",
+      "--lookup-sizes",
+      "7,8,12,16",
+      "--vram-reserve-mib",
+      "2048",
+      "--pool-cores",
+      "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "--pool-workers",
+      "18",
+      "--pool-tasks",
+      "0"
+    ],
+    "engine_env": {
+      "STRATA_HC_Q8": "1",
+      "STRATA_ROUTE_TAIL_SKIP": "0",
+      "STRATA_SELECT_TWO_PASS": "1",
+      "STRATA_PREFILL_ROUTED_STREAM": "1",
+      "STRATA_ADAPT_FETCH": "2",
+      "STRATA_READ_AHEAD": 8,
+      "STRATA_ROUTE_RESIDENT": "0",
+      "STRATA_NO_ARENA_THP": "1",
+      "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+      "STRATA_DOT_X4": "0",
+      "STRATA_PREFILL_WARM": "0",
+      "STRATA_POOL_CORES": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "CUDA_VISIBLE_DEVICES": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2",
+      "CUDA_DEVICE_ORDER": "PCI_BUS_ID"
+    },
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ],
+    "variant": {
+      "id": "s3-four",
+      "hypothesis": "точка S3: S2 + четыре патча квалифицированной сборки (staging, foresight-retry, equal-tail, pr7015), аргументы REF-0 без изменений (lookup 16 / 7,8,12,16 — работает благодаря PR #7015); из них по умолчанию активен только pr7015 (--lookup-max-t 16), staging и equal-tail — опт-ины через окружение, foresight-retry — только при сбое cudaMalloc",
+      "args": [],
+      "env": [],
+      "config": [],
+      "engine": [
+        {
+          "key": "control",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+        },
+        {
+          "key": "exe",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"
+        },
+        {
+          "key": "sha256",
+          "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+          "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"
+        },
+        {
+          "key": "lib_dirs",
+          "old": [
+            "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+            "/opt/nvidia-host"
+          ],
+          "new": [
+            "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+            "/opt/nvidia-host"
+          ]
+        }
+      ],
+      "changes": 1,
+      "effective": true,
+      "file": "s3-four.json",
+      "file_sha256": "c3204ce8ec845d2e59d07b3b2723e33d4159d43ddaef93eef3a2272996d70a83"
+    }
+  },
+  "matrix": {
+    "complete": true,
+    "interrupted": null,
+    "sessions": [
+      {
+        "mode": "3090",
+        "started": "2026-12-05T02:45:51.810353+03:00",
+        "finished": "2026-12-05T02:53:12.852120+03:00",
+        "complete": true,
+        "error": null,
+        "guard": null,
+        "engine_stop": "stopped",
+        "telemetry_errors": 0,
+        "replays_delta": {
+          "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+        },
+        "cold_start": {
+          "api_up_s": 2.54,
+          "warmup_ttft_s": 78.68,
+          "warmup_total_s": 78.769,
+          "cold_start_s": 81.31,
+          "health": {
+            "status": "ok",
+            "max_context": 262144,
+            "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+            "family": null,
+            "images": true,
+            "api_key": false,
+            "image_generation": false,
+            "loaded": true,
+            "service": "strata"
+          }
+        }
+      }
+    ],
+    "cells": [
+      {
+        "case": "64k",
+        "window_tokens": 65536,
+        "reps_warm": 6,
+        "reps_valid": 5,
+        "status": "validated",
+        "valid": 5,
+        "prompt_tokens": {
+          "n": 5,
+          "p50": 65554,
+          "min": 65554,
+          "max": 65554,
+          "mean": 65554,
+          "p95": 65554
+        },
+        "cached_tokens": {
+          "n": 5,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "engine_reused": {
+          "n": 5,
+          "p50": 0,
+          "min": 0,
+          "max": 0,
+          "mean": 0,
+          "p95": 0
+        },
+        "prefill_tok_s": {
+          "n": 5,
+          "p50": 2739.7,
+          "min": 2733.1,
+          "max": 2795.2,
+          "mean": 2758.7,
+          "p95": 2795.2
+        },
+        "decode_tok_s": {
+          "n": 5,
+          "p50": 123.6,
+          "min": 121.3,
+          "max": 127.8,
+          "mean": 124.4,
+          "p95": 127.8
+        },
+        "ttft_s": {
+          "n": 5,
+          "p50": 23.995,
+          "min": 23.523,
+          "max": 24.053,
+          "mean": 23.834,
+          "p95": 24.053
+        },
+        "first_visible_s": {
+          "n": 5,
+          "p50": 31.75,
+          "min": 30.882,
+          "max": 33.474,
+          "mean": 31.944,
+          "p95": 33.474
+        },
+        "total_s": {
+          "n": 5,
+          "p50": 33.574,
+          "min": 32.782,
+          "max": 35.469,
+          "mean": 33.826,
+          "p95": 35.469
+        },
+        "output_tokens": {
+          "n": 5,
+          "p50": 1197,
+          "min": 1150,
+          "max": 1472,
+          "mean": 1245.0,
+          "p95": 1472
+        },
+        "reasoning_tokens": null,
+        "draft_acceptance_pct": 90.7,
+        "expert_hit_rate_pct": {
+          "n": 5,
+          "p50": 70.6,
+          "min": 69.8,
+          "max": 71.6,
+          "mean": 70.7,
+          "p95": 71.6
+        },
+        "core_max_c": 65.66,
+        "power_max_w": 302.9,
+        "vram_max_mib": 22400.0,
+        "ram_min_mib": 87996,
+        "pool_cpu_mean_pct": {
+          "n": 5,
+          "p50": 30.4,
+          "min": 29.3,
+          "max": 34.0,
+          "mean": 30.9,
+          "p95": 34.0
+        },
+        "energy_j": {
+          "n": 5,
+          "p50": 9431.0,
+          "min": 9118.0,
+          "max": 9968.0,
+          "mean": 9499.0,
+          "p95": 9968.0
+        },
+        "energy_j_per_1k_output_tokens": {
+          "n": 5,
+          "p50": 7727.1,
+          "min": 6771.7,
+          "max": 8196.5,
+          "mean": 7672.46,
+          "p95": 8196.5
+        },
+        "telemetry_coverage_min_pct": 97.0,
+        "first_request": {
+          "valid": true,
+          "invalid_reasons": [],
+          "prompt_tokens": 65547,
+          "prefill_tok_s": 2803.6,
+          "decode_tok_s": 128.3,
+          "ttft_s": 23.453,
+          "first_visible_s": 30.83,
+          "total_s": 32.641,
+          "output_tokens": 1182,
+          "cached_tokens": 0
+        },
+        "quality": {
+          "passed": 7,
+          "total": 7
+        },
+        "invalid_reasons": [
+          "cache_reuse"
+        ]
+      }
+    ]
+  },
+  "prefix": [],
+  "matched": null,
+  "parallel": [
+    {
+      "parallel": 2,
+      "cases": [],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": null,
+        "interrupted": null,
+        "started": null,
+        "finished": null,
+        "cold_start": null
+      },
+      "engine_flag_changes": null,
+      "skipped": null,
+      "log_notes": {}
+    },
+    {
+      "parallel": 3,
+      "cases": [],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": null,
+        "interrupted": null,
+        "started": null,
+        "finished": null,
+        "cold_start": null
+      },
+      "engine_flag_changes": null,
+      "skipped": null,
+      "log_notes": {}
+    },
+    {
+      "parallel": 4,
+      "cases": [],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": null,
+        "interrupted": null,
+        "started": null,
+        "finished": null,
+        "cold_start": null
+      },
+      "engine_flag_changes": null,
+      "skipped": null,
+      "log_notes": {}
+    }
+  ]
+}

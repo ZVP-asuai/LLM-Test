@@ -2314,6 +2314,24 @@ class Golden(unittest.TestCase):
             self.assertEqual((none['meminfo'], none['cgroup']), ({'error': 'meminfo unavailable'},
                                                                 {'error': 'memory.stat unavailable'}))
 
+    def test_cold_cache(self):
+        with tempfile.TemporaryDirectory() as d:
+            pack = Path(d) / 'pack'
+            (pack / 'a').mkdir(parents=True)
+            (pack / 'a' / 'w2.bin').write_bytes(b'y' * 300)
+            (pack / 'a' / 'w1.bin').write_bytes(b'x' * 1000)
+            native = Path(d) / 'm.gguf'
+            native.write_bytes(b'z' * 500)
+            args = ['--pack', str(pack), '--native', str(native), '--draft-model', str(Path(d) / 'none'), '--pool-cores', '4']
+            self.assertEqual(rg.rm.weight_files(args), [pack / 'a' / 'w1.bin', pack / 'a' / 'w2.bin', native])
+            natural = rg.rm.prepare_cold_cache(args, 'natural')
+            self.assertEqual((natural['cache_policy'], 'prewarm' in natural, 'page_cache_before' in natural),
+                             ('natural', False, True))
+            warm = rg.rm.prepare_cold_cache(args, 'warm')
+            self.assertEqual((warm['cache_policy'], warm['prewarm']['files'], warm['prewarm']['bytes']), ('warm', 3, 1800))
+            self.assertIn('page_cache_after', warm['prewarm'])
+            self.assertGreaterEqual(warm['prewarm']['seconds'], 0.0)
+
     @staticmethod
     def stream(*chunks, done=True):
         class Response:

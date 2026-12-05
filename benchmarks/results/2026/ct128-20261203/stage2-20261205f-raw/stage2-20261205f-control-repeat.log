@@ -1,0 +1,25 @@
+VARIANT control-repeat: {"id": "control-repeat", "hypothesis": "повтор контроля: значения совпадают с проверенной конфигурацией — оценка разброса между запусками для порога 3 %", "args": [{"flag": "--draft-cap", "old": "16", "new": "16"}], "env": [], "config": [], "engine": [], "changes": 1, "user_args_synced": ["--draft-cap"], "effective": false, "file": "control-repeat.json", "file_sha256": "26d7ac4bec68f3f7864a055de8312ff539ef7923ca68171d4a0c2e12666113ec", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "623700f4204b8ce081deb3506a8550d607db3d8f273c949a2463c7ea75b8d08f"}
+MODE 3090 start 2026-12-05T02:53:13.074425+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 945571576afe403ebbb48f7578990926
+3090 api up after 1.54 s
+3090 ready context=262144 cold_start=75.16 s
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2801.8 decode=127.4 ttft=23.463 total=32.754 core_max=[65.56]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2794.4 decode=123.2 ttft=23.528 total=33.551 core_max=[65.53]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2786.5 decode=119.7 ttft=23.594 total=35.165 core_max=[65.69]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2730.1 decode=127.9 ttft=23.921 total=37.886 core_max=[65.44]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2737.3 decode=126.1 ttft=24.016 total=33.726 core_max=[65.41]
+RESULT 3090 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2741.2 decode=119.7 ttft=23.981 total=32.605 core_max=[65.41]
+RESULT 3090 64k r6 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2733.9 decode=122.2 ttft=24.048 total=33.429 core_max=[65.25]
+COMPLETE modes=3090
+
+### GOLDEN 3090: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 65536 | 5/6 | 2741.2 (2733.9–2794.4) | 122.2 (119.7–126.1) | 23.981 / 24.048 | 31.734 / 33.32 | 33.551 / 35.165 | — | 92.2 | 7674.8 (7005.0–8780.7) | 65.69 | 22400.0 | validated |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+COMPLETE parts=matrix
