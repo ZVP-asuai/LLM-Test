@@ -1,0 +1,74 @@
+{
+  "run_dir": "pair-s3-ctrl",
+  "started": "2026-12-05T11:30:24.307959+03:00",
+  "harness_sha256": "ed7fb42e679a6da3c38aa04ca959a9375e9db437dd5f1116f7ba1e8d0c95194b",
+  "feature_fields": "index,uuid,pci.bus_id,temperature.gpu,memory.used,power.draw,power.limit,utilization.gpu,clocks.current.graphics,clocks_throttle_reasons.active,pcie.link.gen.current,pcie.link.width.current,fan.speed,clocks.current.memory",
+  "sensors_unavailable": [
+    "hotspot",
+    "mem_c",
+    "memory_junction"
+  ],
+  "options": {
+    "reps": 5,
+    "cool_max_s": 900.0,
+    "cases": [
+      "32k",
+      "64k",
+      "128k",
+      "253k"
+    ],
+    "top_up": 3,
+    "pl": {}
+  },
+  "power_limit_expected": {
+    "1": 300,
+    "5": 320,
+    "6": 320
+  },
+  "modes": [],
+  "complete": false,
+  "interrupted": true,
+  "finished": "2026-12-05T11:51:56.193590+03:00",
+  "variant": {
+    "id": "s3-ctrl",
+    "hypothesis": "контроль этапа 3: движок S3 (upstream v0.2.26 + четыре перенесённые доработки, Control 0.1.74), аргументы и окружение REF-0 без изменений — база для всех вариантов этапа 3 в режимах A / B / C",
+    "args": [],
+    "env": [],
+    "config": [],
+    "engine": [
+      {
+        "key": "control",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+      },
+      {
+        "key": "exe",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"
+      },
+      {
+        "key": "sha256",
+        "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+        "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"
+      },
+      {
+        "key": "lib_dirs",
+        "old": [
+          "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+          "/opt/nvidia-host"
+        ],
+        "new": [
+          "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+          "/opt/nvidia-host"
+        ]
+      }
+    ],
+    "changes": 1,
+    "user_args_synced": [],
+    "effective": true,
+    "file": "s3-ctrl.json",
+    "file_sha256": "252ac81158cfe569f8c6cb3d078609fe3fb9ba74b2862daebe400f4bc1654d76",
+    "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+    "control_harness_sha256": "ed7fb42e679a6da3c38aa04ca959a9375e9db437dd5f1116f7ba1e8d0c95194b"
+  }
+}

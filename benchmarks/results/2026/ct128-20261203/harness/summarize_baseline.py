@@ -41,11 +41,12 @@ SLOT5_CARD = {
                     'to slot 7 (excluded); results measured before the swap were measured with that other card')}
 LIMIT_DEFAULT = {1: 300, 5: 320, 6: 320}                       # если в session.json нет фактического Power Limit
 VRAM = {1: 24, 5: 20, 6: 20}
-# С 2026-12-05 08:36 MSK (HOST перезагружен владельцем, карта слота 7 удалена): RTX 3090 осталась в слоте 1,
-# но получила шину 81:00.0 вместо 82:00.0. Адрес прогона берётся из его телеметрии (run_buses), время — запасной путь.
-RENUM_AT = '2026-12-05T08:36'
+# 05.12 HOST перезагружен владельцем дважды, и оба раза менялась шина RTX 3090 (слот 1): 08:36 — карта слота 7 снята,
+# 3090 получила 81:00.0; 12:18 — в слот 7 поставлена RTX 5060 Ti (81:00.0), 3090 вернулась на 82:00.0.
+# Адрес прогона берётся из его телеметрии (run_buses), время запуска — запасной путь (bus_at).
+RENUM = {'2026-12-05T08:36': '0000:81:00.0', '2026-12-05T12:18': '0000:82:00.0'}   # MSK: загрузка HOST → шина слота 1
 BUS_BEFORE = {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
-BUS = {1: '0000:81:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
+BUS = {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
 MODE = {'3090': ('A', 'RTX 3090 · слот 1', (1,), 'measure-3090-single.jsonl'),
         '3080s5': ('B', 'RTX 3080 20 GB · слот 5', (5,), 'measure-3080-single.jsonl'),
         '3080s6': ('B2', 'RTX 3080 20 GB · слот 6 · диагностика', (6,), None),
@@ -170,8 +171,8 @@ def run_uuids(session, slots):
 def run_buses(session, slots, uuids, tel0=None):
     """PCI-адрес карт прогона (hardware.pci_bus_id) — список по слотам.
 
-    Адрес — из первых строк телеметрии сеанса (bus по UUID). Без телеметрии — по времени запуска сеанса: до
-    перенумерации 05.12 (RENUM_AT) действовала BUS_BEFORE, после — BUS; неизвестное время — как сейчас."""
+    Адрес — из первых строк телеметрии сеанса (bus по UUID). Без телеметрии — по времени запуска сеанса (bus_at);
+    неизвестное время — как сейчас."""
     seen = {}
     for line in tel0 or []:
         try:
@@ -181,9 +182,19 @@ def run_buses(session, slots, uuids, tel0=None):
         for u, g in gpus.items():
             if isinstance(g, dict) and g.get('bus'):
                 seen[u] = f'0000:{str(g["bus"])[-7:].upper()}'
-    started = str(session.get('started') or '')
-    table = BUS_BEFORE if started and started < RENUM_AT else BUS
+    table = bus_at(str(session.get('started') or ''))
     return [seen.get(u) or table[s] for s, u in zip(slots, uuids)]
+
+
+def bus_at(started):
+    """Таблица слот → PCI-адрес на момент запуска сеанса (MSK): BUS_BEFORE и перенумерации RENUM по времени.
+    Без времени запуска — таблица «сейчас»."""
+    table = dict(BUS_BEFORE)
+    for at, bus in sorted(RENUM.items()):
+        if started and started < at:
+            break
+        table[1] = bus
+    return table if started else BUS
 
 
 def mode_label(label, slots, session):

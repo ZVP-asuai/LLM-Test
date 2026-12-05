@@ -1,0 +1,273 @@
+[strata] 2026-12-05 09:50:21 engine started: /var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --aux-cpus 63 --vram-reserve-mib 2048 --pool-cores 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 --pool-workers 18 --spec 8 --lookup-max-t 16 --lookup-sizes 7,8,12,16 --pool-tasks 0 --draft dflash2 --draft-model /var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --draft-conf 0.95 --conversation-cache-min-tokens 1024
+strata: sm_86 (Ampere): 17 exact speed switches on by default (STRATA_SM86_PERF=0 turns them off; a switch you set is kept): ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM HC_UPMIX Q80_ROWS1 EXP_MODE PREFILL_CPU_SHARE_NT VERIFY_DEVICE_HITS
+strata generate: NVIDIA: --prefill auto may take chunks up to 32768 (STRATA_NV_CHUNK=0 keeps 8192, =16 keeps 16384)
+strata generate: memory guard: limit 200.0 GiB (source: meminfo), current 0.7 GiB, reclaimable cache credited 0.0 GiB; available 199.3 GiB (MemAvailable 199.3 GiB), floor 2560 MiB
+strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+strata generate: PCIe probe: 24.6 GB/s host->device (best of 24.6 24.6 24.6 24.6) -> pcie_frac 0.55 (default 0.55)
+strata generate: STRATA_VERIFY_DEVICE_HITS=1 -> pcie_frac 0.00 (on-device VRAM hit planning; pass --pcie-frac or STRATA_VERIFY_DEVICE_HITS=0 to override)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 experts (largest blob 3.99 MB), token embedding Q8_0 in mapped host memory (644 MiB, 1.1 s)
+strata generate: 216 MiB of weights loaded from /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 in 0.2 s (495 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.63 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 499 native projection matrices, 3619.14 MiB of weights, in 2.6 s
+strata generate: PLE table locked in RAM (--ple-io ram) in 2.4 s
+strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots
+strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM
+strata generate: PLE on, table 320001536 rows of /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+strata generate: experimental native Q8_0 head, 675430400 bytes, in 0.6 s
+strata generate: GPU 0: NVIDIA GeForce RTX 3090, compute capability 8.6
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 36727 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 71.73 GiB at 12.07 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 57 (automatic), participating threads: 19
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 (18 workers, your --pool-cores list, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 63 (on; 5 threads placed so far)
+strata generate: expert cache auto: 17.05 GiB free, 2048 MiB reserved (+443 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4921 slots
+strata generate: expert cache 4925 slots, 14.36 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 4925 of 4925 slots from the profile in 0.7 s (23463 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 18 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.74)
+strata generate: token graph hit path: 4925 resident experts, decided on the device
+prefill: the CPU share is ON by default for prompt chunks up to 5120 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata: prompt kernels: chunks of 5120 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the staged fused entry.
+strata serve: prompt chunk auto: 32768 tokens, a 512-slot ring
+strata serve: the prompt path borrows 4038 CUDA0 cache slots (11.78 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 16 tokens, 154.6 MiB of device buffers
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata dflash2: selector codebooks: Q4_0 rows (about 174 MiB less than bf16)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 3 ms); windows up to 16 tokens; no MTP layer is loaded (--draft-fallback none)
+strata serve: conversation cache: SSD tier in /var/lib/strata-data/conversation-spill/11763-f61376b59f99a194, up to 15815 MiB, 1 folder of ended engines removed
+strata serve: #4870 mid-coverage expert cache (4925 of 24576 slots, 20.0%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92
+strata serve: STRATA_VERIFY_DEVICE_HITS=1: planning VRAM expert hits on-device (--pcie-frac 0: no plan/PCIe flag waits)
+strata serve: STRATA_ADAPT_FETCH is off (no PCIe share)
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: 1993 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 2747 MiB were free; 754 MiB were taken since (priced: 443 MiB of draft head and buffers + 256 MiB for the rest), 311 MiB of it for the rest
+strata verify: capturing the 1-token window (1993 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 38.0 ms
+strata verify: capturing the 2-token window (1981 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error) in 53.1 ms
+strata verify: capturing the 3-token window (1969 MiB of VRAM free)
+strata verify: captured the 3-token window (upload no error, sync no error) in 70.2 ms
+strata verify: capturing the 4-token window (1955 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 41.2 ms
+strata verify: capturing the 5-token window (1943 MiB of VRAM free)
+strata verify: captured the 5-token window (upload no error, sync no error) in 64.5 ms
+strata verify: capturing the 6-token window (1929 MiB of VRAM free)
+strata verify: captured the 6-token window (upload no error, sync no error) in 58.9 ms
+strata verify: capturing the 7-token window (1917 MiB of VRAM free)
+strata verify: captured the 7-token window (upload no error, sync no error) in 67.3 ms
+strata verify: capturing the 8-token window (1905 MiB of VRAM free)
+strata verify: captured the 8-token window (upload no error, sync no error) in 94.9 ms
+strata verify: capturing the 12-token window (1893 MiB of VRAM free)
+strata verify: captured the 12-token window (upload no error, sync no error) in 220.8 ms
+strata verify: capturing the 16-token window (1865 MiB of VRAM free)
+strata verify: captured the 16-token window (upload no error, sync no error) in 138.6 ms
+strata serve: window warm-up: ms per width 1:22 2:25 3:32 4:38 5:46 6:54 7:64 8:72 12:95 16:125, total 1421 ms
+strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8,12,16 (a lookup window past 8 rows: the drafter takes its rows as context first, the last row as its round)
+strata serve: prompt 17 tokens = 0 reused + 17 read in 182 ms (93.3 tok/s), 3 generated in 100 ms (29.9 tok/s), drafts accepted 1 of 7, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 23.0% (994 hits / 4320 lookups)
+strata serve: KV streaming: 92.31% of 1092 block reads hit VRAM, 0.3 MiB read from RAM
+strata serve: conversation cache: skip parking (19 tokens, below the 1024 minimum; parked=0)
+strata serve: the lent prompt buffers are sized for the request's own short last chunk (tail 0 tokens, not the stream floor's 5119); STRATA_PREFILL_TAIL_LOAN=0 keeps the floor's
+strata: STRATA_PREFILL_ROUTED_STREAM=1: a streamed prompt chunk drops the experts no token routes to before they are copied (at most 32 copies queued ahead of the link)
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+qsa select: two-pass scores on (STRATA_SELECT_TWO_PASS=1): calls whose last query has 4096+ blocks score every block in single-pass TF32 and again in 3xTF32 where the bound reaches the cut-off (the same cells as the 3xTF32 scorer)
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata prefill: two-pass QSA select: 804 calls, 199752 queries (1220984100 blocks) in single-pass TF32, 11244305 blocks again in 3xTF32 (56.5 per query, max 176), 863 queries flagged (439 16-query tiles in full), 0 selecting every cell; candidates 2680 per query (max 5120)
+strata serve: prompt 32779 tokens = 0 reused + 32779 read in 11744 ms (2791.2 tok/s), 1111 generated in 9028 ms (123.1 tok/s), drafts accepted 870 of 952, 2 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 70.7% (404688 hits / 572640 lookups)
+strata serve: KV streaming: 99.03% of 7375920 block reads hit VRAM, 286.9 MiB read from RAM
+strata serve: suffix drafts: 13 windows, 73 of 127 drafts accepted
+strata serve: conversation cache: parked 33889 tokens in 113.6 ms; parked=1 bytes=836064616 evictions=0 snapshot_bytes=836064616 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 804 calls, 199836 queries (1221672408 blocks) in single-pass TF32, 11334581 blocks again in 3xTF32 (57.1 per query, max 178), 1251 queries flagged (746 16-query tiles in full), 0 selecting every cell; candidates 2626 per query (max 5120)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 11783 ms (2782.6 tok/s), 1092 generated in 9117 ms (119.8 tok/s), drafts accepted 854 of 936, 2 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 70.2% (395796 hits / 563520 lookups)
+strata serve: KV streaming: 99.02% of 7258848 block reads hit VRAM, 285.6 MiB read from RAM
+strata serve: suffix drafts: 17 windows, 85 of 147 drafts accepted
+strata serve: conversation cache: parked 33877 tokens in 114.9 ms; parked=2 bytes=1671958732 evictions=0 snapshot_bytes=835894116 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 804 calls, 199836 queries (1221672408 blocks) in single-pass TF32, 11354758 blocks again in 3xTF32 (57.1 per query, max 160), 1031 queries flagged (631 16-query tiles in full), 0 selecting every cell; candidates 2623 per query (max 5120)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 11799 ms (2778.7 tok/s), 1196 generated in 9533 ms (125.5 tok/s), drafts accepted 955 of 1027, 2 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.5% (435017 hits / 608640 lookups)
+strata serve: KV streaming: 99.10% of 7838088 block reads hit VRAM, 284.5 MiB read from RAM
+strata serve: suffix drafts: 16 windows, 98 of 150 drafts accepted
+strata serve: conversation cache: parked 33981 tokens in 117.6 ms; parked=3 bytes=2509330896 evictions=0 snapshot_bytes=837372164 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 804 calls, 199836 queries (1221672408 blocks) in single-pass TF32, 11337379 blocks again in 3xTF32 (57.0 per query, max 163), 1097 queries flagged (683 16-query tiles in full), 0 selecting every cell; candidates 2611 per query (max 5120)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 11797 ms (2779.2 tok/s), 1420 generated in 10923 ms (130.0 tok/s), drafts accepted 1149 of 1206, 2 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.4% (506084 hits / 708960 lookups)
+strata serve: KV streaming: 99.19% of 9125904 block reads hit VRAM, 296.5 MiB read from RAM
+strata serve: suffix drafts: 14 windows, 99 of 129 drafts accepted
+strata serve: conversation cache: parked 34205 tokens in 115.1 ms; parked=4 bytes=3349886548 evictions=0 snapshot_bytes=840555652 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 804 calls, 199836 queries (1221672408 blocks) in single-pass TF32, 11275294 blocks again in 3xTF32 (56.8 per query, max 166), 1210 queries flagged (705 16-query tiles in full), 0 selecting every cell; candidates 2643 per query (max 5120)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 11731 ms (2794.7 tok/s), 1479 generated in 12387 ms (119.4 tok/s), drafts accepted 1191 of 1338, 2 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.3% (556423 hits / 780480 lookups)
+strata serve: KV streaming: 99.23% of 10043976 block reads hit VRAM, 312.7 MiB read from RAM
+strata serve: suffix drafts: 41 windows, 172 of 292 drafts accepted
+strata serve: conversation cache: parked 34264 tokens in 257.5 ms; parked=5 bytes=4191244228 evictions=0 snapshot_bytes=841357680 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 804 calls, 199836 queries (1221672408 blocks) in single-pass TF32, 11289836 blocks again in 3xTF32 (56.9 per query, max 168), 1380 queries flagged (800 16-query tiles in full), 0 selecting every cell; candidates 2606 per query (max 5120)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 11870 ms (2762.0 tok/s), 1123 generated in 9346 ms (120.2 tok/s), drafts accepted 884 of 956, 2 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 69.2% (396902 hits / 573600 lookups)
+strata serve: KV streaming: 99.04% of 7388220 block reads hit VRAM, 284.6 MiB read from RAM
+strata serve: suffix drafts: 13 windows, 83 of 127 drafts accepted
+strata serve: conversation cache: parked 33908 tokens in 374.8 ms; parked=6 bytes=5027542436 evictions=0 snapshot_bytes=836298208 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 2340 calls, 592968 queries (6053313828 blocks) in single-pass TF32, 35701512 blocks again in 3xTF32 (63.1 per query, max 195), 26870 queries flagged (12192 16-query tiles in full), 0 selecting every cell; candidates 2507 per query (max 5120)
+strata serve: prompt 65547 tokens = 0 reused + 65547 read in 23649 ms (2771.7 tok/s), 1233 generated in 9754 ms (126.4 tok/s), drafts accepted 992 of 1044, 3 checkpoints
+strata serve: checkpoint pool: this request took 6 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.8% (442964 hits / 616800 lookups)
+strata serve: KV streaming: 98.43% of 7942776 block reads hit VRAM, 501.6 MiB read from RAM
+strata serve: suffix drafts: 16 windows, 95 of 126 drafts accepted
+strata serve: conversation cache: parked 66779 tokens in 632.9 ms; parked=7 bytes=6449403008 evictions=0 snapshot_bytes=1421860572 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 2340 calls, 593052 queries (6054690264 blocks) in single-pass TF32, 35590685 blocks again in 3xTF32 (63.4 per query, max 190), 32023 queries flagged (11610 16-query tiles in full), 0 selecting every cell; candidates 2366 per query (max 5120)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 23888 ms (2744.2 tok/s), 1231 generated in 9893 ms (124.4 tok/s), drafts accepted 979 of 1042, 3 checkpoints
+strata serve: checkpoint pool: this request took 7 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.8% (445880 hits / 621120 lookups)
+strata serve: KV streaming: 98.44% of 7998240 block reads hit VRAM, 503.5 MiB read from RAM
+strata serve: suffix drafts: 13 windows, 68 of 111 drafts accepted
+strata serve: conversation cache: parked 66784 tokens in 626.4 ms; parked=8 bytes=7871326628 evictions=0 snapshot_bytes=1421923620 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 2340 calls, 593052 queries (6054690264 blocks) in single-pass TF32, 35356955 blocks again in 3xTF32 (63.1 per query, max 188), 33111 queries flagged (12214 16-query tiles in full), 0 selecting every cell; candidates 2333 per query (max 5120)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 23902 ms (2742.6 tok/s), 1404 generated in 11277 ms (124.5 tok/s), drafts accepted 1130 of 1202, 3 checkpoints
+strata serve: checkpoint pool: this request took 7 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.0% (502984 hits / 708480 lookups)
+strata serve: KV streaming: 98.46% of 9119808 block reads hit VRAM, 564.0 MiB read from RAM
+strata serve: suffix drafts: 23 windows, 117 of 165 drafts accepted
+strata serve: conversation cache: parked 66957 tokens in 632.9 ms; parked=9 bytes=9295745404 evictions=0 snapshot_bytes=1424418776 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 2340 calls, 593052 queries (6054690264 blocks) in single-pass TF32, 35393130 blocks again in 3xTF32 (63.3 per query, max 213), 34178 queries flagged (12820 16-query tiles in full), 0 selecting every cell; candidates 2375 per query (max 5120)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 23925 ms (2740.0 tok/s), 1682 generated in 13563 ms (124.0 tok/s), drafts accepted 1343 of 1428, 3 checkpoints
+strata serve: checkpoint pool: this request took 7 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 72.6% (615960 hits / 848160 lookups)
+strata serve: KV streaming: 98.69% of 10912884 block reads hit VRAM, 577.5 MiB read from RAM
+strata serve: suffix drafts: 17 windows, 79 of 126 drafts accepted
+strata serve: conversation cache: parked 67235 tokens in 636.5 ms; parked=10 bytes=10724086700 evictions=0 snapshot_bytes=1428341296 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 2340 calls, 593052 queries (6054690264 blocks) in single-pass TF32, 35393703 blocks again in 3xTF32 (63.3 per query, max 183), 33652 queries flagged (12422 16-query tiles in full), 0 selecting every cell; candidates 2364 per query (max 5120)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 23912 ms (2741.4 tok/s), 1221 generated in 9465 ms (129.0 tok/s), drafts accepted 991 of 1032, 3 checkpoints
+strata serve: checkpoint pool: this request took 7 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 71.8% (434766 hits / 605760 lookups)
+strata serve: KV streaming: 98.40% of 7801092 block reads hit VRAM, 504.3 MiB read from RAM
+strata serve: suffix drafts: 14 windows, 75 of 95 drafts accepted
+strata serve: conversation cache: parked 66774 tokens in 623.9 ms; parked=11 bytes=12145890472 evictions=0 snapshot_bytes=1421803772 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 2340 calls, 593052 queries (6054690264 blocks) in single-pass TF32, 35376316 blocks again in 3xTF32 (63.1 per query, max 191), 32271 queries flagged (12146 16-query tiles in full), 0 selecting every cell; candidates 2336 per query (max 5120)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 23897 ms (2743.2 tok/s), 1046 generated in 8991 ms (116.3 tok/s), drafts accepted 831 of 958, 3 checkpoints
+strata serve: checkpoint pool: this request took 7 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 69.9% (393312 hits / 563040 lookups)
+strata serve: KV streaming: 98.26% of 7252668 block reads hit VRAM, 507.5 MiB read from RAM
+strata serve: suffix drafts: 18 windows, 78 of 170 drafts accepted
+strata serve: conversation cache: parked 66599 tokens in 645.3 ms; parked=12 bytes=13565192936 evictions=0 snapshot_bytes=1419302464 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 5424 calls, 1379400 queries (25381649700 blocks) in single-pass TF32, 81881516 blocks again in 3xTF32 (69.4 per query, max 199), 199683 queries flagged (58351 16-query tiles in full), 0 selecting every cell; candidates 2484 per query (max 5120)
+strata serve: prompt 131083 tokens = 0 reused + 131083 read in 49728 ms (2636.0 tok/s), 1225 generated in 11060 ms (110.8 tok/s), drafts accepted 972 of 1137, 5 checkpoints
+strata serve: checkpoint pool: this request took 7 checkpoints ready from the pool and allocated 2 fresh
+strata serve: decode expert cache hit rate: 70.4% (469399 hits / 667200 lookups)
+strata serve: KV streaming: 97.63% of 8589828 block reads hit VRAM, 818.9 MiB read from RAM
+strata serve: suffix drafts: 38 windows, 230 of 375 drafts accepted
+strata serve: conversation cache: spilled 33889 tokens to the SSD tier (evicted from RAM, written in the background) in 341.7 ms; on SSD 1, 797 MiB
+strata serve: conversation cache: parked 132307 tokens in 1294.9 ms; parked=12 bytes=15319449708 evictions=1 snapshot_bytes=2590321388 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 5424 calls, 1379484 queries (25384402392 blocks) in single-pass TF32, 81048953 blocks again in 3xTF32 (69.6 per query, max 193), 215491 queries flagged (54266 16-query tiles in full), 0 selecting every cell; candidates 2291 per query (max 5120)
+strata serve: prompt 131090 tokens = 0 reused + 131090 read in 50171 ms (2612.9 tok/s), 1248 generated in 10350 ms (120.6 tok/s), drafts accepted 1000 of 1110, 5 checkpoints
+strata serve: checkpoint pool: this request took 8 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 71.1% (463540 hits / 651840 lookups)
+strata serve: KV streaming: 97.50% of 8392692 block reads hit VRAM, 846.2 MiB read from RAM
+strata serve: suffix drafts: 31 windows, 213 of 302 drafts accepted
+strata serve: conversation cache: spilled 33877 tokens to the SSD tier (evicted from RAM, written in the background) in 334.2 ms; on SSD 2, 1594 MiB
+strata serve: conversation cache: parked 132337 tokens in 1502.6 ms; parked=12 bytes=17074331824 evictions=2 snapshot_bytes=2590776232 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 5424 calls, 1379484 queries (25384402392 blocks) in single-pass TF32, 81442085 blocks again in 3xTF32 (69.7 per query, max 200), 211755 queries flagged (53778 16-query tiles in full), 0 selecting every cell; candidates 2283 per query (max 5120)
+strata serve: prompt 131090 tokens = 0 reused + 131090 read in 50486 ms (2596.6 tok/s), 1114 generated in 8999 ms (123.8 tok/s), drafts accepted 899 of 951, 5 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 71.3% (399116 hits / 559680 lookups)
+strata serve: KV streaming: 97.37% of 7209504 block reads hit VRAM, 765.2 MiB read from RAM
+strata serve: suffix drafts: 10 windows, 92 of 114 drafts accepted
+strata serve: conversation cache: spilled 33981 tokens to the SSD tier (evicted from RAM, written in the background) in 336.3 ms; on SSD 3, 2393 MiB
+strata serve: conversation cache: spilled 34205 tokens to the SSD tier (evicted from RAM, written in the background) in 337.9 ms; on SSD 4, 3194 MiB
+strata serve: conversation cache: spilled 34264 tokens to the SSD tier (evicted from RAM, written in the background) in 341.9 ms; on SSD 5, 3997 MiB
+strata serve: conversation cache: parked 132203 tokens in 1540.3 ms; parked=10 bytes=17143889736 evictions=5 snapshot_bytes=2588843408 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 5424 calls, 1379484 queries (25384402392 blocks) in single-pass TF32, 81412101 blocks again in 3xTF32 (69.4 per query, max 186), 206828 queries flagged (52457 16-query tiles in full), 0 selecting every cell; candidates 2273 per query (max 5120)
+strata serve: prompt 131090 tokens = 0 reused + 131090 read in 50762 ms (2582.5 tok/s), 1124 generated in 9009 ms (124.8 tok/s), drafts accepted 911 of 974, 5 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 71.6% (407932 hits / 569760 lookups)
+strata serve: KV streaming: 97.30% of 7338948 block reads hit VRAM, 798.1 MiB read from RAM
+strata serve: suffix drafts: 12 windows, 76 of 114 drafts accepted
+strata serve: conversation cache: spilled 33908 tokens to the SSD tier (evicted from RAM, written in the background) in 337.7 ms; on SSD 6, 4794 MiB
+strata serve: conversation cache: spilled 66779 tokens to the SSD tier (evicted from RAM, written in the background) in 575.5 ms; on SSD 7, 6150 MiB
+strata serve: conversation cache: spilled 66784 tokens to the SSD tier (evicted from RAM, written in the background) in 570.1 ms; on SSD 8, 7506 MiB
+strata serve: conversation cache: parked 132213 tokens in 1389.7 ms; parked=8 bytes=16052821280 evictions=8 snapshot_bytes=2589013944 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 5424 calls, 1379484 queries (25384402392 blocks) in single-pass TF32, 81518754 blocks again in 3xTF32 (69.5 per query, max 191), 207388 queries flagged (53451 16-query tiles in full), 0 selecting every cell; candidates 2280 per query (max 5120)
+strata serve: prompt 131090 tokens = 0 reused + 131090 read in 50860 ms (2577.5 tok/s), 1188 generated in 11506 ms (103.2 tok/s), drafts accepted 950 of 1074, 5 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 69.3% (436123 hits / 629760 lookups)
+strata serve: KV streaming: 97.68% of 8109216 block reads hit VRAM, 756.4 MiB read from RAM
+strata serve: suffix drafts: 35 windows, 243 of 348 drafts accepted
+strata serve: conversation cache: parked 132277 tokens in 459.3 ms; parked=7 bytes=15789984720 evictions=10 snapshot_bytes=2589923512 reused_kv_bytes=0
+strata serve: conversation cache: spilled 66957 tokens to the SSD tier (evicted from RAM, written in the background) in 1234.7 ms; on SSD 9, 8865 MiB
+strata serve: conversation cache: spilled 67235 tokens to the SSD tier (evicted from RAM, written in the background) in 669.5 ms; on SSD 10, 10227 MiB
+strata prefill: two-pass QSA select: 5424 calls, 1379484 queries (25384402392 blocks) in single-pass TF32, 81726087 blocks again in 3xTF32 (69.2 per query, max 196), 198599 queries flagged (51554 16-query tiles in full), 0 selecting every cell; candidates 2246 per query (max 5120)
+strata serve: prompt 131090 tokens = 0 reused + 131090 read in 49440 ms (2651.5 tok/s), 1215 generated in 9818 ms (123.8 tok/s), drafts accepted 995 of 1101, 5 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 70.3% (445642 hits / 634080 lookups)
+strata serve: KV streaming: 97.44% of 8164668 block reads hit VRAM, 840.9 MiB read from RAM
+strata serve: suffix drafts: 32 windows, 231 of 329 drafts accepted
+strata serve: conversation cache: parked 132304 tokens in 655.8 ms; parked=7 bytes=16958451704 evictions=11 snapshot_bytes=2590270756 reused_kv_bytes=0
+strata serve: conversation cache: spilled 66774 tokens to the SSD tier (evicted from RAM, written in the background) in 1696.5 ms; on SSD 11, 11583 MiB
+strata prefill: two-pass QSA select: 11436 calls, 2926536 queries (101013779844 blocks) in single-pass TF32, 168258648 blocks again in 3xTF32 (76.7 per query, max 211), 733601 queries flagged (150376 16-query tiles in full), 0 selecting every cell; candidates 2463 per query (max 5120)
+strata serve: prompt 260011 tokens = 0 reused + 260011 read in 108214 ms (2402.7 tok/s), 1241 generated in 10677 ms (116.2 tok/s), drafts accepted 1005 of 1116, 6 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 69.7% (452476 hits / 648960 lookups)
+strata serve: KV streaming: 96.93% of 8355696 block reads hit VRAM, 1034.6 MiB read from RAM
+strata serve: suffix drafts: 28 windows, 218 of 304 drafts accepted
+strata serve: conversation cache: spilled 66599 tokens to the SSD tier (evicted from RAM, written in the background) in 1579.9 ms; on SSD 12, 12936 MiB
+strata serve: conversation cache: spilled 132307 tokens to the SSD tier (evicted from RAM, written in the background) in 1135.9 ms; on SSD 13, 15407 MiB
+strata serve: conversation cache: parked 261251 tokens in 2165.8 ms; parked=5 bytes=14901447444 evictions=14 snapshot_bytes=4543395824 reused_kv_bytes=0
+strata serve: conversation cache: spilled 132337 tokens to the SSD tier (evicted from RAM, written in the background) in 1209.7 ms; on SSD 11, 15484 MiB
+strata prefill: two-pass QSA select: 11436 calls, 2926620 queries (101019240024 blocks) in single-pass TF32, 170315748 blocks again in 3xTF32 (76.3 per query, max 212), 695481 queries flagged (142363 16-query tiles in full), 0 selecting every cell; candidates 2234 per query (max 5120)
+strata serve: prompt 260018 tokens = 0 reused + 260018 read in 111079 ms (2340.8 tok/s), 1166 generated in 9824 ms (118.7 tok/s), drafts accepted 946 of 1012, 6 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 71.3% (421744 hits / 591360 lookups)
+strata serve: KV streaming: 96.67% of 7616172 block reads hit VRAM, 1023.0 MiB read from RAM
+strata serve: suffix drafts: 11 windows, 90 of 132 drafts accepted
+strata serve: conversation cache: parked 261183 tokens in 826.3 ms; parked=5 bytes=16855033564 evictions=15 snapshot_bytes=4542429528 reused_kv_bytes=0
+strata serve: conversation cache: spilled 132203 tokens to the SSD tier (evicted from RAM, written in the background) in 1505.1 ms; on SSD 9, 15552 MiB
+strata prefill: two-pass QSA select: 11436 calls, 2926620 queries (101019240024 blocks) in single-pass TF32, 170370353 blocks again in 3xTF32 (76.5 per query, max 209), 698275 queries flagged (142535 16-query tiles in full), 0 selecting every cell; candidates 2257 per query (max 5120)
+strata serve: prompt 260018 tokens = 0 reused + 260018 read in 108423 ms (2398.2 tok/s), 1177 generated in 9966 ms (118.1 tok/s), drafts accepted 968 of 1106, 6 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 70.9% (447390 hits / 631200 lookups)
+strata serve: KV streaming: 96.77% of 8127732 block reads hit VRAM, 1058.8 MiB read from RAM
+strata serve: suffix drafts: 31 windows, 214 of 334 drafts accepted
+strata serve: conversation cache: spilled 132213 tokens to the SSD tier (evicted from RAM, written in the background) in 1282.3 ms; on SSD 8, 15309 MiB
+strata serve: conversation cache: parked 261194 tokens in 2074.0 ms; parked=4 bytes=16218696176 evictions=17 snapshot_bytes=4542600068 reused_kv_bytes=0
+strata serve: conversation cache: spilled 132277 tokens to the SSD tier (evicted from RAM, written in the background) in 1153.6 ms; on SSD 7, 15058 MiB
+strata prefill: two-pass QSA select: 11436 calls, 2926620 queries (101019240024 blocks) in single-pass TF32, 170865743 blocks again in 3xTF32 (76.4 per query, max 212), 689941 queries flagged (142078 16-query tiles in full), 0 selecting every cell; candidates 2243 per query (max 5120)
+strata serve: prompt 260018 tokens = 0 reused + 260018 read in 110375 ms (2355.8 tok/s), 1108 generated in 9632 ms (115.0 tok/s), drafts accepted 883 of 972, 6 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 71.5% (410617 hits / 574560 lookups)
+strata serve: KV streaming: 96.50% of 7400580 block reads hit VRAM, 1042.0 MiB read from RAM
+strata serve: suffix drafts: 14 windows, 85 of 154 drafts accepted
+strata serve: conversation cache: spilled 132304 tokens to the SSD tier (evicted from RAM, written in the background) in 1068.3 ms; on SSD 6, 14819 MiB
+strata serve: conversation cache: parked 261125 tokens in 1126.8 ms; parked=3 bytes=13626663244 evictions=19 snapshot_bytes=4541633648 reused_kv_bytes=0
+strata serve: conversation cache: spilled 261251 tokens to the SSD tier (evicted from RAM, written in the background) in 1975.1 ms; on SSD 5, 14211 MiB
+strata prefill: two-pass QSA select: 11436 calls, 2926620 queries (101019240024 blocks) in single-pass TF32, 169647931 blocks again in 3xTF32 (76.5 per query, max 211), 709521 queries flagged (143725 16-query tiles in full), 0 selecting every cell; candidates 2266 per query (max 5120)
+strata serve: prompt 260018 tokens = 0 reused + 260018 read in 108592 ms (2394.5 tok/s), 1169 generated in 10265 ms (113.9 tok/s), drafts accepted 936 of 1042, 6 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 69.8% (427399 hits / 612000 lookups)
+strata serve: KV streaming: 96.63% of 7881204 block reads hit VRAM, 1070.5 MiB read from RAM
+strata serve: suffix drafts: 31 windows, 219 of 311 drafts accepted
+strata serve: conversation cache: parked 261186 tokens in 630.9 ms; parked=3 bytes=13626720088 evictions=20 snapshot_bytes=4542486372 reused_kv_bytes=0
+strata serve: conversation cache: spilled 261183 tokens to the SSD tier (evicted from RAM, written in the background) in 1950.2 ms; on SSD 4, 13605 MiB
+strata prefill: two-pass QSA select: 11436 calls, 2926620 queries (101019240024 blocks) in single-pass TF32, 170175868 blocks again in 3xTF32 (76.6 per query, max 208), 704076 queries flagged (143876 16-query tiles in full), 0 selecting every cell; candidates 2233 per query (max 5120)
+strata serve: prompt 260018 tokens = 0 reused + 260018 read in 107956 ms (2408.6 tok/s), 1301 generated in 11616 ms (112.0 tok/s), drafts accepted 1035 of 1177, 6 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 70.0% (485103 hits / 692640 lookups)
+strata serve: KV streaming: 96.97% of 8916384 block reads hit VRAM, 1088.0 MiB read from RAM
+strata serve: suffix drafts: 34 windows, 253 of 358 drafts accepted

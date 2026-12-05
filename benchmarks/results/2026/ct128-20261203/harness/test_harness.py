@@ -512,7 +512,7 @@ class Storage(unittest.TestCase):
             with Patched(rm, sample=lambda: long_form):
                 self.assertEqual(rm.precondition('pair'), long_form)
         moved = dict(good)
-        moved[U[1]] = dict(good[U[1]], bus='00000000:81:00.0')          # карта слота 5 видна по адресу слота 1 (81:00.0 — шина RTX 3090 с 05.12)
+        moved[U[1]] = dict(good[U[1]], bus='00000000:81:00.0')          # карта слота 5 видна по чужому адресу (81:00.0 — слот 7, исключённая RTX 5060 Ti)
         with Patched(rm, sample=lambda: moved, apps=lambda: [], ram_mib=lambda: 100000):
             with self.assertRaisesRegex(RuntimeError, r'slot 5: card GPU-b7699725.* seen at 00000000:81:00\.0 \(expected 0000:C1:00\.0\)'):
                 rm.precondition('3080s5')
@@ -576,24 +576,28 @@ class AfterDriverUpdate(unittest.TestCase):
         self.assertIn('NOT AVAILABLE', detail)
 
     def test_passed_lab(self):
-        proc = {U[0]: ('0000:81:00.0', 1), U[1]: ('0000:c1:00.0', 0), U[2]: ('0000:01:00.0', 2)}     # шины и minor — как в CT128 с 05.12
-        self.assertEqual(adu.passed_lab(proc, {'/dev/nvidia0', '/dev/nvidia2'}), {U[0]: False, U[1]: True, U[2]: True})
+        proc = {U[0]: ('0000:82:00.0', 0), U[1]: ('0000:c1:00.0', 1), U[2]: ('0000:01:00.0', 3)}     # шины и minor — как в CT128 с 05.12 12:18
+        self.assertEqual(adu.passed_lab(proc, {'/dev/nvidia0', '/dev/nvidia2'}), {U[0]: True, U[1]: False, U[2]: False})
         self.assertEqual(adu.passed_lab(proc, set()), {U[0]: False, U[1]: False, U[2]: False})
 
     def test_excluded_card_absent_or_not_passed(self):
-        """Карта слота 7 исключена из испытаний: контейнеру передана быть не должна. С 05.12 её нет в HOST —
-        отсутствие не отказ (прежняя проверка требовала карту в /proc и уронила driver-check после перезапуска HOST)."""
+        """Карта слота 7 исключена из испытаний: контейнеру передана быть не должна. С 05.12 12:18 это RTX 5060 Ti (CT127):
+        в /proc HOST она есть (minor 2 занят ею), узла в контейнере быть не должно. Отсутствие карты в HOST — тоже не отказ
+        (05.12 08:36–12:18 слот 7 был пуст; прежняя проверка требовала карту в /proc и уронила driver-check)."""
         x = next(iter(adu.EXCLUDED))
-        nodes = {'/dev/nvidia0', '/dev/nvidia1', '/dev/nvidia2'}
+        self.assertEqual((x, adu.EXCLUDED[x]), ('GPU-ffc92dbe-93ef-514a-7efe-f0330334c81f', ('слот 7, исключён', 'RTX 5060 Ti', 0x81)))
+        nodes = {'/dev/nvidia0', '/dev/nvidia1', '/dev/nvidia3'}
         self.assertEqual(adu.excluded_check(x, {}, {}, nodes), (True, True, 'не видна в nvidia-smi', 'нет в /proc/driver/nvidia/gpus'))
-        in_host = {x: ('0000:81:00.0', 7)}
+        in_host = {x: ('0000:81:00.0', 2)}
         self.assertEqual(adu.excluded_check(x, {}, in_host, nodes)[:2], (True, True))               # в HOST есть, контейнеру не передана
-        self.assertEqual(adu.excluded_check(x, {}, in_host, nodes | {'/dev/nvidia7'}),             # передана — отказ по узлу
-                         (True, False, 'не видна в nvidia-smi', '0000:81:00.0, minor 7 → /dev/nvidia7, есть в контейнере'))
-        row = dict(name='NVIDIA GeForce RTX 3080', bus='00000000:81:00.0')
-        self.assertEqual(adu.excluded_check(x, {x: row}, in_host, nodes)[0], True)                 # видна — та же карта
-        self.assertEqual(adu.excluded_check(x, {x: dict(row, name='NVIDIA GeForce RTX 5060 Ti')}, in_host, nodes)[0], False)
-        self.assertEqual(adu.bus_num('0000:81:00.0'), adu.LAB[U[0]][2])                            # шина RTX 3090 после 05.12
+        self.assertEqual(adu.excluded_check(x, {}, in_host, nodes | {'/dev/nvidia2'}),             # передана — отказ по узлу
+                         (True, False, 'не видна в nvidia-smi', '0000:81:00.0, minor 2 → /dev/nvidia2, есть в контейнере'))
+        row = dict(name='NVIDIA GeForce RTX 5060 Ti', bus='00000000:81:00.0')
+        self.assertEqual(adu.excluded_check(x, {x: row}, in_host, nodes)[0], True)                 # видна — та же карта по тому же адресу
+        self.assertEqual(adu.excluded_check(x, {x: dict(row, name='NVIDIA GeForce RTX 3080')}, in_host, nodes)[0], False)   # другая модель
+        self.assertEqual(adu.excluded_check(x, {x: dict(row, bus='00000000:82:00.0')}, in_host, nodes)[0], False)           # чужой адрес
+        self.assertEqual(adu.bus_num('0000:82:00.0'), adu.LAB[U[0]][2])                            # шина RTX 3090 вернулась после 12:18
+        self.assertNotIn(0x81, {bus for _, _, bus in adu.LAB.values()})                            # 81:00.0 — только у исключённой карты
 
     def test_parse_smi_q(self):
         text = f'GPU UUID: {U[1]}\n    GSP Firmware Version: 620.70.06\n    Replays Since Reset: 0\n    Serial Number: 12345\n'
@@ -819,34 +823,42 @@ class Summarizer(unittest.TestCase):
         self.assertEqual(set(adu.EXCLUDED), rm.FOREIGN)
         self.assertEqual({int(slot.split()[-1]): f'0000:{bus:02X}:00.0' for _, (slot, _, bus) in adu.LAB.items()}, sb.BUS)
         self.assertEqual(rm.BUS, sb.BUS)
-        self.assertEqual(rm.BUS, {1: '0000:81:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'})       # шина RTX 3090 с 05.12
+        self.assertEqual(rm.BUS, {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'})       # шина RTX 3090 вернулась после 05.12 12:18
         self.assertEqual(sb.BUS_BEFORE, {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'})  # до 05.12 08:36
+        self.assertEqual(sb.RENUM, {'2026-12-05T08:36': '0000:81:00.0', '2026-12-05T12:18': '0000:82:00.0'})
+        self.assertEqual(pc.BUS, {v.lower(): k for k, v in rm.BUS.items()})                       # 81:00.0 — исключённая карта, не слот 1
+        self.assertFalse(set(rm.FOREIGN) & set(rm.UUID.values()))                                # исключённая карта — не лабораторная
 
     def test_pci_bus_follows_telemetry_and_date(self):
-        """05.12: после перезапуска HOST RTX 3090 осталась в слоте 1, но получила шину 81:00.0 вместо 82:00.0.
-        Адрес в записи — из телеметрии прогона; без телеметрии — по времени запуска (до RENUM_AT — прежняя шина)."""
+        """05.12: HOST перезагружался дважды: 08:36 — RTX 3090 (слот 1) получила шину 81:00.0 вместо 82:00.0, 12:18 —
+        вернулась на 82:00.0. Адрес в записи — из телеметрии прогона; без телеметрии — по времени запуска (bus_at)."""
+        self.assertEqual([sb.bus_at(t)[1] for t in ('2026-12-04T19:00:00+03:00', '2026-12-05T09:00:00+03:00', '2026-12-05T13:00:00+03:00', '')],
+                         ['0000:82:00.0', '0000:81:00.0', '0000:82:00.0', '0000:82:00.0'])
+        self.assertEqual(sb.bus_at('2026-12-05T13:00:00+03:00'), sb.BUS)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             run = self.make_run(root, 'buses', {'3090': {'32k': (5, 0)}})
             out = root / 'out'
             self.summarize(run, out, root / 'prev')                       # времени старта нет, телеметрии нет — как сейчас
             rec = json.loads((out / '3090' / '32k-001.json').read_text(encoding='utf-8'))
-            self.assertEqual(rec['hardware']['pci_bus_id'], ['0000:81:00.0'])
+            self.assertEqual(rec['hardware']['pci_bus_id'], ['0000:82:00.0'])
             p = run / '3090' / 'session.json'
-            for started, want in (('2026-12-04T19:00:00+03:00', '0000:82:00.0'), ('2026-12-05T09:00:00+03:00', '0000:81:00.0')):
+            eras = (('2026-12-04T19:00:00+03:00', '0000:82:00.0'), ('2026-12-05T09:00:00+03:00', '0000:81:00.0'),
+                    ('2026-12-05T13:00:00+03:00', '0000:82:00.0'))
+            for i, (started, want) in enumerate(eras):
                 s = json.loads(p.read_text(encoding='utf-8'))
                 s['started'] = started
                 p.write_text(json.dumps(s), encoding='utf-8')
-                out = root / ('out-' + want[5:7])
+                out = root / f'out-{i}'
                 self.summarize(run, out, root / 'prev')
                 rec = json.loads((out / '3090' / '32k-001.json').read_text(encoding='utf-8'))
                 self.assertEqual(rec['hardware']['pci_bus_id'], [want])
-            tel = json.dumps({'t': 0.2, 'wall': 1.0, 'gpu': {rm.UUID[1]: {'bus': '00000000:82:00.0'}}}) + '\n'
+            tel = json.dumps({'t': 0.2, 'wall': 1.0, 'gpu': {rm.UUID[1]: {'bus': '00000000:81:00.0'}}}) + '\n'
             (run / '3090' / 'telemetry.jsonl').write_text(tel, encoding='utf-8')     # адрес — из телеметрии сеанса
             out = root / 'out-tel'
             self.summarize(run, out, root / 'prev')
             rec = json.loads((out / '3090' / '32k-001.json').read_text(encoding='utf-8'))
-            self.assertEqual(rec['hardware']['pci_bus_id'], ['0000:82:00.0'])      # телеметрия сеанса важнее времени
+            self.assertEqual(rec['hardware']['pci_bus_id'], ['0000:81:00.0'])      # телеметрия сеанса важнее времени (сеанс после 12:18)
             self.assertEqual(sb.run_buses({'started': ''}, [5], [rm.UUID[5]], ['not json', '']), ['0000:C1:00.0'])
             self.assertEqual(sb.run_buses({'started': '2026-12-04T19:00:00+03:00'}, [5, 6], [sb.SLOT5_FORMER, rm.UUID[6]], None),
                              ['0000:C1:00.0', '0000:01:00.0'])
@@ -2139,9 +2151,9 @@ class P2PCeiling(unittest.TestCase):
         self.assertEqual(got, {'5->6': {'via_host_gbps': 5.678, 'driver_staged_gbps': 7.654, 'can_access_peer': 0},
                                '6->5': {'via_host_gbps': 6.111, 'driver_staged_gbps': 7.941, 'can_access_peer': None}})
         self.assertEqual(pc.pair_bandwidths({}), {})
-        self.assertEqual((pc.BUS['0000:82:00.0'], pc.BUS['0000:81:00.0']), (1, 1))              # шина RTX 3090 до и после 05.12 — слот 1
+        self.assertEqual(pc.BUS, {'0000:82:00.0': 1, '0000:c1:00.0': 5, '0000:01:00.0': 6})   # шина RTX 3090 82:00.0; 81:00.0 — слот 7, не лабораторная
         new = {'pairs': [dict(probe['pairs'][0], a='0000:81:00.0')]}
-        self.assertEqual(list(pc.pair_bandwidths(new)), [])                                     # пара слот 1 ↔ слот 6 и после перенумерации не учитывается
+        self.assertEqual(list(pc.pair_bandwidths(new)), [])                                     # пара с адресом слота 7 (в т.ч. 3090 08:36–12:18 05.12) не учитывается
 
 
 class ScreenTables(unittest.TestCase):
