@@ -49,6 +49,8 @@ rqv = load('run_quality_variant')
 cv = load('compare_variant')
 pc = load('p2p_ceiling')
 rf = load('run_facts')
+gc = load('golden_compare')
+gr = load('golden_report')
 U = list(rm.UUID.values())          # [3090, слот 5, слот 6]
 
 
@@ -2578,6 +2580,182 @@ class Golden(unittest.TestCase):
         self.assertEqual(rg.scenario_matched(Ctx(), {'matched_reps': 2}),
                          {'matched_answers': 1, 'matched_reps': 2, 'matched_ru_answers': 1, 'matched_ru_reps': 2})
         self.assertEqual(calls, ['matched', 'matched', 'matched-ru', 'matched-ru'])
+
+
+def gdist(p50, n):
+    """Распределение golden-summary.json с одним и тем же значением во всех точках."""
+    return {'n': n, 'p50': p50, 'min': p50, 'max': p50, 'mean': p50, 'p95': p50}
+
+
+def gstat(ttft, total, decode, n):
+    """Сводка сценария (base / repeat / dialogue) — как request_stats() в run_golden.py, без лишних полей."""
+    return dict(valid=n, ttft_s=gdist(ttft, n), total_s=gdist(total, n), decode_tok_s=gdist(decode, n),
+                cached_tokens=gdist(32000, n), prompt_tokens=gdist(32786, n), first_visible_s=gdist(6.0, n),
+                prefill_tok_s=gdist(2800, n), output_tokens=gdist(1000, n), answer_restored=n, core_max_c=60.0)
+
+
+def gsummary():
+    """Малый golden-summary.json: матрица 32K (5 повторов), prefix, matched / matched-ru, параллельность 2."""
+    d = gdist
+    session = {'started': '2026-12-05T14:00:00.000000+03:00', 'finished': '2026-12-05T14:03:00.000000+03:00', 'complete': True,
+               'error': None, 'guard': None, 'engine_stop': 'stopped', 'telemetry_errors': 0,
+               'replays_delta': {'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2': 0}, 'cold_start': {'cold_start_s': 75.5}}
+    cell = dict(case='32k', window_tokens=32768, reps_warm=5, reps_valid=5, status='validated', valid=5,
+                prefill_tok_s=d(2800.0, 5), decode_tok_s=d(120.0, 5), ttft_s=d(11.5, 5), total_s=d(20.0, 5),
+                expert_hit_rate_pct=d(70.0, 5), draft_acceptance_pct=90.0, core_max_c=61.2, power_max_w=299.5,
+                energy_j_per_1k_output_tokens=d(5000.0, 5),
+                first_request=dict(valid=True, prefill_tok_s=2810.5, decode_tok_s=128.0, ttft_s=11.6, first_visible_s=19.2,
+                                   total_s=21.4, output_tokens=1300, cached_tokens=0))
+    return {
+        'profile': 'variants/s3-ctrl.json', 'profile_sha256': '0123456789abcdef0123456789abcdef', 'mode': '3090',
+        'started': session['started'], 'finished': session['finished'], 'complete': True, 'stop': None,
+        'variant': {'id': 's3-ctrl', 'effective': False},
+        'matrix': {'complete': True, 'interrupted': None, 'sessions': [session], 'cells': [cell]},
+        'parts': {'matrix': {'complete': True, 'interrupted': None}, 'prefix': dict(session, part='prefix', parallel=1)},
+        'prefix': [{'case': '32k', 'base': gstat(11.7, 21.2, 117.0, 3), 'repeat': gstat(0.12, 8.0, 125.0, 4),
+                    'dialogue': gstat(0.8, 5.0, 124.0, 4)}],
+        'matched': dict(valid=3, decode_tok_s=d(200.0, 3), total_s=d(4.0, 3), ttft_s=d(0.5, 3), output_tokens=d(800, 3),
+                        distinct_answers=1, core_max_c=59.0),
+        'matched_ru': dict(valid=3, decode_tok_s=d(150.0, 3), total_s=d(6.0, 3), ttft_s=d(0.5, 3), output_tokens=d(900, 3),
+                           distinct_answers=3, cyrillic_words=[430, 455, 441], core_max_c=60.5),
+        'parallel': [{'parallel': 2, 'session': session,
+                      'cases': [{'case': '32k', 'batches': 2, 'batches_all_valid': 2, 'errors': 0,
+                                 'aggregate_output_tok_s': d(100.0, 2), 'batch_wall_s': d(50.0, 2),
+                                 'batch_output_tokens': d(5000, 2), 'batch_energy_j_per_1k_output_tokens': d(6000.0, 2),
+                                 'wait_outside_prefill_s': d(3.0, 4),
+                                 'per_request': {'decode_tok_s': d(50.0, 4), 'ttft_s': d(10.0, 4), 'total_s': d(49.0, 4),
+                                                 'output_tokens': d(1000, 4)}}]}],
+    }
+
+
+class GoldenCompare(unittest.TestCase):
+    """golden_compare.py: сверка двух golden-summary.json — prefix, matched, parallel, итоги частей, выходные файлы."""
+
+    def get(self, rows, label, metric):
+        return [r for r in rows if r['label'] == label and r['metric'] == metric][0]
+
+    def test_gain_sign_and_guards(self):
+        self.assertEqual(gc.gain(8.0, 6.4, False), 20.0)            # время: меньше — лучше
+        self.assertEqual(gc.gain(100.0, 110.0, True), 10.0)         # скорость: больше — лучше
+        self.assertEqual(gc.gain(100.0, 110.0, False), -10.0)
+        self.assertEqual((gc.gain(0, 1, True), gc.gain(5.0, None, False), gc.gain(None, 1, True)), (None, None, None))
+
+    def test_rows_and_part_verdicts(self):
+        v = gsummary()
+        v['prefix'][0]['repeat']['ttft_s'] = gdist(0.10, 4)                # быстрее на 16,67 %
+        v['prefix'][0]['dialogue']['total_s'] = gdist(5.5, 4)              # дольше на 10 %
+        v['parallel'][0]['cases'][0]['aggregate_output_tok_s'] = gdist(110.0, 2)
+        v['parallel'][0]['cases'][0]['batch_wall_s'] = gdist(55.0, 2)
+        out = gc.compare(gsummary(), v)
+        r = self.get(out['rows'], '32k repeat', 'ttft_s')
+        self.assertEqual((r['delta_pct'], r['status'], r['n'], r['control'], r['variant']), (16.67, 'gain', [4, 4], 0.12, 0.1))
+        self.assertEqual(self.get(out['rows'], '32k dialogue', 'total_s')['status'], 'loss')
+        self.assertEqual(self.get(out['rows'], '32k repeat', 'cached_tokens')['delta_pct'], None)      # только значения
+        self.assertEqual(self.get(out['rows'], '32k × 2', 'aggregate_output_tok_s')['delta_pct'], 10.0)
+        self.assertEqual(self.get(out['rows'], '32k × 2', 'batch_wall_s')['delta_pct'], -10.0)
+        self.assertEqual(self.get(out['rows'], '32k × 2 / запрос', 'decode_tok_s')['n'], [4, 4])
+        self.assertEqual(self.get(out['rows'], '32k × 2', 'batches_all_valid / batches')['control'], '2 / 2')
+        self.assertEqual((out['notes'], out['threshold_pct']), ([], cv.THRESHOLD))
+        self.assertEqual(out['verdict'], {'prefix': 'loss', 'matched': 'neutral', 'parallel': 'loss'})
+
+    def test_base_not_in_prefix_verdict(self):
+        v = gsummary()
+        v['prefix'][0]['base']['decode_tok_s'] = gdist(100.0, 3)           # только база медленнее — не проигрыш
+        v['prefix'][0]['repeat']['decode_tok_s'] = gdist(130.0, 4)         # повтор быстрее — выигрыш
+        self.assertEqual(gc.compare(gsummary(), v)['verdict']['prefix'], 'gain')
+        only = gc.compare({'parallel': gsummary()['parallel']}, {'parallel': gsummary()['parallel']})
+        self.assertEqual(only['verdict'], {'prefix': '—', 'matched': '—', 'parallel': 'neutral'})
+
+    def test_few_reps_and_missing_pieces(self):
+        v = gsummary()
+        v['prefix'][0]['repeat']['ttft_s'] = gdist(0.10, 1)                # один повтор — ориентировочно
+        v['prefix'].append({'case': '64k', 'repeat': gstat(0.2, 9.0, 110.0, 4)})
+        del v['matched_ru']
+        v['parallel'][0]['cases'].append({'case': '64k', 'batches': 1, 'batches_all_valid': 1, 'errors': 0,
+                                          'aggregate_output_tok_s': gdist(90.0, 1)})
+        out = gc.compare(gsummary(), v)
+        self.assertEqual(self.get(out['rows'], '32k repeat', 'ttft_s')['status'], 'n<2')
+        self.assertEqual(sorted(out['notes']), ['matched-ru: часть есть только в контроле',
+                                                'parallel 2: окно 64k нет в контроле', 'prefix: окно 64k нет в контроле'])
+        self.assertEqual([r for r in out['rows'] if r['label'] == 'matched' and r['metric'] == 'cyrillic_words'], [])   # нет с обеих сторон
+        only = gc.compare({'prefix': [{'case': '32k', 'repeat': gstat(0.12, 8.0, 125.0, 1)}]},
+                          {'prefix': [{'case': '32k', 'repeat': gstat(0.12, 8.0, 130.0, 1)}]})
+        self.assertEqual((only['verdict']['prefix'], only['rows'][0]['status']), ('n<2', 'n<2'))
+        self.assertIsNone(gc.p50({'n': 0, 'p50': 5}))
+        self.assertEqual(gc.n_of({'n': 3}), 3)
+
+    def test_main_writes_json_and_markdown(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b, j, m = (Path(tmp) / x for x in ('a.json', 'b.json', Path('out') / 'c.json', 'c.md'))
+            v = gsummary()
+            v['parallel'][0]['cases'][0]['aggregate_output_tok_s'] = gdist(110.0, 2)
+            a.write_text(json.dumps(gsummary()), encoding='utf-8')
+            b.write_text(json.dumps(v), encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()) as captured:
+                self.assertEqual(gc.main([str(a), str(b), f'--json={j}', f'--markdown={m}']), 0)
+            text = captured.getvalue()
+            self.assertIn('| Часть | Ряд | Показатель | Контроль | Вариант | % | n (к/в) | Статус |', text)
+            self.assertIn('| parallel | 32k × 2 | aggregate_output_tok_s | 100 | 110 | 10 | 2/2 | gain |', text)
+            saved = json.loads(j.read_text(encoding='utf-8'))
+            self.assertEqual((saved['verdict']['parallel'], saved['control_profile'], saved['variant_profile']),
+                             ('gain', 's3-ctrl', 's3-ctrl'))
+            self.assertEqual(m.read_text(encoding='utf-8'), text)
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                gc.main([str(a)])                                               # нет второго прогона — справка
+            with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(SystemExit):
+                gc.main([str(a), str(b), '--out=x'])                            # неизвестный ключ — справка
+
+
+class GoldenReport(unittest.TestCase):
+    """golden_report.py: таблицы одного golden-summary.json — формат чисел, разделы, выходной файл."""
+
+    def test_number_formatting(self):
+        self.assertEqual((gr.f(12.5), gr.f(3.0), gr.f(None), gr.f(0.1267), gr.f(59.16, 1), gr.f(4096)),
+                         ('12.5', '3', '—', '0.127', '59.2', '4096'))
+        self.assertEqual((gr.f(299.5, 0), gr.f(300.0, 0), gr.f(0.0, 0)), ('300', '300', '0'))   # целые нули не срезаются
+        self.assertEqual((gr.d({'n': 3, 'p50': 100.0}), gr.d({'n': 0, 'p50': 5}), gr.d(None)), ('100 (3)', '—', '—'))
+        self.assertEqual(gr.table(['A', 'B'], []), '| A | B |\n|---|---|\n| — | — |\n')
+
+    def test_sections(self):
+        text = gr.report(gsummary())
+        self.assertIn('- профиль `variants/s3-ctrl.json` (sha256 `0123456789abcdef…`), режим `3090`, вариант `s3-ctrl`', text)
+        self.assertIn('| 32K | 32768 | 5 / 5 | 2800 (5) | 120 (5) | 11.5 (5) | 20 (5) | 70 (5) | 90 | 61.2 | 300 | 5000 (5) | validated |',
+                      text)
+        self.assertIn('| 32K | 2810.5 | 128 | 11.6 | 19.2 | 21.4 | 1300 | 0 | да |', text)
+        self.assertIn('| 32K | повтор того же промпта | 4 | 32000 (4) | 0.12 (4) | 6 (4) | 125 (4) | 8 (4) | 4 / 4 | 60 |', text)
+        self.assertIn('| 32K | база (новая фикстура) | 3 | 32000 (3) | 11.7 (3) | 6 (3) | 117 (3) | 21.2 (3) | — | 60 |', text)
+        self.assertEqual(len([l for l in text.splitlines() if l.startswith('| 32K | продолжение диалога |')]), 1)
+        self.assertIn('| matched-ru (русский текст) | 3 | 150 (3) | 0.5 (3) | 6 (3) | 900 (3) | 3 | 430 | 60.5 |', text)
+        self.assertIn('| matched (числа) | 3 | 200 (3) | 0.5 (3) | 4 (3) | 800 (3) | 1 | — | 59 |', text)
+        self.assertIn('| 2 | 32K | 2 / 2 | 100 (2) | 50 (2) | 5000 (2) | 50 (4) | 10 (4) | 3 (4) | 1000 (4) | 6000 (2) | 0 |', text)
+        rows = [l for l in text.splitlines() if l.startswith('| матрица |') or l.startswith('| параллельность 2 |')
+                or l.startswith('| prefix + matched |')]
+        self.assertEqual((len(rows), rows[0].startswith('| матрица | 2026-12-05 14:00:00 | 2026-12-05 14:03:00 | да | stopped | нет | — | 75.5 | 0 |')),
+                         (3, True))
+        for title in ('Матрица одиночных запросов', 'Prefix', 'Matched', 'Параллельность', 'Сеансы'):
+            self.assertIn(f'### {title}', text)                                   # title — начало заголовка раздела
+
+    def test_empty_parts_and_main(self):
+        import contextlib
+        import io
+        text = gr.report({'profile': 'p', 'mode': '3090', 'matrix': {'cells': []}, 'parallel': []})
+        self.assertIn('| Запросов | Окно | Пакетов без ошибок / всего | Суммарно, ток/с | Пакет, с | Ответ, ток. | На запрос decode, ток/с | '
+                      'На запрос до первого токена, с | Ожидание вне prefill, с | На запрос ответ, ток. | Энергия, Дж / 1к ток. ответа | Ошибок |',
+                      text.splitlines())
+        self.assertIn('| — | — | — |', text)                                        # пустая матрица — прочерки
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out = Path(tmp) / 's.json', Path(tmp) / 'x' / 'r.md'
+            src.write_text(json.dumps(gsummary()), encoding='utf-8')
+            with contextlib.redirect_stdout(io.StringIO()) as captured:
+                self.assertEqual(gr.main([str(src), f'--out={out}']), 0)
+            self.assertEqual(out.read_text(encoding='utf-8'), captured.getvalue())
+            self.assertEqual(captured.getvalue(), gr.report(gsummary()))
+            with contextlib.redirect_stdout(io.StringIO()):
+                for bad in ([], [str(src), str(src)], [str(src), '--json=x']):
+                    with self.assertRaises(SystemExit):
+                        gr.main(bad)
 
 
 class PageBuild(unittest.TestCase):

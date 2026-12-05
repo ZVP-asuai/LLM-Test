@@ -1,0 +1,29 @@
+VARIANT s3-vram-1024: {"id": "s3-vram-1024", "hypothesis": "резерв VRAM 2048 -> 1024 МиБ: ещё ~350 слотов экспертного кэша (кандидат скрининга 04.12: decode +6,1 / +2,5 / +2,4 % на 32K / 128K / 256K); подтверждение на движке этапа 3", "args": [{"flag": "--vram-reserve-mib", "old": "2048", "new": "1024"}], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 2, "user_args_synced": [], "effective": true, "file": "s3-vram-1024.json", "file_sha256": "b08343b5e4e550f024cc21eca9d173f67f5aa2ad14a54f48b76b32a514a91a43", "wrapper_sha256": "58aa98156c2d0d5a6c07f4f27c08bbadf34549ddda5ab8e6a3cf4b79793dff19", "control_harness_sha256": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5"}
+MODE 3080s5 start 2026-12-05T13:28:53.517911+03:00
+Running as unit: ct128-gpulab-q-3080s5.service; invocation ID: b69fef41c67a472ebc9cc98c07eab14c
+3080s5 api up after 2.57 s
+REQUEST 3080s5 warmup r0 step 1 finish=stop prompt=17 reused=0 completion=3 reasoning_chars=0 cool=True/0.0s total=63.006 core_max=[33.12]
+3080s5 ready context=262144 cold_start=65.59 s
+REQUEST 3080s5 code-rules r0 step 1 finish=stop prompt=190 reused=0 completion=352 reasoning_chars=957 cool=True/0.0s total=4.972 core_max=[38.53]
+QUALITY 3080s5 code-rules r0 passed=True requests=1 total=5.0s
+REQUEST 3080s5 arithmetic r0 step 1 finish=stop prompt=210 reused=0 completion=454 reasoning_chars=1186 cool=True/0.0s total=5.488 core_max=[41.03]
+QUALITY 3080s5 arithmetic r0 passed=True requests=1 total=5.5s
+REQUEST 3080s5 tool-call r0 step 1 finish=tool_calls prompt=346 reused=0 completion=122 reasoning_chars=303 cool=True/0.0s total=2.53 core_max=[39.69]
+REQUEST 3080s5 tool-call r0 step 2 finish=stop prompt=189 reused=0 completion=67 reasoning_chars=229 cool=True/0.0s total=1.349 core_max=[39.75]
+QUALITY 3080s5 tool-call r0 passed=True requests=2 total=3.9s
+REQUEST 3080s5 extract r0 step 1 finish=stop prompt=242 reused=0 completion=797 reasoning_chars=1660 cool=True/0.0s total=8.396 core_max=[42.78]
+QUALITY 3080s5 extract r0 passed=True requests=1 total=8.4s
+REQUEST 3080s5 format r0 step 1 finish=stop prompt=200 reused=0 completion=200 reasoning_chars=374 cool=True/0.0s total=2.857 core_max=[42.16]
+QUALITY 3080s5 format r0 passed=True requests=1 total=2.9s
+REQUEST 3080s5 logic-order r0 step 1 finish=stop prompt=195 reused=0 completion=682 reasoning_chars=1591 cool=True/0.0s total=8.506 core_max=[43.78]
+QUALITY 3080s5 logic-order r0 passed=True requests=1 total=8.5s
+REQUEST 3080s5 table r0 step 1 finish=stop prompt=351 reused=0 completion=581 reasoning_chars=1084 cool=True/0.0s total=8.675 core_max=[43.44]
+QUALITY 3080s5 table r0 passed=True requests=1 total=8.7s
+REQUEST 3080s5 long-multihop r0 step 1 finish=stop prompt=130891 reused=0 completion=631 reasoning_chars=1241 cool=True/0.0s total=58.01 core_max=[50.94]
+QUALITY 3080s5 long-multihop r0 passed=True requests=1 total=58.0s
+REQUEST 3080s5 long-order r0 step 1 finish=stop prompt=130870 reused=0 completion=1141 reasoning_chars=3088 cool=True/0.0s total=64.762 core_max=[53.47]
+QUALITY 3080s5 long-order r0 passed=True requests=1 total=64.8s
+REQUEST 3080s5 conversation-followup r0 step 1 finish=stop prompt=130891 reused=0 completion=649 reasoning_chars=1121 cool=True/2.0s total=60.552 core_max=[54.16]
+REQUEST 3080s5 conversation-followup r0 step 2 finish=stop prompt=131033 reused=130886 completion=468 reasoning_chars=841 cool=True/2.0s total=5.642 core_max=[52.59]
+QUALITY 3080s5 conversation-followup r0 passed=True requests=2 total=70.2s
+COMPLETE modes=3080s5

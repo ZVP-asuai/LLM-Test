@@ -1,0 +1,46 @@
+VARIANT s3-vram-1024: {"id": "s3-vram-1024", "hypothesis": "резерв VRAM 2048 -> 1024 МиБ: ещё ~350 слотов экспертного кэша (кандидат скрининга 04.12: decode +6,1 / +2,5 / +2,4 % на 32K / 128K / 256K); подтверждение на движке этапа 3", "args": [{"flag": "--vram-reserve-mib", "old": "2048", "new": "1024"}], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 2, "user_args_synced": [], "effective": true, "file": "s3-vram-1024.json", "file_sha256": "b08343b5e4e550f024cc21eca9d173f67f5aa2ad14a54f48b76b32a514a91a43", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5"}
+MODE pair start 2026-12-05T13:06:47.072735+03:00
+Running as unit: ct128-gpulab-pair.service; invocation ID: 1457d208a0e4476bbb8d489280f38c08
+pair api up after 2.54 s
+pair ready context=262144 cold_start=74.47 s
+RESULT pair 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=3498.5 decode=126.2 ttft=9.42 total=20.758 core_max=[42.09, 44.66]
+RESULT pair 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/0.0s prefill=3365.0 decode=117.8 ttft=9.791 total=18.468 core_max=[44.22, 48.53]
+RESULT pair 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/0.0s prefill=3338.8 decode=125.8 ttft=9.871 total=19.241 core_max=[45.22, 50.0]
+RESULT pair 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/0.0s prefill=3322.6 decode=121.4 ttft=9.919 total=18.277 core_max=[46.75, 51.53]
+RESULT pair 32k r4 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/0.0s prefill=3175.2 decode=113.0 ttft=10.379 total=22.335 core_max=[46.41, 52.03]
+RESULT pair 32k r5 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/0.0s prefill=3338.3 decode=117.4 ttft=9.876 total=20.195 core_max=[46.97, 52.66]
+RESULT pair 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/0.0s prefill=3773.0 decode=118.3 ttft=17.444 total=27.518 core_max=[48.0, 54.66]
+RESULT pair 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/2.0s prefill=3649.3 decode=120.1 ttft=18.283 total=29.723 core_max=[48.41, 54.38]
+RESULT pair 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/2.0s prefill=3658.3 decode=113.0 ttft=17.987 total=29.403 core_max=[48.62, 54.94]
+RESULT pair 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/2.0s prefill=3619.7 decode=124.9 ttft=18.003 total=32.326 core_max=[48.84, 54.91]
+RESULT pair 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/2.0s prefill=3660.1 decode=122.1 ttft=17.978 total=28.041 core_max=[48.91, 55.69]
+RESULT pair 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/2.0s prefill=3657.7 decode=113.9 ttft=17.99 total=28.391 core_max=[49.53, 55.44]
+RESULT pair 64k r6 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/2.0s prefill=3661.8 decode=119.4 ttft=17.97 total=27.567 core_max=[49.56, 55.75]
+RESULT pair 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/2.0s prefill=3817.1 decode=115.0 ttft=35.336 total=47.435 core_max=[51.25, 57.03]
+RESULT pair 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/2.0s prefill=3621.6 decode=112.9 ttft=36.31 total=47.965 core_max=[51.12, 57.66]
+RESULT pair 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/4.0s prefill=3719.5 decode=115.4 ttft=35.356 total=46.643 core_max=[51.38, 57.72]
+RESULT pair 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/4.0s prefill=3810.7 decode=122.9 ttft=34.517 total=46.169 core_max=[51.47, 58.06]
+RESULT pair 128k r4 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/4.0s prefill=3809.9 decode=115.5 ttft=34.522 total=45.779 core_max=[51.78, 58.09]
+RESULT pair 128k r5 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/4.0s prefill=3769.8 decode=119.8 ttft=34.889 total=45.592 core_max=[51.53, 58.09]
+RESULT pair 253k r0 valid=True reasons=[] quality=True prompt=260011 cached=0 engine_reused=0 cool=True/4.0s prefill=3588.5 decode=110.5 ttft=72.668 total=83.581 core_max=[53.12, 59.59]
+RESULT pair 253k r1 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/6.0s prefill=3566.3 decode=113.0 ttft=73.118 total=83.878 core_max=[53.41, 59.94]
+RESULT pair 253k r2 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=3665.6 decode=109.8 ttft=71.136 total=82.78 core_max=[53.97, 60.19]
+RESULT pair 253k r3 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=3536.2 decode=113.4 ttft=73.734 total=83.636 core_max=[53.91, 60.03]
+RESULT pair 253k r4 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=3653.8 decode=111.8 ttft=71.37 total=82.344 core_max=[53.97, 60.09]
+RESULT pair 253k r5 valid=True reasons=[] quality=True prompt=260018 cached=0 engine_reused=0 cool=True/8.0s prefill=3676.6 decode=117.0 ttft=70.926 total=82.166 core_max=[54.0, 60.22]
+COMPLETE modes=pair
+
+### GOLDEN pair: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 32768 | 5/5 | 3338.3 (3175.2–3365.0) | 117.8 (113.0–125.8) | 9.876 / 10.379 | 17.294 / 20.32 | 19.241 / 22.335 | — | 92.0 | 7649.4 (7598.7–8563.4) | 52.66 | 19427.0 | validated |
+| 65536 | 5/6 | 3658.3 (3649.3–3661.8) | 119.4 (113.0–122.1) | 17.987 / 18.283 | 26.188 / 27.641 | 28.391 / 29.723 | — | 91.5 | 11310.3 (10471.7–11942.5) | 55.75 | 19427.0 | validated |
+| 131072 | 5/5 | 3769.8 (3621.6–3810.7) | 115.5 (112.9–122.9) | 34.889 / 36.31 | 44.094 / 45.752 | 46.169 / 47.965 | — | 93.9 | 18681.7 (17091.3–18922.6) | 58.09 | 19427.0 | validated |
+| 262144 | 5/5 | 3653.8 (3536.2–3676.6) | 113.0 (109.8–117.0) | 71.37 / 73.734 | 80.43 / 81.684 | 82.78 / 83.878 | — | 93.5 | 37815.3 (35173.9–41400.0) | 60.22 | 19427.0 | validated |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+COMPLETE parts=matrix

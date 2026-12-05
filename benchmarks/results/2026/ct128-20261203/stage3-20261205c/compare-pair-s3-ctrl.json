@@ -1,0 +1,769 @@
+{
+ "control_run": "baseline-raw-20261204b",
+ "variant_run": "pair-s3-ctrl",
+ "control_runs": [
+  {
+   "run": "baseline-raw-20261204b",
+   "harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+   "variant": null
+  }
+ ],
+ "control_harness_sha256": "6c0d338aaf686fe0e8cabc45960c8535d9add37490d82e685204fa4b2a607efb",
+ "variant_harness_sha256": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5",
+ "variant": {
+  "id": "s3-ctrl",
+  "hypothesis": "контроль этапа 3: движок S3 (upstream v0.2.26 + четыре перенесённые доработки, Control 0.1.74), аргументы и окружение REF-0 без изменений — база для всех вариантов этапа 3 в режимах A / B / C",
+  "args": [],
+  "env": [],
+  "config": [],
+  "engine": [
+   {
+    "key": "control",
+    "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+    "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+   },
+   {
+    "key": "exe",
+    "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+    "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"
+   },
+   {
+    "key": "sha256",
+    "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+    "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"
+   },
+   {
+    "key": "lib_dirs",
+    "old": [
+     "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+     "/opt/nvidia-host"
+    ],
+    "new": [
+     "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+     "/opt/nvidia-host"
+    ]
+   }
+  ],
+  "changes": 1,
+  "user_args_synced": [],
+  "effective": true,
+  "file": "s3-ctrl.json",
+  "file_sha256": "252ac81158cfe569f8c6cb3d078609fe3fb9ba74b2862daebe400f4bc1654d76",
+  "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+  "control_harness_sha256": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5"
+ },
+ "threshold_pct": 3.0,
+ "modes": {
+  "pair": {
+   "128k": {
+    "control_valid": 5,
+    "variant_valid": 5,
+    "control_invalid": 0,
+    "variant_invalid": 0,
+    "variant_invalid_reasons": [],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 3620.7,
+      "variant_median": 3672.3,
+      "delta_pct": 1.43,
+      "control_values": [
+       3536.8,
+       3695.9,
+       3620.1,
+       3620.7,
+       3643.5
+      ],
+      "variant_values": [
+       3662.7,
+       3755.6,
+       3797.5,
+       3672.3,
+       3616.7
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 3536.8,
+      "control_max": 3695.9,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "decode_tok_s": {
+      "control_median": 113.7,
+      "variant_median": 112.1,
+      "delta_pct": -1.41,
+      "control_values": [
+       112.3,
+       113.3,
+       119.3,
+       113.7,
+       114.1
+      ],
+      "variant_values": [
+       112.1,
+       111.0,
+       118.5,
+       112.8,
+       111.7
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 112.3,
+      "control_max": 119.3,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "ttft_s": {
+      "control_median": 36.324,
+      "variant_median": 35.807,
+      "delta_pct": -1.42,
+      "control_values": [
+       37.178,
+       35.584,
+       36.324,
+       36.323,
+       37.046
+      ],
+      "variant_values": [
+       35.905,
+       35.017,
+       34.631,
+       35.807,
+       36.362
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 35.584,
+      "control_max": 37.178,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "total_s": {
+      "control_median": 47.273,
+      "variant_median": 46.341,
+      "delta_pct": -1.97,
+      "control_values": [
+       46.608,
+       45.514,
+       48.336,
+       47.273,
+       47.667
+      ],
+      "variant_values": [
+       46.341,
+       45.03,
+       44.081,
+       46.412,
+       48.015
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 45.514,
+      "control_max": 48.336,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "expert_hit_pct": {
+      "control_median": 88.2,
+      "variant_median": 88.4,
+      "delta_pct": 0.23,
+      "control_values": [
+       88.0,
+       88.8,
+       89.5,
+       88.2,
+       87.9
+      ],
+      "variant_values": [
+       88.0,
+       88.5,
+       88.8,
+       88.4,
+       87.9
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 93.321,
+      "variant_median": 93.015,
+      "delta_pct": -0.33,
+      "control_values": [
+       92.91166848418757,
+       92.34642497482376,
+       95.65929565929567,
+       93.32096474953617,
+       93.72623574144487
+      ],
+      "variant_values": [
+       92.9493545183714,
+       92.15885947046843,
+       94.15384615384616,
+       94.43359375,
+       93.01503094606542
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 974548.4,
+      "variant_median": 1037165.7,
+      "delta_pct": 6.43,
+      "control_values": [
+       921617.6000000001,
+       1070454.6,
+       974548.3999999999,
+       1094337.5,
+       881404.9
+      ],
+      "variant_values": [
+       1043434.2,
+       1056811.4,
+       1003151.9,
+       1021418.5,
+       1037165.7000000001
+      ]
+     },
+     "energy_j": {
+      "control_median": 24148.0,
+      "variant_median": 24065.0,
+      "delta_pct": -0.34,
+      "control_values": [
+       23935.0,
+       23927.0,
+       25024.0,
+       24429.0,
+       24148.0
+      ],
+      "variant_values": [
+       24065.0,
+       23655.0,
+       23307.0,
+       24341.0,
+       24947.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 62.56,
+      "variant_median": 57.94,
+      "delta_pct": -7.38,
+      "control_values": [
+       62.09,
+       62.5,
+       62.88,
+       62.56,
+       63.09
+      ],
+      "variant_values": [
+       57.69,
+       57.66,
+       58.19,
+       58.22,
+       57.94
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1214,
+      "variant_median": 1172,
+      "delta_pct": -3.46,
+      "control_values": [
+       1061,
+       1128,
+       1435,
+       1247,
+       1214
+      ],
+      "variant_values": [
+       1172,
+       1114,
+       1122,
+       1199,
+       1304
+      ]
+     }
+    },
+    "answers": {
+     "identical": 5,
+     "different": 0
+    },
+    "verdict": "neutral",
+    "verdict_strict": "neutral"
+   },
+   "253k": {
+    "control_valid": 5,
+    "variant_valid": 5,
+    "control_invalid": 0,
+    "variant_invalid": 0,
+    "variant_invalid_reasons": [],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 3585.2,
+      "variant_median": 3631.9,
+      "delta_pct": 1.3,
+      "control_values": [
+       3550.4,
+       3585.2,
+       3480.4,
+       3623.5,
+       3594.3
+      ],
+      "variant_values": [
+       3615.8,
+       3631.9,
+       3615.0,
+       3664.2,
+       3666.9
+      ],
+      "status": "neutral",
+      "reproducible": true,
+      "control_min": 3480.4,
+      "control_max": 3623.5,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "decode_tok_s": {
+      "control_median": 111.3,
+      "variant_median": 112.3,
+      "delta_pct": 0.9,
+      "control_values": [
+       111.3,
+       100.8,
+       108.5,
+       112.6,
+       112.8
+      ],
+      "variant_values": [
+       112.3,
+       106.4,
+       112.8,
+       113.8,
+       106.7
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 100.8,
+      "control_max": 112.8,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "ttft_s": {
+      "control_median": 72.73,
+      "variant_median": 71.792,
+      "delta_pct": -1.29,
+      "control_values": [
+       73.976,
+       72.73,
+       74.912,
+       71.963,
+       72.544
+      ],
+      "variant_values": [
+       72.106,
+       71.792,
+       72.118,
+       71.157,
+       71.102
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 71.963,
+      "control_max": 74.912,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "total_s": {
+      "control_median": 84.436,
+      "variant_median": 82.371,
+      "delta_pct": -2.45,
+      "control_values": [
+       84.436,
+       84.777,
+       85.355,
+       82.855,
+       84.403
+      ],
+      "variant_values": [
+       82.371,
+       83.909,
+       83.687,
+       81.41,
+       82.33
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 82.855,
+      "control_max": 85.355,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "expert_hit_pct": {
+      "control_median": 88.5,
+      "variant_median": 88.6,
+      "delta_pct": 0.11,
+      "control_values": [
+       88.7,
+       88.3,
+       88.5,
+       88.6,
+       88.3
+      ],
+      "variant_values": [
+       88.6,
+       87.9,
+       89.2,
+       88.7,
+       87.6
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 93.639,
+      "variant_median": 93.7,
+      "delta_pct": 0.07,
+      "control_values": [
+       93.87351778656127,
+       89.48811700182816,
+       92.8644240570846,
+       93.63891487371374,
+       95.2048823016565
+      ],
+      "variant_values": [
+       93.7,
+       89.13793103448276,
+       95.0,
+       94.10029498525074,
+       91.8426103646833
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 1911516.2,
+      "variant_median": 1836740.5,
+      "delta_pct": -3.91,
+      "control_values": [
+       1880270.0,
+       1911516.2,
+       2037065.5,
+       1900388.7,
+       2073759.1
+      ],
+      "variant_values": [
+       1775310.6,
+       1988629.2999999998,
+       1836740.5,
+       1875124.0,
+       1696662.9
+      ]
+     },
+     "energy_j": {
+      "control_median": 46857.0,
+      "variant_median": 46438.0,
+      "delta_pct": -0.89,
+      "control_values": [
+       46600.0,
+       47262.0,
+       46831.0,
+       46857.0,
+       47171.0
+      ],
+      "variant_values": [
+       46307.0,
+       47221.0,
+       46865.0,
+       46300.0,
+       46438.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 63.69,
+      "variant_median": 60.38,
+      "delta_pct": -5.2,
+      "control_values": [
+       63.91,
+       63.91,
+       63.25,
+       63.69,
+       63.16
+      ],
+      "variant_values": [
+       59.81,
+       60.16,
+       60.41,
+       60.66,
+       60.38
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1217,
+      "variant_median": 1200,
+      "delta_pct": -1.4,
+      "control_values": [
+       1166,
+       1217,
+       1135,
+       1229,
+       1340
+      ],
+      "variant_values": [
+       1155,
+       1292,
+       1308,
+       1169,
+       1200
+      ]
+     }
+    },
+    "answers": {
+     "identical": 5,
+     "different": 0
+    },
+    "verdict": "neutral",
+    "verdict_strict": "neutral"
+   },
+   "32k": {
+    "control_valid": 5,
+    "variant_valid": 5,
+    "control_invalid": 0,
+    "variant_invalid": 0,
+    "variant_invalid_reasons": [],
+    "metrics": {
+     "prefill_tok_s": {
+      "control_median": 3336.7,
+      "variant_median": 3325.4,
+      "delta_pct": -0.34,
+      "control_values": [
+       3336.7,
+       3378.1,
+       2896.5,
+       3384.0,
+       3332.5
+      ],
+      "variant_values": [
+       3362.1,
+       3244.8,
+       3325.4,
+       3328.8,
+       3166.0
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 2896.5,
+      "control_max": 3384.0,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "decode_tok_s": {
+      "control_median": 115.4,
+      "variant_median": 117.9,
+      "delta_pct": 2.17,
+      "control_values": [
+       115.4,
+       118.1,
+       114.4,
+       119.4,
+       114.5
+      ],
+      "variant_values": [
+       120.6,
+       114.9,
+       109.5,
+       117.9,
+       120.2
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 114.4,
+      "control_max": 119.4,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "ttft_s": {
+      "control_median": 9.878,
+      "variant_median": 9.908,
+      "delta_pct": 0.3,
+      "control_values": [
+       9.878,
+       9.75,
+       11.365,
+       9.738,
+       9.885
+      ],
+      "variant_values": [
+       9.8,
+       10.158,
+       9.908,
+       9.896,
+       10.403
+      ],
+      "status": "neutral",
+      "reproducible": false,
+      "control_min": 9.738,
+      "control_max": 11.365,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "neutral"
+     },
+     "total_s": {
+      "control_median": 20.14,
+      "variant_median": 20.784,
+      "delta_pct": 3.2,
+      "control_values": [
+       20.14,
+       19.692,
+       23.316,
+       19.63,
+       22.503
+      ],
+      "variant_values": [
+       21.331,
+       20.784,
+       19.785,
+       22.134,
+       20.483
+      ],
+      "status": "loss",
+      "reproducible": false,
+      "control_min": 19.63,
+      "control_max": 23.316,
+      "separated": false,
+      "noise_pct": null,
+      "status_strict": "loss"
+     },
+     "expert_hit_pct": {
+      "control_median": 88.5,
+      "variant_median": 88.2,
+      "delta_pct": -0.34,
+      "control_values": [
+       88.2,
+       88.5,
+       88.8,
+       88.4,
+       88.6
+      ],
+      "variant_values": [
+       88.9,
+       87.6,
+       87.0,
+       88.3,
+       88.2
+      ]
+     },
+     "draft_accept_pct": {
+      "control_median": 91.363,
+      "variant_median": 92.705,
+      "delta_pct": 1.47,
+      "control_values": [
+       91.36276391554702,
+       92.50972762645914,
+       90.74529074529075,
+       92.16809933142311,
+       90.82352941176471
+      ],
+      "variant_values": [
+       92.70491803278688,
+       92.19790675547098,
+       89.9789029535865,
+       93.90048154093098,
+       93.7381404174573
+      ]
+     },
+     "pcie_rx_mib": {
+      "control_median": 333850.9,
+      "variant_median": 344189.6,
+      "delta_pct": 3.1,
+      "control_values": [
+       360022.6,
+       318844.80000000005,
+       406624.8,
+       333850.9,
+       304617.9
+      ],
+      "variant_values": [
+       260171.0,
+       345668.80000000005,
+       307196.6,
+       438241.9,
+       344189.6
+      ]
+     },
+     "energy_j": {
+      "control_median": 9484.0,
+      "variant_median": 9463.0,
+      "delta_pct": -0.22,
+      "control_values": [
+       9484.0,
+       9255.0,
+       10542.0,
+       9233.0,
+       10241.0
+      ],
+      "variant_values": [
+       9754.0,
+       9406.0,
+       9171.0,
+       10087.0,
+       9463.0
+      ]
+     },
+     "core_max_c": {
+      "control_median": 56.41,
+      "variant_median": 45.59,
+      "delta_pct": -19.18,
+      "control_values": [
+       52.5,
+       55.12,
+       56.41,
+       57.56,
+       57.75
+      ],
+      "variant_values": [
+       41.19,
+       43.69,
+       45.59,
+       47.28,
+       48.59
+      ]
+     },
+     "completion_tokens": {
+      "control_median": 1187,
+      "variant_median": 1223,
+      "delta_pct": 3.03,
+      "control_values": [
+       1187,
+       1176,
+       1369,
+       1184,
+       1447
+      ],
+      "variant_values": [
+       1393,
+       1223,
+       1084,
+       1445,
+       1214
+      ]
+     }
+    },
+    "answers": {
+     "identical": 5,
+     "different": 0
+    },
+    "verdict": "loss",
+    "verdict_strict": "loss"
+   },
+   "not_compared": [
+    "64k"
+   ]
+  }
+ },
+ "complete": true,
+ "modes_not_compared": [
+  "3080s5",
+  "3090"
+ ],
+ "verdict": "loss",
+ "verdict_strict": "loss"
+}
