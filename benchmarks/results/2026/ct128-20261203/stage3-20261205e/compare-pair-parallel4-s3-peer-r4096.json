@@ -1,0 +1,163 @@
+{
+ "threshold_pct": 3.0,
+ "rows": [
+  {
+   "part": "parallel",
+   "label": "32k × 4",
+   "metric": "aggregate_output_tok_s",
+   "control": 51.09,
+   "variant": 40.7,
+   "delta_pct": -20.34,
+   "n": [
+    2,
+    1
+   ],
+   "status": "n<2",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4",
+   "metric": "batch_wall_s",
+   "control": 94.374,
+   "variant": 124.999,
+   "delta_pct": -32.45,
+   "n": [
+    2,
+    1
+   ],
+   "status": "n<2",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4",
+   "metric": "batch_energy_j_per_1k_output_tokens",
+   "control": 9122.4,
+   "variant": 9560.8,
+   "delta_pct": -4.81,
+   "n": [
+    2,
+    1
+   ],
+   "status": "n<2",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4",
+   "metric": "batch_output_tokens",
+   "control": 4749.0,
+   "variant": 5087,
+   "delta_pct": null,
+   "n": [
+    2,
+    1
+   ],
+   "status": "—",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4",
+   "metric": "wait_outside_prefill_s",
+   "control": 15.351,
+   "variant": 17.457,
+   "delta_pct": -13.72,
+   "n": [
+    8,
+    7
+   ],
+   "status": "loss",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4 / запрос",
+   "metric": "decode_tok_s",
+   "control": 18.6,
+   "variant": 18.3,
+   "delta_pct": -1.61,
+   "n": [
+    8,
+    7
+   ],
+   "status": "neutral",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4 / запрос",
+   "metric": "ttft_s",
+   "control": 25.216,
+   "variant": 40.786,
+   "delta_pct": -61.75,
+   "n": [
+    8,
+    7
+   ],
+   "status": "loss",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4 / запрос",
+   "metric": "total_s",
+   "control": 86.139,
+   "variant": 108.503,
+   "delta_pct": -25.96,
+   "n": [
+    8,
+    7
+   ],
+   "status": "loss",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4 / запрос",
+   "metric": "output_tokens",
+   "control": 1152.0,
+   "variant": 1155,
+   "delta_pct": null,
+   "n": [
+    8,
+    7
+   ],
+   "status": "—",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4",
+   "metric": "batches_all_valid / batches",
+   "control": "2 / 2",
+   "variant": "1 / 2",
+   "delta_pct": null,
+   "n": null,
+   "status": "—",
+   "scenario": "4"
+  },
+  {
+   "part": "parallel",
+   "label": "32k × 4",
+   "metric": "errors",
+   "control": 0,
+   "variant": 1,
+   "delta_pct": null,
+   "n": null,
+   "status": "—",
+   "scenario": "4"
+  }
+ ],
+ "notes": [],
+ "verdict": {
+  "prefix": "—",
+  "matched": "—",
+  "parallel": "loss"
+ },
+ "control": "C:/Users/WIN-TEST-AI/Documents/CT128/LLM-Test/benchmarks/results/2026/ct128-20261203/stage3-20261205e-raw/pair-s3-ctrl/golden-summary.json",
+ "variant": "C:/Users/WIN-TEST-AI/Documents/CT128/LLM-Test/benchmarks/results/2026/ct128-20261203/stage3-20261205e-raw/pair-s3-peer-r4096/golden-summary.json",
+ "control_profile": "s3-ctrl",
+ "variant_profile": "s3-peer-r4096"
+}

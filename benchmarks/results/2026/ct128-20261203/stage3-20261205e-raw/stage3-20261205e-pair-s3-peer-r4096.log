@@ -1,0 +1,23 @@
+Running as unit: ct128-gpulab-pair.service; invocation ID: 48b3f009ecb2447db66f68fc25d3b8d0
+pair-parallel4 ready context=262144 cold_start=84.61 s
+RESULT pair-parallel4 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1951.4 decode=13.4 ttft=17.228 total=99.985
+RESULT pair-parallel4 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1390.5 decode=33.9 ttft=90.238 total=124.999
+RESULT pair-parallel4 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1405.4 decode=18.3 ttft=40.786 total=114.933
+RESULT pair-parallel4 parallel 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1290.2 decode=25.6 ttft=66.437 total=123.584
+BATCH pair-parallel4 32k r1 requests=4 valid=4 errors=0 wall=124.999 aggregate=40.7 tok/s
+RESULT pair-parallel4 parallel 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1474.9 decode=17.6 ttft=38.848 total=102.293
+RESULT pair-parallel4 parallel 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=1481.1 decode=25.8 ttft=61.472 total=108.503
+RESULT pair-parallel4 parallel 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 prefill=2055.8 decode=15.1 ttft=16.239 total=90.918
+BATCH pair-parallel4 32k r2 requests=4 valid=3 errors=1 wall=108.504 aggregate=31.69 tok/s
+
+### GOLDEN pair: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 32768 | 2 (1) | 40.7 (40.7–40.7) | 124.999 (124.999–124.999) | 40.786 / 90.238 | 108.503 / 124.999 | 18.3 (13.4–33.9) | 17.457 (0.291–66.659) | 1 |
+COMPLETE parts=parallel4

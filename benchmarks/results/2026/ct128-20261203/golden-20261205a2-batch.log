@@ -1,0 +1,8 @@
+13:55:30 LAUNCH run=golden-20261205a2 script=stage3_run.sh extra=[--parts=matrix,prefix,matched,parallel --cold-cache=warm] entries=quality:3090:s3-ctrl 3090:s3-ctrl:5:32k,64k,128k,253k
+VARIANT_FILE s3-ctrl * be109d2768567026 factors 1
+13:55:31 START quality 3090-s3-ctrl
+14:00:28 END quality 3090-s3-ctrl rc=0 passed=10 of 10
+14:00:28 START 3090-s3-ctrl reps=5 cases=32k,64k,128k,253k extra=[--parts=matrix,prefix,matched,parallel --cold-cache=warm]
+14:00:28 END 3090-s3-ctrl rc=1 valid=0 of 0 batches=0
+14:00:28 STAGE3_ENTRY_FAILED: 3090-s3-ctrl - going on with the next entry
+14:00:28 STAGE3_BATCH_DONE failed=1 of 2

@@ -1,0 +1,21 @@
+14:12:29 LAUNCH run=golden-20261205a3 script=stage3_run.sh extra=[--parts=matrix,prefix,matched,parallel --cold-cache=warm] entries=quality:3090:s3-ctrl 3090:s3-ctrl:5:32k,64k,128k,253k
+VARIANT_FILE s3-ctrl * be109d2768567026 factors 1
+14:12:29 START quality 3090-s3-ctrl
+14:17:34 END quality 3090-s3-ctrl rc=0 passed=10 of 10
+14:17:34 START 3090-s3-ctrl reps=5 cases=32k,64k,128k,253k extra=[--parts=matrix,prefix,matched,parallel --cold-cache=warm]
+14:22:18 END 3090-s3-ctrl rc=1 valid=7 of 7 batches=0
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2811.3 decode=122.7 ttft=11.718 total=20.085 core_max=[57.75]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2798.1 decode=126.5 ttft=11.767 total=21.371 core_max=[59.19]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2792.2 decode=116.5 ttft=11.792 total=23.464 core_max=[59.81]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2793.4 decode=126.6 ttft=11.787 total=21.886 core_max=[59.81]
+RESULT 3090 32k r4 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2795.3 decode=125.5 ttft=11.776 total=23.54 core_max=[59.88]
+RESULT 3090 32k r5 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2752.2 decode=124.9 ttft=12.175 total=21.865 core_max=[59.94]
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2785.8 decode=124.2 ttft=23.601 total=33.102 core_max=[60.28]
+STOP: session error, the remaining modes are not run
+COMPLETE modes=3090
+STOP matrix part did not complete: interrupted by signal parts=matrix
+14:22:18 STAGE3_ENTRY_FAILED: 3090-s3-ctrl - going on with the next entry
+SESSION_INTERRUPTED 3090
+STOP: session error, the remaining modes are not run
+STOP matrix part did not complete: interrupted by signal parts=matrix
+14:22:18 STAGE3_BATCH_DONE failed=1 of 2

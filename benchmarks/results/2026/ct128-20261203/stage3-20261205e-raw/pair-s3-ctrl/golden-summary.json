@@ -1,0 +1,586 @@
+{
+  "profile": "variants/s3-ctrl.json",
+  "profile_sha256": "252ac81158cfe569f8c6cb3d078609fe3fb9ba74b2862daebe400f4bc1654d76",
+  "run_dir": "pair-s3-ctrl",
+  "mode": "pair",
+  "started": "2026-12-05T13:34:41.456705+03:00",
+  "harness_sha256": {
+    "run_golden.py": "c7bdf155d608408f2cc8a828f2002cf199120fb8ce0f888e97d96c12cc6a23c7",
+    "run_matrix.py": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5",
+    "run_variant.py": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701"
+  },
+  "options": {
+    "reps": 2,
+    "cases": [
+      "32k"
+    ],
+    "parts": [
+      "parallel"
+    ],
+    "parallel": [
+      4
+    ],
+    "parallel_reps": 2,
+    "prefix_reps": 2,
+    "matched_reps": 3,
+    "cool_max_s": 900.0,
+    "top_up": 3,
+    "pl": {},
+    "cold_cache": "natural"
+  },
+  "parts": {
+    "parallel4": {
+      "part": "parallel4",
+      "parallel": 4,
+      "started": "2026-12-05T13:34:42.767324+03:00",
+      "finished": "2026-12-05T13:39:23.406013+03:00",
+      "complete": true,
+      "error": null,
+      "guard": null,
+      "engine_stop": "stopped",
+      "telemetry_errors": 0,
+      "interrupted": null,
+      "skipped": null,
+      "notes": {},
+      "engine_flag_changes": [
+        {
+          "flag": "--batch",
+          "config": null,
+          "engine": "4"
+        },
+        {
+          "flag": "--conversation-cache-min-tokens",
+          "config": null,
+          "engine": "1024"
+        },
+        {
+          "flag": "--draft-cap",
+          "config": "16",
+          "engine": null
+        },
+        {
+          "flag": "--layer-split",
+          "config": null,
+          "engine": "auto"
+        },
+        {
+          "flag": "--serve",
+          "config": null,
+          "engine": true
+        }
+      ]
+    }
+  },
+  "complete": true,
+  "variant": {
+    "id": "s3-ctrl",
+    "hypothesis": "контроль этапа 3: движок S3 (upstream v0.2.26 + четыре перенесённые доработки, Control 0.1.74), аргументы и окружение REF-0 без изменений — база для всех вариантов этапа 3 в режимах A / B / C",
+    "args": [],
+    "env": [],
+    "config": [],
+    "engine": [
+      {
+        "key": "control",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+      },
+      {
+        "key": "exe",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"
+      },
+      {
+        "key": "sha256",
+        "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+        "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"
+      },
+      {
+        "key": "lib_dirs",
+        "old": [
+          "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+          "/opt/nvidia-host"
+        ],
+        "new": [
+          "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+          "/opt/nvidia-host"
+        ]
+      }
+    ],
+    "changes": 1,
+    "user_args_synced": [],
+    "effective": true,
+    "file": "s3-ctrl.json",
+    "file_sha256": "252ac81158cfe569f8c6cb3d078609fe3fb9ba74b2862daebe400f4bc1654d76"
+  },
+  "stop": null,
+  "finished": "2026-12-05T13:39:23.407619+03:00",
+  "environment": {
+    "mode": "pair",
+    "slots": [
+      5,
+      6
+    ],
+    "uuids": [
+      "GPU-b7699725-1a85-e056-dfc3-74c6495187b6",
+      "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+    ],
+    "power_limit_w": {
+      "5": 320.0,
+      "6": 320.0
+    },
+    "cpuset": [
+      0,
+      4,
+      18,
+      19,
+      20,
+      22,
+      36,
+      42,
+      43,
+      44,
+      46,
+      47,
+      48,
+      49,
+      50,
+      52,
+      53,
+      56,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63
+    ],
+    "kernel_module": "620.70.06",
+    "sensors_unavailable": [
+      "hotspot",
+      "mem_c",
+      "memory_junction"
+    ],
+    "engine_exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "engine_args": [
+      "--pack",
+      "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06",
+      "--native",
+      "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+      "--expert-profile",
+      "/var/lib/strata-data/expert-profile.bin",
+      "--expert-cache",
+      "auto",
+      "--prefill",
+      "auto",
+      "--max-context",
+      "262144",
+      "--kv",
+      "int8",
+      "--ple-io",
+      "ram",
+      "--kv-resident",
+      "32768",
+      "--vision",
+      "--vram-elastic",
+      "--conversation-cache-slots",
+      "12",
+      "--conversation-cache-mib",
+      "16384",
+      "--draft",
+      "dflash2",
+      "--draft-model",
+      "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+      "--draft-fallback",
+      "none",
+      "--mtp-draft-vocab",
+      "/var/lib/strata-data/dflash2/draft_vocab.bin",
+      "--spec",
+      "8",
+      "--draft-cap",
+      "16",
+      "--draft-conf",
+      "0.85",
+      "--aux-cpus",
+      "63",
+      "--lookup-max-t",
+      "16",
+      "--lookup-sizes",
+      "7,8,12,16",
+      "--vram-reserve-mib",
+      "2048",
+      "--pool-cores",
+      "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "--pool-workers",
+      "18",
+      "--pool-tasks",
+      "0"
+    ],
+    "engine_env": {
+      "STRATA_HC_Q8": "1",
+      "STRATA_ROUTE_TAIL_SKIP": "0",
+      "STRATA_SELECT_TWO_PASS": "1",
+      "STRATA_PREFILL_ROUTED_STREAM": "1",
+      "STRATA_ADAPT_FETCH": "2",
+      "STRATA_READ_AHEAD": 8,
+      "STRATA_ROUTE_RESIDENT": "0",
+      "STRATA_NO_ARENA_THP": "1",
+      "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+      "STRATA_DOT_X4": "0",
+      "STRATA_PREFILL_WARM": "0",
+      "STRATA_POOL_CORES": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+      "CUDA_VISIBLE_DEVICES": "GPU-b7699725-1a85-e056-dfc3-74c6495187b6,GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2",
+      "CUDA_DEVICE_ORDER": "PCI_BUS_ID"
+    },
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ],
+    "variant": {
+      "id": "s3-ctrl",
+      "hypothesis": "контроль этапа 3: движок S3 (upstream v0.2.26 + четыре перенесённые доработки, Control 0.1.74), аргументы и окружение REF-0 без изменений — база для всех вариантов этапа 3 в режимах A / B / C",
+      "args": [],
+      "env": [],
+      "config": [],
+      "engine": [
+        {
+          "key": "control",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+        },
+        {
+          "key": "exe",
+          "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+          "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"
+        },
+        {
+          "key": "sha256",
+          "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+          "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"
+        },
+        {
+          "key": "lib_dirs",
+          "old": [
+            "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+            "/opt/nvidia-host"
+          ],
+          "new": [
+            "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+            "/opt/nvidia-host"
+          ]
+        }
+      ],
+      "changes": 1,
+      "effective": true,
+      "file": "s3-ctrl.json",
+      "file_sha256": "252ac81158cfe569f8c6cb3d078609fe3fb9ba74b2862daebe400f4bc1654d76"
+    }
+  },
+  "matrix": {
+    "complete": null,
+    "interrupted": null,
+    "sessions": [],
+    "cells": []
+  },
+  "prefix": [],
+  "matched": null,
+  "matched_ru": null,
+  "parallel": [
+    {
+      "parallel": 4,
+      "cases": [
+        {
+          "case": "32k",
+          "batches": 2,
+          "batches_all_valid": 2,
+          "aggregate_output_tok_s": {
+            "n": 2,
+            "p50": 51.09,
+            "min": 46.91,
+            "max": 55.27,
+            "mean": 51.09,
+            "p95": 55.27
+          },
+          "batch_wall_s": {
+            "n": 2,
+            "p50": 94.374,
+            "min": 76.971,
+            "max": 111.777,
+            "mean": 94.374,
+            "p95": 111.777
+          },
+          "batch_output_tokens": {
+            "n": 2,
+            "p50": 4749.0,
+            "min": 4254,
+            "max": 5244,
+            "mean": 4749,
+            "p95": 5244
+          },
+          "batch_energy_j_per_1k_output_tokens": {
+            "n": 2,
+            "p50": 9122.4,
+            "min": 9043.0,
+            "max": 9201.8,
+            "mean": 9122.4,
+            "p95": 9201.8
+          },
+          "per_request": {
+            "valid": 8,
+            "prompt_tokens": {
+              "n": 8,
+              "p50": 32786.0,
+              "min": 32786,
+              "max": 32795,
+              "mean": 32787.0,
+              "p95": 32795
+            },
+            "cached_tokens": {
+              "n": 8,
+              "p50": 0.0,
+              "min": 0,
+              "max": 0,
+              "mean": 0,
+              "p95": 0
+            },
+            "engine_reused": null,
+            "prefill_tok_s": {
+              "n": 8,
+              "p50": 3331.0,
+              "min": 3289.3,
+              "max": 3421.8,
+              "mean": 3340.6,
+              "p95": 3421.8
+            },
+            "decode_tok_s": {
+              "n": 8,
+              "p50": 18.6,
+              "min": 14.0,
+              "max": 35.0,
+              "mean": 20.48,
+              "p95": 35.0
+            },
+            "ttft_s": {
+              "n": 8,
+              "p50": 25.216,
+              "min": 9.892,
+              "max": 41.072,
+              "mean": 25.258,
+              "p95": 41.072
+            },
+            "first_visible_s": {
+              "n": 8,
+              "p50": 76.375,
+              "min": 58.012,
+              "max": 108.994,
+              "mean": 80.364,
+              "p95": 108.994
+            },
+            "total_s": {
+              "n": 8,
+              "p50": 86.139,
+              "min": 65.329,
+              "max": 111.777,
+              "mean": 88.465,
+              "p95": 111.777
+            },
+            "output_tokens": {
+              "n": 8,
+              "p50": 1152.0,
+              "min": 790,
+              "max": 1625,
+              "mean": 1187.0,
+              "p95": 1625
+            },
+            "reasoning_tokens": {
+              "n": 8,
+              "p50": 918.0,
+              "min": 557,
+              "max": 1392,
+              "mean": 953.0,
+              "p95": 1392
+            },
+            "draft_acceptance_pct": 89.8,
+            "expert_hit_rate_pct": null,
+            "core_max_c": 52.09,
+            "power_max_w": 318.17,
+            "vram_max_mib": 18435.0,
+            "ram_min_mib": 74512,
+            "pool_cpu_mean_pct": {
+              "n": 8,
+              "p50": 54.2,
+              "min": 41.6,
+              "max": 64.5,
+              "mean": 54.7,
+              "p95": 64.5
+            },
+            "energy_j": {
+              "n": 8,
+              "p50": 40257.0,
+              "min": 33026.0,
+              "max": 48254.0,
+              "mean": 41028.0,
+              "p95": 48254.0
+            },
+            "energy_j_per_1k_output_tokens": {
+              "n": 8,
+              "p50": 33866.25,
+              "min": 29694.8,
+              "max": 41805.1,
+              "mean": 35152.0,
+              "p95": 41805.1
+            },
+            "telemetry_coverage_min_pct": 97.6
+          },
+          "wait_outside_prefill_s": {
+            "n": 8,
+            "p50": 15.351,
+            "min": 0.31,
+            "max": 31.18,
+            "mean": 15.441,
+            "p95": 31.18
+          },
+          "errors": 0,
+          "error_samples": []
+        }
+      ],
+      "session": {
+        "error": null,
+        "guard": null,
+        "complete": true,
+        "interrupted": null,
+        "started": "2026-12-05T13:34:42.767324+03:00",
+        "finished": "2026-12-05T13:39:23.406013+03:00",
+        "cold_start": {
+          "cache_policy": "natural",
+          "page_cache_before": {
+            "meminfo": {
+              "memtotal_mib": 204800,
+              "memfree_mib": 96876,
+              "memavailable_mib": 204468,
+              "cached_mib": 107330,
+              "dirty_mib": 0
+            },
+            "cgroup": {
+              "anon_mib": 187,
+              "file_mib": 107330,
+              "inactive_file_mib": 106410,
+              "active_file_mib": 920
+            }
+          },
+          "api_up_s": 2.54,
+          "warmup_ttft_s": 84.861,
+          "warmup_total_s": 84.951,
+          "cold_start_s": 87.49,
+          "health": {
+            "status": "ok",
+            "max_context": 262144,
+            "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+            "family": null,
+            "images": true,
+            "api_key": false,
+            "image_generation": false,
+            "loaded": true,
+            "service": "strata"
+          }
+        }
+      },
+      "engine_flag_changes": [
+        {
+          "flag": "--batch",
+          "config": null,
+          "engine": "4"
+        },
+        {
+          "flag": "--conversation-cache-min-tokens",
+          "config": null,
+          "engine": "1024"
+        },
+        {
+          "flag": "--draft-cap",
+          "config": "16",
+          "engine": null
+        },
+        {
+          "flag": "--layer-split",
+          "config": null,
+          "engine": "auto"
+        },
+        {
+          "flag": "--serve",
+          "config": null,
+          "engine": true
+        }
+      ],
+      "skipped": null,
+      "log_notes": {
+        "server.log": [
+          "[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)",
+          "[strata] drafting: draft vocabulary: draft_vocab.bin (set by you)"
+        ],
+        "engine.log": [
+          "[strata] 2026-12-05 13:34:45 engine started: /var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --ex",
+          "strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots",
+          "strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 1.55 GiB of pinned RAM",
+          "strata generate: --batch-groups auto: 2 groups of 2 slots",
+          "strata generate: --batch 4: the slots' K/V takes 3.09 GiB of pinned RAM each; 168.4 GiB are available, of which the engine still loads 87.7 GiB",
+          "strata generate: --batch: 4 slot sessions on CUDA0 (0.51 GiB each); 14.10 GiB free",
+          "strata generate: --batch: 4 slot sessions on CUDA1 (0.51 GiB each); 13.45 GiB free",
+          "strata generate: --batch 4: the slot sessions take 2.04 GiB of VRAM on CUDA0 that the expert cache would otherwise hold",
+          "strata generate: expert cache auto: 13.94 GiB free, 2048 MiB reserved (+0 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4006 slots",
+          "strata generate: expert cache 4003 slots, 11.69 GiB of VRAM; policy is",
+          "strata generate: pre-filled 4003 of 4003 slots from the profile in 0.5 s (23797 MB/s); slot 0 verified",
+          "strata generate: layer split: CUDA1 runs layers 24-47, expert cache 3561 slots (10.39 GiB), 3561 of its 12288 profiled pairs; slot 0 verified",
+          "strata serve: prompt chunk auto: 8192 tokens, a 512-slot ring",
+          "strata serve: the prompt path borrows 1593 CUDA0 cache slots (4.67 GiB)",
+          "strata serve:   CUDA1 prompt path borrows 1601 of its 3561 slots (4.67 GiB)",
+          "strata verify: batch rows in one launch: attention on (STRATA_BATCH_ATTN_ROWS), GDN on (STRATA_BATCH_GDN_GROUPS); the KV streams (--kv-resident), so attention keeps one launch per row",
+          "strata verify: batch rows in one launch: attention on (STRATA_BATCH_ATTN_ROWS), GDN on (STRATA_BATCH_GDN_GROUPS); the KV streams (--kv-resident), so attention keeps one launch per row",
+          "strata serve: #4870 mid-coverage expert cache (7564 of 24576 slots, 30.8%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92",
+          "strata serve: KV streaming: 92.31% of 546 block reads hit VRAM, 0.2 MiB read from RAM",
+          "strata serve: conversation cache: skip parking (19 tokens, below the 1024 minimum; parked=0)",
+          "strata serve: KV streaming: 67.10% of 15408 block reads hit VRAM, 20.4 MiB read from RAM",
+          "strata batch: slot 0 takes 32787 tokens (copied in 253.0 ms)",
+          "strata serve: KV streaming: 71.19% of 18486 block reads hit VRAM, 21.5 MiB read from RAM",
+          "strata verify: captured the batch window over slots 0",
+          "strata verify: captured the batch window over slots 0",
+          "strata serve: conversation cache: parked 32787 tokens in 331.8 ms; parked=1 bytes=940503312 evictions=0 snapshot_bytes=940503312 reused_kv_bytes=0",
+          "strata batch: slot 2 takes 32786 tokens (copied in 43.3 ms)",
+          "strata serve: KV streaming: 66.73% of 15408 block reads hit VRAM, 20.7 MiB read from RAM",
+          "strata verify: captured the batch window over slots 2",
+          "strata verify: captured the batch window over slots 2",
+          "strata serve: conversation cache: parked 32786 tokens in 392.6 ms; parked=2 bytes=1762312048 evictions=0 snapshot_bytes=821808736 reused_kv_bytes=0",
+          "strata batch: slot 1 takes 32786 tokens (copied in 113.9 ms)",
+          "strata serve: KV streaming: 66.89% of 15408 block reads hit VRAM, 20.6 MiB read from RAM",
+          "strata verify: captured the batch window over slots 0,1",
+          "strata verify: captured the batch window over slots 0,1",
+          "strata serve: conversation cache: parked 32786 tokens in 550.8 ms; parked=3 bytes=2584120784 evictions=0 snapshot_bytes=821808736 reused_kv_bytes=0",
+          "strata batch: slot 3 takes 32786 tokens (copied in 106.7 ms)",
+          "strata serve: KV streaming: 67.08% of 15408 block reads hit VRAM, 20.4 MiB read from RAM",
+          "strata verify: captured the batch window over slots 2,3",
+          "strata verify: captured the batch window over slots 2,3",
+          "strata serve: conversation cache: parked 32786 tokens in 466.6 ms; parked=4 bytes=3405929520 evictions=0 snapshot_bytes=821808736 reused_kv_bytes=0",
+          "strata batch: slot 2 gave back 34159 tokens of this conversation (all it holds) in 261.2 ms",
+          "strata serve: KV streaming: 97.37% of 822642 block reads hit VRAM, 87.2 MiB read from RAM",
+          "strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=3",
+          "strata serve: conversation cache: dropped superseded snapshot 32786 tokens (extended by 34410)",
+          "strata serve: conversation cache: parked 34410 tokens in 350.3 ms; parked=4 bytes=3547710872 evictions=0 snapshot_bytes=963590088 reused_kv_bytes=0",
+          "strata serve: KV streaming: 66.61% of 15408 block reads hit VRAM, 20.7 MiB read from RAM",
+          "strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=3",
+          "strata serve: conversation cache: dropped superseded snapshot 32787 tokens (extended by 34159)",
+          "strata serve: conversation cache: parked 34159 tokens from slot 0 in 337.5 ms; parked=4 bytes=3567215224 evictions=0 snapshot_bytes=960007664 reused_kv_bytes=0",
+          "strata batch: slot 0 takes 32787 tokens (copied in 448.1 ms)",
+          "strata serve: KV streaming: 70.73% of 18486 block reads hit VRAM, 21.8 MiB read from RAM",
+          "strata serve: conversation cache: parked 32787 tokens in 448.7 ms; parked=5 bytes=4507718536 evictions=0 snapshot_bytes=940503312 reused_kv_bytes=0",
+          "strata batch: slot 2 takes 32795 tokens (copied in 66.8 ms)",
+          "strata serve: KV streaming: 67.68% of 15402 block reads hit VRAM, 20.1 MiB read from RAM",
+          "strata serve: conversation cache: parked 32795 tokens in 490.3 ms; parked=6 bytes=5329641008 evictions=0 snapshot_bytes=821922472 reused_kv_bytes=0",
+          "strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=5",
+          "strata serve: conversation cache: dropped superseded snapshot 32786 tokens (extended by 33852)",
+          "strata serve: conversation cache: parked 33852 tokens from slot 1 in 350.3 ms; parked=6 bytes=5463467560 evictions=0 snapshot_bytes=955635288 reused_kv_bytes=0",
+          "strata batch: slot 1 takes 32786 tokens (copied in 467.4 ms)"
+        ]
+      }
+    }
+  ]
+}

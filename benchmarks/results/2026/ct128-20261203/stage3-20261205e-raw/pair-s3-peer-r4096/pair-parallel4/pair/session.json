@@ -1,0 +1,385 @@
+{
+  "mode": "pair",
+  "part": "parallel4",
+  "parallel": 4,
+  "slots": [
+    5,
+    6
+  ],
+  "uuids": [
+    "GPU-b7699725-1a85-e056-dfc3-74c6495187b6",
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2"
+  ],
+  "unit": "ct128-gpulab-pair",
+  "port": 18207,
+  "started": "2026-12-05T13:39:46.014772+03:00",
+  "directory": "/ct128-lab-20261203/runs/stage3-20261205e/pair-s3-peer-r4096/pair-parallel4/pair",
+  "wait_free": {
+    "wait_s": 21.4,
+    "timeout_s": 300,
+    "reached": true,
+    "start": {
+      "vram_mib": {
+        "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 18293.0,
+        "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 18435.0
+      },
+      "core_c": {
+        "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 36.91,
+        "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 43.91
+      },
+      "apps": []
+    },
+    "final": {
+      "vram_mib": {
+        "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 1.0,
+        "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 1.0
+      },
+      "core_c": {
+        "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 30.94,
+        "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 39.78
+      },
+      "apps": []
+    }
+  },
+  "power_limit_w": {
+    "5": 320.0,
+    "6": 320.0
+  },
+  "visible_slots": [
+    1,
+    5,
+    6
+  ],
+  "sensors_unavailable": [
+    "hotspot",
+    "mem_c",
+    "memory_junction"
+  ],
+  "kernel_log": "NOT AVAILABLE (LXC: dmesg читается на HOST)",
+  "kmd_version": "620.70.06",
+  "engine_args": [
+    "--pack",
+    "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06",
+    "--native",
+    "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+    "--expert-profile",
+    "/var/lib/strata-data/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--ple-io",
+    "ram",
+    "--kv-resident",
+    "32768",
+    "--vision",
+    "--vram-elastic",
+    "--conversation-cache-slots",
+    "12",
+    "--conversation-cache-mib",
+    "16384",
+    "--draft",
+    "dflash2",
+    "--draft-model",
+    "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+    "--draft-fallback",
+    "none",
+    "--mtp-draft-vocab",
+    "/var/lib/strata-data/dflash2/draft_vocab.bin",
+    "--spec",
+    "8",
+    "--draft-cap",
+    "16",
+    "--draft-conf",
+    "0.85",
+    "--aux-cpus",
+    "63",
+    "--lookup-max-t",
+    "16",
+    "--lookup-sizes",
+    "7,8,12,16",
+    "--vram-reserve-mib",
+    "2048",
+    "--pool-cores",
+    "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+    "--pool-workers",
+    "18",
+    "--pool-tasks",
+    "0",
+    "--peer-device",
+    "1",
+    "--peer-reserve-mib",
+    "4096"
+  ],
+  "engine_env": {
+    "STRATA_HC_Q8": "1",
+    "STRATA_ROUTE_TAIL_SKIP": "0",
+    "STRATA_SELECT_TWO_PASS": "1",
+    "STRATA_PREFILL_ROUTED_STREAM": "1",
+    "STRATA_ADAPT_FETCH": "2",
+    "STRATA_READ_AHEAD": 8,
+    "STRATA_ROUTE_RESIDENT": "0",
+    "STRATA_NO_ARENA_THP": "1",
+    "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+    "STRATA_DOT_X4": "0",
+    "STRATA_PREFILL_WARM": "0",
+    "STRATA_POOL_CORES": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+    "CUDA_VISIBLE_DEVICES": "GPU-b7699725-1a85-e056-dfc3-74c6495187b6,GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2",
+    "CUDA_DEVICE_ORDER": "PCI_BUS_ID"
+  },
+  "limits": {
+    "context_tokens": 262144,
+    "max_output_tokens": 2048,
+    "thermal_stop_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "coverage_min_pct": 80.0
+  },
+  "replays_before": {
+    "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 0,
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+  },
+  "cold_start": {
+    "cache_policy": "natural",
+    "page_cache_before": {
+      "meminfo": {
+        "memtotal_mib": 204800,
+        "memfree_mib": 110638,
+        "memavailable_mib": 204471,
+        "cached_mib": 93572,
+        "dirty_mib": 0
+      },
+      "cgroup": {
+        "anon_mib": 186,
+        "file_mib": 93572,
+        "inactive_file_mib": 92657,
+        "active_file_mib": 915
+      }
+    },
+    "api_up_s": 2.54,
+    "warmup_ttft_s": 81.995,
+    "warmup_total_s": 82.069,
+    "cold_start_s": 84.61,
+    "health": {
+      "status": "ok",
+      "max_context": 262144,
+      "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+      "family": null,
+      "images": true,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    }
+  },
+  "complete": true,
+  "engine_load_lines": [
+    "strata generate: memory guard: limit 200.0 GiB (source: meminfo), current 0.8 GiB, reclaimable cache credited 0.0 GiB; available 199.2 GiB (MemAvailable 199.2 GiB), floor 2560 MiB",
+    "strata generate: PCIe probe: 25.4 GB/s host->device (best of 25.2 25.3 25.1 25.4) -> pcie_frac 0.55 (default 0.55)",
+    "strata generate: 216 MiB of weights loaded from /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 in 0.2 s (495 canonical tensors skipped: served natively)",
+    "strata: STRATA_HC_Q8=1: 0.63 GiB of Q8_0 hyper-connection projections for the verify read",
+    "strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM",
+    "strata generate: --batch 4: the slots' K/V takes 3.09 GiB of pinned RAM each; 168.5 GiB are available, of which the engine still loads 87.7 GiB",
+    "strata generate: --batch: 4 slot sessions on CUDA0 (0.95 GiB each); 10.48 GiB free",
+    "strata generate: --batch 4: the slot sessions take 3.79 GiB of VRAM on CUDA0 that the expert cache would otherwise hold",
+    "strata generate: STRATA_BATCH_DF2: 4 slot drafters on CUDA0 (85 MiB of private K/V ring and buffers each, sharing the solo drafter's pack); 9.66 GiB free there",
+    "strata generate: GPU 0: NVIDIA GeForce RTX 3080, compute capability 8.6",
+    "strata generate: loaded 71.73 GiB at 5.64 GiB/s",
+    "strata generate: GPU host-callback thread started before host-core pinning",
+    "strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62, the host thread on 0 (draining too) (--host-core first)",
+    "strata aux cpus: threads that are neither pool workers nor the host go to CPUs 63 (on; 5 threads placed so far)",
+    "strata generate: expert cache auto: 8.88 GiB free, 2048 MiB reserved (+443 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 2124 slots",
+    "strata generate: expert cache 2126 slots, 6.20 GiB of VRAM; policy is",
+    "strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,",
+    "strata generate: peer GPU 1: 5175 experts, 15.12 GiB (filled in 3.5 s); with the primary's 2126 that is 7301 of 24576 on the GPUs",
+    "strata generate: 18 expert-pool workers + the host thread",
+    "strata generate: session is up (engine 0.1.74)",
+    "strata: prompt kernels: chunks of 1024 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the staged fused entry.",
+    "strata serve: the prompt path borrows 1877 CUDA0 cache slots (5.47 GiB)",
+    "strata prefill: peer GPU 1 computes its experts' rows of each prompt chunk (up to 84480 rows per layer, no P2P: through mapped host memory in FP16, one weighted sum per token back, compact group buffers); 3495 MiB left free on it",
+    "strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 3 ms); windows up to 16 tokens; no MTP layer is loaded (--draft-fallback none)",
+    "strata verify: batch windows of up to 4 sequences (layers [0, 48)), one-row windows keep their rows",
+    "strata serve: PCIe share: start 0.15 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 25.4 GB/s link (was 0.55)",
+    "strata serve: 2033 MiB of VRAM free with everything loaded",
+    "strata serve: after the expert cache was written 2747 MiB were free; 714 MiB were taken since (priced: 443 MiB of draft head and buffers + 256 MiB for the rest), 271 MiB of it for the rest",
+    "strata verify: capturing the 8-token window (2033 MiB of VRAM free)",
+    "strata verify: capturing the 2-token window (2019 MiB of VRAM free)",
+    "strata verify: capturing the 6-token window (2005 MiB of VRAM free)",
+    "strata verify: capturing the 1-token window (1989 MiB of VRAM free)",
+    "strata serve: decode expert cache hit rate: 12.6% (365 hits / 2897 lookups); 1423 more read by the GPU over PCIe or from another GPU (32.9% of all 4320 routed)"
+  ],
+  "suspicious": [],
+  "notes": {},
+  "effective_argv": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --aux-cpus 63 --vram-reserve-mib 2048 --pool-cores 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 --pool-workers 18 --peer-device 1 --peer-reserve-mib 4096 --spec 8 --lookup-max-t 16 --lookup-sizes 7,8,12,16 --pool-tasks 0 --draft dflash2 --draft-model /var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --draft-conf 0.85 --batch 4 --conversation-cache-min-tokens 1024",
+  "engine_flag_changes": [
+    {
+      "flag": "--batch",
+      "config": null,
+      "engine": "4"
+    },
+    {
+      "flag": "--conversation-cache-min-tokens",
+      "config": null,
+      "engine": "1024"
+    },
+    {
+      "flag": "--draft-cap",
+      "config": "16",
+      "engine": null
+    },
+    {
+      "flag": "--serve",
+      "config": null,
+      "engine": true
+    }
+  ],
+  "log_notes": {
+    "server.log": [
+      "[strata] Drafting: DFlash2, one guess window per request slot (spare rows only)",
+      "[strata] drafting: draft vocabulary: draft_vocab.bin (set by you)"
+    ],
+    "engine.log": [
+      "[strata] 2026-12-05 13:39:48 engine started: /var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --ex",
+      "strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots",
+      "strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM",
+      "strata generate: --batch 4: the slots' K/V takes 3.09 GiB of pinned RAM each; 168.5 GiB are available, of which the engine still loads 87.7 GiB",
+      "strata generate: --batch: 4 slot sessions on CUDA0 (0.95 GiB each); 10.48 GiB free",
+      "strata generate: --batch 4: the slot sessions take 3.79 GiB of VRAM on CUDA0 that the expert cache would otherwise hold",
+      "strata generate: STRATA_BATCH_DF2: 4 slot drafters on CUDA0 (85 MiB of private K/V ring and buffers each, sharing the solo drafter's pack); 9.66 GiB free there",
+      "strata generate: expert cache auto: 8.88 GiB free, 2048 MiB reserved (+443 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 2124 slots",
+      "strata generate: expert cache 2126 slots, 6.20 GiB of VRAM; policy is",
+      "strata generate: pre-filled 2126 of 2126 slots from the profile in 0.3 s (23742 MB/s); slot 0 verified",
+      "strata serve: prompt chunk auto: 8448 tokens, a 384-slot ring",
+      "strata serve: the prompt path borrows 1877 CUDA0 cache slots (5.47 GiB)",
+      "strata serve: STRATA_BATCH_DF2: 4 slot drafters ready (batch windows carry each slot's token and its spare-row drafts)",
+      "strata verify: batch rows in one launch: attention on (STRATA_BATCH_ATTN_ROWS), GDN on (STRATA_BATCH_GDN_GROUPS); the KV streams (--kv-resident), so attention keeps one launch per row",
+      "strata serve: conversation cache: SSD tier in /var/lib/strata-data/conversation-spill/26955-358a43f5d0fdee2d, up to 20443 MiB, 1 folder of ended engines removed",
+      "strata serve: KV streaming: 92.31% of 1092 block reads hit VRAM, 0.3 MiB read from RAM",
+      "strata serve: conversation cache: skip parking (19 tokens, below the 1024 minimum; parked=0)",
+      "strata serve: KV streaming: 67.16% of 30816 block reads hit VRAM, 40.8 MiB read from RAM",
+      "strata batch: slot 0 takes 32787 tokens (copied in 59.3 ms)",
+      "strata serve: KV streaming: 71.34% of 36972 block reads hit VRAM, 42.7 MiB read from RAM",
+      "strata verify: captured the batch window over slots 0,0,0,0,0",
+      "strata serve: conversation cache: parked 32787 tokens in 215.5 ms; parked=1 bytes=820376640 evictions=0 snapshot_bytes=820376640 reused_kv_bytes=0",
+      "strata verify: captured the batch window over slots 0,0,0",
+      "strata verify: captured the batch window over slots 0",
+      "strata verify: captured the batch window over slots 0,0,0,0,0,0,0,0",
+      "strata verify: captured the batch window over slots 0,0,0,0,0,0",
+      "strata verify: captured the batch window over slots 0,0",
+      "strata verify: captured the batch window over slots 0,0,0,0",
+      "strata verify: captured the batch window over slots 0,0,0,0,0,0,0",
+      "strata batch: the prompt was read in 4 parts, the slots decoding 6425 ms between them",
+      "strata batch: slot 1 takes 32786 tokens (copied in 104.3 ms)",
+      "strata serve: KV streaming: 66.90% of 30816 block reads hit VRAM, 41.1 MiB read from RAM",
+      "strata verify: captured the batch window over slots 1,1,1,1,0,0,0,0",
+      "strata serve: conversation cache: parked 32786 tokens in 395.9 ms; parked=2 bytes=1522558736 evictions=0 snapshot_bytes=702182096 reused_kv_bytes=0",
+      "strata verify: captured the batch window over slots 1,1,0,0,0,0",
+      "strata verify: captured the batch window over slots 1,1,1,0,0,0,0",
+      "strata verify: captured the batch window over slots 1,0,0,0,0",
+      "strata verify: captured the batch window over slots 1,1,1,1,0,0,0",
+      "strata batch: the prompt was read in 4 parts, the slots decoding 7045 ms between them",
+      "strata batch: slot 2 takes 32786 tokens (copied in 102.0 ms)",
+      "strata serve: KV streaming: 67.01% of 30816 block reads hit VRAM, 41.0 MiB read from RAM",
+      "strata verify: captured the batch window over slots 1,2,2,0,0,0",
+      "strata serve: conversation cache: parked 32786 tokens in 437.5 ms; parked=3 bytes=2224740832 evictions=0 snapshot_bytes=702182096 reused_kv_bytes=0",
+      "strata verify: captured the batch window over slots 1,1,1,2,2,0,0,0",
+      "strata verify: captured the batch window over slots 1,1,1,2,0,0,0",
+      "strata verify: captured the batch window over slots 1,1,2,2,0,0,0",
+      "strata verify: captured the batch window over slots 1,1,1,2,2,0",
+      "strata verify: captured the batch window over slots 1,1,1,2,2,0,0",
+      "strata verify: captured the batch window over slots 1,1,2,2,0",
+      "strata verify: captured the batch window over slots 1,1,2,0,0,0",
+      "strata verify: captured the batch window over slots 1,2,2,0",
+      "strata batch: the prompt was read in 4 parts, the slots decoding 6411 ms between them",
+      "strata batch: slot 3 takes 32786 tokens (copied in 102.2 ms)",
+      "strata serve: KV streaming: 67.36% of 30816 block reads hit VRAM, 40.5 MiB read from RAM",
+      "strata verify: captured the batch window over slots 1,1,2,2,3,3,0,0",
+      "strata verify: captured the batch window over slots 1,1,2,2,3,3,0",
+      "strata verify: captured the batch window over slots 1,1,2,2,3,0,0",
+      "strata verify: captured the batch window over slots 1,1,2,2,3,0",
+      "strata verify: captured the batch window over slots 1,2,2,3,3,0",
+      "strata verify: captured the batch window over slots 1,1,2,3,3,0,0"
+    ]
+  },
+  "engine_stop": "stopped",
+  "after": {
+    "gpu": {
+      "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": {
+        "core_c": "41.47",
+        "mem_used_mib": "19627"
+      },
+      "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": {
+        "core_c": "33.62",
+        "mem_used_mib": "16617"
+      }
+    },
+    "replays": {
+      "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 0,
+      "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+    },
+    "ram_avail_mib": 83562
+  },
+  "replays_delta": {
+    "GPU-b7699725-1a85-e056-dfc3-74c6495187b6": 0,
+    "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2": 0
+  },
+  "telemetry_errors": 0,
+  "foreign_processes_other_gpus": [],
+  "guard": null,
+  "finished": "2026-12-05T13:45:10.181276+03:00",
+  "variant": {
+    "id": "s3-peer-r4096",
+    "hypothesis": "конфигурация C: вторая карта — этаж кэша экспертов (--peer-device 1) вместо разбиения слоёв, резерв на ней 600 -> 4096 МиБ, чтобы вместились буферы помощника промпта. 04.12 (screen-20261204a, резерв по умолчанию): decode +13,5 / +15,5 / +15,8 %, но промпт считался на одной карте («prefill peer: the peer's buffers do not fit (raise --peer-reserve-mib or lower --peer-prefill-rows)»): prefill -36,0 / -23,8 / -40,9 %",
+    "args": [
+      {
+        "flag": "--peer-device",
+        "old": null,
+        "new": "1"
+      },
+      {
+        "flag": "--peer-reserve-mib",
+        "old": null,
+        "new": "4096"
+      }
+    ],
+    "env": [],
+    "config": [],
+    "engine": [
+      {
+        "key": "control",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+      },
+      {
+        "key": "exe",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"
+      },
+      {
+        "key": "sha256",
+        "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+        "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"
+      },
+      {
+        "key": "lib_dirs",
+        "old": [
+          "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+          "/opt/nvidia-host"
+        ],
+        "new": [
+          "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+          "/opt/nvidia-host"
+        ]
+      }
+    ],
+    "changes": 3,
+    "user_args_synced": [],
+    "effective": true,
+    "file": "s3-peer-r4096.json",
+    "file_sha256": "e8b60ea5a2a43991132c9eb0159b23bf1d70cd90caaca8814cbedfafa2a8faf9"
+  }
+}

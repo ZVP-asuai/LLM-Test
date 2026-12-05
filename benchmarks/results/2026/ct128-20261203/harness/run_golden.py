@@ -87,7 +87,7 @@ def parse_args(argv):
             opts[key] = tuple(value.split(','))
         elif key == 'parallel':
             opts[key] = tuple(int(x) for x in value.split(','))
-        elif key == 'cool_cache':
+        elif key == 'cold_cache':
             if value not in ('natural', 'warm'):
                 raise SystemExit('--cold-cache must be natural or warm')
             opts[key] = value

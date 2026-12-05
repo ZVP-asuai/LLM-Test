@@ -1,0 +1,29 @@
+VARIANT s3-ctrl: {"id": "s3-ctrl", "hypothesis": "контроль этапа 3: движок S3 (upstream v0.2.26 + четыре перенесённые доработки, Control 0.1.74), аргументы и окружение REF-0 без изменений — база для всех вариантов этапа 3 в режимах A / B / C", "args": [], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 1, "user_args_synced": [], "effective": true, "file": "s3-ctrl.json", "file_sha256": "252ac81158cfe569f8c6cb3d078609fe3fb9ba74b2862daebe400f4bc1654d76", "wrapper_sha256": "58aa98156c2d0d5a6c07f4f27c08bbadf34549ddda5ab8e6a3cf4b79793dff19", "control_harness_sha256": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5"}
+MODE 3090 start 2026-12-05T14:12:29.945966+03:00
+Running as unit: ct128-gpulab-q-3090.service; invocation ID: 6d353779216b4724a4462e8a60bc447e
+3090 api up after 2.54 s
+REQUEST 3090 warmup r0 step 1 finish=stop prompt=17 reused=0 completion=3 reasoning_chars=0 cool=True/0.0s total=58.884 core_max=[42.72]
+3090 ready context=262144 cold_start=61.44 s
+REQUEST 3090 code-rules r0 step 1 finish=stop prompt=190 reused=0 completion=324 reasoning_chars=857 cool=True/0.0s total=4.233 core_max=[50.19]
+QUALITY 3090 code-rules r0 passed=True requests=1 total=4.2s
+REQUEST 3090 arithmetic r0 step 1 finish=stop prompt=210 reused=0 completion=455 reasoning_chars=1213 cool=True/0.0s total=5.012 core_max=[52.34]
+QUALITY 3090 arithmetic r0 passed=True requests=1 total=5.0s
+REQUEST 3090 tool-call r0 step 1 finish=tool_calls prompt=346 reused=0 completion=117 reasoning_chars=281 cool=True/2.0s total=3.92 core_max=[51.38]
+REQUEST 3090 tool-call r0 step 2 finish=stop prompt=189 reused=0 completion=104 reasoning_chars=303 cool=True/2.0s total=1.579 core_max=[50.03]
+QUALITY 3090 tool-call r0 passed=True requests=2 total=9.5s
+REQUEST 3090 extract r0 step 1 finish=stop prompt=242 reused=0 completion=948 reasoning_chars=2063 cool=True/2.0s total=9.136 core_max=[53.28]
+QUALITY 3090 extract r0 passed=True requests=1 total=11.1s
+REQUEST 3090 format r0 step 1 finish=stop prompt=200 reused=0 completion=227 reasoning_chars=399 cool=True/2.0s total=2.61 core_max=[52.59]
+QUALITY 3090 format r0 passed=True requests=1 total=4.6s
+REQUEST 3090 logic-order r0 step 1 finish=stop prompt=195 reused=0 completion=666 reasoning_chars=1809 cool=True/2.0s total=7.337 core_max=[54.16]
+QUALITY 3090 logic-order r0 passed=True requests=1 total=9.3s
+REQUEST 3090 table r0 step 1 finish=stop prompt=351 reused=0 completion=509 reasoning_chars=930 cool=True/2.0s total=5.253 core_max=[54.94]
+QUALITY 3090 table r0 passed=True requests=1 total=7.3s
+REQUEST 3090 long-multihop r0 step 1 finish=stop prompt=130891 reused=0 completion=374 reasoning_chars=596 cool=True/2.0s total=50.097 core_max=[58.69]
+QUALITY 3090 long-multihop r0 passed=True requests=1 total=52.1s
+REQUEST 3090 long-order r0 step 1 finish=stop prompt=130870 reused=0 completion=2044 reasoning_chars=5680 cool=True/2.0s total=67.551 core_max=[60.28]
+QUALITY 3090 long-order r0 passed=True requests=1 total=69.6s
+REQUEST 3090 conversation-followup r0 step 1 finish=stop prompt=130891 reused=0 completion=738 reasoning_chars=1271 cool=True/4.0s total=53.847 core_max=[60.66]
+REQUEST 3090 conversation-followup r0 step 2 finish=stop prompt=131033 reused=130886 completion=354 reasoning_chars=532 cool=True/4.0s total=3.601 core_max=[59.03]
+QUALITY 3090 conversation-followup r0 passed=True requests=2 total=65.5s
+COMPLETE modes=3090

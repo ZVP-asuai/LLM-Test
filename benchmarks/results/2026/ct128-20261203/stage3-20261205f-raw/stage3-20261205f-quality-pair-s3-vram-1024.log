@@ -1,0 +1,29 @@
+VARIANT s3-vram-1024: {"id": "s3-vram-1024", "hypothesis": "резерв VRAM 2048 -> 1024 МиБ: ещё ~350 слотов экспертного кэша (кандидат скрининга 04.12: decode +6,1 / +2,5 / +2,4 % на 32K / 128K / 256K); подтверждение на движке этапа 3", "args": [{"flag": "--vram-reserve-mib", "old": "2048", "new": "1024"}], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 2, "user_args_synced": [], "effective": true, "file": "s3-vram-1024.json", "file_sha256": "b08343b5e4e550f024cc21eca9d173f67f5aa2ad14a54f48b76b32a514a91a43", "wrapper_sha256": "58aa98156c2d0d5a6c07f4f27c08bbadf34549ddda5ab8e6a3cf4b79793dff19", "control_harness_sha256": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5"}
+MODE pair start 2026-12-05T13:45:31.435872+03:00
+Running as unit: ct128-gpulab-q-pair.service; invocation ID: 6e7f95ce8fc949ceafdaf4c2fc9799b5
+pair api up after 2.54 s
+REQUEST pair warmup r0 step 1 finish=stop prompt=17 reused=0 completion=3 reasoning_chars=0 cool=True/0.0s total=73.493 core_max=[34.25, 32.5]
+pair ready context=262144 cold_start=76.05 s
+REQUEST pair code-rules r0 step 1 finish=stop prompt=190 reused=0 completion=344 reasoning_chars=937 cool=True/0.0s total=4.514 core_max=[35.38, 36.5]
+QUALITY pair code-rules r0 passed=True requests=1 total=4.5s
+REQUEST pair arithmetic r0 step 1 finish=stop prompt=210 reused=0 completion=454 reasoning_chars=1182 cool=True/0.0s total=4.986 core_max=[36.0, 38.44]
+QUALITY pair arithmetic r0 passed=True requests=1 total=5.0s
+REQUEST pair tool-call r0 step 1 finish=tool_calls prompt=346 reused=0 completion=128 reasoning_chars=318 cool=True/0.0s total=2.399 core_max=[35.56, 38.31]
+REQUEST pair tool-call r0 step 2 finish=stop prompt=189 reused=0 completion=104 reasoning_chars=303 cool=True/0.0s total=1.522 core_max=[35.97, 38.0]
+QUALITY pair tool-call r0 passed=True requests=2 total=3.9s
+REQUEST pair extract r0 step 1 finish=stop prompt=242 reused=0 completion=1424 reasoning_chars=3336 cool=True/0.0s total=15.913 core_max=[37.53, 41.47]
+QUALITY pair extract r0 passed=True requests=1 total=15.9s
+REQUEST pair format r0 step 1 finish=stop prompt=200 reused=0 completion=199 reasoning_chars=373 cool=True/0.0s total=2.535 core_max=[36.81, 40.84]
+QUALITY pair format r0 passed=True requests=1 total=2.5s
+REQUEST pair logic-order r0 step 1 finish=stop prompt=195 reused=0 completion=367 reasoning_chars=864 cool=True/0.0s total=4.433 core_max=[37.84, 41.91]
+QUALITY pair logic-order r0 passed=True requests=1 total=4.4s
+REQUEST pair table r0 step 1 finish=stop prompt=351 reused=0 completion=510 reasoning_chars=929 cool=True/0.0s total=5.136 core_max=[38.22, 42.28]
+QUALITY pair table r0 passed=True requests=1 total=5.1s
+REQUEST pair long-multihop r0 step 1 finish=stop prompt=130891 reused=0 completion=707 reasoning_chars=1345 cool=True/0.0s total=38.219 core_max=[46.5, 50.88]
+QUALITY pair long-multihop r0 passed=True requests=1 total=38.2s
+REQUEST pair long-order r0 step 1 finish=stop prompt=130870 reused=0 completion=872 reasoning_chars=2256 cool=True/0.0s total=41.865 core_max=[48.56, 53.38]
+QUALITY pair long-order r0 passed=True requests=1 total=41.9s
+REQUEST pair conversation-followup r0 step 1 finish=stop prompt=130891 reused=0 completion=732 reasoning_chars=1252 cool=True/2.0s total=40.5 core_max=[49.28, 54.31]
+REQUEST pair conversation-followup r0 step 2 finish=stop prompt=131033 reused=130886 completion=350 reasoning_chars=556 cool=True/2.0s total=3.816 core_max=[43.91, 51.31]
+QUALITY pair conversation-followup r0 passed=True requests=2 total=48.3s
+COMPLETE modes=pair

@@ -2395,6 +2395,32 @@ class Golden(unittest.TestCase):
             self.assertIn('page_cache_after', warm['prewarm'])
             self.assertGreaterEqual(warm['prewarm']['seconds'], 0.0)
 
+    def test_cold_cache_option(self):
+        base = ['p', 'out', '3090', 'var']
+        self.assertEqual(rg.parse_args(base)[1]['cold_cache'], 'natural')
+        self.assertEqual(rg.parse_args(base + ['--cold-cache=warm'])[1]['cold_cache'], 'warm')
+        self.assertEqual(rg.parse_args(base + ['--cold-cache=natural'])[1]['cold_cache'], 'natural')
+        with self.assertRaises(SystemExit) as cm:
+            rg.parse_args(base + ['--cold-cache=hot'])
+        self.assertIn('--cold-cache must be natural or warm', str(cm.exception))
+
+    def test_weight_files_shards(self):
+        with tempfile.TemporaryDirectory() as d:
+            base = Path(d)
+            (base / 's-00001-of-00003.gguf').write_bytes(b'a' * 100)
+            (base / 's-00003-of-00003.gguf').write_bytes(b'c' * 300)
+            (base / 's-00002-of-00003.gguf').write_bytes(b'b' * 500)
+            (base / 't-00002-of-00003.gguf').write_bytes(b'x' * 99999)     # другая модель — не читается
+            (base / 's-00002-of-00004.gguf').write_bytes(b'y' * 99999)     # другое число частей
+            (base / 's-00002-of-00003.gguf.md5').write_bytes(b'm' * 16)
+            args = ['--native', str(base / 's-00001-of-00003.gguf'), '--pool-cores', '4']
+            self.assertEqual(rg.rm.weight_files(args), [base / f's-0000{i}-of-00003.gguf' for i in (1, 2, 3)])
+            warm = rg.rm.prepare_cold_cache(args, 'warm')
+            self.assertEqual((warm['prewarm']['files'], warm['prewarm']['bytes']), (3, 900))
+            (base / 'plain.gguf').write_bytes(b'z' * 7)
+            self.assertEqual(rg.rm.weight_files(['--native', str(base / 'plain.gguf')]), [base / 'plain.gguf'])
+            self.assertEqual(rg.rm.weight_files(['--native', str(base / 'absent.gguf')]), [])
+
     @staticmethod
     def stream(*chunks, done=True):
         class Response:

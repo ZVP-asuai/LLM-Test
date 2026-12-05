@@ -414,8 +414,13 @@ def page_cache_state(meminfo=Path('/proc/meminfo'), stat=Path('/sys/fs/cgroup/me
     return out
 
 
+SHARDED = re.compile(r'^(?P<stem>.+)-\d{5}-of-(?P<count>\d{5})\.gguf$')     # разбитый GGUF: <имя>-00002-of-00004.gguf
+
+
 def weight_files(args):
-    """Файлы, которые движок читает при загрузке (веса, профиль экспертов, черновик, словарь); каталог — целиком."""
+    """Файлы, которые движок читает при загрузке (веса, профиль экспертов, черновик, словарь); каталог — целиком.
+    Разбитый GGUF: в аргументе названа первая часть (--native …-00001-of-00004.gguf, 05.12: 11 МБ), остальные движок
+    открывает сам — они попадают в список по шаблону имени (в лаборатории 111 ГБ в трёх частях)."""
     files = []
     for flag in WEIGHT_FLAGS:
         if flag in args and args.index(flag) + 1 < len(args):
@@ -424,6 +429,10 @@ def weight_files(args):
                 files += sorted((q for q in p.rglob('*') if q.is_file()), key=str)
             elif p.is_file():
                 files.append(p)
+                split = SHARDED.match(p.name)
+                if split:
+                    files += sorted(q for q in p.parent.glob(f"{split['stem']}-*-{split['count']}.gguf")
+                                    if q.is_file() and q != p)
     return files
 
 

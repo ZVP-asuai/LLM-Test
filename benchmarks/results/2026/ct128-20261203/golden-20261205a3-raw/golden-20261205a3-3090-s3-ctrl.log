@@ -1,0 +1,28 @@
+VARIANT s3-ctrl: {"id": "s3-ctrl", "hypothesis": "контроль этапа 3: движок S3 (upstream v0.2.26 + четыре перенесённые доработки, Control 0.1.74), аргументы и окружение REF-0 без изменений — база для всех вариантов этапа 3 в режимах A / B / C", "args": [], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 1, "user_args_synced": [], "effective": true, "file": "s3-ctrl.json", "file_sha256": "252ac81158cfe569f8c6cb3d078609fe3fb9ba74b2862daebe400f4bc1654d76", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "e38454694075c15cf17478a807dfeec42a0c6eab410a9bb9e9ed9b040af14ff5"}
+MODE 3090 start 2026-12-05T14:17:34.911559+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 0306fa29190a4990b29da6571f6890c8
+3090 api up after 2.54 s
+3090 ready context=262144 cold_start=61.18 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2811.3 decode=122.7 ttft=11.718 total=20.085 core_max=[57.75]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2798.1 decode=126.5 ttft=11.767 total=21.371 core_max=[59.19]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2792.2 decode=116.5 ttft=11.792 total=23.464 core_max=[59.81]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2793.4 decode=126.6 ttft=11.787 total=21.886 core_max=[59.81]
+RESULT 3090 32k r4 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2795.3 decode=125.5 ttft=11.776 total=23.54 core_max=[59.88]
+RESULT 3090 32k r5 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2752.2 decode=124.9 ttft=12.175 total=21.865 core_max=[59.94]
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/4.0s prefill=2785.8 decode=124.2 ttft=23.601 total=33.102 core_max=[60.28]
+SESSION_INTERRUPTED 3090
+STOP: session error, the remaining modes are not run
+COMPLETE modes=3090
+
+### GOLDEN 3090: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 32768 | 5/5 | 2793.4 (2752.2–2798.1) | 125.5 (116.5–126.6) | 11.787 / 12.175 | 20.094 / 21.657 | 21.886 / 23.54 | — | 92.3 | 4737.9 (4509.8–4878.8) | 59.94 | 22400.0 | validated |
+| 65536 | 0/0 | — | — | — | — | — | — | None | — | None | None | failed |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+STOP matrix part did not complete: interrupted by signal parts=matrix
