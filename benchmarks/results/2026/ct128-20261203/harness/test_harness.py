@@ -51,6 +51,7 @@ pc = load('p2p_ceiling')
 rf = load('run_facts')
 gc = load('golden_compare')
 gr = load('golden_report')
+rd = load('run_dual')
 U = list(rm.UUID.values())          # [3090, слот 5, слот 6]
 
 
@@ -2782,6 +2783,363 @@ class GoldenReport(unittest.TestCase):
                 for bad in ([], [str(src), str(src)], [str(src), '--json=x']):
                     with self.assertRaises(SystemExit):
                         gr.main(bad)
+
+
+class DualRunner(unittest.TestCase):
+    """run_dual.py (A + C одновременно, направление 31): профили инстансов и половины пула, потолки памяти,
+    защита второго инстанса, одновременные пакеты, dual против соло. Запуск движков — только на стенде."""
+
+    def setUp(self):
+        import contextlib
+        import io
+        import time
+        self.contextlib, self.io, self.time = contextlib, io, time
+
+    POOL = [4, 18, 19, 20, 22, 42, 43, 44, 46, 47, 49, 53, 56, 58, 59, 60, 61, 62]
+    ARENA = '/dev/shm/ct128-gpulab-arena.bin'
+    CFG = {'exe': '/x/strata', 'args': ['--kv', 'int8', '--pool-cores', ','.join(map(str, POOL)), '--pool-workers', '18',
+                                        '--conversation-cache-mib', 16384, '--aux-cpus', '63'],
+           'user_args': ['--pool-cores', '4,18'], 'env': {'STRATA_HC_Q8': '1'}, 'parallel': 1}
+    VAR = {'id': 'v', 'hypothesis': 'тест', 'args': {'--draft-cap': 24}, 'factors': 1}
+
+    class Ticks:
+        """Event: wait() возвращает False ещё free раз (поток работает), дальше True (останов); set() — стоп сейчас."""
+
+        def __init__(self, free=0):
+            self.free = free
+
+        def wait(self, seconds):
+            if self.free > 0:
+                self.free -= 1
+                return False
+            return True
+
+        def set(self):
+            self.free = 0
+
+        def is_set(self):
+            return self.free <= 0
+
+    @staticmethod
+    def opts(*argv):
+        return rd.parse_args(['a.json', 'c.json', '/out', '/var', 'solo-3090,solo-pair,dual', *argv])[1]
+
+    def test_parse_args(self):
+        _, o = rd.parse_args(['a.json', 'c.json', '/out', '/var', 'dual'])
+        self.assertEqual((o['case'], o['batches'], o['parallel'], o['cold_cache'], o['memory_max_creator']),
+                         ('32k', 2, 2, 'warm', '120G'))
+        self.assertEqual(o['pool'], rd.POOL)
+        self.assertEqual(o['memory_max'], {'3090': '72G', 'pair': '72G'})
+        self.assertEqual(sorted([*o['pool']['3090'], *o['pool']['pair']]), self.POOL)       # пул профиля делится целиком
+        _, o = rd.parse_args(['a.json', 'c.json', '--pool-a=1,2', '--pool-c=3,4'], diff=True)   # --diff убирает main
+        self.assertEqual(o['pool'], {'3090': (1, 2), 'pair': (3, 4)})
+        for argv in (['a', 'c', '/out', '/var', 'run'],                                # неизвестный этап
+                     ['a', 'c', '/out', '/var', 'dual,dual'],                          # этап повторяется
+                     ['a', 'c', '/out', '/var', 'dual', ''],                           # пустой этап
+                     ['a', 'c', '/out', '/var'],                                       # мало позиционных
+                     ['a', 'c', '/out', '/var', 'dual', '--case=64x'],
+                     ['a', 'c', '/out', '/var', 'dual', '--cold-cache=hot'],
+                     ['a', 'c', '/out', '/var', 'dual', '--arena=/tmp/x.bin'],          # не tmpfs: арена читалась бы с диска
+                     ['a', 'c', '/out', '/var', 'dual', '--memory-max=3090:110G'],     # без второго инстанса
+                     ['a', 'c', '/out', '/var', 'dual', '--memory-max=3090:110G,pair:110G,pair:72G'],
+                     ['a', 'c', '/out', '/var', 'dual', '--pool-c=4,22'],               # общее ядро с pool-a
+                     ['a', 'c', '/out', '/var', 'dual', '--pool-c=20,x'],
+                     ['a', 'c', '/out', '/var', 'dual', '--parallel=5'],
+                     ['a', 'c', '/out', '/var', 'dual', '--batches=0'],
+                     ['a', 'c', '/out', '/var', 'dual', '--max-batch-s=0'],
+                     ['a', 'c', '/out', '/var', 'dual', '--unknown=1'],
+                     ['a', 'c', '/out', '/var', 'dual', '--parallel']):
+            with self.assertRaises(SystemExit, msg=' '.join(argv)):
+                rd.parse_args(argv)
+        self.assertEqual((rd.size_bytes('110G'), rd.size_bytes('512M'), rd.size_bytes('8192K'), rd.size_bytes('4096')),
+                         (110 * 2 ** 30, 512 * 2 ** 20, 8192 * 2 ** 10, 4096))
+        self.assertIsNone(rd.size_bytes('infinity'))
+        self.assertEqual(rd.size_bytes('50 %', total=200), 100)
+        for bad in ('110GB', 'G', '', '-5G'):
+            with self.assertRaises(ValueError, msg=bad):
+                rd.size_bytes(bad)
+        with self.assertRaises(ValueError):
+            rd.size_bytes('50 %')
+
+    def test_configs_from(self):
+        prepared = rd.configs_from(self.CFG, {'3090': self.VAR, 'pair': dict(self.VAR, id='c', args={'--draft-cap': 16})},
+                                  self.opts(), 2)
+        a, c = prepared['3090'], prepared['pair']
+        half_a, half_c = ','.join(map(str, rd.POOL['3090'])), ','.join(map(str, rd.POOL['pair']))
+        self.assertEqual(a[0]['args'], ['--kv', 'int8', '--pool-cores', half_a, '--pool-workers', '9', '--conversation-cache-mib',
+                                        '4096', '--aux-cpus', '63', '--draft-cap', '24', '--shared-expert-arena', self.ARENA])
+        self.assertEqual(c[0]['args'][3], half_c)
+        self.assertEqual((a[0]['parallel'], c[0]['parallel']), (2, 2))
+        self.assertEqual(a[2], [{'flag': '--shared-expert-arena', 'old': None, 'new': self.ARENA},
+                                {'flag': '--pool-cores', 'old': ','.join(map(str, self.POOL)), 'new': half_a},
+                                {'flag': '--pool-workers', 'old': '18', 'new': '9'},
+                                {'flag': '--conversation-cache-mib', 'old': '16384', 'new': '4096'}])
+        self.assertEqual(a[0]['user_args'], ['--pool-cores', half_a])                  # тот же флаг — и в user_args
+        self.assertEqual(len([d for d in a[2] if d['flag'] == '--pool-cores']), 1)     # в правках одна запись
+        self.assertEqual((a[1]['id'], c[1]['id'], a[1]['args'][0]['new'], c[1]['args'][0]['new']), ('v', 'c', '24', '16'))
+        self.assertEqual(self.CFG['args'][3], ','.join(map(str, self.POOL)))            # вход не изменён
+        text = rd.diff_report(prepared, self.opts())
+        self.assertIn('instance 3090 — v: тест', text)
+        self.assertIn(f'  dual     --shared-expert-arena: None -> {self.ARENA}', text)
+        self.assertIn('  variant  --draft-cap: None -> 24', text)
+        for other in ('4,18,19,42,43,49,56,58,60', '4,18,19,42,43,49,56,58,59,0'):     # не половина пула профиля
+            with self.assertRaises(SystemExit, msg=other), self.contextlib.redirect_stdout(self.io.StringIO()):
+                rd.configs_from(self.CFG, {'3090': self.VAR, 'pair': self.VAR}, self.opts(f'--pool-a={other}'), 2)
+        self.assertEqual(rd.pool_indices('3090', self.opts('--pool-a=4,19'), cpus=[0, 4, 18, 19]), [1, 3])
+
+    def test_diff_main(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            cfg = root / 'config.json'
+            cfg.write_text(json.dumps(self.CFG), encoding='utf-8')
+            for name, cap in (('a', 24), ('c', 16)):
+                (root / f'{name}.json').write_text(json.dumps(dict(self.VAR, id=name, args={'--draft-cap': cap})),
+                                                   encoding='utf-8')
+            with self.contextlib.redirect_stdout(self.io.StringIO()) as captured:
+                self.assertEqual(rd.main([str(root / 'a.json'), str(root / 'c.json'), '--diff', f'--config={cfg}']), 0)
+            text = captured.getvalue()
+            self.assertEqual((text.count('instance 3090'), text.count('instance pair')), (1, 1))
+            self.assertIn('--shared-expert-arena', text)
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ['a.json', 'c.json', 'config.json'])   # ничего не запущено
+            with self.contextlib.redirect_stdout(self.io.StringIO()), self.assertRaises(SystemExit):                  # нет базового config
+                rd.main([str(root / 'a.json'), str(root / 'c.json'), '--diff', f'--config={root}/absent.json'])
+
+    def test_memory_readers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)
+            (p / 'memory.stat').write_text('anon 1073741824\nfile 2147483648\nshmem 536870912\nother 1\n', encoding='utf-8')
+            self.assertEqual(rd.read_memory_stat(p / 'memory.stat'), {'anon': 1.0, 'file': 2.0, 'shmem': 0.5})
+            self.assertEqual(rd.read_memory_stat(p / 'absent'), {})
+            (p / 'meminfo').write_text('MemTotal:       209715200 kB\nMemAvailable:    83886080 kB\nOther: 1 kB\n',
+                                       encoding='utf-8')
+            self.assertEqual(rd.read_meminfo(p / 'meminfo'), {'MemTotal': 204800, 'MemAvailable': 81920})
+            self.assertEqual(rd.read_meminfo(p / 'absent'), {})
+            self.assertIsNone(rd.disk_read_bytes(p / 'absent'))
+            (p / 'io.stat').write_text('', encoding='utf-8')
+            self.assertEqual(rd.disk_read_bytes(p / 'io.stat'), 0)
+            (p / 'io.stat').write_text('8:0 rbytes=1048576 wbytes=1 rios=4\n259:2 rbytes=2097152 wios=1\n', encoding='utf-8')
+            self.assertEqual(rd.disk_read_bytes(p / 'io.stat'), 3145728)
+            (p / 'bad').write_text('8:0 rbytes=x\n', encoding='utf-8')
+            self.assertIsNone(rd.disk_read_bytes(p / 'bad'))
+            arena = p / 'arena.bin'
+            self.assertEqual(rd.remove_arena(arena), {'path': str(arena), 'existed': False})
+            arena.write_bytes(b'x' * 1024)
+            self.assertEqual(rd.remove_arena(arena), {'path': str(arena), 'bytes': 1024, 'existed': True, 'removed': True})
+            arena.mkdir()
+            self.assertEqual(rd.remove_arena(arena)['removed'], False)                 # не обычный файл — не трогает
+
+    def test_limits_and_arena_verdict(self):
+        good = {'memory_max': str(110 * 2 ** 30), 'memory_swap_max': '0'}
+        self.assertEqual(rd.limit_errors(good, '110G'), [])
+        self.assertEqual(rd.limit_errors(good, '72G'), [f'memory.max {110 * 2 ** 30}, expected {72 * 2 ** 30} (72G)'])
+        self.assertEqual(rd.limit_errors(dict(good, memory_swap_max='max'), '110G'), ['memory.swap.max max, expected 0'])
+        self.assertEqual(rd.limit_errors(dict(good, memory_max='max'), '110G'), [f'memory.max max, expected {110 * 2 ** 30} (110G)'])
+        self.assertEqual(rd.limit_errors(dict(good, memory_max='max'), 'infinity'), [])
+        self.assertEqual(rd.limit_errors(good, 'infinity'), [f"memory.max {110 * 2 ** 30}, expected unlimited"])
+        self.assertEqual(rd.limit_errors(None, '110G'), ['unit cgroup not found'])
+
+        def memory(anon, arena=84.9, mode='pair'):
+            return {'arena_gib': arena, 'units': {mode: {'stat_gib': {'anon': anon, 'shmem': 4.6}, 'current_gib': 100.0,
+                                                          'events': {'oom_kill': 0}}}}
+        self.assertEqual(rd.arena_verdict(memory(12.5), 'pair'),
+                         {'anon_gib': 12.5, 'shmem_gib': 4.6, 'current_gib': 100.0, 'arena_gib': 84.9, 'oom_kill': 0, 'shared': True})
+        self.assertEqual([rd.arena_verdict(memory(*args), 'pair')['shared']
+                         for args in ((88.0, 84.9), (12.5, None), (12.5, 0))], [False, False, False])   # своя арена / файла нет
+        self.assertFalse(rd.arena_verdict(memory(12.5), '3090')['shared'])             # юнита инстанса нет
+        self.assertIsNone(rd.arena_verdict({'units': None}, 'pair')['anon_gib'])
+
+    def test_mate_guard(self):
+        units = ['ct128-gpulab-3090.service', 'ct128-gpulab-pair.service']
+        pair = [rm.UUID[5], rm.UUID[6]]
+        guard = rd.MateGuard(FakeMonitor({}), self.Ticks(), units, pair, 'ct128-gpulab-pair.service')
+        guard.n = 1                                                   # как в потоке: первая выборка
+        good = {rm.UUID[s]: {'core_c': '40.0', 'limit_w': f'{rm.LIMIT[s]}.00'} for s in (5, 6)}
+        self.assertIsNone(guard.check(good))
+        hot = dict(good, **{rm.UUID[5]: dict(good[rm.UUID[5]], core_c='68.0')})
+        self.assertEqual(guard.check(hot), f'CORE 68.0 C >= {rm.STOP_C} on slot 5')
+        self.assertTrue(guard.check({rm.UUID[5]: good[rm.UUID[5]]}).startswith('GPU_SET slot 6 missing'))
+        lim = dict(good, **{rm.UUID[6]: dict(good[rm.UUID[6]], limit_w='300.00')})
+        self.assertEqual(guard.check(lim), 'POWER_LIMIT slot 6: 300.00 (expected 320)')
+        guard.n = 19
+        with Patched(rm, apps=lambda: (_ for _ in ()).throw(AssertionError('apps раз в 20 выборок'))):
+            self.assertIsNone(guard.check(good))
+        guard.n = 20
+        with Patched(rm, apps=lambda: [[rm.UUID[5], '4242', 'strata', '1000']]), Patched(rd, Path=FakeProcPath):
+            self.assertTrue(guard.check(good).startswith('FOREIGN_PROCESS'))          # юнит 3080s5 на картах пары — чужой
+            guard.own = 'ct128-gpulab-3080s5.service'
+            self.assertIsNone(guard.check(good))
+        with Patched(rm, apps=lambda: [[rm.UUID[5], '7777', 'x', '1']]), Patched(rd, Path=FakeProcPath):
+            self.assertTrue(guard.check(good).startswith('FOREIGN_PROCESS'))          # PID не виден в контейнере
+
+        hot = {rm.UUID[5]: {'core_c': '70.0', 'limit_w': '320'}, rm.UUID[6]: {'core_c': '40.0', 'limit_w': '320'}}
+        calls, quiet = [], dict(flush=True)
+        with Patched(rd, stop_units=calls.append), self.contextlib.redirect_stdout(self.io.StringIO()):
+            m = FakeMonitor({})
+            m.latest = hot
+            g = rd.MateGuard(m, self.Ticks(1), units, list(hot), 'ct128-gpulab-pair.service')
+            g.run()
+            self.assertEqual((g.guard[:4], g.n, calls), ('CORE', 1, [units]))          # своя проверка — оба юнита
+            calls.clear()
+            m = FakeMonitor({rm.UUID[5]: 40.0}, guard='RAM_AVAILABLE 20000 MiB < 24576')
+            g = rd.MateGuard(m, self.Ticks(0), units[:1], list(hot), 'ct128-gpulab-pair.service')
+            g.run()
+            self.assertEqual((g.guard, calls), ('monitor guard on the first instance: RAM_AVAILABLE 20000 MiB < 24576', [units[:1]]))
+            calls.clear()
+            g = rd.MateGuard(FakeMonitor({rm.UUID[5]: 40.0}), self.Ticks(0), units[:1], list(hot), 'x.service')
+            g.run()
+            self.assertEqual((g.guard, g.n, calls), (None, 0, []))                      # штатный конец — движки останавливает этап
+            state, event = {}, self.Ticks(1)
+            rd.start_watchdog(0.05, units[:1], event, state)                           # пакет не кончился — оба... один юнит здесь
+            self.time.sleep(0.3)
+            self.assertEqual((state['fired'], event.is_set(), calls), ('BATCH_WALL > 0.05 s', True, [units[:1]]))
+            timer = rd.start_watchdog(60, units, self.Ticks(1), state)                  # отменённый таймер не срабатывает
+            timer.cancel()
+
+    def test_lockstep(self):
+        class Ctx:
+            def __init__(self, name, t_start, t_end, tokens, fail=False):
+                self.name, self.fail = name, fail
+                self.row = {'label': name, 'case': '32k', 'rep': 1, 'parallel': 2, 'variants': [1, 2], 't_start': t_start,
+                            't_end': t_end, 'wall_s': round(t_end - t_start, 3), 'output_tokens': tokens,
+                            'aggregate_output_tok_s': round(tokens / (t_end - t_start), 2), 'requests': 2, 'valid': 2,
+                            'errors': 0, 'cooldown': {'wait_s': 0.0}}
+
+            def batch(self, case, rep, tasks, cool):
+                assert [t[0] for t in tasks] == [1, 2] and tasks[0][1:] == ('p', {'e': 1}, 7), tasks
+                if self.fail:
+                    raise RuntimeError('guard: CORE 70.0 C')
+                return [{'variant': 1, 'answer_sha256': 'ab', 'valid': True},
+                        {'variant': 2, 'answer_sha256': None}], self.row
+
+        a, c = Ctx('dual-3090', 10.0, 20.0, 1000), Ctx('dual-pair', 10.5, 22.0, 900)
+        with Patched(rm, load_task=lambda case, v: ('p', {'e': 1}, 7)):
+            done, errors, answers = rd.lockstep({'3090': a, 'pair': c}, '32k', 1, [1, 2], {'3090': {}, 'pair': {}})
+            self.assertEqual((errors, sorted(done)), ({}, ['3090', 'pair']))               # порядок записи — потоков
+            self.assertEqual(answers, {'3090': {1: ['ab', True], 2: [None, False]},
+                                       'pair': {1: ['ab', True], 2: [None, False]}})
+            done, errors, answers = rd.lockstep({'3090': a, 'pair': Ctx('x', 0, 1, 0, fail=True)}, '32k', 1, [1, 2],
+                                                 {'3090': {}, 'pair': {}})
+            self.assertEqual((sorted(done), errors['pair'].startswith('RuntimeError')), (['3090'], True))   # отказ одного — второй записан
+            self.assertEqual(answers['pair'] if 'pair' in answers else None, None)          # отказавший инстанс ответов не дал
+            self.assertEqual(rd.combine(done), {'output_tokens': 1000, 'wall_s': 10.0, 'start_skew_s': 0.0,
+                                                'aggregate_output_tok_s': 100.0, 'sum_tok_s': 100.0})
+        self.assertEqual(rd.combine({}), None)
+        both = {'3090': a.row, 'pair': c.row}
+        self.assertEqual(rd.combine(both), {'output_tokens': 1900, 'wall_s': 12.0, 'start_skew_s': 0.5,
+                                            'aggregate_output_tok_s': 158.33, 'sum_tok_s': 178.26})
+        self.assertEqual(rd.combine({'3090': a.row, 'pair': None}), dict(rd.combine({'3090': a.row}),
+                                                                         output_tokens=1000, wall_s=10.0, start_skew_s=0.0,
+                                                                         aggregate_output_tok_s=100.0, sum_tok_s=100.0))
+        self.assertEqual(rd.short_batch(dict(a.row, extra=1)),
+                         {'t_start': 10.0, 't_end': 20.0, 'wall_s': 10.0, 'output_tokens': 1000, 'prompt_tokens': None,
+                          'aggregate_output_tok_s': 100.0, 'requests': 2, 'valid': 2, 'errors': 0, 'variants': [1, 2]})
+
+    def test_compare_stages(self):
+        def stage(name, complete=True, answers=None, **rows):
+            return {'stage': name, 'complete': complete, 'batches': [{'rep': 1, 'variants': [1, 2], 'answers': answers,
+                                                                      'instances': {m: {'wall_s': 10.0, 'output_tokens': t,
+                                                                                        'valid': 2, 'errors': 0,
+                                                                                        'aggregate_output_tok_s': t / 10.0}
+                                                                                        for m, t in rows.items()}}]}
+
+        solo_a, solo_c = stage('solo-3090', **{'3090': 1200}), stage('solo-pair', **{'pair': 800})
+        dual = stage('dual', **{'3090': 900, 'pair': 560})
+        self.assertEqual(rd.throughput(solo_a, '3090'), 120.0)
+        self.assertEqual(rd.throughput(solo_a, 'pair'), None)
+        self.assertEqual(rd.throughput(None, '3090'), None)
+        self.assertEqual(rd.compare_stages({'solo-3090': solo_a}), None)
+        none = {'identical': 0, 'compared': 0}
+        self.assertEqual(rd.compare_stages({'solo-3090': solo_a, 'dual': dual}),
+                         {'3090': {'solo_tok_s': 120.0, 'dual_tok_s': 90.0, 'ratio': 0.75, 'answers': none},
+                          'pair': {'solo_tok_s': None, 'dual_tok_s': 56.0, 'ratio': None, 'answers': none}})
+        cmp_ = rd.compare_stages({'solo-3090': solo_a, 'solo-pair': solo_c, 'dual': dual})
+        self.assertEqual(cmp_['pair'], {'solo_tok_s': 80.0, 'dual_tok_s': 56.0, 'ratio': 0.7, 'answers': none})
+        # ответы dual против соло: тот же повтор и вариант; совпавший, не совпавший и отсутствующий в соло
+        def with_answers(f, mode, first, second=None):
+            return dict(f, batches=[dict(f['batches'][0], answers={mode: {1: [first, True], 2: [second or 'zz', True]}})])
+        both = with_answers(dual, '3090', 'ab', 'ef')
+        both['batches'][0]['answers']['pair'] = {1: ['xy', True], 2: ['zz', True]}
+        cmp_ = rd.compare_stages({'solo-3090': with_answers(solo_a, '3090', 'ab', 'cd'),
+                                  'solo-pair': with_answers(solo_c, 'pair', 'xy'), 'dual': both})
+        self.assertEqual((cmp_['3090']['answers'], cmp_['pair']['answers']),
+                         ({'identical': 1, 'compared': 2}, {'identical': 2, 'compared': 2}))   # на C одинаковые, на A второй ответ другой
+        self.assertEqual(rd.answer_agreement(solo_a, dual, '3090'), none)              # ответов нет — не сравнивали
+        self.assertEqual(rd.answer_agreement(None, dual, '3090'), none)
+        missing = with_answers(solo_a, '3090', 'ab')
+        missing['batches'][0]['answers']['3090'][2] = [None, False]
+        self.assertEqual(rd.answer_agreement(missing, both, '3090'), {'identical': 1, 'compared': 1})   # без ответа в соло — не сравнивается
+        self.assertEqual(cmp_['total'], {'solo_tok_s': 200.0, 'dual_tok_s': 146.0, 'ratio': 0.73})
+        self.assertEqual(rd.stop_reason({'stage': 'dual', 'complete': True}), None)
+        self.assertEqual(rd.stop_reason({'stage': 'dual', 'complete': False, 'interrupted': 'x'}), 'dual: interrupted by signal')
+        self.assertEqual(rd.stop_reason({'stage': 'dual', 'complete': False, 'guard': 'CORE 70'}), 'dual: guard CORE 70')
+        self.assertEqual(rd.stop_reason({'stage': 'dual', 'complete': False, 'error': 'e'}), 'dual: e')
+        self.assertEqual(rd.stop_reason({'stage': 'dual'}), 'dual: incomplete')
+        summary = {'options': {'case': '32k', 'parallel': 2, 'batches': 2, 'arena': self.ARENA}}
+        halted = dict(stage('solo-pair', complete=False, **{'pair': 800}), guard='CORE 70 C')
+        text = rd.report(summary, {'solo-3090': solo_a, 'solo-pair': halted,
+                                   'dual': dict(dual, memory={'loaded-3090': {
+            'units': {'3090': {'current_gib': 100.0, 'stat_gib': {'anon': 12.5, 'shmem': 85.0}}},
+            'container': {'anon': 20.0, 'file': 1.0}, 'arena_gib': 85.0, 'meminfo_mib': {'MemAvailable': 51200}}})})
+        self.assertIn('## solo-3090 — завершён', text)
+        self.assertIn('## solo-pair — ОСТАНОВЛЕН: CORE 70 C', text)
+        self.assertIn('| r1 | 3090 | 120.0 | 10.0 | 1200 | 2/0 | None | None |', text)
+        self.assertIn('| r1 | 3090 | 90.0 | 10.0 | 900 | 2/0 | None | None |', text)
+        self.assertIn('| loaded-3090 | 100.0 / 12.5 / 85.0 | — | 20.0 / 1.0 / None | 85.0 | 51200 |', text)
+        self.assertEqual((text.count('## dual против соло'), text.count('| 3090 | 120.0 | 90.0 | 0.75 | 0/0 |'),
+                          text.count('| pair | 80.0 | 56.0 | 0.7 | 0/0 |')), (1, 1, 1))
+        self.assertIn('| total | 200.0 | 146.0 | 0.73 | — |', text)
+
+    def test_server_start_and_wait_api(self):
+        both = []
+        with Patched(subprocess, run=lambda call, **kw: both.append(list(call))):
+            rd.server_start('pair', Path('/d'), Path('/d/config.json'), 2, '110G')
+            rg.server_start_parallel('pair', Path('/d'), Path('/d/config.json'), 2)
+        mine, ref = both
+        self.assertEqual((mine[0], mine.count('MemoryMax=110G'), mine[mine.index('MemoryMax=110G') + 2],
+                          mine[mine.index('--parallel') + 1]), ('systemd-run', 1, 'MemorySwapMax=0', '2'))
+        memory = ('-p', 'MemoryMax=110G', '-p', 'MemorySwapMax=0')
+        self.assertEqual(mine[:9] + mine[13:], ref)                          # без потолка памяти — как в GOLDEN
+        self.assertEqual(mine[9:13], list(memory))
+        info, tries = {}, []
+
+        def fetch(port, path, timeout=7):
+            tries.append(path)
+            if len(tries) < 3:
+                raise OSError('refused')
+            return {}
+        ctx = types.SimpleNamespace(label='dual-3090', port=18201)
+        with Patched(rm, fetch=fetch, unit_loaded=lambda name: True), Patched(rd.time, sleep=lambda s: None):
+            rd.wait_api(ctx, 'u.service', info, rd.time.monotonic() - 1.5)
+            self.assertEqual((tries, info['api_up_s'] >= 1.5), (['/v1/models'] * 3, True))
+            info = {}
+            refused = lambda *a: (_ for _ in ()).throw(OSError('refused'))       # noqa: E731
+            with Patched(rm, fetch=refused, unit_loaded=lambda name: False), \
+                    Patched(subprocess, run=lambda call, **kw: types.SimpleNamespace(stdout='Result=exit-code\n')):
+                with self.assertRaises(RuntimeError) as caught:
+                    rd.wait_api(ctx, 'u.service', info, rd.time.monotonic())
+        self.assertIn('dual-3090: no model API in 0 s', str(caught.exception))      # юнит исчез — не ждать 300 с
+        self.assertIn('Result=exit-code', info['unit_result'])
+        self.assertEqual(len(tries), 3)
+
+
+class VariantTables(unittest.TestCase):
+    """Таблицы вариантов этапов 3 и 4 (`harness/variants/stage*-variants.json`): уникальные id, один движок S3,
+    factors = версия движка + число правок (столько же насчитывает run_variant.py, иначе запись не запускается)."""
+
+    def test_stage_tables(self):
+        exe = '/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata'
+        ids = {}
+        for name in ('stage3-variants.json', 'stage4-variants.json'):
+            table = json.loads((HERE / 'variants' / name).read_text(encoding='utf-8'))
+            ids[name] = [v['id'] for v in table]
+            self.assertEqual(len(ids[name]), len(set(ids[name])), name)
+            for v in table:
+                with self.subTest(table=name, id=v['id']):
+                    self.assertEqual(v['exe'], exe)
+                    self.assertTrue(v['hypothesis'].strip())
+                    if 'factors' in v:
+                        self.assertEqual(v['factors'], 1 + len(v.get('args') or {}) + len(v.get('env') or {}))
+        self.assertFalse(set(ids['stage3-variants.json']) & set(ids['stage4-variants.json']))   # id этапов не пересекаются
 
 
 class PageBuild(unittest.TestCase):
