@@ -1,0 +1,30 @@
+VARIANT s3-glibc-nt: {"id": "s3-glibc-nt", "hypothesis": "проверка обхода остановки перед первым токеном (05.12): главный поток движка ждёт в brk, пока читатель /proc/<pid>/smaps держит mmap-замок процесса; настройка аллокатора glibc движка — подушка кучи MALLOC_TOP_PAD_ 16 МиБ и порог усечки MALLOC_TRIM_THRESHOLD_ 32 МиБ, чтобы brk вызывался редко; та же арифметика, меняется только распределение памяти", "args": [], "env": [{"name": "MALLOC_TOP_PAD_", "old": null, "new": "16777216"}, {"name": "MALLOC_TRIM_THRESHOLD_", "old": null, "new": "33554432"}], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 3, "user_args_synced": [], "effective": true, "file": "s3-glibc-nt.json", "file_sha256": "091ee5ae52c96f41d7a410004a5c5b52e8d560ece178fe12cab3b9c8b22bd20d", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "51a5dad351f9485d928eca7ce0f5e08499f1bc26f283754ab45300057533b39e"}
+MODE 3090 start 2026-12-05T04:36:01.006166+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 6fbe7f7b173444ffa31a61e0cc85a6bc
+3090 api up after 2.54 s
+3090 ready context=262144 cold_start=101.65 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/8.0s prefill=2118.6 decode=125.2 ttft=15.518 total=27.398 core_max=[64.78]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2785.7 decode=120.4 ttft=11.817 total=23.298 core_max=[64.16]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2777.6 decode=125.9 ttft=11.852 total=19.741 core_max=[64.09]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2044.2 decode=129.0 ttft=16.087 total=27.505 core_max=[64.19]
+RESULT 3090 32k r4 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2785.2 decode=125.4 ttft=11.821 total=22.099 core_max=[64.47]
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/18.0s prefill=2306.7 decode=125.2 ttft=28.586 total=38.004 core_max=[64.91]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=1840.7 decode=126.9 ttft=36.124 total=46.288 core_max=[65.03]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=1913.2 decode=126.2 ttft=34.335 total=45.25 core_max=[65.75]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2057.0 decode=129.6 ttft=31.769 total=46.168 core_max=[65.5]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2077.4 decode=130.7 ttft=31.626 total=40.935 core_max=[66.44]
+RESULT 3090 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2189.4 decode=121.4 ttft=30.015 total=39.875 core_max=[65.84]
+COMPLETE modes=3090
+
+### GOLDEN 3090: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 32768 | 4/4 | 2781.4 (2044.2–2785.7) | 125.65 (120.4–129.0) | 11.837 / 16.087 | 20.874 / 25.651 | 22.698 / 27.505 | — | 91.8 | 4643.65 (4484.5–5435.7) | 64.47 | 22400.0 | validated |
+| 65536 | 4/5 | 1995.3 (1840.7–2189.4) | 126.55 (121.4–130.7) | 32.98 / 36.124 | 41.204 / 44.459 | 43.093 / 46.288 | — | 92.4 | 8358.95 (8127.5–8518.3) | 66.44 | 22400.0 | validated |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+COMPLETE parts=matrix

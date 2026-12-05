@@ -1,0 +1,18 @@
+{
+  "id": "s3-conf-095",
+  "hypothesis": "порог уверенности DFlash2 0.85 -> 0.95: окно обрывается, когда произведение вероятностей черновика падает ниже порога — короче и точнее (кандидат скрининга 04.12: decode +2,9 / +4,9 %); подтверждение на движке этапа 3",
+  "args": {
+    "--draft-conf": "0.95"
+  },
+  "env": {},
+  "factors": 2,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "sha256": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ]
+  }
+}

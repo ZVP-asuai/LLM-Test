@@ -41,7 +41,11 @@ SLOT5_CARD = {
                     'to slot 7 (excluded); results measured before the swap were measured with that other card')}
 LIMIT_DEFAULT = {1: 300, 5: 320, 6: 320}                       # если в session.json нет фактического Power Limit
 VRAM = {1: 24, 5: 20, 6: 20}
-BUS = {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
+# С 2026-12-05 08:36 MSK (HOST перезагружен владельцем, карта слота 7 удалена): RTX 3090 осталась в слоте 1,
+# но получила шину 81:00.0 вместо 82:00.0. Адрес прогона берётся из его телеметрии (run_buses), время — запасной путь.
+RENUM_AT = '2026-12-05T08:36'
+BUS_BEFORE = {1: '0000:82:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
+BUS = {1: '0000:81:00.0', 5: '0000:C1:00.0', 6: '0000:01:00.0'}
 MODE = {'3090': ('A', 'RTX 3090 · слот 1', (1,), 'measure-3090-single.jsonl'),
         '3080s5': ('B', 'RTX 3080 20 GB · слот 5', (5,), 'measure-3080-single.jsonl'),
         '3080s6': ('B2', 'RTX 3080 20 GB · слот 6 · диагностика', (6,), None),
@@ -163,6 +167,25 @@ def run_uuids(session, slots):
     return [UUID[s] for s in slots]
 
 
+def run_buses(session, slots, uuids, tel0=None):
+    """PCI-адрес карт прогона (hardware.pci_bus_id) — список по слотам.
+
+    Адрес — из первых строк телеметрии сеанса (bus по UUID). Без телеметрии — по времени запуска сеанса: до
+    перенумерации 05.12 (RENUM_AT) действовала BUS_BEFORE, после — BUS; неизвестное время — как сейчас."""
+    seen = {}
+    for line in tel0 or []:
+        try:
+            gpus = json.loads(line).get('gpu') or {}
+        except (ValueError, AttributeError):
+            continue
+        for u, g in gpus.items():
+            if isinstance(g, dict) and g.get('bus'):
+                seen[u] = f'0000:{str(g["bus"])[-7:].upper()}'
+    started = str(session.get('started') or '')
+    table = BUS_BEFORE if started and started < RENUM_AT else BUS
+    return [seen.get(u) or table[s] for s, u in zip(slots, uuids)]
+
+
 def mode_label(label, slots, session):
     """Подпись режима: для одиночного слота 5 — с шириной линии фактической карты прогона."""
     if slots != (5,):
@@ -170,7 +193,7 @@ def mode_label(label, slots, session):
     return f'{label} (PCIe {SLOT5_CARD[slot5_card(session)][0]})'
 
 
-def cell(mode, letter, label, slots, case, rows, reps, session):
+def cell(mode, letter, label, slots, case, rows, reps, session, tel0=None):
     warm = [r for r in rows if r['rep'] >= 1]
     good = [r for r in warm if r['valid']]
     uuids = run_uuids(session, slots)
@@ -251,7 +274,7 @@ def cell(mode, letter, label, slots, case, rows, reps, session):
               'test_type': 'single_request_repeated', 'configuration': mode, 'letter': letter, 'label': label,
               'model': MODEL, 'engine': ENGINE,
               'hardware': {'gpu': label.split(' · ')[0], 'slots': list(slots), 'uuid': [u for u in uuids],
-                           'pci_bus_id': [BUS[s] for s in slots], 'nominal_vram_gib': [VRAM[s] for s in slots],
+                           'pci_bus_id': run_buses(session, slots, uuids, tel0), 'nominal_vram_gib': [VRAM[s] for s in slots],
                            'power_limit_w': cfg_runtime['power_limit_w'], 'cpu': 'AMD EPYC 7452 (24 logical CPUs in cpuset)',
                            'driver': f"NVIDIA kernel module {session.get('kmd_version') or 'NOT AVAILABLE'}"},
               'runtime': cfg_runtime, 'metrics': m,
@@ -323,6 +346,10 @@ def main(argv=None):
         if (d / 'session.json').exists():
             session = json.loads((d / 'session.json').read_text(encoding='utf-8'))
         session.setdefault('mode', mode)
+        tel0 = []
+        if (d / 'telemetry.jsonl').exists():                    # PCI-адрес карт — из первых строк телеметрии сеанса
+            with open(d / 'telemetry.jsonl', encoding='utf-8') as f:
+                tel0 = [f.readline() for _ in range(3)]
         label = mode_label(label, slots, session)             # линия слота 5 — по фактической карте прогона
         if run_summary.exists() and not session.get('harness_sha256'):
             session['harness_sha256'] = json.loads(run_summary.read_text(encoding='utf-8')).get('harness_sha256')
@@ -345,7 +372,7 @@ def main(argv=None):
             rows = [r for r in rows_all if r['case'] == case]
             if not rows:
                 continue
-            record, good, warm = cell(mode, letter, label, slots, case, rows, reps, session)
+            record, good, warm = cell(mode, letter, label, slots, case, rows, reps, session, tel0)
             record['reference_0312_single_run'] = ({'prefill_tok_s': prev[case]['prompt_per_second'],
                                                     'decode_tok_s': prev[case]['predicted_per_second']}
                                                    if case in prev else None)

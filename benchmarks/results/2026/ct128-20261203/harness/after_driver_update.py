@@ -31,8 +31,10 @@ EXPECT = None                           # нет — берём версию м�
 # Состав слотов с 2026-12-04 17:42 MSK: владелец поменял местами карты слотов 5 и 7 и перезагрузил HOST.
 # Подтверждено по корневым портам: c0:03.1 → x16 с картой b7699725, 80:01.1 → x8 с картой aa42097d.
 # До этого в слоте 5 стояла GPU-aa42097d (линия x8) — прогоны того времени описаны её UUID в session.json.
+# С 2026-12-05 08:36 MSK (HOST перезагружен владельцем): карта слота 7 исчезла из HOST вместе с портом 80:01.1;
+# RTX 3090 осталась за портом 80:03.1, но получила освободившуюся шину 81:00.0 (до 05.12 — 82:00.0).
 LAB = {
-    'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2': ('слот 1', 'RTX 3090', 0x82),
+    'GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2': ('слот 1', 'RTX 3090', 0x81),
     'GPU-b7699725-1a85-e056-dfc3-74c6495187b6': ('слот 5', 'RTX 3080', 0xC1),
     'GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2': ('слот 6', 'RTX 3080', 0x01),
 }
@@ -86,6 +88,22 @@ def proc_gpus():
 
 def dev_nodes():
     return {f'/dev/{n}' for n in sorted(os.listdir('/dev')) if re.fullmatch(r'nvidia\d+', n)}
+
+
+def excluded_check(uuid, rows, proc, nodes):
+    """Проверки исключённой карты: (ok_nvidia_smi, ok_node, пояснение, пояснение).
+
+    Контейнеру карта передана быть не должна — это решает узел /dev/nvidiaN. В nvidia-smi внутри контейнера видны
+    только переданные карты, поэтому «не видна» и «нет в /proc/driver/nvidia/gpus» — норма (с 2026-12-05 карты
+    слота 7 нет в HOST). Отказ — карта попала в контейнер либо видна с другой моделью или адресом."""
+    _, name, bus = EXCLUDED[uuid]
+    r, g = rows.get(uuid), proc.get(uuid)
+    node = f"/dev/nvidia{g[1]}" if g else None
+    ok_smi = r is None or (r['name'].endswith(name) and bus_num(r['bus']) == bus)
+    t_smi = 'не видна в nvidia-smi' if r is None else f"{r['bus']} {r['name']}"
+    t_node = ('нет в /proc/driver/nvidia/gpus' if g is None
+              else f"{g[0]}, minor {g[1]} → {node}, {'есть' if node in nodes else 'нет'} в контейнере")
+    return ok_smi, g is None or node not in nodes, t_smi, t_node
 
 
 def passed_lab(proc=None, nodes=None):
@@ -272,20 +290,24 @@ def main(argv=None):
     nodes, proc = dev_nodes(), proc_gpus()
     passed = passed_lab(proc, nodes)
     raw['dev_nodes'], raw['proc_gpus'], raw['passed'] = sorted(nodes), {k: list(v) for k, v in proc.items()}, passed
-    for uuid, (slot, name, bus) in {**LAB, **EXCLUDED}.items():
+    for uuid, (slot, name, bus) in LAB.items():
         r = rows.get(uuid)
-        here = uuid in LAB
         g = proc.get(uuid)
         node = f"/dev/nvidia{g[1]}" if g else None
-        if here and not passed[uuid]:
+        if not passed[uuid]:
             check(f"GPU {slot}", True, f"карта не передана контейнеру: {node or 'нет в /proc/driver/nvidia/gpus'} отсутствует в /dev", skip=True)
             check(f"узел устройства, {slot}", True, 'не передана — вне проверки', skip=True)
             continue
-        ok = (r is not None and r['name'].endswith(name) and bus_num(r['bus']) == bus) if here else True
+        ok = r is not None and r['name'].endswith(name) and bus_num(r['bus']) == bus
         check(f"GPU {slot}", ok, (f"{r['bus']} {r['name']}, Gen{r['gen']} x{r['width']}, {r['mem_mib']} МиБ занято, {r['core_c']} °C" if r else 'не видна в nvidia-smi'))
-        node_ok = g is not None and bus_num(g[0]) == bus and ((node in nodes) == (uuid in LAB))
+        node_ok = g is not None and bus_num(g[0]) == bus and node in nodes
         check(f"узел устройства, {slot}", node_ok,
               f"{g[0]}, minor {g[1]} → {node}, {'есть' if node in nodes else 'нет'} в контейнере" if g else 'нет в /proc/driver/nvidia/gpus')
+    for uuid, (slot, name, bus) in EXCLUDED.items():
+        ok_smi, ok_node, t_smi, t_node = excluded_check(uuid, rows, proc, nodes)
+        raw['excluded_' + uuid[4:12]] = {'nvidia_smi': t_smi, 'kernel': t_node}
+        check(f"GPU {slot}", ok_smi, t_smi)
+        check(f"узел устройства, {slot}", ok_node, t_node)
 
     q, gsp, replays_before = smi_q()
     raw['nvidia_smi_q'] = q.strip()

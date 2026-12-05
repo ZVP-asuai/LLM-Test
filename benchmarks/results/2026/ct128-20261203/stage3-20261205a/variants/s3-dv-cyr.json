@@ -1,0 +1,18 @@
+{
+  "id": "s3-dv-cyr",
+  "hypothesis": "словарь черновика DFlash2 — готовый кириллический из пакета Control 0.1.74 (58 963 идентификатора, все 18 519 кириллических токенов модели) вместо штатного (106 299, из них кириллических 141): в рассуждениях модели на русских задачах 8,1 % токенов вне штатного словаря — их нельзя внести в черновик, каждый обрывает цепочку; здесь вне словаря 1,5 %. Голова черновика меньше (меньше VRAM, быстрее шаг черновика)",
+  "args": {
+    "--mtp-draft-vocab": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64/data/draft_vocab_cyrillic.bin"
+  },
+  "env": {},
+  "factors": 2,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "sha256": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ]
+  }
+}

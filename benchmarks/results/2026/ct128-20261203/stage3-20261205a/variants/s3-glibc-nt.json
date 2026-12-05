@@ -1,0 +1,19 @@
+{
+  "id": "s3-glibc-nt",
+  "hypothesis": "проверка обхода остановки перед первым токеном (05.12): главный поток движка ждёт в brk, пока читатель /proc/<pid>/smaps держит mmap-замок процесса; настройка аллокатора glibc движка — подушка кучи MALLOC_TOP_PAD_ 16 МиБ и порог усечки MALLOC_TRIM_THRESHOLD_ 32 МиБ, чтобы brk вызывался редко; та же арифметика, меняется только распределение памяти",
+  "args": {},
+  "env": {
+    "MALLOC_TOP_PAD_": "16777216",
+    "MALLOC_TRIM_THRESHOLD_": "33554432"
+  },
+  "factors": 3,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "sha256": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ]
+  }
+}

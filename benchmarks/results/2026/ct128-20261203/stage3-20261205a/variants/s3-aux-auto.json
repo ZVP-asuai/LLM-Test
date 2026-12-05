@@ -1,0 +1,18 @@
+{
+  "id": "s3-aux-auto",
+  "hypothesis": "--aux-cpus 63 -> auto: движок сам подбирает ядра под вспомогательные потоки (SMT-сиблинги хост-ядра, затем свободные физические ядра без воркеров); в документации Strata +12 % на двух одновременных запросах пары 3080 20 ГБ (90,8 / 90,7 против 80,8 / 82,8 tok/s); на A 04.12 — без эффекта",
+  "args": {
+    "--aux-cpus": "auto"
+  },
+  "env": {},
+  "factors": 2,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "sha256": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ]
+  }
+}

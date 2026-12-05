@@ -1,0 +1,32 @@
+VARIANT s3-dv-lab: {"id": "s3-dv-lab", "hypothesis": "словарь черновика DFlash2 — лабораторный (124 779 идентификаторов: штатный + все кириллические токены + 158 токенов ответов модели лаборатории с покрытием 0,99; tools/draft_vocab.py --add cyrillic --corpus; SHA-256 922a9de3…): штатный словарь + кириллица + слова предметной области, вне словаря 0,06 % встречающихся токенов рассуждений", "args": [{"flag": "--mtp-draft-vocab", "old": "/var/lib/strata-data/dflash2/draft_vocab.bin", "new": "/ct128-lab-20261203/draft-vocab/draft_vocab_lab.bin"}], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 2, "user_args_synced": [], "effective": true, "file": "s3-dv-lab.json", "file_sha256": "b061e9b0c114f70c553af90468576e4e12d10fe720bb3b4ef6c9665e3d4059e7", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "51a5dad351f9485d928eca7ce0f5e08499f1bc26f283754ab45300057533b39e"}
+MODE 3090 start 2026-12-05T03:09:02.085817+03:00
+Running as unit: ct128-gpulab-3090.service; invocation ID: 2002f89148fb4b1b89598efa51dc4020
+3090 api up after 2.57 s
+3090 ready context=262144 cold_start=75.81 s
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/18.0s prefill=2772.9 decode=126.8 ttft=11.869 total=22.283 core_max=[64.69]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2783.0 decode=129.3 ttft=11.832 total=20.791 core_max=[64.19]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2783.3 decode=123.3 ttft=11.83 total=21.177 core_max=[64.78]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2780.8 decode=123.0 ttft=11.84 total=20.209 core_max=[64.19]
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/20.0s prefill=2802.1 decode=125.9 ttft=23.465 total=32.828 core_max=[65.06]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2754.4 decode=126.8 ttft=23.872 total=33.65 core_max=[65.62]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2739.1 decode=126.4 ttft=24.002 total=34.868 core_max=[65.72]
+RESULT 3090 64k r3 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2737.8 decode=122.7 ttft=24.016 total=35.909 core_max=[65.5]
+RESULT 3090 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/20.0s prefill=2634.0 decode=122.1 ttft=49.885 total=61.633 core_max=[66.56]
+RESULT 3090 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/18.0s prefill=2613.0 decode=122.1 ttft=50.28 total=61.612 core_max=[66.97]
+RESULT 3090 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/18.0s prefill=2553.0 decode=124.4 ttft=51.464 total=60.462 core_max=[66.88]
+RESULT 3090 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/20.0s prefill=2610.1 decode=125.3 ttft=50.34 total=59.103 core_max=[66.5]
+COMPLETE modes=3090
+
+### GOLDEN 3090: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 32768 | 3/3 | 2783.0 (2780.8–2783.3) | 123.3 (123.0–129.3) | 11.832 / 11.84 | 19.002 / 19.317 | 20.791 / 21.177 | — | 87.9 | 4962.8 (4857.1–5384.7) | 64.78 | 22400.0 | validated |
+| 65536 | 3/3 | 2739.1 (2737.8–2754.4) | 126.4 (122.7–126.8) | 24.002 / 24.016 | 32.994 / 33.901 | 34.868 / 35.909 | — | 90.2 | 7102.5 (6810.5–7550.3) | 65.72 | 22400.0 | validated |
+| 131072 | 3/3 | 2610.1 (2553.0–2613.0) | 124.4 (122.1–125.3) | 50.34 / 51.464 | 58.307 / 59.566 | 60.462 / 61.612 | — | 88.1 | 15117.2 (12674.6–15131.9) | 66.97 | 22400.0 | validated |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+COMPLETE parts=matrix

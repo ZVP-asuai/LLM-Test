@@ -1,0 +1,19 @@
+{
+  "id": "s3-peer-r4096",
+  "hypothesis": "конфигурация C: вторая карта — этаж кэша экспертов (--peer-device 1) вместо разбиения слоёв, резерв на ней 600 -> 4096 МиБ, чтобы вместились буферы помощника промпта. 04.12 (screen-20261204a, резерв по умолчанию): decode +13,5 / +15,5 / +15,8 %, но промпт считался на одной карте («prefill peer: the peer's buffers do not fit (raise --peer-reserve-mib or lower --peer-prefill-rows)»): prefill -36,0 / -23,8 / -40,9 %",
+  "args": {
+    "--peer-device": "1",
+    "--peer-reserve-mib": "4096"
+  },
+  "env": {},
+  "factors": 3,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "sha256": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ]
+  }
+}

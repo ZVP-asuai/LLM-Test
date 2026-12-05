@@ -1,0 +1,31 @@
+04:11:56 LAUNCH run=stall-20261205a script=stall_ab.sh extra=[] entries=R+3090:s3-ctrl:4:32k,64k 3090:s3-ctrl:4:32k,64k
+04:11:56 START 3090-s3-ctrl-rd reader=1 reps=4 cases=32k,64k
+04:23:22 END 3090-s3-ctrl-rd rc=0 reader=1 valid=10 of 11 batches=0
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/8.0s prefill=2758.6 decode=102.1 ttft=13.06 total=25.864 core_max=[64.22]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/16.0s prefill=2757.9 decode=106.6 ttft=12.29 total=23.757 core_max=[63.81]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2532.0 decode=103.9 ttft=12.997 total=24.554 core_max=[64.12]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2609.5 decode=105.7 ttft=13.303 total=27.2 core_max=[64.19]
+RESULT 3090 32k r4 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2610.7 decode=105.7 ttft=13.885 total=28.049 core_max=[64.38]
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/20.0s prefill=2749.8 decode=90.5 ttft=25.449 total=38.487 core_max=[65.22]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2498.6 decode=108.5 ttft=26.326 total=37.734 core_max=[65.03]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2455.6 decode=107.1 ttft=26.766 total=38.265 core_max=[65.38]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2433.8 decode=99.8 ttft=26.863 total=45.234 core_max=[65.59]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2357.0 decode=106.3 ttft=28.274 total=39.782 core_max=[65.88]
+RESULT 3090 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2388.2 decode=103.3 ttft=27.897 total=39.34 core_max=[65.22]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+04:23:22 START 3090-s3-ctrl reader=0 reps=4 cases=32k,64k
+04:32:52 END 3090-s3-ctrl rc=0 reader=0 valid=10 of 10 batches=0
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/18.0s prefill=2784.1 decode=121.2 ttft=11.82 total=21.913 core_max=[64.56]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2792.7 decode=124.5 ttft=11.788 total=23.213 core_max=[64.56]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2689.9 decode=132.0 ttft=12.236 total=22.466 core_max=[64.88]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2775.5 decode=125.4 ttft=11.861 total=22.976 core_max=[64.91]
+RESULT 3090 32k r4 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2777.3 decode=124.4 ttft=11.854 total=20.293 core_max=[64.81]
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/18.0s prefill=2782.1 decode=126.2 ttft=23.629 total=32.974 core_max=[65.59]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2740.5 decode=122.3 ttft=23.988 total=34.104 core_max=[65.62]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2737.9 decode=126.6 ttft=24.014 total=35.114 core_max=[65.88]
+RESULT 3090 64k r3 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2732.7 decode=130.6 ttft=24.059 total=37.461 core_max=[66.12]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=2734.4 decode=129.4 ttft=24.044 total=33.508 core_max=[65.59]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+04:32:52 STALL_AB_DONE failed=0 of 2

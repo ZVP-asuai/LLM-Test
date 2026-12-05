@@ -1,0 +1,295 @@
+{
+  "mode": "3090",
+  "slots": [
+    1
+  ],
+  "uuids": [
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"
+  ],
+  "unit": "ct128-gpulab-3090",
+  "port": 18201,
+  "started": "2026-12-05T03:09:03.185385+03:00",
+  "directory": "/ct128-lab-20261203/runs/stage3-20261205a/3090-s3-dv-lab/3090",
+  "wait_free": {
+    "wait_s": 0.2,
+    "timeout_s": 300,
+    "reached": true,
+    "start": {
+      "vram_mib": {
+        "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 1.0
+      },
+      "core_c": {
+        "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 41.53
+      },
+      "apps": []
+    },
+    "final": {
+      "vram_mib": {
+        "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 1.0
+      },
+      "core_c": {
+        "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 41.53
+      },
+      "apps": []
+    }
+  },
+  "power_limit_w": {
+    "1": 300.0
+  },
+  "visible_slots": [
+    1,
+    5,
+    6
+  ],
+  "sensors_unavailable": [
+    "hotspot",
+    "mem_c",
+    "memory_junction"
+  ],
+  "kernel_log": "NOT AVAILABLE (LXC: dmesg читается на HOST)",
+  "kmd_version": "620.70.06",
+  "engine_args": [
+    "--pack",
+    "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06",
+    "--native",
+    "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+    "--expert-profile",
+    "/var/lib/strata-data/expert-profile.bin",
+    "--expert-cache",
+    "auto",
+    "--prefill",
+    "auto",
+    "--max-context",
+    "262144",
+    "--kv",
+    "int8",
+    "--ple-io",
+    "ram",
+    "--kv-resident",
+    "32768",
+    "--vision",
+    "--vram-elastic",
+    "--conversation-cache-slots",
+    "12",
+    "--conversation-cache-mib",
+    "16384",
+    "--draft",
+    "dflash2",
+    "--draft-model",
+    "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+    "--draft-fallback",
+    "none",
+    "--mtp-draft-vocab",
+    "/ct128-lab-20261203/draft-vocab/draft_vocab_lab.bin",
+    "--spec",
+    "8",
+    "--draft-cap",
+    "16",
+    "--draft-conf",
+    "0.85",
+    "--aux-cpus",
+    "63",
+    "--lookup-max-t",
+    "16",
+    "--lookup-sizes",
+    "7,8,12,16",
+    "--vram-reserve-mib",
+    "2048",
+    "--pool-cores",
+    "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+    "--pool-workers",
+    "18",
+    "--pool-tasks",
+    "0"
+  ],
+  "engine_env": {
+    "STRATA_HC_Q8": "1",
+    "STRATA_ROUTE_TAIL_SKIP": "0",
+    "STRATA_SELECT_TWO_PASS": "1",
+    "STRATA_PREFILL_ROUTED_STREAM": "1",
+    "STRATA_ADAPT_FETCH": "2",
+    "STRATA_READ_AHEAD": 8,
+    "STRATA_ROUTE_RESIDENT": "0",
+    "STRATA_NO_ARENA_THP": "1",
+    "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+    "STRATA_DOT_X4": "0",
+    "STRATA_PREFILL_WARM": "0",
+    "STRATA_POOL_CORES": "4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62",
+    "CUDA_VISIBLE_DEVICES": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2",
+    "CUDA_DEVICE_ORDER": "PCI_BUS_ID"
+  },
+  "limits": {
+    "context_tokens": 262144,
+    "max_output_tokens": 2048,
+    "thermal_stop_c": 68.0,
+    "cooldown_target_c": 50.0,
+    "cooldown_max_s": 900.0,
+    "coverage_min_pct": 80.0,
+    "temperature_cool_fail_streak": 3
+  },
+  "replays_before": {
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+  },
+  "cold_start": {
+    "cache_policy": "natural",
+    "page_cache_before": {
+      "meminfo": {
+        "memtotal_mib": 204800,
+        "memfree_mib": 117907,
+        "memavailable_mib": 204465,
+        "cached_mib": 85929,
+        "dirty_mib": 0
+      },
+      "cgroup": {
+        "anon_mib": 186,
+        "file_mib": 85929,
+        "inactive_file_mib": 85713,
+        "active_file_mib": 216
+      }
+    },
+    "api_up_s": 2.57,
+    "warmup_ttft_s": 73.151,
+    "warmup_total_s": 73.237,
+    "cold_start_s": 75.81,
+    "health": {
+      "status": "ok",
+      "max_context": 262144,
+      "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+      "family": null,
+      "images": true,
+      "api_key": false,
+      "image_generation": false,
+      "loaded": true,
+      "service": "strata"
+    }
+  },
+  "runs": [
+    "32k/r0",
+    "32k/r1",
+    "32k/r2",
+    "32k/r3",
+    "64k/r0",
+    "64k/r1",
+    "64k/r2",
+    "64k/r3",
+    "128k/r0",
+    "128k/r1",
+    "128k/r2",
+    "128k/r3"
+  ],
+  "options": {
+    "reps": 3,
+    "cool_max_s": 900.0,
+    "cases": [
+      "32k",
+      "64k",
+      "128k"
+    ],
+    "top_up": 3
+  },
+  "complete": true,
+  "engine_load_lines": [
+    "strata generate: memory guard: limit 200.0 GiB (source: meminfo), current 0.8 GiB, reclaimable cache credited 0.0 GiB; available 199.2 GiB (MemAvailable 199.2 GiB), floor 2560 MiB",
+    "strata generate: PCIe probe: 26.2 GB/s host->device (best of 26.1 26.2 26.2 26.2) -> pcie_frac 0.55 (default 0.55)",
+    "strata generate: 216 MiB of weights loaded from /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 in 0.2 s (495 canonical tensors skipped: served natively)",
+    "strata: STRATA_HC_Q8=1: 0.63 GiB of Q8_0 hyper-connection projections for the verify read",
+    "strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM",
+    "strata generate: GPU 0: NVIDIA GeForce RTX 3090, compute capability 8.6",
+    "strata generate: loaded 71.73 GiB at 4.39 GiB/s",
+    "strata generate: GPU host-callback thread started before host-core pinning",
+    "strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62, the host thread on 0 (draining too) (--host-core first)",
+    "strata aux cpus: threads that are neither pool workers nor the host go to CPUs 63 (on; 5 threads placed so far)",
+    "strata generate: expert cache auto: 17.05 GiB free, 2048 MiB reserved (+491 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4905 slots",
+    "strata generate: expert cache 4909 slots, 14.32 GiB of VRAM; policy is",
+    "strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,",
+    "strata generate: 18 expert-pool workers + the host thread",
+    "strata generate: session is up (engine 0.1.74)",
+    "strata: prompt kernels: chunks of 4864 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the staged fused entry.",
+    "strata serve: the prompt path borrows 4026 CUDA0 cache slots (11.75 GiB)",
+    "strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 4 ms); windows up to 16 tokens; no MTP layer is loaded (--draft-fallback none)",
+    "strata serve: #4870 mid-coverage expert cache (4909 of 24576 slots, 20.0%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92",
+    "strata serve: 1993 MiB of VRAM free with everything loaded",
+    "strata serve: after the expert cache was written 2795 MiB were free; 802 MiB were taken since (priced: 491 MiB of draft head and buffers + 256 MiB for the rest), 311 MiB of it for the rest",
+    "strata verify: capturing the 1-token window (1993 MiB of VRAM free)",
+    "strata verify: capturing the 2-token window (1981 MiB of VRAM free)",
+    "strata verify: capturing the 3-token window (1969 MiB of VRAM free)",
+    "strata verify: capturing the 4-token window (1955 MiB of VRAM free)",
+    "strata verify: capturing the 5-token window (1943 MiB of VRAM free)",
+    "strata verify: capturing the 6-token window (1929 MiB of VRAM free)",
+    "strata verify: capturing the 7-token window (1917 MiB of VRAM free)",
+    "strata verify: capturing the 8-token window (1905 MiB of VRAM free)",
+    "strata verify: capturing the 12-token window (1893 MiB of VRAM free)",
+    "strata verify: capturing the 16-token window (1865 MiB of VRAM free)",
+    "strata serve: window warm-up: ms per width 1:22 2:26 3:33 4:40 5:51 6:60 7:70 8:79 12:105 16:136, total 1815 ms",
+    "strata serve: decode expert cache hit rate: 23.0% (992 hits / 4320 lookups)"
+  ],
+  "suspicious": [],
+  "variant": {
+    "id": "s3-dv-lab",
+    "hypothesis": "словарь черновика DFlash2 — лабораторный (124 779 идентификаторов: штатный + все кириллические токены + 158 токенов ответов модели лаборатории с покрытием 0,99; tools/draft_vocab.py --add cyrillic --corpus; SHA-256 922a9de3…): штатный словарь + кириллица + слова предметной области, вне словаря 0,06 % встречающихся токенов рассуждений",
+    "args": [
+      {
+        "flag": "--mtp-draft-vocab",
+        "old": "/var/lib/strata-data/dflash2/draft_vocab.bin",
+        "new": "/ct128-lab-20261203/draft-vocab/draft_vocab_lab.bin"
+      }
+    ],
+    "env": [],
+    "config": [],
+    "engine": [
+      {
+        "key": "control",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"
+      },
+      {
+        "key": "exe",
+        "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+        "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"
+      },
+      {
+        "key": "sha256",
+        "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2",
+        "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"
+      },
+      {
+        "key": "lib_dirs",
+        "old": [
+          "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+          "/opt/nvidia-host"
+        ],
+        "new": [
+          "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+          "/opt/nvidia-host"
+        ]
+      }
+    ],
+    "changes": 2,
+    "user_args_synced": [],
+    "effective": true,
+    "file": "s3-dv-lab.json",
+    "file_sha256": "b061e9b0c114f70c553af90468576e4e12d10fe720bb3b4ef6c9665e3d4059e7",
+    "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701",
+    "control_harness_sha256": "51a5dad351f9485d928eca7ce0f5e08499f1bc26f283754ab45300057533b39e"
+  },
+  "engine_stop": "stopped",
+  "after": {
+    "gpu": {
+      "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": {
+        "core_c": "53.97",
+        "mem_used_mib": "22400"
+      }
+    },
+    "replays": {
+      "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+    },
+    "ram_avail_mib": 90132
+  },
+  "replays_delta": {
+    "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2": 0
+  },
+  "telemetry_errors": 0,
+  "foreign_processes_other_gpus": [],
+  "guard": null,
+  "finished": "2026-12-05T03:21:54.324895+03:00"
+}

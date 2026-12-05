@@ -1,0 +1,27 @@
+VARIANT s3-peer-r4096: {"id": "s3-peer-r4096", "hypothesis": "конфигурация C: вторая карта — этаж кэша экспертов (--peer-device 1) вместо разбиения слоёв, резерв на ней 600 -> 4096 МиБ, чтобы вместились буферы помощника промпта. 04.12 (screen-20261204a, резерв по умолчанию): decode +13,5 / +15,5 / +15,8 %, но промпт считался на одной карте («prefill peer: the peer's buffers do not fit (raise --peer-reserve-mib or lower --peer-prefill-rows)»): prefill -36,0 / -23,8 / -40,9 %", "args": [{"flag": "--peer-device", "old": null, "new": "1"}, {"flag": "--peer-reserve-mib", "old": null, "new": "4096"}], "env": [], "config": [], "engine": [{"key": "control", "old": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64"}, {"key": "exe", "old": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata", "new": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata"}, {"key": "sha256", "old": "b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2", "new": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8"}, {"key": "lib_dirs", "old": ["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build", "/opt/nvidia-host"], "new": ["/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build", "/opt/nvidia-host"]}], "changes": 3, "user_args_synced": [], "effective": true, "file": "s3-peer-r4096.json", "file_sha256": "e8b60ea5a2a43991132c9eb0159b23bf1d70cd90caaca8814cbedfafa2a8faf9", "wrapper_sha256": "f212db3ef9b7e61809699445fdc227f82dbcf883dd36ee3cea292ed0ae60d701", "control_harness_sha256": "51a5dad351f9485d928eca7ce0f5e08499f1bc26f283754ab45300057533b39e"}
+MODE pair start 2026-12-05T03:21:54.556714+03:00
+Running as unit: ct128-gpulab-pair.service; invocation ID: 3b490f8a1bf346d1b9c9bbae183c3807
+pair api up after 2.57 s
+pair ready context=262144 cold_start=97.53 s
+RESULT pair 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/0.0s prefill=2054.7 decode=122.0 ttft=16.004 total=25.983 core_max=[51.75, 39.31]
+RESULT pair 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2182.9 decode=125.0 ttft=15.063 total=23.918 core_max=[55.16, 42.47]
+RESULT pair 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/2.0s prefill=2188.4 decode=136.3 ttft=15.024 total=25.06 core_max=[57.06, 43.84]
+RESULT pair 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/4.0s prefill=2202.5 decode=132.9 ttft=14.928 total=23.009 core_max=[58.38, 44.66]
+RESULT pair 128k r0 valid=True reasons=[] quality=True prompt=131083 cached=0 engine_reused=0 cool=True/8.0s prefill=2051.5 decode=112.0 ttft=64.005 total=76.959 core_max=[62.03, 47.56]
+RESULT pair 128k r1 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/20.0s prefill=2013.8 decode=123.4 ttft=65.201 total=76.414 core_max=[62.31, 47.88]
+RESULT pair 128k r2 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/18.0s prefill=2022.8 decode=124.3 ttft=66.541 total=77.306 core_max=[62.62, 49.97]
+RESULT pair 128k r3 valid=True reasons=[] quality=True prompt=131090 cached=0 engine_reused=0 cool=True/18.0s prefill=2012.8 decode=134.6 ttft=65.241 total=75.742 core_max=[62.88, 50.25]
+COMPLETE modes=pair
+
+### GOLDEN pair: матрица окон (медиана, мин–макс по действительным тёплым повторам; TTFT и запрос — p50 / p95)
+
+| Окно | n | Prefill, ток/с | Decode, ток/с | TTFT, с | Первый видимый ответ, с | Запрос, с | Рассуждение, ток. | Draft, % | Дж / 1000 ток. | Ядро max, °C | VRAM, MiB | Статус |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 32768 | 3/3 | 2188.4 (2182.9–2202.5) | 132.9 (125.0–136.3) | 15.024 / 15.063 | 21.917 / 23.327 | 23.918 / 25.06 | — | 91.6 | 9392.2 (7902.2–9454.5) | 58.38 | 18381.0 | validated |
+| 131072 | 3/3 | 2013.8 (2012.8–2022.8) | 124.3 (123.4–134.6) | 65.241 / 66.541 | 74.333 / 75.486 | 76.414 / 77.306 | — | 90.8 | 24587.0 (24101.7–25617.9) | 62.88 | 18381.0 | validated |
+
+### Параллельные запросы (суммарно по пакету; на запрос — p50 / p95)
+
+| Запросов | Окно | Пакеты (все действительны) | Суммарно, ток/с | Пакет, с | TTFT, с | Запрос, с | Decode/запрос, ток/с | Вне prefill, с | Ошибки |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+COMPLETE parts=matrix

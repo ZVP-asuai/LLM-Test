@@ -1,0 +1,22 @@
+{
+  "id": "s3-peer-sig",
+  "hypothesis": "режим peer с резервом 4096 МиБ + сигнальные флаги PR #7310: STRATA_PEER_DIRECT_SIGNAL=1 (вторая карта пишет флаг готовности проверяющему прямо из ядра — без опроса хостом в каждом слое) и STRATA_PEER_AUTONOMOUS=1 (вторая карта сама планирует и исполняет свою долю окна)",
+  "args": {
+    "--peer-device": "1",
+    "--peer-reserve-mib": "4096"
+  },
+  "env": {
+    "STRATA_PEER_DIRECT_SIGNAL": "1",
+    "STRATA_PEER_AUTONOMOUS": "1"
+  },
+  "factors": 5,
+  "engine": {
+    "control": "/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64",
+    "exe": "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata",
+    "sha256": "be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8",
+    "lib_dirs": [
+      "/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build",
+      "/opt/nvidia-host"
+    ]
+  }
+}

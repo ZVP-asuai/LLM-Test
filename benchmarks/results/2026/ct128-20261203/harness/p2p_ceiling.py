@@ -19,7 +19,9 @@ import statistics
 import sys
 from pathlib import Path
 
-BUS = {'0000:82:00.0': 1, '0000:c1:00.0': 5, '0000:01:00.0': 6}      # pci bus → слот (ct128-20261203)
+# pci bus → слот (ct128-20261203). Шина слота 1: 82:00.0 в пробах до 05.12 08:36 MSK, 81:00.0 после (HOST перезагружен,
+# карта слота 7 удалена — см. run_matrix.BUS); на пару слот 5 ↔ слот 6 это не влияет.
+BUS = {'0000:82:00.0': 1, '0000:81:00.0': 1, '0000:c1:00.0': 5, '0000:01:00.0': 6}
 PAIR_BUSES = ('0000:c1:00.0', '0000:01:00.0')
 MODEL = {'embedding_length': 2560, 'hyper_connection_count': 4, 'bytes_per_value': 2}     # gguf_meta.py, bf16
 LATENCY_US = (20, 50)

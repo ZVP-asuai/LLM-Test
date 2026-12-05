@@ -234,13 +234,15 @@ parts.append(section('Карты, видимые в CT128', table(['Роль', '
                       'Ключ — UUID: индексы nvidia-smi меняются между перезапусками контейнера. Номера слотов и корневые порты подтверждены аудитом HOST 04.12. '
                       'Power Limit RTX 3080 — штатные 320 Вт после перезагрузки HOST 04.12 (03.12 стояло 290 Вт). '
                       'Карта слота 7 (RTX 3080 20 GB под CT127) в контейнер не проброшена и исключена из испытаний.'
-                      + (' Состав — после замены карт слотов 5 и 7 владельцем 04.12 17:42 MSK.' if hchg else '')))
+                      + (' Состав — после замены карт слотов 5 и 7 владельцем 04.12 17:42 MSK.' if hchg else '')
+                      + (f' {e(status["topology_change"]["note"])}' if status.get('topology_change') else '')))
 
 # --- замена карт 04.12 (владелец): состав, привязка контейнеров и служб, проверки ---
 sub = lambda t: f'<p style="margin:20px 0 6px;font-weight:600">{e(t)}</p>'                          # noqa: E731
 cap = lambda s: str(s)[:1].upper() + str(s)[1:]                                                     # noqa: E731  строка из status.json начинается со строчной
 if hchg:
-    slot_of_bus = {str(g['bus'])[-7:].lower(): g['slot'] for g in status['hardware']}
+    # шина → слот по составу на 04.12 (таблица замены): проба PCIe снята тогда; с 05.12 RTX 3090 стоит на 81:00.0
+    slot_of_bus = {str(s['bus'])[-7:].lower(): s['slot'] for s in hchg['slots']}
     rows = [[f'<b>{s["slot"]}</b>', f'<code>{e(s["bus"])}</code>', f'<code>{e(s["root_port"])}</code>',
              f'<code>{e(s["card_before"])}</code> → <code>{e(s["card_after"])}</code>', e(s['link_before']), e(s['link_after'])] for s in hchg['slots']]
     slot_tbl = table(['Слот', 'Устройство', 'Корневой порт', 'Карта (UUID): до → после', 'Линия до', 'Линия после'], rows, num=set())

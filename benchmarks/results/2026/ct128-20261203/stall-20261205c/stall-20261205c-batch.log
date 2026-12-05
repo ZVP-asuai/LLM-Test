@@ -1,0 +1,17 @@
+04:36:00 LAUNCH run=stall-20261205c script=stall_ab.sh extra=[] entries=R+3090:s3-glibc-nt:4:32k,64k
+04:36:00 START 3090-s3-glibc-nt-rd reader=1 reps=4 cases=32k,64k
+04:47:19 END 3090-s3-glibc-nt-rd rc=0 reader=1 valid=10 of 11 batches=0
+RESULT 3090 32k r0 valid=True reasons=[] quality=True prompt=32779 cached=0 engine_reused=0 cool=True/8.0s prefill=2118.6 decode=125.2 ttft=15.518 total=27.398 core_max=[64.78]
+RESULT 3090 32k r1 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2785.7 decode=120.4 ttft=11.817 total=23.298 core_max=[64.16]
+RESULT 3090 32k r2 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2777.6 decode=125.9 ttft=11.852 total=19.741 core_max=[64.09]
+RESULT 3090 32k r3 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2044.2 decode=129.0 ttft=16.087 total=27.505 core_max=[64.19]
+RESULT 3090 32k r4 valid=True reasons=[] quality=True prompt=32786 cached=0 engine_reused=0 cool=True/18.0s prefill=2785.2 decode=125.4 ttft=11.821 total=22.099 core_max=[64.47]
+RESULT 3090 64k r0 valid=True reasons=[] quality=True prompt=65547 cached=0 engine_reused=0 cool=True/18.0s prefill=2306.7 decode=125.2 ttft=28.586 total=38.004 core_max=[64.91]
+RESULT 3090 64k r1 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=1840.7 decode=126.9 ttft=36.124 total=46.288 core_max=[65.03]
+RESULT 3090 64k r2 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/20.0s prefill=1913.2 decode=126.2 ttft=34.335 total=45.25 core_max=[65.75]
+RESULT 3090 64k r3 valid=False reasons=['cache_reuse'] quality=True prompt=65554 cached=0 engine_reused=67089 cool=True/18.0s prefill=2057.0 decode=129.6 ttft=31.769 total=46.168 core_max=[65.5]
+RESULT 3090 64k r4 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2077.4 decode=130.7 ttft=31.626 total=40.935 core_max=[66.44]
+RESULT 3090 64k r5 valid=True reasons=[] quality=True prompt=65554 cached=0 engine_reused=0 cool=True/18.0s prefill=2189.4 decode=121.4 ttft=30.015 total=39.875 core_max=[65.84]
+COMPLETE modes=3090
+COMPLETE parts=matrix
+04:47:19 STALL_AB_DONE failed=0 of 1
