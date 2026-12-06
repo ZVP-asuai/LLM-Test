@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
-"""lc-runner.py — CT128-QWEN4-LC128K-v1 Benchmark Runner.
+"""lc-runner.py v2 — CT128-QWEN4-LC128K-v1 Benchmark Runner.
 
-Читает 12 prompt-файлов (не агент!) и шлёт их напрямую в localhost API одного
+Читает prompt-файлы (не агент!) и шлёт их напрямую в localhost API одного
 движка. Собирает streaming-метрики (ttft_engine, ttft_visible, total, usage),
-телеметрию, ответы; scorer проверяет качество по answer-key. Полный prompt в
-результаты не кладётся — только sha256 и токены.
+телеметрию (включая энергоintegral J и максимум температуры), ответы; scorer
+проверяет качество по answer-key. Полный prompt в результаты не кладётся.
 
-Один движок = один запуск: сервер поднимается, warm-up, 12 запросов, скоринг,
-сервер останавливается. Ошибки: диагностика + 1 рестарт + 1 smoke (в рамках
-конфига), дальше — статус failed/incomplete и уход.
+v2 (замечания контролёра):
+- /tmp/tele.stop ПЕРЕД запуском телеметрии удаляется (telemetry.sh крутится,
+  пока файла нет); после прогона создаётся — останов;
+- независимый watchdog GPU: опрос раз в 2 с, фиксация max температуры,
+  энергии (sum power*dt) и мощности; при температуре > 70 °C испытание
+  останавливается (ostats aborted_overheat) и движок гасится;
+- ответ модели = ТОЛЬКО видимый content; reasoning в скоринг не попадает;
+- resume: достоверные записи (status ok, sha совпадает с текущим корпусом)
+  не повторяются; --only-tasks ограничивает этап (A: lc01+lc06);
+- бюджет старта (readiness + 1 рестарт + warmup) = 15 мин, затем статус failed;
+- в run.json фиксируются фактические условия (что из payload реально ушёл)
+  и строки лога движка про speculation (подтверждение spec off / on).
 """
 import argparse
 import hashlib
@@ -17,6 +26,7 @@ import os
 import signal
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -25,6 +35,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lc_scorer  # noqa: E402
 
 LAB = "/root/lab-20261206"
+OVERHEAT_C = 70.0
+TELE_STOP = "/tmp/tele.stop"
 
 
 def http_json(url, payload=None, timeout=60, headers=None):
@@ -37,15 +49,60 @@ def http_json(url, payload=None, timeout=60, headers=None):
         return json.loads(r.read().decode())
 
 
+class TempWatch(threading.Thread):
+    """Watchdog GPU: температура/мощность/VRAM раз в period с.
+    overheat=True при любом sample > OVERHEAT_C (мягкая остановка после
+    текущего запроса; сервер гасится в конце)."""
+
+    def __init__(self, period=2.0):
+        super().__init__(daemon=True)
+        self.period = period
+        self.samples = []
+        self.overheat = False
+        self.max_temp = 0.0
+        self.stop_flag = threading.Event()
+
+    def run(self):
+        while not self.stop_flag.is_set():
+            try:
+                out = subprocess.check_output(
+                    ["nvidia-smi",
+                     "--query-gpu=power.draw,temperature.gpu,memory.used,clocks.sm",
+                     "--format=csv,noheader,nounits"], text=True, timeout=5)
+                pw, tc, mi, sm = [float(x.strip()) for x in
+                                  out.strip().splitlines()[0].split(",")]
+                e = time.time()
+                self.samples.append((e, pw, tc, mi, sm))
+                if tc > self.max_temp:
+                    self.max_temp = tc
+                if tc > OVERHEAT_C:
+                    self.overheat = True
+            except Exception:
+                pass
+            self.stop_flag.wait(self.period)
+
+    def window(self, t0, t1):
+        ss = [s for s in self.samples if t0 - 0.5 <= s[0] <= t1 + 0.5]
+        if not ss:
+            return {}
+        return {"avg_power_w": round(sum(s[1] for s in ss) / len(ss), 1),
+                "max_temp_c": max(s[2] for s in ss),
+                "max_used_mib": max(s[3] for s in ss),
+                "max_sm_mhz": max(s[4] for s in ss),
+                "gpu_energy_j": round(sum(s[1] * self.period for s in ss))}
+
+
 class EngineHandle:
     def __init__(self, cfg, logpath):
         self.cfg = cfg
-        self.log = open(logpath, "a", encoding="utf-8")
+        self.logpath = logpath
+        self.log = None
         self.proc = None
 
     def start(self):
         env = dict(os.environ)
         env.update(self.cfg.get("env", {}))
+        self.log = open(self.logpath, "a", encoding="utf-8")
         self.proc = subprocess.Popen(
             ["bash", "-c", self.cfg["start"]], stdout=self.log,
             stderr=subprocess.STDOUT, preexec_fn=os.setsid, env=env, cwd=LAB)
@@ -75,7 +132,7 @@ class EngineHandle:
 
     def tail(self, n=40):
         try:
-            with open(self.log.name, "r", encoding="utf-8", errors="replace") as f:
+            with open(self.logpath, "r", encoding="utf-8", errors="replace") as f:
                 lines = f.readlines()
             return "".join(lines[-n:])
         except OSError:
@@ -87,7 +144,6 @@ class StreamResult:
 
 
 def stream_chat(base, payload, key_hdr, timeout):
-    """POST стриминга; возвращает StreamResult с таймингами и текстами."""
     r = StreamResult()
     t0 = time.monotonic()
     req = urllib.request.Request(base.rstrip("/") + "/chat/completions",
@@ -98,7 +154,6 @@ def stream_chat(base, payload, key_hdr, timeout):
     r.reasoning_parts, r.content_parts, r.usage = [], [], None
     r.ttft_engine = r.ttft_visible = r.total = None
     with urllib.request.urlopen(req, timeout=timeout) as resp:
-        buf_reason = ""
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
             if not line.startswith("data:"):
@@ -138,11 +193,12 @@ def build_payload(cfg, model, content, max_tokens, drop=()):
          "max_tokens": max_tokens,
          "messages": [{"role": "user", "content": content}]}
     rf = cfg.get("reasoning_field", "reasoning_effort")
-    if rf == "reasoning_effort" and "reasoning_effort" not in drop:
-        p["reasoning_effort"] = cfg.get("reasoning_value", "high")
-    elif rf == "chat_template_kwargs" and "reasoning_effort" not in drop:
-        p["chat_template_kwargs"] = {"reasoning_effort":
-                                     cfg.get("reasoning_value", "high")}
+    if "reasoning_effort" not in drop:
+        if rf == "reasoning_effort":
+            p["reasoning_effort"] = cfg.get("reasoning_value", "high")
+        elif rf == "chat_template_kwargs":
+            p["chat_template_kwargs"] = {"reasoning_effort":
+                                         cfg.get("reasoning_value", "high")}
     if cfg.get("stream_options", True) and "stream_options" not in drop:
         p["stream_options"] = {"include_usage": True}
     if cfg.get("tool_choice_none", True) and "tool_choice" not in drop:
@@ -157,14 +213,22 @@ def main():
     ap.add_argument("--prompts", default="/root/lc128k/prompts")
     ap.add_argument("--outdir", default="/root/lc128k/results")
     ap.add_argument("--tasks", default="/root/lc128k/tasks.json")
+    ap.add_argument("--only-tasks", default="",
+                    help="csv id задач этого этапа; пусто = все")
+    ap.add_argument("--no-resume", action="store_true")
+    ap.add_argument("--startup-budget-s", type=int, default=900,
+                    help="лимит на readiness+рестарт+warmup (правило 15 минут)")
     args = ap.parse_args()
 
     engines = {e["id"]: e for e in json.load(open(args.engines))["engines"]}
     cfg = engines[args.engine]
-    tasks = {t["id"]: t for t in json.load(open(args.tasks))["tasks"]}
+    tasks_all = json.load(open(args.tasks))["tasks"]
+    tasks = {t["id"]: t for t in tasks_all}
+    only = [x.strip() for x in args.only_tasks.split(",") if x.strip()]
     gmeta = json.load(open(args.prompts + "/gen-meta.json"))
     pmeta = {p["file"]: p for p in gmeta["prompts"]}
-    order = [(t["id"], r) for t in json.load(open(args.tasks))["tasks"] for r in (0, 1)]
+    order = [(t["id"], r) for t in tasks_all if not only or t["id"] in only
+             for r in (0, 1)]
 
     eroot = os.path.join(args.outdir, args.engine)
     os.makedirs(eroot, exist_ok=True)
@@ -172,66 +236,84 @@ def main():
     key_hdr = ""
     if cfg.get("api_key_file"):
         key_hdr = open(cfg["api_key_file"]).read().strip()
+    hdr = {"Authorization": "Bearer " + key_hdr} if key_hdr else None
     base = "http://127.0.0.1:%s/v1" % cfg["port"]
 
-    gpu = ""
+    # resume: ok-записи с sha текущего корпуса не повторяем
+    done = {}
+    if not args.no_resume and os.path.exists(raw_path):
+        for line in open(raw_path, encoding="utf-8"):
+            try:
+                j = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if j.get("status") != "ok" or not j.get("file"):
+                continue
+            f = os.path.join(args.prompts, j["file"])
+            if not os.path.exists(f):
+                continue
+            sha = hashlib.sha256(open(f, encoding="utf-8").read().encode()).hexdigest()
+            if sha == j.get("sha256") and pmeta.get(j["file"], {}).get("sha256") == sha:
+                done[(j["task_id"], j["repeat_id"])] = j
+    pending = [(t, r) for (t, r) in order if (t, r) not in done]
+    print("RESUME done=%d pending=%d" % (len(done), len(pending)), flush=True)
+
+    gpu_id = ""
     try:
-        gpu = subprocess.check_output(
-            ["nvidia-smi", "--query-gpu=uuid,driver_version,clocks_throttle_reasons.active",
+        gpu_id = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=uuid,driver_version",
              "--format=csv,noheader"], text=True).strip()
     except Exception:
         pass
 
     eng = EngineHandle(cfg, os.path.join(eroot, "server.log"))
-    eng.start()
-    status, notes = "ok", []
-    ready = False
-    for _ in range(cfg.get("readiness_s", 1800) // 2):
-        try:
-            d = http_json(base + "/models", timeout=5,
-                          headers={"Authorization": "Bearer " + key_hdr} if key_hdr else None)
-            if d.get("data"):
-                ready = True
-                break
-        except Exception:
-            pass
-        if not eng.alive():
-            break
-        time.sleep(2)
-    if not ready:
-        # 1 попытка исправления: рестарт + smoke
-        notes.append("readiness_fail; restart x1")
-        eng.stop()
+    t_start = time.time()
+    notes = []
+    if not pending:
+        print("ALL_DONE (resume) %s" % args.engine, flush=True)
+        status = "ok"
+        model_id = cfg.get("model") or "x"
+        d = None
+    else:
         eng.start()
-        for _ in range(cfg.get("readiness_s", 1800) // 2):
+        # readiness с общим бюджетом (правило 15 минут) и одной перезагрузкой
+        ready, d = False, None
+        died_restarts = 0
+        while time.time() - t_start < args.startup_budget_s:
             try:
-                d = http_json(base + "/models", timeout=5,
-                              headers={"Authorization": "Bearer " + key_hdr} if key_hdr else None)
+                d = http_json(base + "/models", timeout=5, headers=hdr)
                 if d.get("data"):
                     ready = True
                     break
             except Exception:
                 pass
+            if not eng.alive():
+                died_restarts += 1
+                if died_restarts >= 2:
+                    break
+                notes.append("readiness: server died, restart x1")
+                eng.start()
             time.sleep(2)
-    if not ready:
+    if pending and not ready:
         os.makedirs(os.path.join(eroot, "errors"), exist_ok=True)
-        open(os.path.join(eroot, "errors", "startup.txt"), "w").write(eng.tail(80))
+        open(os.path.join(eroot, "errors", "startup.txt"), "w").write(
+            "startup_budget=%ss died_restarts=%d\n" % (args.startup_budget_s,
+                                                       died_restarts) + eng.tail(80))
         eng.stop()
         print(json.dumps({"engine": args.engine, "status": "failed",
-                          "reason": "readiness"}), flush=True)
+                          "reason": "readiness",
+                          "startup_s": round(time.time() - t_start)},
+                         ensure_ascii=False), flush=True)
         return
 
     model_id = cfg.get("model") or (d["data"][0]["id"] if d and d.get("data") else "x")
-    # warm-up (не входит в результаты)
-    warm_ok = False
-    warm_drop = set()
-    for _ in range(20):
+    warm_ok, warm_drop = True, set()
+    for _ in range(15 if pending else 0):
         try:
             sr = stream_chat(base, build_payload(cfg, model_id,
                              "Сколько будет 2+2? Ответь одним словом.", 32,
                              warm_drop), key_hdr, 600)
             if sr.content or sr.reasoning:
-                warm_ok = True
                 break
         except urllib.error.HTTPError as e:
             body = e.read().decode(errors="replace")[:200]
@@ -244,12 +326,16 @@ def main():
                     break
             if not dropped:
                 notes.append("warmup_http_%s:%s" % (e.code, body[:120]))
+                warm_ok = False
                 break
         except Exception as e2:
             notes.append("warmup_err:%s" % str(e2)[:120])
             time.sleep(10)
-    print("WARMUP=%s model_id=%s" % (warm_ok, model_id), flush=True)
-    if not warm_ok:
+        if time.time() - t_start >= args.startup_budget_s:
+            warm_ok = False
+            notes.append("warmup: startup budget exceeded")
+            break
+    if pending and not warm_ok:
         os.makedirs(os.path.join(eroot, "errors"), exist_ok=True)
         open(os.path.join(eroot, "errors", "warmup.txt"), "w").write(
             "\n".join(notes) + "\n" + eng.tail(80))
@@ -257,23 +343,32 @@ def main():
         print(json.dumps({"engine": args.engine, "status": "failed",
                           "reason": "warmup", "notes": notes[:3]}), flush=True)
         return
+    if pending:
+        print("WARMUP=ok model_id=%s startup_s=%d" % (
+            model_id, round(time.time() - t_start)), flush=True)
 
-    # телеметрия
-    tele = None
-    try:
-        open("/tmp/tele.stop", "w").close()
-        env = dict(os.environ, TELEMETRY_FLAG="/tmp/tele.stop")
-        tele = subprocess.Popen(["bash", "-c",
-                                 "./telemetry.sh %s" % os.path.join(eroot, "telemetry.csv")],
-                                cwd=LAB, env=env,
-                                stdout=open(os.path.join(eroot, "telemetry.log"), "w"),
-                                stderr=subprocess.STDOUT)
-    except Exception:
-        notes.append("telemetry_start_fail")
+    tele, watch = None, None
+    status = "ok"
+    if pending:
+        # телеметрия: стоп-файл УДАЛЯЕМ перед стартом (цикл telemetry.sh —
+        # "пока файла нет"), создаём после прогона
+        try:
+            if os.path.exists(TELE_STOP):
+                os.remove(TELE_STOP)
+            env = dict(os.environ, TELEMETRY_FLAG=TELE_STOP)
+            tele = subprocess.Popen(["bash", "-c",
+                                     "./telemetry.sh %s" % os.path.join(eroot, "telemetry.csv")],
+                                    cwd=LAB, env=env,
+                                    stdout=open(os.path.join(eroot, "telemetry.log"), "w"),
+                                    stderr=subprocess.STDOUT)
+        except Exception:
+            notes.append("telemetry_start_fail")
+        watch = TempWatch()
+        watch.start()
 
     fail_streak = 0
     with open(raw_path, "a", encoding="utf-8") as rawf:
-        for (tid, r) in order:
+        for (tid, r) in pending:
             fname = "%s-r%d.txt" % (tid, r)
             content = open(os.path.join(args.prompts, fname), encoding="utf-8").read()
             sha = hashlib.sha256(content.encode()).hexdigest()
@@ -284,12 +379,14 @@ def main():
                        "verified_tokens_with_template")}
             drop = set(warm_drop)
             ok = False
-            for attempt in range(3):  # до 2 адаптаций payload
+            for attempt in range(3):
                 payload = build_payload(cfg, model_id, content,
                                         tasks[tid]["max_tokens"], drop)
                 try:
+                    r0 = time.time()
                     sr = stream_chat(base, payload, key_hdr,
                                      cfg.get("timeout_s", 1800))
+                    r1 = time.time()
                     ok = True
                     break
                 except urllib.error.HTTPError as e:
@@ -319,6 +416,7 @@ def main():
                 ct = usage.get("completion_tokens")
                 rec.update({
                     "status": "ok", "usage": usage,
+                    "t_start_epoch": round(r0, 2), "t_end_epoch": round(r1, 2),
                     "ttft_engine_s": round(sr.ttft_engine, 3) if sr.ttft_engine else None,
                     "ttft_visible_s": round(sr.ttft_visible, 3) if sr.ttft_visible else None,
                     "total_s": round(sr.total, 3),
@@ -331,37 +429,47 @@ def main():
                         "cached_tokens"),
                     "reasoning_chars": len(sr.reasoning),
                     "content_chars": len(sr.content),
-                    "answer": sr.content if sr.content.strip() else sr.reasoning,
+                    "answer": sr.content,  # только видимый ответ
+                    "gpu": watch.window(r0, r1) if watch else {},
                 })
                 if pt is None or ct is None:
                     rec["status"] = "incomplete"
                     rec["incomplete_reason"] = "no usage"
+                elif not sr.content.strip():
+                    rec["status"] = "incomplete"
+                    rec["incomplete_reason"] = "no visible content"
                 fail_streak = 0
             rawf.write(json.dumps(rec, ensure_ascii=False) + "\n")
             rawf.flush()
-            print("%s r%d: %s ttft=%s prefill=%s decode=%s total=%s" % (
+            print("%s r%d: %s ttft=%s prefill=%s decode=%s total=%s cached=%s" % (
                 tid, r, rec.get("status"), rec.get("ttft_engine_s"),
                 rec.get("effective_prefill_tps"), rec.get("decode_tps"),
-                rec.get("total_s")), flush=True)
+                rec.get("total_s"), rec.get("cached_tokens")), flush=True)
             if fail_streak >= 3:
                 status = "failed"
                 notes.append("3 подряд ошибок API — останов движка")
                 break
+            if watch and watch.overheat:
+                status = "aborted_overheat"
+                notes.append("GPU > %.0f °C — испытание остановлено" % OVERHEAT_C)
+                break
 
-    try:
-        open("/tmp/tele.stop", "w").close()
-        if tele:
+    if tele:
+        open(TELE_STOP, "w").close()
+        try:
             tele.wait(timeout=20)
-    except Exception:
-        pass
+        except Exception:
+            tele.kill()
+    if watch:
+        watch.stop_flag.set()
 
-    # скоринг
+    # скоринг по всем ok-записям (в т.ч. восстановленным resume)
     scores = {}
     try:
         ans = {}
         for line in open(raw_path, encoding="utf-8"):
             j = json.loads(line)
-            if j.get("status") == "ok" and j.get("answer"):
+            if j.get("status") == "ok" and (j.get("answer") or "").strip():
                 ans[(j["task_id"], j["repeat_id"])] = j["answer"]
         for (tid, r), text in ans.items():
             scores["%s-r%d" % (tid, r)] = lc_scorer.score_task(tid, text)
@@ -370,16 +478,42 @@ def main():
     except Exception as e:
         notes.append("scorer_err:%s" % str(e)[:160])
 
+    # подтверждение speculation из лога движка
+    spec_lines = []
+    try:
+        for ln in eng.tail(400).splitlines():
+            if any(k in ln.lower() for k in ("spec", "mtp", "draft", "snapshot")):
+                spec_lines.append(ln[:200])
+            if len(spec_lines) >= 6:
+                break
+    except Exception:
+        pass
+
     eng.stop()
-    run = {"benchmark_id": "CT128-QWEN4-LC128K-v1", "engine_id": args.engine,
-           "group": cfg.get("group", "strict"), "status": status,
-           "model_id_at_api": model_id, "start_cmd": cfg["start"],
-           "env": cfg.get("env", {}), "port": cfg["port"],
-           "context": 262144, "sampling": {"temperature": 0, "top_p": 1},
-           "reasoning": {"effort": "high", "field": cfg.get("reasoning_field")},
-           "speculative": "off", "gpu": gpu,
-           "weights": "UD-IQ4_XS 513d029c…",
+    conditions_final = {"temperature": 0, "top_p": 1,
+                        "reasoning_effort": (cfg.get("reasoning_value", "high")
+                                             if "reasoning_effort" not in warm_drop
+                                             else "DROPPED"),
+                        "tool_choice": "none" if "tool_choice" not in warm_drop else "DROPPED",
+                        "stream_options": "DROPPED" if "stream_options" in warm_drop else "include_usage"}
+    run = {"benchmark_id": "CT128-QWEN4-LC128K-v1", "runner": "lc-runner.py/2",
+           "engine_id": args.engine, "group": cfg.get("group", "strict"),
+           "status": status, "model_id_at_api": model_id,
+           "start_cmd": cfg["start"], "env": cfg.get("env", {}),
+           "port": cfg["port"], "context": 262144,
+           "sampling": {"temperature": 0, "top_p": 1},
+           "conditions_final": conditions_final,
+           "speculative_expected": cfg.get("speculative", "off"),
+           "spec_log_lines": spec_lines,
+           "startup_s": round(time.time() - t_start),
+           "gpu_id": gpu_id,
+           "gpu_watch": ({"max_temp_c": watch.max_temp, "overheat": watch.overheat}
+                        if watch else {}),
+           "weights": cfg.get("weights", "UD-IQ4_XS 513d029c…"),
            "kv_note": cfg.get("kv_note", ""),
+           "metrics_source": {"tokens": "engine usage (native)",
+                              "timings": "client SSE",
+                              "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"},
            "notes": notes, "finished": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
     json.dump(run, open(os.path.join(eroot, "run.json"), "w"),
               ensure_ascii=False, indent=1)

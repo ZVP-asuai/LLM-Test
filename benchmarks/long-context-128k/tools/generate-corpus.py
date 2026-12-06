@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""generate-corpus.py — CT128-QWEN4-LC128K-v1 Corpus Generator (v1.1).
+"""generate-corpus.py — CT128-QWEN4-LC128K-v1 Corpus Generator (v1.2).
 
 12 prompt-файлов (6 задач × 2 варианта), ровно 131072 входных токена после
 Qwen4 chat template. Токен-оракул — локальный llama-server с UD-IQ4_XS
-(/tokens считает токены, /apply-template применяет шаблон). Содержимое
+(/tokenize считает токены, /apply-template применяет шаблон). Содержимое
 prompt-файлов в stdout не печатается.
 
-Алгоритм на задачу:
-  1) пул детерминированных filler-записей (seed-based, без зарезервированных ID);
-  2) evidence-записи вставляются в токен-зоны (5..95%), decoy — после зон;
-  3) число filler-записей после последней зоны подбирается бинарным поиском,
-     чтобы токенов корпуса (без шаблона и вопроса) было ровно C;
-  4) pad-запись с целым <K> доводит остаток до точного совпадения;
-  5) позиции evidence проверяются /tokens по префиксам (допуск ±1 п.п.);
-  6) финальная проверка ntok(apply_template(content)) == 131072.
+v1.2 (замечания контролёра):
+- DECOYS вставляются в корпус (в v1.1 список был объявлен, но не использовался:
+  lc02/lc04/lc06 частично не на что было опираться); зоны 12/33/55/68/90%;
+- добавлены отсутствовавшие временные отметки (MEAS 14:02:12 и 14:03:04,
+  VFD-HIST 14:02:15 — нужно для хронологии lc05);
+- добавлены междокументные ссылки (PLC-EVT -> LOG-DISP-1287; MEAS ->
+  DRAW-REV-204/ASU-204-R17 — нужно для lc03);
+- список evidence_positions не накапливается между попытками.
 """
 import argparse
 import hashlib
@@ -25,7 +25,7 @@ import time
 import urllib.request
 
 TARGET = 131072
-GENTOOL = "generate-corpus.py/1.1"
+GENTOOL = "generate-corpus.py/1.2"
 LLAMA = "/opt/llamacpp-b12977/llama-b12977/llama-server"
 UD = "/mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
 UD_SHA = "513d029c87d5a243d386cb20f57e1063098ec1a5bbc709a222d098bcfd3f39d4"
@@ -36,16 +36,20 @@ EVIDENCE = [
      "контактор KM-204. Первая тревога ALM-204-17 зарегистрирована 2026-11-29T14:02:11."),
     (25, "PLC-EVT-1287",
      "Событие ПЛК: тревога ALM-204-17 соответствует тегу DI_204_FB_LOSS — потеря обратной "
-     "связи включенного состояния контактора KM-204."),
+     "связи включенного состояния контактора KM-204 (цепь запуска M-204, журнал "
+     "LOG-DISP-1287)."),
     (40, "PS-LOG-1287",
      "Журнал источника питания: выход PS-24B во время события оставался 24.1 V; вышестоящее "
      "питание стабильно, сбоев PS-24B не зафиксировано."),
     (50, "MEAS-1287",
-     "Измерения на клемме: X12:17 = 18.6 V при норме 24 V; сопротивление клеммного зажима "
-     "XT12-17 = 2.7 ohm; зажим ослаблен, виден подгоревший след."),
+     "Измерения на клемме X12:17 (запись 2026-11-29T14:02:12): 18.6 V при норме 24 V; "
+     "сопротивление клеммного зажима XT12-17 = 2.7 ohm (запись 2026-11-29T14:03:04); "
+     "зажим ослаблен, виден подгоревший след; цепь подтверждена схемой ASU-204-R17 "
+     "(документ DRAW-REV-204)."),
     (62, "VFD-HIST-1287",
-     "История VFD-204: останов по внешнему блокировочному входу (external interlock); "
-     "сверхтокового события F-OC-12 нет; ток оставался ниже порога 12 A."),
+     "История VFD-204: останов 2026-11-29T14:02:15 по внешнему блокировочному входу "
+     "(external interlock), контактор KM-204 отпал; сверхтокового события F-OC-12 нет; "
+     "ток оставался ниже порога 12 A."),
     (75, "DRAW-REV-204",
      "Ревизия схемы: ASU-204-R17 утверждена 2026-11-30T08:15:00 (статус approved), связь "
      "X12:17 -> KM-204:A1; R17 отменяет черновик R16 и устаревшую R15."),
@@ -57,13 +61,20 @@ EVIDENCE = [
      "сопротивление 0.03 ohm; инцидент INC-1287 закрыт 2026-11-30T09:44:00, M-204 в работе."),
 ]
 DECOYS = [
-    "Дежурная запись: INC-1286 (M-203) — сверхток F-OC-12 привода из-за механического "
-    "заедания; к INC-1287 не относится.",
-    "Дежурная запись: INC-1288 (M-205) — отказ PS-24A, выход 17.9 V; к INC-1287 не относится.",
-    "Тревога ALM-204-71 (DI_204_TEMP_HI) — предупреждение по температуре, не связана "
-    "с обратной связью контактора.",
-    "Черновик ASU-204-R16 (не утверждён): связь X12:16 -> KM-204:A1; отменён в пользу R17.",
-    "Ревизия ASU-204-R15 — устарела (obsolete); отменена в пользу R17.",
+    (12, "DEC-1",
+     "Дежурная запись: INC-1286 (M-203) — сверхток F-OC-12 привода из-за механического "
+     "заедания; к INC-1287 не относится."),
+    (33, "DEC-2",
+     "Дежурная запись: INC-1288 (M-205) — отказ PS-24A, выход 17.9 V; к INC-1287 не "
+     "относится."),
+    (55, "DEC-3",
+     "Дежурная запись: тревога ALM-204-71 (DI_204_TEMP_HI) — предупреждение по "
+     "температуре, не связана с обратной связью контактора."),
+    (68, "DEC-4",
+     "Дежурная запись: черновик ASU-204-R16 (не утверждён) — связь X12:16 -> KM-204:A1; "
+     "отменён в пользу R17."),
+    (90, "DEC-5",
+     "Дежурная запись: ревизия ASU-204-R15 устарела (obsolete); отменена в пользу R17."),
 ]
 FORBIDDEN = ["1287", "204", "XT12", "X12:", "KM-", "PS-", "7714", "1286", "1288",
              "R15", "R16", "R17", "24.1", "18.6", "2.7 ", "0.03", " 2.7", "17.9"]
@@ -103,7 +114,6 @@ def make_fillers(rng, count):
 class Oracle:
     def __init__(self, server):
         self.server = server.rstrip("/")
-        self._ov = None
 
     def _post(self, path, payload, timeout=600):
         req = urllib.request.Request(self.server + path,
@@ -125,6 +135,20 @@ class Oracle:
 
 def join(records, question):
     return "\n".join(records) + "\n\n" + question
+
+
+def build_markers(est_total, tps):
+    """Заполнители-маркеры: evidence (с зонами) + decoys, отсортированные по
+    индексу заполнителя; индексы строго возрастают."""
+    mk = [(max(1, int(est_total * z / 100.0 / tps)), "%s. %s" % (rid, txt), z)
+          for z, rid, txt in EVIDENCE]
+    mk += [(max(1, int(est_total * z / 100.0 / tps)), "%s. %s" % (rid, txt), None)
+           for z, rid, txt in DECOYS]
+    mk.sort(key=lambda m: m[0])
+    for i in range(1, len(mk)):
+        if mk[i][0] <= mk[i - 1][0]:
+            mk[i] = (mk[i - 1][0] + 1, mk[i][1], mk[i][2])
+    return mk
 
 
 class Gen:
@@ -190,30 +214,31 @@ class Gen:
         fillers = make_fillers(rng, 14000)
         qtok = self.o.ntok(question)
         est_total = TARGET - qtok - 10
-        markers = [(max(1, int(est_total * z / 100.0 / self.tps)), "%s. %s" % (rid, txt))
-                   for z, rid, txt in EVIDENCE]
-        filler_end = max(1, int(est_total / self.tps) - markers[-1][0])
+        mk = build_markers(est_total, self.tps)
+        filler_end = max(1, int(est_total / self.tps) - mk[-1][0])
         # overhead шаблона — константа для данного question; замерим один раз
         probe = self.assemble(fillers[:200], [], 0, question)
         ov = self.o.ntok(self.o.tmpl(probe)) - self.o.ntok(probe)
+        ev_pos = [i for i, m in enumerate(mk) if m[2] is not None]
+        positions = []
         for attempt in range(3):
+            markers = [(m[0], m[1]) for m in mk]
             filler_end = self.fit_total(fillers, markers, question, filler_end, ov)
-            content = self.assemble(fillers, markers, filler_end, question)
             positions, bad = [], False
-            for mi, (z, _, _) in enumerate(EVIDENCE):
+            for mi, ei in enumerate(ev_pos):
+                z = EVIDENCE[ei][0]
                 ptok = self.o.ntok(self.prefix_tokens_rec(fillers, markers, mi))
                 act = 100.0 * ptok / TARGET
-                positions.append({"record_id": EVIDENCE[mi][1],
+                positions.append({"record_id": EVIDENCE[ei][1],
                                   "zone_target": z, "zone_actual_pct": round(act, 2)})
                 if abs(act - z) > 1.0:
                     bad = True
-                    # сдвинуть маркер и всё после него на дельту токенов
                     need = int((z - act) * TARGET / 100.0 / self.tps)
-                    for k in range(mi, len(markers)):
-                        i0, r0 = markers[k]
-                        markers[k] = (max(1, i0 + need), r0)
+                    for k in range(mi, len(mk)):
+                        mk[k] = (max(1, mk[k][0] + need), mk[k][1], mk[k][2])
             if not bad:
                 break
+        markers = [(m[0], m[1]) for m in mk]
         content, pad_k = self.fit_pad(fillers, markers, question, filler_end)
         final = self.o.ntok(self.o.tmpl(content))
         n = self.o.ntok(content)

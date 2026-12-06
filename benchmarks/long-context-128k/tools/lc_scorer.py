@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""lc_scorer.py — автоматическая проверка ответов CT128-QWEN4-LC128K-v1.
+"""lc_scorer.py v2 — автоматическая проверка ответов CT128-QWEN4-LC128K-v1.
 
-Консервативный regex/структурный скоринг по answer-key.json. Негативные
-проверки (должно быть исключено) требуют, чтобы объект упоминался в контексте
-отрицания/исключения в пределах одного предложения.
+Консервативный regex/структурный скоринг по answer-key.json. v2 (по замечаниям
+контролёра): числовые сравнения с допуском и разбором чисел из строк
+("2.7 Ом", "0,03"); вложенные идентификаторы KM-204 / KM-204:A1 (поиск звена
+цепочки пропускает вхождения, являющиеся префиксом более длинного ID);
+хронология допускается по первым вхождениям в правильном порядке; полнота
+ответа; словесный диапазон lc06 участвует в pass.
+Self-test: python3 -I test_scorer.py
 """
 import json
 import os
 import re
+
+_NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
 
 
 def _sentences(text):
@@ -20,9 +26,14 @@ def _mentions(text, pat):
 
 
 def _negated(sent):
-    return bool(re.search(r"\b(не|не подтвержд|исключ|отверг|не связан|нет|"
-                          r"не относится|не является|rules? out|excluded|"
-                          r"не подтверждает)", sent, re.IGNORECASE))
+    return bool(re.search(r"\b(не|нет|исключ|отверг|не связан|не относится|"
+                          r"не является|не подтвер|rules? out|excluded)",
+                          sent, re.IGNORECASE))
+
+
+def _negated_any(text, pat):
+    sents = _mentions(text, pat)
+    return bool(sents) and any(_negated(s) for s in sents)
 
 
 def _json_answer(text):
@@ -32,7 +43,6 @@ def _json_answer(text):
     try:
         return json.loads(m.group(0))
     except json.JSONDecodeError:
-        # попытка: обрезать до последнего }, по одному ключу
         frag = m.group(0)
         for cut in range(len(frag), max(0, len(frag) - 200), -1):
             try:
@@ -42,25 +52,59 @@ def _json_answer(text):
         return None
 
 
+def _num_of(x):
+    """Число из int/float/строки ('2.7 Ом', '0,03', '≈24.1')."""
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, (int, float)):
+        return float(x)
+    if isinstance(x, str):
+        m = _NUM.search(x.replace("\u00a0", " "))
+        if m:
+            try:
+                return float(m.group(0).replace(",", "."))
+            except ValueError:
+                return None
+    return None
+
+
+def _tol(want):
+    """Допуск: 0.051 абс. для величин >= 1; иначе 5% отн., но не меньше 1e-3."""
+    if abs(want) >= 1.0:
+        return 0.051
+    return max(1e-3, 0.05 * abs(want))
+
+
 def _num_eq(a, b, eps=1e-6):
-    try:
-        if isinstance(a, str):
-            a = a.replace(",", ".").strip()
-        return abs(float(a) - float(b)) < eps
-    except (TypeError, ValueError):
-        return False
+    v, w = _num_of(a), _num_of(b)
+    return v is not None and w is not None and abs(v - w) <= eps
+
+
+def _find_after(text, link, start):
+    """Первое вхождение link, начиная с start, не являющееся началом более
+    длинного ID (для линка без ':' пропускаем вхождения 'LINK:...')."""
+    u, L, i = text.upper(), link.upper(), max(start, 0)
+    while True:
+        j = u.find(L, i)
+        if j < 0:
+            return -1
+        k = j + len(L)
+        if ":" not in L and k < len(u) and u[k] == ":":
+            i = j + 1
+            continue
+        return j
 
 
 def score_lc01(text, key):
     j = _json_answer(text)
-    det = {}
     if not j:
         return {"pass": False, "reason": "no JSON object", "fields": {}}
     ok = True
+    det = {}
     for k, want in key["exact_fields"].items():
         got = j.get(k)
         if isinstance(want, (int, float)):
-            good = _num_eq(got, want, 0.051 if isinstance(want, float) else 0)
+            good = _num_of(got) is not None and abs(_num_of(got) - want) <= _tol(want)
         else:
             good = isinstance(got, str) and want.lower() in got.lower()
         det[k] = {"want": want, "got": got, "ok": bool(good)}
@@ -74,7 +118,7 @@ def score_lc02(text, key):
     checks = [
         ("loose_clamp", r"(XT12-17|X12:17).{0,120}(зажим|клемм|clamp|ослаб)"
          r"|(зажим|клемм|clamp).{0,120}(XT12-17|X12:17)"),
-        ("r_2_7", r"2[.,]7\s*О?м|2[.,]7\s*ohm|сопротивл[а-я]*\D{0,20}2[.,]7"),
+        ("r_2_7", r"2[.,]7\s*(Ом|Ом|ohm)?\b|сопротивл[а-я]*\D{0,20}2[.,]7"),
         ("v_18_6", r"18[.,]6"),
         ("ps_24_1", r"PS-24B.{0,80}24[.,]?1|24[.,]1.{0,80}PS-24B"),
         ("post_repair", r"24[.,]0?\s*(В|V)?[^.\n]{0,60}0[.,]03|0[.,]03[^.\n]{0,60}24[.,]0"),
@@ -84,7 +128,6 @@ def score_lc02(text, key):
         det[name] = hit
         ev += hit
     cause_ok = det["loose_clamp"] or (det["r_2_7"] and det["v_18_6"])
-    # дистракторы: упомянуты и в отрицании/исключении
     distr = {}
     for name, pat in (("INC-1286", r"INC-1286|F-OC-12"),
                       ("INC-1288", r"INC-1288|PS-24A")):
@@ -97,15 +140,14 @@ def score_lc02(text, key):
 
 
 def score_lc03(text, key):
-    chain = key["exact_chain"]
-    pos, prev, det = -1, -1, {}
-    ok = True
-    for link in chain:
-        i = text.upper().find(link.upper())
+    pos, det, ok = -1, {}, True
+    for link in key["exact_chain"]:
+        i = _find_after(text, link, pos + 1)
         det[link] = i
-        if i < 0 or i <= prev:
+        if i < 0:
             ok = False
-        prev = i if i >= 0 else prev
+        else:
+            pos = i
     return {"pass": ok, "positions": det}
 
 
@@ -114,34 +156,31 @@ def score_lc04(text, key):
     det["r17"] = bool(re.search(r"ASU-204-R17|R17", text))
     det["datetime"] = bool(re.search(r"2026-11-30\D{0,4}08:15", text))
     det["status"] = bool(re.search(r"approved|утвержд", text, re.IGNORECASE))
-    det["mapping"] = bool(re.search(r"X12:17\s*(->|→|->)?[^A-Z]{0,15}KM-204:A1", text))
+    det["mapping"] = bool(re.search(r"X12:17\s*(->|→|—|-)?\s*[^A-Za-z]{0,25}KM-204:A1",
+                                    text, re.IGNORECASE))
     r16s = _mentions(text, r"ASU-204-R16|R16")
     r15s = _mentions(text, r"ASU-204-R15|R15")
     det["r16_draft"] = bool(r16s) and any(
-        re.search(r"чернов|draft|не утвержд|unapproved", s, re.IGNORECASE)
+        re.search(r"чернов|draft|не утвержд|unapproved|отмен", s, re.IGNORECASE)
         for s in r16s)
     det["r15_obsolete"] = bool(r15s) and any(
-        re.search(r"устар|obsolete|архив", s, re.IGNORECASE) for s in r15s)
+        re.search(r"устар|obsolete|архив|отмен", s, re.IGNORECASE) for s in r15s)
     p = all(det.values())
     return {"pass": p, "details": det}
 
 
 def score_lc05(text, key):
-    times = re.findall(r"(\d{2}):(\d{2}):(\d{2})", text)
-    det = {"elapsed_hms": bool(re.search(r"19[:\sчhH]+41[:\sмm]+49", text)),
+    det = {"elapsed_hms": bool(re.search(r"19\D{1,6}41\D{1,6}49", text)),
            "elapsed_seconds": bool(re.search(r"70\s?909", text))}
-    t = key["ordered_events"]
     pos, ok, missing = -1, True, []
-    for ev in t:
+    for ev in key["ordered_events"]:
         hh, mm, ss = re.match(r"2026-11-\d\dT(\d\d):(\d\d):(\d\d)", ev).groups()
         probe = "%s:%s:%s" % (hh, mm, ss)
-        i = text.find(probe)
+        i = _find_after(text, probe, pos + 1)
         if i < 0:
             missing.append(probe)
             ok = False
         else:
-            if i < pos:
-                ok = False
             pos = i
     det["missing_timestamps"] = missing
     det["ordered_ok"] = ok
@@ -162,9 +201,14 @@ def score_lc06(text, key):
         re.search(r"18[.,]6", text) and re.search(r"2[.,]7", text)) else (
         1 if re.search(r"18[.,]6|2[.,]7", text) else 0)
     chain = ["ALM-204-17", "DI_204_FB_LOSS", "X12:17", "KM-204:A1"]
-    ps = [text.upper().find(c.upper()) for c in chain]
+    ps, pos = [], -1
+    for c in chain:
+        i = _find_after(text, c, pos + 1)
+        ps.append(i)
+        if i >= 0:
+            pos = i
     rp["correct alarm-to-PLC-to-terminal-to-contactor chain"] = 1 if (
-        all(p >= 0 for p in ps) and ps == sorted(ps)) else 0
+        all(p >= 0 for p in ps)) else 0
     rp["chronology and revision authority"] = 1 if (
         re.search(r"R17", text) and re.search(r"14:02", text)) else 0
     rp["exclusion of PSU failure and VFD overcurrent"] = 1 if (
@@ -176,15 +220,11 @@ def score_lc06(text, key):
         len(re.findall(r"(INC|ALM|WO|LOG|MEAS|PLC|DRAW|PS-LOG|POST)-?[A-Z]*-?\d+",
                        text)) >= 6) else 0
     score = sum(rp.values())
-    out_of_words = not (400 <= wc <= 500)
-    p = score >= 8 and rp["correct root cause"] >= 2
+    strict = 400 <= wc <= 500
+    # в pass входит диапазон слов с измерительным допуском 10% (360..550)
+    p = score >= 8 and rp["correct root cause"] >= 2 and 360 <= wc <= 550
     return {"pass": p, "rubric": rp, "score": score, "max": key["maximum_score"],
-            "word_count": wc, "word_count_out_of_range": out_of_words}
-
-
-def _negated_any(text, pat):
-    sents = _mentions(text, pat)
-    return bool(sents) and any(_negated(s) for s in sents)
+            "word_count": wc, "word_count_strict_range": strict}
 
 
 SCORERS = {"lc01-multi-needle": score_lc01, "lc02-fault-search": score_lc02,
@@ -196,5 +236,3 @@ def score_task(task_id, answer):
     key = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                       "..", "answer-key.json")))["tasks"][task_id]
     return SCORERS[task_id](answer or "", key)
-
-
