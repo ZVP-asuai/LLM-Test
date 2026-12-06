@@ -1,0 +1,49 @@
+{
+ "schema_version": 1,
+ "benchmark_id": "CT128-QE-QWEN4-OPT-v1-256K",
+ "target_input_tokens_including_chat_template": 261120,
+ "context_window_tokens": 262144,
+ "repeats": 2,
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1,
+  "top_k": null,
+  "reasoning_effort": "xhigh",
+  "thinking_enabled": true,
+  "speculative_decoding": false
+ },
+ "tasks": [
+  {
+   "id": "lc01-multi-needle",
+   "category": "retrieval",
+   "max_tokens": 1024,
+   "question": "Используй только записи в контексте. Найди данные именно по инциденту INC-1287. Верни строго JSON без Markdown с ключами: incident_id, alarm_id, plc_tag, ps24b_voltage_v, terminal_voltage_v, terminal_resistance_ohm, repaired_voltage_v, repaired_resistance_ohm. Числа укажи числом, идентификаторы — строками. Не подменяй данные похожих инцидентов.",
+   "scoring": "exact_json_fields"
+  }
+ ],
+ "execution_policy": {
+  "network": "offline",
+  "allowed_destinations": [
+   "localhost",
+   "127.0.0.1"
+  ],
+  "external_tools": false,
+  "web_search": false,
+  "function_calling": false,
+  "tools_array": "omit",
+  "tool_choice": "none_if_supported",
+  "rag": false,
+  "shell_tools_for_tested_model": false,
+  "prompt_visibility_to_zcode": "metadata_and_sha256_only",
+  "runner_sends_prompt_directly_to_local_engine": true,
+  "result_bundle_excludes_full_prompt": true
+ },
+ "repeat_policy": {
+  "variants_per_task": 2,
+  "distinct_seed_per_repeat": true,
+  "same_variant_across_engines": true,
+  "total_requests_per_engine": 12,
+  "preserve_both_raw_results": true
+ },
+ "notes_max_tokens_rev3_1": "видимый ответ должен помещаться после reasoning(high); reasoning входит в completion_tokens"
+}

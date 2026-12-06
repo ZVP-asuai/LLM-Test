@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "benchmark_id": "CT128-QE-QWEN4-OPT-v1",
+  "context_window_tokens": 262144,
+  "repeats": 2,
+  "sampling": {
+    "temperature": 0,
+    "top_p": 1,
+    "reasoning_effort": "xhigh",
+    "thinking_enabled": true,
+    "speculative_decoding": "native-engine"
+  },
+  "tasks": [
+    {
+      "id": "lc01-multi-needle",
+      "category": "retrieval",
+      "max_tokens": 1024,
+      "scoring": "exact_json_fields"
+    },
+    {
+      "id": "lc06-engineering-report",
+      "category": "long_context_synthesis",
+      "max_tokens": 8192,
+      "scoring": "engineering_report_rubric"
+    },
+    {
+      "id": "code-small",
+      "category": "code_generation",
+      "max_tokens": 8192,
+      "scoring": "code_pytest"
+    }
+  ],
+  "execution_policy": {
+    "network": "offline",
+    "external_tools": false,
+    "function_calling": "probe-only",
+    "prompt_visibility_to_zcode": "metadata_and_sha256_only",
+    "result_bundle_excludes_full_prompt": true
+  }
+}

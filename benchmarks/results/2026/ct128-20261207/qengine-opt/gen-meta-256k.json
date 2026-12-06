@@ -1,0 +1,129 @@
+{
+ "generator": "generate-corpus.py/1.2",
+ "oracle": "http://127.0.0.1:8081",
+ "target_tokens": 261120,
+ "tokenizer": {
+  "path": "/mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+  "sha256": "513d029c87d5a243d386cb20f57e1063098ec1a5bbc709a222d098bcfd3f39d4"
+ },
+ "chat_template_source": "GGUF chat_template через /apply-template",
+ "seed_scheme": "seed = 128000 + task_index*100 + repeat_index (task_index с 1)",
+ "prompts": [
+  {
+   "file": "lc01-multi-needle-r0.txt",
+   "task_id": "lc01-multi-needle",
+   "repeat_id": 0,
+   "seed": 128100,
+   "sha256": "7ea68b63eb7d88f71326470a57dbe962c07415e1da1803312d1c574d22fcf963",
+   "verified_tokens_with_template": 261120,
+   "bytes": 648396,
+   "n_corpus_tokens": 261098,
+   "template_overhead": 22,
+   "pad_k": 6,
+   "tokens_with_template": 261120,
+   "filler_end": 252,
+   "tokens_per_filler_est": 46.2,
+   "question_tokens": 102,
+   "evidence_positions": [
+    {
+     "record_id": "LOG-DISP-1287",
+     "zone_target": 5,
+     "zone_actual_pct": 5.02
+    },
+    {
+     "record_id": "PLC-EVT-1287",
+     "zone_target": 25,
+     "zone_actual_pct": 25.1
+    },
+    {
+     "record_id": "PS-LOG-1287",
+     "zone_target": 40,
+     "zone_actual_pct": 40.2
+    },
+    {
+     "record_id": "MEAS-1287",
+     "zone_target": 50,
+     "zone_actual_pct": 50.28
+    },
+    {
+     "record_id": "VFD-HIST-1287",
+     "zone_target": 62,
+     "zone_actual_pct": 62.36
+    },
+    {
+     "record_id": "DRAW-REV-204",
+     "zone_target": 75,
+     "zone_actual_pct": 75.35
+    },
+    {
+     "record_id": "WO-7714",
+     "zone_target": 85,
+     "zone_actual_pct": 85.41
+    },
+    {
+     "record_id": "POST-REPAIR-1287",
+     "zone_target": 95,
+     "zone_actual_pct": 95.49
+    }
+   ]
+  },
+  {
+   "file": "lc01-multi-needle-r1.txt",
+   "task_id": "lc01-multi-needle",
+   "repeat_id": 1,
+   "seed": 128101,
+   "sha256": "6d6f2f7bffe6d2454ac6b36b67c620cb9fa35c68518241481868187cc579854a",
+   "verified_tokens_with_template": 261120,
+   "bytes": 647745,
+   "n_corpus_tokens": 261098,
+   "template_overhead": 22,
+   "pad_k": 42,
+   "tokens_with_template": 261120,
+   "filler_end": 250,
+   "tokens_per_filler_est": 46.2,
+   "question_tokens": 102,
+   "evidence_positions": [
+    {
+     "record_id": "LOG-DISP-1287",
+     "zone_target": 5,
+     "zone_actual_pct": 5.02
+    },
+    {
+     "record_id": "PLC-EVT-1287",
+     "zone_target": 25,
+     "zone_actual_pct": 25.07
+    },
+    {
+     "record_id": "PS-LOG-1287",
+     "zone_target": 40,
+     "zone_actual_pct": 40.12
+    },
+    {
+     "record_id": "MEAS-1287",
+     "zone_target": 50,
+     "zone_actual_pct": 50.19
+    },
+    {
+     "record_id": "VFD-HIST-1287",
+     "zone_target": 62,
+     "zone_actual_pct": 62.27
+    },
+    {
+     "record_id": "DRAW-REV-204",
+     "zone_target": 75,
+     "zone_actual_pct": 75.32
+    },
+    {
+     "record_id": "WO-7714",
+     "zone_target": 85,
+     "zone_actual_pct": 85.4
+    },
+    {
+     "record_id": "POST-REPAIR-1287",
+     "zone_target": 95,
+     "zone_actual_pct": 95.54
+    }
+   ]
+  }
+ ]
+}

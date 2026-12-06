@@ -55,7 +55,15 @@ def model_id(port):
     return (d.get("data") or [{}])[0].get("id", "qwen4-35b-a3b-qengine")
 
 
+NONCE = [0]
+
+
 def post(port, content, timeout=900):
+    # QEngine переиспользует общий KV-префикс: без уникального хвоста второй и
+    # далее запросы того же текста считаются кэшированными. Нонсен в конце тела
+    # ломает совпадение префикса -> полный префилл каждого замеряемого запроса.
+    NONCE[0] += 1
+    content = "Номер обращения: %d.\n" % NONCE[0] + content
     payload = {"model": model_id(port), "messages": [{"role": "user", "content": content}],
                "max_tokens": 1024, "temperature": 0, "top_p": 1,
                "reasoning_effort": "xhigh", "stream": False,

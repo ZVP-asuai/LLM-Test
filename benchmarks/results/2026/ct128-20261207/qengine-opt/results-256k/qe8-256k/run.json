@@ -1,0 +1,46 @@
+{
+ "benchmark_id": "CT128-QWEN4-LC128K-v1",
+ "runner": "lc-runner.py/2",
+ "engine_id": "qe8-256k",
+ "group": "qe-ladder",
+ "status": "ok",
+ "model_id_at_api": "qwen4-35b-a3b-qengine",
+ "start_cmd": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+ "env": {},
+ "port": 8085,
+ "context": 262144,
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1
+ },
+ "conditions_final": {
+  "temperature": 0,
+  "top_p": 1,
+  "reasoning_effort": "high",
+  "tool_choice": "none",
+  "stream_options": "include_usage"
+ },
+ "speculative_expected": "native:auto(mtp+dflash2)",
+ "spec_log_lines": [
+  "[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors",
+  "[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 65536 rows",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 1.60, Accepted throughput: 61.77 tokens/s, Drafted throughput: 205.90 tokens/s, Accepted: 3 tokens, Drafted: 10 tokens, Avg Draft acceptance rate:",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 3.65, Accepted throughput: 239.82 tokens/s, Drafted throughput: 360.90 tokens/s, Accepted: 204 tokens, Drafted: 307 tokens, Avg Draft acceptance r",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.66, Accepted throughput: 175.80 tokens/s, Drafted throughput: 264.53 tokens/s, Accepted: 212 tokens, Drafted: 319 tokens, Avg Draft acceptance r"
+ ],
+ "startup_s": 149,
+ "gpu_id": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 620.70.06",
+ "gpu_watch": {
+  "max_temp_c": 61.62,
+  "overheat": false
+ },
+ "weights": "UD-IQ4_XS 513d029c…",
+ "kv_note": "фактор: FLASH_MAX_SEQS=1 — весь контекст на одну беседу (полный рабочий 262144)",
+ "metrics_source": {
+  "tokens": "engine usage (native)",
+  "timings": "client SSE",
+  "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"
+ },
+ "notes": [],
+ "finished": "2026-12-07T00:49:56+0300"
+}

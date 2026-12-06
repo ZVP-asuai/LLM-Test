@@ -1,0 +1,49 @@
+startup_budget=900s died_restarts=2
+QEngine: warning: 1 GPU(s) requested; the engines are tested on 2 and 3 GPUs (Flash-Next: 2 or 3 cards: tp; 4 cards: tp with peer access between all of them, else pp; 5+ cards: pp, pipeline stages; see the README)
+==== qengine server start: QEngine 1.7.3, pid 6493, build 7058ef9 (/root/models-dl/QEngine), log /root/.cache/qengine/logs/qwen3.8-27b-qengine.log
+argv: server/app.py --host 127.0.0.1 --port 8085 --devices 0 --model /mnt/models-rw
+env: CUDA_VISIBLE_DEVICES=0 QE_DEVICES=0 QE_RUNSH_DEVICES=qe
+QEngine 1.7.3 (build 7058ef9)
+[server] assets: warning: model_mtp_ft.safetensors, token_rank.bin not available (https://github.com/bpx03/QEngine/releases/latest/download/SHA256SUMS: HTTP Error 404: Not Found): the engine runs with the stock MTP head and the full draft vocabulary (slower). Download manually:
+[server] assets:   for f in model_mtp_ft.safetensors token_rank.bin SHA256SUMS; do curl -LO https://github.com/bpx03/QEngine/releases/latest/download/$f; done
+[server] assets:   sha256sum -c --ignore-missing SHA256SUMS   # then put the files into /mnt/models-rw (or ~/.cache/qengine/assets)
+Traceback (most recent call last):
+  File "/root/models-dl/QEngine/server/app.py", line 5345, in <module>
+    main()
+  File "/root/models-dl/QEngine/server/app.py", line 5301, in main
+    gen = Generator(args)
+          ^^^^^^^^^^^^^^^
+  File "/root/models-dl/QEngine/server/app.py", line 1275, in __init__
+    self.tok, tok_json, tok_note = prof.tokenizer(getattr(args, "tokenizer", None))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/models-dl/QEngine/server/model_profile.py", line 252, in tokenizer
+    text, note = self.tokenizer_json(override)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/models-dl/QEngine/server/model_profile.py", line 231, in tokenizer_json
+    with open(path, encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/models-rw/tokenizer.json'
+QEngine: warning: 1 GPU(s) requested; the engines are tested on 2 and 3 GPUs (Flash-Next: 2 or 3 cards: tp; 4 cards: tp with peer access between all of them, else pp; 5+ cards: pp, pipeline stages; see the README)
+==== qengine server start: QEngine 1.7.3, pid 6517, build 7058ef9 (/root/models-dl/QEngine), log /root/.cache/qengine/logs/qwen3.8-27b-qengine.log
+argv: server/app.py --host 127.0.0.1 --port 8085 --devices 0 --model /mnt/models-rw
+env: CUDA_VISIBLE_DEVICES=0 QE_DEVICES=0 QE_RUNSH_DEVICES=qe
+QEngine 1.7.3 (build 7058ef9)
+[server] assets: warning: model_mtp_ft.safetensors, token_rank.bin not available (https://github.com/bpx03/QEngine/releases/latest/download/SHA256SUMS: HTTP Error 404: Not Found): the engine runs with the stock MTP head and the full draft vocabulary (slower). Download manually:
+[server] assets:   for f in model_mtp_ft.safetensors token_rank.bin SHA256SUMS; do curl -LO https://github.com/bpx03/QEngine/releases/latest/download/$f; done
+[server] assets:   sha256sum -c --ignore-missing SHA256SUMS   # then put the files into /mnt/models-rw (or ~/.cache/qengine/assets)
+Traceback (most recent call last):
+  File "/root/models-dl/QEngine/server/app.py", line 5345, in <module>
+    main()
+  File "/root/models-dl/QEngine/server/app.py", line 5301, in main
+    gen = Generator(args)
+          ^^^^^^^^^^^^^^^
+  File "/root/models-dl/QEngine/server/app.py", line 1275, in __init__
+    self.tok, tok_json, tok_note = prof.tokenizer(getattr(args, "tokenizer", None))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/models-dl/QEngine/server/model_profile.py", line 252, in tokenizer
+    text, note = self.tokenizer_json(override)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/models-dl/QEngine/server/model_profile.py", line 231, in tokenizer_json
+    with open(path, encoding="utf-8") as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/mnt/models-rw/tokenizer.json'

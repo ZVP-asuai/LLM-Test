@@ -39,7 +39,7 @@
       "group": "qe-ladder",
       "port": 8085,
       "speculative": "native:auto(mtp+dflash2)",
-      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /mnt/models-store/qengine-int6",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /mnt/models-rw",
       "kv_note": "A-INT6: на одной карте эксперты частично в host RAM (~-40% по докам); решение о целесообразности по факту"
     },
     {
@@ -55,8 +55,8 @@
       "group": "qe-ladder",
       "port": 8085,
       "speculative": "native:auto(mtp+dflash2)",
-      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
-      "kv_note": "полный рабочий контекст: input 261120 токенов; при нехватке KV-пула — FLASH_MAX_SEQS=1 (зафиксируем в run.json)"
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+      "kv_note": "полный рабочий контекст: input 261120 токенов (261120+1024=262144); FLASH_MAX_SEQS=1 — весь контекст на одну беседу; гейт пройден"
     },
     {
       "id": "ctrl-llama",

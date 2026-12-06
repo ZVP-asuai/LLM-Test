@@ -1,0 +1,90 @@
+{
+ "generated": "lc_summarize.py/1",
+ "leaders": {
+  "prefill": "qe8-256k",
+  "decode": "qe8-256k",
+  "ttft": "qe8-256k",
+  "e2e": "qe8-256k",
+  "j_per_tok": "qe8-256k",
+  "quality": "qe8-256k"
+ },
+ "engines": {
+  "qe8-256k": {
+   "group": "qe-ladder",
+   "run_status": "ok",
+   "spec_expected": "native:auto(mtp+dflash2)",
+   "spec_log_lines": [
+    "[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors",
+    "[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 65536 rows",
+    "[stats] SpecDecoding metrics: Mean acceptance length: 1.60, Accepted throughput: 61.77 tokens/s, Drafted throughput: 205.90 tokens/s, Accepted: 3 tokens, Drafted: 10 tokens, Avg Draft acceptance rate:"
+   ],
+   "conditions_final": {
+    "temperature": 0,
+    "top_p": 1,
+    "reasoning_effort": "high",
+    "tool_choice": "none",
+    "stream_options": "include_usage"
+   },
+   "n_ok": 2,
+   "n_error": 0,
+   "n_total": 2,
+   "prefill_tps_mean": 7283.7,
+   "prefill_spread": 392.8,
+   "decode_tps_mean": 281.15,
+   "decode_spread": 106.5,
+   "ttft_engine_mean": 35.88,
+   "ttft_visible_mean": 36.64,
+   "e2e_mean": 37.05,
+   "quality_pass": 2,
+   "quality_of": 2,
+   "rubric_lc06_mean": null,
+   "words_lc06_mean": null,
+   "pass_tasks": [
+    "lc01-multi-needle-r0",
+    "lc01-multi-needle-r1"
+   ],
+   "fail_tasks": [],
+   "energy_j_mean": 10406.5,
+   "j_per_tok_mean": 33.7,
+   "max_temp_c": 61.62,
+   "per_task": {
+    "lc01-multi-needle-r0": {
+     "status": "ok",
+     "ttft_engine": 34.909,
+     "ttft_visible": 35.532,
+     "prefill_tps": 7480.1,
+     "decode_tps": 334.4,
+     "e2e_s": 35.752,
+     "ptok": 261120,
+     "ctok": 282,
+     "cached_tokens": 0,
+     "prompt_ok": 261120,
+     "sha_ok": true,
+     "pass": true,
+     "score10": null,
+     "energy_j": 10416,
+     "j_per_tok": 36.9,
+     "err": null
+    },
+    "lc01-multi-needle-r1": {
+     "status": "ok",
+     "ttft_engine": 36.843,
+     "ttft_visible": 37.749,
+     "prefill_tps": 7087.3,
+     "decode_tps": 227.9,
+     "e2e_s": 38.339,
+     "ptok": 261120,
+     "ctok": 341,
+     "cached_tokens": 0,
+     "prompt_ok": 261120,
+     "sha_ok": true,
+     "pass": true,
+     "score10": null,
+     "energy_j": 10397,
+     "j_per_tok": 30.5,
+     "err": null
+    }
+   }
+  }
+ }
+}
