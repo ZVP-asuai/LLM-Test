@@ -92,6 +92,11 @@ def main():
             "e2e_mean": mean([r["e2e_s"] for r in per_task.values()]),
             "quality_pass": sum(1 for v in per_task.values() if v["pass"] is True),
             "quality_of": sum(1 for v in per_task.values() if v["pass"] is not None),
+            "rubric_lc06_mean": mean([v["score10"] for k, v in per_task.items()
+                                      if k.startswith("lc06") and v.get("score10") is not None]),
+            "words_lc06_mean": mean([
+                (scores.get(k, {}) or {}).get("word_count")
+                for k in per_task if k.startswith("lc06")]),
             "pass_tasks": sorted(k for k, v in per_task.items() if v["pass"]),
             "fail_tasks": sorted(k for k, v in per_task.items() if v["pass"] is False),
             "energy_j_mean": mean([r["energy_j"] for r in per_task.values()]),
