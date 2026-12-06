@@ -3,10 +3,10 @@
   "benchmark_id": "CT128-QWEN4-LC128K-v1",
   "target_input_tokens_including_chat_template": 131072,
   "context_window_tokens": 262144,
-  "repeats": 3,
+  "repeats": 2,
   "sampling": {
-    "temperature": 0.0,
-    "top_p": 1.0,
+    "temperature": 0,
+    "top_p": 1,
     "top_k": null,
     "reasoning_effort": "high",
     "thinking_enabled": true,
@@ -55,5 +55,29 @@
       "question": "Подготовь технический отчёт по INC-1287 на русском языке объёмом 400–500 слов. Обязательно включи: объект и проявление неисправности; первопричину; измерительные доказательства; связь PLC-тега с физической цепью; хронологию; альтернативные гипотезы, которые исключены данными; выполненные корректирующие действия; контрольные измерения после ремонта; итог. Ссылайся на ID записей и ревизию схемы. Не выдумывай отсутствующие сведения и не используй данные других инцидентов.",
       "scoring": "engineering_report_rubric"
     }
-  ]
+  ],
+  "execution_policy": {
+    "network": "offline",
+    "allowed_destinations": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "external_tools": false,
+    "web_search": false,
+    "function_calling": false,
+    "tools_array": "omit",
+    "tool_choice": "none_if_supported",
+    "rag": false,
+    "shell_tools_for_tested_model": false,
+    "prompt_visibility_to_zcode": "metadata_and_sha256_only",
+    "runner_sends_prompt_directly_to_local_engine": true,
+    "result_bundle_excludes_full_prompt": true
+  },
+  "repeat_policy": {
+    "variants_per_task": 2,
+    "distinct_seed_per_repeat": true,
+    "same_variant_across_engines": true,
+    "total_requests_per_engine": 12,
+    "preserve_both_raw_results": true
+  }
 }
