@@ -15,9 +15,9 @@ def filler(n_words):
     return "\n".join(out)
 NEEDLES = ["ЛИСА", "МЕДЬ", "ОРБИТА"]
 def build(target_tokens):
-    # 2026-12-06: калибровка по факту prompt_tokens у движков: ~2 токена на слово
-    # для этого словаря (русская морфология дробится). Правится после первого замера.
-    n_words = int(target_tokens * 0.5)
+    # 2026-12-06: калибровка по API (llama b12977): 0.5 → 41296 ток. для 32k,
+    # т.е. фактически ~1.28 токена на слово. Подобрано 0.4 (~33k для 32k).
+    n_words = int(target_tokens * 0.4)
     body = filler(n_words)
     mid = body[: len(body) // 2]
     rest = body[len(body) // 2:]
