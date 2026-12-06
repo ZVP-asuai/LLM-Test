@@ -103,6 +103,7 @@ def main():
     ap.add_argument("--run-id", default="", help="идентичник прогона; пишется в каждую запись и в <out>.run.json")
     ap.add_argument("--meta", default="", help="путь к run.json; по умолчанию <out>.run.json")
     ap.add_argument("--append", action="store_true", help="дописывать в --out вместо перезаписи (иначе был бап: старт поверх старого файла)")
+    ap.add_argument("--off-as", default="", help="чем заменять reasoning_effort=off (QEngine: none; пусто — слать off как есть)")
     args = ap.parse_args()
     base = args.tasks.rsplit("/", 1)[0] if "/" in args.tasks else "."
     only = set(x for x in args.only.split(",") if x)
@@ -128,7 +129,10 @@ def main():
                 "stream_options": {"include_usage": True},
             }
             if not args.no_reasoning and task.get("reasoning"):
-                payload["reasoning_effort"] = task["reasoning"]
+                rv = task["reasoning"]
+                if rv == "off" and args.off_as:
+                    rv = args.off_as
+                payload["reasoning_effort"] = rv
             try:
                 ans, rchars, ttft, ttft_text, total, usage = stream_chat(args.url, payload, args.key or None)
             except Exception as e:
