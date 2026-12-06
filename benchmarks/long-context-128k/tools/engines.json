@@ -96,6 +96,14 @@
       "kv_note": "--mtp 2 (матрица: батарея проходила)"
     },
     {
+      "id": "seppia-050-mtp",
+      "group": "stageC",
+      "port": 8083,
+      "speculative": "on:mtp",
+      "start": "pkill -x seppia 2>/dev/null; sleep 3; exec /opt/seppia-050/bin/seppia serve /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --quant kv=seal2 --embed-host --ctx 262144 --drafter mtp --drafter-path /mnt/models-store/Qwen4-variants/ggml-org/Qwen4-35B-A3B-GGUF/mtp-Qwen4-35B-A3B-Q8_0.gguf --host 127.0.0.1 --port 8083",
+      "kv_note": "seppia база + drafter mtp (MTP-Q8 gguf); одна попытка, формат draфта может не подойти — фиксируется"
+    },
+    {
       "id": "strata-mtp",
       "group": "stageC",
       "port": 8082,

@@ -153,6 +153,7 @@ def stream_chat(base, payload, key_hdr, timeout):
                                              if key_hdr else {})})
     r.reasoning_parts, r.content_parts, r.usage = [], [], None
     r.ttft_engine = r.ttft_visible = r.total = None
+    r.finish_reason = None
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         for raw in resp:
             line = raw.decode("utf-8", "replace").strip()
@@ -170,6 +171,8 @@ def stream_chat(base, payload, key_hdr, timeout):
             if chunk.get("usage"):
                 r.usage = chunk["usage"]
             ch = (chunk.get("choices") or [{}])[0]
+            if ch.get("finish_reason"):
+                r.finish_reason = ch["finish_reason"]
             delta = ch.get("delta") or {}
             piece = delta.get("content") or ""
             rz = delta.get("reasoning") or delta.get("reasoning_content") or ""
@@ -444,6 +447,7 @@ def main():
                         "cached_tokens"),
                     "reasoning_chars": len(sr.reasoning),
                     "content_chars": len(sr.content),
+                    "finish_reason": sr.finish_reason,
                     "answer": sr.content,  # только видимый ответ
                     "gpu": watch.window(r0, r1) if watch else {},
                 })
@@ -453,6 +457,9 @@ def main():
                 elif not sr.content.strip():
                     rec["status"] = "incomplete"
                     rec["incomplete_reason"] = "no visible content"
+                elif sr.finish_reason == "length":
+                    rec["status"] = "incomplete"
+                    rec["incomplete_reason"] = "truncated at max_tokens"
                 fail_streak = 0
             rawf.write(json.dumps(rec, ensure_ascii=False) + "\n")
             rawf.flush()
