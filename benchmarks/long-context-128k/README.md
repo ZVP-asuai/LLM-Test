@@ -18,7 +18,7 @@
 | GPU | Одна RTX 3090, фактические UUID/BDF снять перед запуском |
 | Модель | Qwen4-35B-A3B |
 | Основные веса | UD-IQ4_XS, те же исходные GGUF shards и SHA256 |
-| Длина user-content | **131 072 токена** по tokenizer Qwen4 |
+| Длина входного prompt | **131 072 токена** после применения единого Qwen4 chat template |
 | Настроенное окно движка | 262 144 токена |
 | Concurrency | 1 |
 | Повторы | 3 на каждое задание |
@@ -28,7 +28,7 @@
 | Power Limit | штатные 300 W, не менять |
 | Температурный предел | 70 °C |
 
-Контекст 131 072 — это фактическая длина пользовательского текста по tokenizer, а не оценка по символам. В поле usage.prompt_tokens дополнительно фиксировать токены chat template. Все движки должны получать один и тот же файл промпта с одинаковым SHA256 для соответствующего task/repeat. Если API-счётчик отличается от tokenizer-счётчика, сохранить оба значения и объяснить расхождение. Не подгонять длину по символам.
+Контекст 131 072 — это фактическое число входных токенов после применения единого Qwen4 chat template, включая все сообщения и служебные токены. Считать полной сериализованной последовательностью tokenizer-а, а затем сверять с usage.prompt_tokens. Все движки должны использовать один и тот же Qwen4 chat template и получать одинаковый текст prompt с одинаковым SHA256 для соответствующего task/repeat. Если движок не позволяет применить тот же template или не удаётся подтвердить фактический token count, перенести его в exploratory; не подгонять разную длину filler отдельно под каждый движок.
 
 **Не использовать make-long.py как генератор этой серии:** он оценивает длину по количеству слов и не обеспечивает точный token count.
 
@@ -52,7 +52,7 @@
 - Контрольные записи размещать около 5%, 25%, 50%, 75% и 95% token-позиции.
 - Позиции проверять tokenizer-ом по фактическим token offsets; допуск ±1 процентный пункт.
 - Отвлекающие записи должны содержать похожие, но отличающиеся идентификаторы, значения и даты.
-- Каждый итоговый prompt должен содержать ровно 131 072 токена пользовательского текста. Если chat template добавляет токены, отдельно записывать usage.prompt_tokens.
+- Каждый итоговый prompt после применения chat template должен содержать ровно 131 072 входных токена. Записывать tokenizer count и usage.prompt_tokens; расхождение объяснять.
 - Для каждого prompt сохранять SHA256, seed, token count и версию генератора.
 - Генератор не должен помещать answer key в отправляемый модели prompt.
 
@@ -89,7 +89,7 @@ Strata/RustingStrata/NInfer включать в строгую группу то
 - ttft_engine_s: от отправки запроса до первого сгенерированного события — reasoning или content.
 - ttft_visible_s: до первого непустого пользовательского текста.
 - effective_prefill_tps = prompt_tokens / ttft_engine_s. Это эффективная скорость по TTFT, не чистая скорость CUDA kernel. Если движок отдаёт собственный prefill duration/tokens per second, сохранить отдельно как native_prefill_tps.
-- **decode_tps = completion_tokens / (total_s - ttft_engine_s)**. Completion tokens включают reasoning и content; начало интервала должно соответствовать первому сгенерированному токену. Не делить все completion tokens на время после ttft_visible_s: это завышает decode, если reasoning появился раньше видимого текста.
+- **decode_tps = completion_tokens / (total_s - ttft_engine_s)**. Completion tokens должны включать reasoning и content. Сначала проверить, что usage.completion_tokens действительно включает reasoning tokens для конкретного API; если нет — пересчитать сумму reasoning+content tokenizer-ом и записать источник подсчёта. Начало интервала должно соответствовать первому непустому reasoning/content событию. Не делить все completion tokens на время после ttft_visible_s: это завышает decode, если reasoning появился раньше видимого текста.
 - total_s: от отправки запроса до завершения stream.
 - Дополнительно: reasoning tokens, visible content tokens (если можно точно посчитать tokenizer-ом), cached prompt tokens, VRAM baseline/peak, RAM/RSS, GPU utilization, core/hotspot/memory temperature (если датчики доступны), power draw, PCIe link, серверные ошибки.
 
