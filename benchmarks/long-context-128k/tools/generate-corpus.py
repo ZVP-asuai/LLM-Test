@@ -225,7 +225,7 @@ class Gen:
             markers = [(m[0], m[1]) for m in mk]
             filler_end = self.fit_total(fillers, markers, question, filler_end, ov)
             positions, bad = [], False
-            for mi, ei in enumerate(ev_pos):
+            for ei, mi in enumerate(ev_pos):   # ei — номер evidence, mi — слитный индекс
                 z = EVIDENCE[ei][0]
                 ptok = self.o.ntok(self.prefix_tokens_rec(fillers, markers, mi))
                 act = 100.0 * ptok / TARGET
@@ -234,8 +234,8 @@ class Gen:
                 if abs(act - z) > 1.0:
                     bad = True
                     need = int((z - act) * TARGET / 100.0 / self.tps)
-                    for k in range(mi, len(mk)):
-                        mk[k] = (max(1, mk[k][0] + need), mk[k][1], mk[k][2])
+                    for k2 in range(mi, len(mk)):
+                        mk[k2] = (max(1, mk[k2][0] + need), mk[k2][1], mk[k2][2])
             if not bad:
                 break
         markers = [(m[0], m[1]) for m in mk]
