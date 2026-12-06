@@ -35,15 +35,14 @@
    prefill ~922 t/s на ~41k входе, VRAM 23,3 GiB (mmap+fit), 43 °C, PCIe Gen4.
    results/lab-20261206-llama-control-smoke.jsonl + лог сервера.
 7. Скачивание 120 ГБ (host-скрипт /root/qwen4-dl.sh, лог /mnt/ai-models/models/Qwen4-variants-dl.log):
-   на момент остановки 11/15 — ggml-org и OpenUncensored полностью; у Heretic главный
-   33,5 GiB файл готов, осталось ~3–4 (mmproj, mtp, LoRA V2) + SHA256SUMS.local.
+   ЗАВЕРШЕНО 11:58 — 15/15 DONE + SHA256SUMS.local (15 строк; сверку oid с HF сделать при случае).
    Зона: /mnt/ai-models/models/Qwen4-variants (в CT128 читается как /mnt/models-store/Qwen4-variants,
    ro; запись только через хост).
 8. Strata-пакеты контроля: /mnt/models-store/Qwen4-35B-A3B/{Balanced,MTP,Vision}.strata +
    Qwen4-35B-A3B-PLE-Q4.gguf.
 
 ## Следующие шаги (порядок)
-1. Проверить окончание скачки (15 DONE + SHA256SUMS.local; сверить oid с HF).
+1. Скачка завершена (15/15). По желанию — сверить SHA256SUMS.local с oid на HF.
 2. Полная батарея llama/контроль pass1 (:8081) + телеметрия; позже повторы (медианы ≥3).
 3. Strata q4_lite: profile JSON для serve (--model Balanced --ple-gguf PLE-Q4 --mtp --vision
    --max-context 524288 --kv int8 --ple-io ram, parallel 1) → `serve --plan` → остановить
