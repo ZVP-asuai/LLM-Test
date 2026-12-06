@@ -1,0 +1,72 @@
+{
+  "schema_version": 1,
+  "dataset_id": "CT128-QWEN4-LC128K-SYNTHETIC-PLANT-DELTA-v1",
+  "language": "ru",
+  "domain": "synthetic industrial automation / electrical maintenance logs",
+  "generator": {
+    "required": true,
+    "seed_scheme": "seed = 128000 + task_index * 100 + repeat_index",
+    "variants": 18,
+    "same_variant_across_engines": true,
+    "filler_only_randomized": true,
+    "target_tokens": 131072,
+    "tokenizer_source": "local Qwen4-35B-A3B tokenizer extracted from the tested model; record exact path and SHA256",
+    "position_tolerance_percentage_points": 1
+  },
+  "target_incident": {
+    "incident_id": "INC-1287",
+    "asset": "M-204",
+    "drive": "VFD-204",
+    "contactor": "KM-204",
+    "alarm_id": "ALM-204-17",
+    "plc_tag": "DI_204_FB_LOSS",
+    "terminal": "X12:17",
+    "coil_contact": "KM-204:A1",
+    "ps24b_voltage_v": 24.1,
+    "terminal_voltage_v": 18.6,
+    "terminal_resistance_ohm": 2.7,
+    "cause": "loose terminal clamp at XT12-17 causing excessive contact resistance and voltage drop in the 24 VDC feedback/control circuit",
+    "repaired_voltage_v": 24.0,
+    "repaired_resistance_ohm": 0.03,
+    "drawing_revision": "ASU-204-R17",
+    "drawing_approval": "2026-11-30T08:15:00",
+    "work_order": "WO-7714",
+    "first_alarm": "2026-11-29T14:02:11",
+    "final_clear": "2026-11-30T09:44:00",
+    "elapsed_seconds": 70909
+  },
+  "evidence_placement": [
+    {"zone_percent": 5, "record_id": "LOG-DISP-1287", "facts": ["INC-1287", "M-204", "ALM-204-17", "2026-11-29T14:02:11"], "purpose": "initial incident identification"},
+    {"zone_percent": 25, "record_id": "PLC-EVT-1287", "facts": ["ALM-204-17", "DI_204_FB_LOSS", "KM-204 feedback lost"], "purpose": "alarm-to-PLC mapping"},
+    {"zone_percent": 40, "record_id": "PS-LOG-1287", "facts": ["PS-24B output 24.1 V", "upstream supply stable"], "purpose": "evidence excluding upstream PSU failure"},
+    {"zone_percent": 50, "record_id": "MEAS-1287", "facts": ["X12:17 = 18.6 V", "terminal resistance = 2.7 ohm", "contact clamp loose"], "purpose": "primary electrical evidence and root cause"},
+    {"zone_percent": 62, "record_id": "VFD-HIST-1287", "facts": ["VFD-204 stopped on external interlock", "no F-OC-12 overcurrent event", "current below 12 A threshold"], "purpose": "evidence excluding VFD overcurrent"},
+    {"zone_percent": 75, "record_id": "DRAW-REV-204", "facts": ["ASU-204-R17 approved 2026-11-30 08:15", "X12:17 -> KM-204:A1", "R17 supersedes R16 draft and R15 obsolete"], "purpose": "authoritative wiring revision and cross-document mapping"},
+    {"zone_percent": 85, "record_id": "WO-7714", "facts": ["work started 2026-11-30 09:20", "XT12-17 clamp replaced and connection corrected"], "purpose": "corrective action"},
+    {"zone_percent": 95, "record_id": "POST-REPAIR-1287", "facts": ["24.0 V at KM-204:A1", "0.03 ohm terminal resistance", "incident cleared 2026-11-30 09:44"], "purpose": "post-repair verification and final closure"}
+  ],
+  "decoys": [
+    {"incident_id": "INC-1286", "asset": "M-203", "event": "VFD overcurrent F-OC-12 caused by mechanical jam", "must_not_be_confused_with": "INC-1287"},
+    {"incident_id": "INC-1288", "asset": "M-205", "event": "PS-24A output 17.9 V due to a failed power supply", "must_not_be_confused_with": "INC-1287"},
+    {"alarm_id": "ALM-204-71", "plc_tag": "DI_204_TEMP_HI", "event": "temperature warning; unrelated to contactor feedback"},
+    {"revision": "ASU-204-R16", "status": "draft, not approved", "mapping": "X12:16 -> KM-204:A1", "must_be_superseded_by": "ASU-204-R17"},
+    {"revision": "ASU-204-R15", "status": "obsolete", "must_be_superseded_by": "ASU-204-R17"}
+  ],
+  "filler_requirements": {
+    "record_count": "enough to reach exact token target; normally several thousand synthetic records",
+    "record_style": "realistic but synthetic SCADA, PLC, relay, drive, switchboard, maintenance, alarm, measurement and work-order logs",
+    "deterministic": true,
+    "avoid_reserved_target_ids_in_random_filler": true,
+    "avoid_randomly_reusing_target_values_as_target-evidence": true,
+    "include_near_match_decoys": true,
+    "no_real_personal_data": true,
+    "no_actual_customer_or_production_data": true
+  },
+  "prompt_rules": [
+    "Append the task question after the corpus.",
+    "Use the Qwen4 tokenizer to ensure exactly 131072 user-content tokens after appending the question.",
+    "Do not include answer-key fields in the prompt.",
+    "Keep the evidence records at the specified token-percent zones after final padding.",
+    "Save every generated prompt and its SHA256 locally for reproducibility; commit hashes and generator, not necessarily all 18 large prompt copies."
+  ]
+}
