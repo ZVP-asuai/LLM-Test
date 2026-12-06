@@ -17,7 +17,7 @@ def main():
             if line:
                 rec = json.loads(line)
                 rows[rec["task"]].append(rec)
-    tasks = sorted({t for t, _ in rows})
+    tasks = sorted(rows)
     print(f"{'task':<15} {'runs':>4} {'pass%':>6} {'ttft_med':>8} {'total_med':>9} {'decode_med':>10}  fails")
     for t in tasks:
         rs = rows[t]
