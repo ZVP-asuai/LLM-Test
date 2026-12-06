@@ -1,0 +1,50 @@
+[
+  {
+    "id": "fc-single",
+    "user": "Какой статус у автомата Щ-14? Обязательно воспользуйся инструментом get_breaker_status, не выдумывай ответ.",
+    "tools": [
+      {"type": "function", "function": {
+        "name": "get_breaker_status",
+        "description": "Вернуть статус автоматического выключателя по егоid/id, например Щ-14.",
+        "parameters": {"type": "object", "properties": {
+          "id": {"type": "string", "description": "id автомата, например Щ-14"}},
+          "required": ["id"]}}}
+    ],
+    "expect_calls": [{"name": "get_breaker_status", "arg_contains": "Щ-14"}],
+    "tool_outputs": {"get_breaker_status": {"Щ-14": "включён, температура 57 °C"}},
+    "final_must_contain": ["57"],
+    "max_rounds": 2
+  },
+  {
+    "id": "fc-two",
+    "user": "Проверь статусы автоматов Щ-14 и Щ-27 (вызови get_breaker_status для каждого) и коротко сообщи итог одним сообщением.",
+    "tools": [
+      {"type": "function", "function": {
+        "name": "get_breaker_status",
+        "description": "Вернуть статус автоматического выключателя по id.",
+        "parameters": {"type": "object", "properties": {
+          "id": {"type": "string"}}, "required": ["id"]}}}
+    ],
+    "expect_calls": [{"name": "get_breaker_status", "arg_contains": "Щ-14"},
+                     {"name": "get_breaker_status", "arg_contains": "Щ-27"}],
+    "tool_outputs": {"get_breaker_status": {"Щ-14": "включён, температура 57 °C",
+                                             "Щ-27": "отключён"}},
+    "final_must_contain": ["57", "отключ"],
+    "max_rounds": 3
+  },
+  {
+    "id": "fc-result",
+    "user": "Измерь ток фазы A инструментом measure_current и скажи одним предложением, превышает ли он 15 ампер.",
+    "tools": [
+      {"type": "function", "function": {
+        "name": "measure_current",
+        "description": "Измерить ток фазы A в амперах.",
+        "parameters": {"type": "object", "properties": {
+          "phase": {"type": "string"}}, "required": ["phase"]}}}
+    ],
+    "expect_calls": [{"name": "measure_current"}],
+    "tool_outputs": {"measure_current": {"A": "12.4"}},
+    "final_must_contain": ["не превышает"],
+    "max_rounds": 2
+  }
+]

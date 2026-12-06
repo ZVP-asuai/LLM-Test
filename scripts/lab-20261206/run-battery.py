@@ -19,7 +19,8 @@ def stream_chat(url, payload, key=None, timeout=3600):
     if key:
         req.add_header("Authorization", "Bearer " + key)
     t0 = time.monotonic()
-    ttft = None
+    ttft = None          # TTFT движка: первый токен в принципе (может быть reasoning)
+    ttft_text = None     # TTFT первого ВИДИМОГО текста (content-токен) — отдельная метрика
     answer = []
     reasoning_chars = 0
     usage = {}
@@ -45,11 +46,14 @@ def stream_chat(url, payload, key=None, timeout=3600):
                         ttft = time.monotonic() - t0
                     reasoning_chars += len(rc)
                 if d.get("content"):
+                    now = time.monotonic() - t0
                     if ttft is None:
-                        ttft = time.monotonic() - t0
+                        ttft = now
+                    if ttft_text is None:
+                        ttft_text = now
                     answer.append(d["content"])
     total = time.monotonic() - t0
-    return "".join(answer), reasoning_chars, ttft or total, total, usage
+    return "".join(answer), reasoning_chars, ttft or total, ttft_text, total, usage
 
 def render_prompt(p, base_dir):
     if isinstance(p, str) and p.startswith("@file:"):
@@ -96,11 +100,15 @@ def main():
     ap.add_argument("--temperature", type=float, default=1.0)
     ap.add_argument("--top-p", type=float, default=0.95)
     ap.add_argument("--top-k", type=int, default=20)
+    ap.add_argument("--run-id", default="", help="идентичник прогона; пишется в каждую запись и в <out>.run.json")
+    ap.add_argument("--meta", default="", help="путь к run.json; по умолчанию <out>.run.json")
+    ap.add_argument("--append", action="store_true", help="дописывать в --out вместо перезаписи (иначе был бап: старт поверх старого файла)")
     args = ap.parse_args()
     base = args.tasks.rsplit("/", 1)[0] if "/" in args.tasks else "."
     only = set(x for x in args.only.split(",") if x)
     tasks = json.load(open(args.tasks, encoding="utf-8"))
-    out = open(args.out, "a", encoding="utf-8")
+    started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+    out = open(args.out, "a" if args.append else "w", encoding="utf-8")
     for task in tasks:
         if only and task["id"] not in only:
             continue
@@ -122,17 +130,22 @@ def main():
             if not args.no_reasoning and task.get("reasoning"):
                 payload["reasoning_effort"] = task["reasoning"]
             try:
-                ans, rchars, ttft, total, usage = stream_chat(args.url, payload, args.key or None)
+                ans, rchars, ttft, ttft_text, total, usage = stream_chat(args.url, payload, args.key or None)
             except Exception as e:
-                ans, rchars, ttft, total, usage = f"ERROR: {e}", 0, 0, 0, {}
+                ans, rchars, ttft, ttft_text, total, usage = f"ERROR: {e}", 0, 0, None, 0, {}
             pt = usage.get("prompt_tokens")
             ct = usage.get("completion_tokens")
+            # decode считаем от первого ВИДИМОГО токена контента, а не от reasoning-токена
+            dec_base = (total - (ttft_text if ttft_text is not None else ttft))
             rec = {
+                "run_id": args.run_id,
                 "task": task["id"], "rep": rep, "engine": task.get("engine", "any"),
-                "ttft_s": round(ttft, 3), "total_s": round(total, 3),
+                "ttft_s": round(ttft, 3),
+                "ttft_text_s": round(ttft_text, 3) if ttft_text is not None else None,
+                "total_s": round(total, 3),
                 "prompt_tokens": pt, "completion_tokens": ct,
                 "prefill_tps": round(pt / ttft, 1) if pt and ttft > 0 else None,
-                "decode_tps": round(ct / (total - ttft), 1) if ct and total - ttft > 0.05 else None,
+                "decode_tps": round(ct / dec_base, 1) if ct and dec_base > 0.05 else None,
                 "reasoning_chars": rchars,
                 "answer_sha": hashlib.sha256(ans.encode("utf-8")).hexdigest()[:16],
                 "answer_head": ans[:300],
@@ -145,6 +158,18 @@ def main():
             if ans.startswith("ERROR:"):
                 print("  " + ans[:200])
     out.close()
+    # run.json — паспорт прогона (ТЗ §9): модель, движок, sampling, контекст, дата, N записей
+    meta_path = args.meta or (args.out + ".run.json")
+    nrec = sum(1 for _ in open(args.out, encoding="utf-8"))
+    meta = {
+        "run_id": args.run_id, "started": started, "endpoint": args.url, "model": args.model,
+        "tasks_file": args.tasks, "only": sorted(only) if only else "all",
+        "sampling": {"temperature": args.temperature, "top_p": args.top_p, "top_k": args.top_k,
+                     "reasoning": ("disabled" if args.no_reasoning else "per-task")},
+        "records": nrec, "out": args.out,
+    }
+    with open(meta_path, "w", encoding="utf-8") as mf:
+        json.dump(meta, mf, ensure_ascii=False, indent=2)
 
 if __name__ == "__main__":
     main()
