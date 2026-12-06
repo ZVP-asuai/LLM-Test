@@ -308,7 +308,10 @@ def main():
 
     model_id = cfg.get("model") or (d["data"][0]["id"] if d and d.get("data") else "x")
     warm_ok, warm_drop = True, set()
-    for _ in range(15 if pending else 0):
+    # warm-up: HTTP 503 "model is still loading" — НЕ фатален, ждём до бюджета
+    tries = 0
+    while pending and tries < 200:
+        tries += 1
         try:
             sr = stream_chat(base, build_payload(cfg, model_id,
                              "Сколько будет 2+2? Ответь одним словом.", 32,
@@ -317,6 +320,18 @@ def main():
                 break
         except urllib.error.HTTPError as e:
             body = e.read().decode(errors="replace")[:200]
+            if e.code in (429, 500, 502, 503) and (
+                    "loading" in body.lower() or "warmup" in body.lower()):
+                if not eng.alive():
+                    warm_ok = False
+                    notes.append("warmup: server died while loading")
+                    break
+                if time.time() - t_start >= args.startup_budget_s:
+                    warm_ok = False
+                    notes.append("warmup: still loading, budget exceeded")
+                    break
+                time.sleep(10)
+                continue
             dropped = False
             for fld in ("tool_choice", "stream_options", "reasoning_effort"):
                 if fld in body and fld not in warm_drop:

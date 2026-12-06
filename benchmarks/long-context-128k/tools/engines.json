@@ -24,8 +24,8 @@
       "group": "strict",
       "port": 8087,
       "speculative": "off",
-      "start": "pkill -x decodrs-server 2>/dev/null; sleep 3; exec /root/models-dl/decodrs/target/release/decodrs-server -m /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -c 262144 --snapshots 1 --host 127.0.0.1 --port 8087",
-      "kv_note": "нативные PTX-ядра; KV f16; --snapshots 1 (фикс 500 cache-pool v1: request 3.2 GB > pool 2.38 GB); без DFLASH env — спекуляции нет"
+      "start": "pkill -x decodrs-server 2>/dev/null; sleep 3; exec /root/models-dl/decodrs/target/release/decodrs-server -m /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -c 262144 --snapshots 4 --host 127.0.0.1 --port 8087",
+      "kv_note": "нативные PTX-ядра; KV f16; диагностика LC128K: paged-KV требует 2.89 MiB на 128 позиций, пул из остатка VRAM ~2272 MiB = ~100K позиций < 131072 (запрос 3203809280 B); флаг размера пула отсутствует; --snapshots 1 не помог (не масштабирует потребность); ёмкостное исключение"
     },
     {
       "id": "seppia-050",
