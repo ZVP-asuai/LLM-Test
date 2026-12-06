@@ -113,7 +113,7 @@ class Oracle:
             return json.loads(r.read().decode())
 
     def ntok(self, text):
-        d = self._post("/tokens", {"content": text, "parse_special": True})
+        d = self._post("/tokenize", {"content": text, "parse_special": True})
         n = d.get("tokens")
         return len(n) if isinstance(n, list) else int(d.get("n_tokens"))
 
@@ -134,14 +134,17 @@ class Gen:
         self.tps = self.o.ntok("\n".join(base[:500])) / 500.0
 
     @staticmethod
-    def assemble(fillers, markers, filler_end, question):
+    def assemble(fillers, markers, filler_end, question, pad_k=0):
         recs, prev = [], 0
         for idx, rec in markers:
             recs.extend(fillers[prev:idx])
             recs.append(rec)
             prev = idx
         recs.extend(fillers[prev:prev + filler_end])
-        recs.append("Служебная строка сверки: контрольное целое = 12345.")
+        pad = "Служебная строка сверки: контрольное целое = 12345."
+        if pad_k:
+            pad += " и" * pad_k          # " и" — атомарный 1-токенный шаг доводки
+        recs.append(pad)
         return join(recs, question)
 
     @staticmethod
@@ -155,21 +158,32 @@ class Gen:
         return "\n".join(pref)
 
     def fit_total(self, fillers, markers, question, filler_end, ov):
-        """Подогнать filler_end так, чтобы ntok(content)+ov == TARGET."""
+        """Грубая подгонка filler_end: |ntok(content)+ov - TARGET| < размер записи."""
         target = TARGET - ov
         for _ in range(16):
             n = self.o.ntok(self.assemble(fillers, markers, filler_end, question))
             diff = n - target
-            if diff == 0:
+            if abs(diff) < 15:
                 break
             filler_end = max(0, filler_end - int(diff / self.tps) - (1 if diff > 0 else -1) // 2)
-        for _ in range(60):
-            n = self.o.ntok(self.assemble(fillers, markers, filler_end, question))
-            diff = n - target
-            if diff == 0:
-                break
-            filler_end += 1 if diff < 0 else -1
         return filler_end
+
+    def fit_pad(self, fillers, markers, question, filler_end):
+        """Точная доводка pad_k (шаг ~1 токен) до ntok(apply_template)==TARGET."""
+        k = 0
+        for _ in range(50):
+            content = self.assemble(fillers, markers, filler_end, question, k)
+            final = self.o.ntok(self.o.tmpl(content))
+            if final == TARGET:
+                return content, k
+            if final < TARGET:
+                k += max(1, TARGET - final)
+            else:
+                if k > 0:
+                    k = max(0, k - min(k, final - TARGET))
+                else:
+                    filler_end = max(0, filler_end - 1)
+        return self.assemble(fillers, markers, filler_end, question, k), k
 
     def build(self, task_id, question, seed):
         rng = random.Random(seed)
@@ -200,9 +214,11 @@ class Gen:
                         markers[k] = (max(1, i0 + need), r0)
             if not bad:
                 break
+        content, pad_k = self.fit_pad(fillers, markers, question, filler_end)
         final = self.o.ntok(self.o.tmpl(content))
         n = self.o.ntok(content)
-        return content, {"n_corpus_tokens": n, "template_overhead": ov,
+        return content, {"n_corpus_tokens": n, "template_overhead": final - n,
+                         "pad_k": pad_k,
                          "tokens_with_template": final, "filler_end": filler_end,
                          "tokens_per_filler_est": round(self.tps, 2),
                          "question_tokens": qtok, "evidence_positions": positions}
