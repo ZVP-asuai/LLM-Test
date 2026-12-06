@@ -1,0 +1,70 @@
+{
+  "benchmark_id": "CT128-QE-QWEN4-OPT-v1",
+  "note": "Лестница A/B: один фактор на конфигурацию. База — штатный A-KF (QEngine 1.7.3, нативный MTP + авто-DFlash2). ENV-флаги — семейство Flash (libqflash_q35.so): FLASH_DFLASH=0 выключает DFlash2-drafter, FLASH_KV_BITS=4 — KV 4-bit (вместо FP8), FLASH_CTX_FIT=0 — эксперты в host RAM. pkill в скобках — защита от самоубийства bash -c. ctrl-llama — UD-IQ4_XS, контроль качества xhigh, не конкурент.",
+  "engines": [
+    {
+      "id": "qe0-base",
+      "group": "qe-ladder",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+      "kv_note": "штатный: KV FP8 VRAM, drafter dflash2/model.safetensors auto, seats default (FLASH_MAX_SEQS=16)"
+    },
+    {
+      "id": "qe1-mtp-only",
+      "group": "qe-ladder",
+      "port": 8085,
+      "speculative": "native:mtp",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_DFLASH=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+      "kv_note": "фактор: без DFlash2 (только MTP head)"
+    },
+    {
+      "id": "qe3-kv4",
+      "group": "qe-ladder",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+      "kv_note": "фактор: KV 4-bit вместо FP8; гейт по качеству lc01/lc06"
+    },
+    {
+      "id": "qe4-experts-ram",
+      "group": "qe-ladder",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_CTX_FIT=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+      "kv_note": "фактор: контекст не авто-фитится — часть экспертов в host RAM; быстрый зонд lc01x2"
+    },
+    {
+      "id": "qe6-int6",
+      "group": "qe-ladder",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /mnt/models-store/qengine-int6",
+      "kv_note": "A-INT6: на одной карте эксперты частично в host RAM (~-40% по докам); решение о целесообразности по факту"
+    },
+    {
+      "id": "qe7-vision",
+      "group": "qe-ladder",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1",
+      "kv_note": "vision-энкодер (0.93 GB pinned host RAM); проверка TTFT изображения + регресс lc01x2"
+    },
+    {
+      "id": "qe8-256k",
+      "group": "qe-ladder",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+      "kv_note": "полный рабочий контекст: input 261120 токенов; при нехватке KV-пула — FLASH_MAX_SEQS=1 (зафиксируем в run.json)"
+    },
+    {
+      "id": "ctrl-llama",
+      "group": "control",
+      "port": 8081,
+      "speculative": "off",
+      "start": "pkill -x llama-server 2>/dev/null; sleep 3; cd /opt/llamacpp-b12977/llama-b12977 && exec ./llama-server -m /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --ctx-size 262144 --flash-attn on --parallel 1 --fit on --no-webui --port 8081 --host 127.0.0.1",
+      "kv_note": "UD-IQ4_XS контроль качества (те же ядро-задачи, xhigh); вне скоростного сравнения"
+    }
+  ]
+}
