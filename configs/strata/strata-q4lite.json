@@ -1,0 +1,20 @@
+{
+  "exe": "/opt/strata-0228/.local/share/strata/components/shapes/q4_lite/engine/0.1.75.1-linux-x86_64-cuda-cuda13/strata-q4-lite",
+  "model_name": "Qwen4-35B-A3B",
+  "host": "127.0.0.1",
+  "port": 8082,
+  "no_key": true,
+  "tokenizer": "/mnt/models-store/Qwen4-35B-A3B/tokenizer",
+  "cwd": "/root/lab-20261206",
+  "log": "/root/lab-20261206/logs/strata-q4lite-engine.log",
+  "args": [
+    "--model", "/mnt/models-store/Qwen4-35B-A3B/Qwen4-35B-A3B-Balanced.strata",
+    "--ple-gguf", "/mnt/models-store/Qwen4-35B-A3B/Qwen4-35B-A3B-PLE-Q4.gguf",
+    "--mtp", "/mnt/models-store/Qwen4-35B-A3B/Qwen4-35B-A3B-MTP.strata",
+    "--vision", "/mnt/models-store/Qwen4-35B-A3B/Qwen4-35B-A3B-Vision.strata",
+    "--max-ctx", "524288",
+    "--kv", "int8",
+    "--ple-io", "ram",
+    "--parallel", "1"
+  ]
+}
