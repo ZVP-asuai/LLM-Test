@@ -2,7 +2,7 @@
 
 Работай автономно и последовательно. Только CT128 через уже настроенный разрешённый канал. Не подключайся к Proxmox HOST, CT130 или CT132; не меняй драйверы, Power Limit, hookscript, PCIe, системные библиотеки и production.
 
-Сначала обнови локальную ветку qwen4-engine-matrix-20261206 из GitHub, прочитай docs/experiment-protocol.md и docs/operations.md. Реализуй отдельные generator/runner/scorer в scripts/long-context-128k/; существующую run-battery.py не ломай. Используй реальный Qwen4 tokenizer, не оценку по символам. Проверь точные 131072 user-content tokens и SHA256 всех 18 вариантов.
+Сначала обнови локальную ветку qwen4-engine-matrix-20261206 из GitHub, прочитай docs/experiment-protocol.md и docs/operations.md. Реализуй отдельные generator/runner/scorer в scripts/long-context-128k/; существующую run-battery.py не ломай. Используй реальный Qwen4 tokenizer, не оценку по символам. Проверь точные 131072 входных токена после единого Qwen4 chat template и SHA256 всех 18 вариантов.
 
 Проверь совместимость каждого установленного движка с теми же UD-IQ4_XS весами. Строгий рейтинг — только одинаковые исходные веса/quantization; QEngine A-KF и несовместимые форматы вынеси в exploratory. Запускай движки строго по одному: context 262144, concurrency 1, high reasoning, temperature 0, top_p 1, без MTP/DFlash/speculative decoding. Зафиксируй фактические KV-cache и offload. Выполни 3 повтора каждого из 6 заданий на одинаковых prompt-файлах.
 
