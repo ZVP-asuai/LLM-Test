@@ -10,7 +10,7 @@ import json, time, subprocess, argparse, urllib.request
 def stream_chat(url, payload, timeout=3600):
     req = urllib.request.Request(url + "/chat/completions", data=json.dumps(payload).encode("utf-8"))
     req.add_header("Content-Type", "application/json")
-    t0 = time.monotonic(); ttft = None; answer = []
+    t0 = time.monotonic(); ttft = None; answer = []; usage = {}
     with urllib.request.urlopen(req, timeout=timeout) as r:
         for raw in r:
             line = raw.decode("utf-8", "replace").strip()
@@ -23,13 +23,15 @@ def stream_chat(url, payload, timeout=3600):
                 ch = json.loads(data)
             except Exception:
                 continue
+            if ch.get("usage"):
+                usage = ch["usage"]
             for c in ch.get("choices", []):
                 d = c.get("delta", {})
                 if d.get("content"):
                     if ttft is None:
                         ttft = time.monotonic() - t0
                     answer.append(d["content"])
-    return "".join(answer), ttft or (time.monotonic() - t0), time.monotonic() - t0
+    return "".join(answer), ttft or (time.monotonic() - t0), time.monotonic() - t0, usage
 
 def vram_mib():
     try:
@@ -58,11 +60,12 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--sizes", default="8k,32k,64k,128k,256k,384k,512k")
     ap.add_argument("--pgrep", default="")
-    ap.add_argument("--max-tokens", type=int, default=64)
+    ap.add_argument("--max-tokens", type=int, default=256)
     ap.add_argument("--temperature", type=float, default=1.0)
+    ap.add_argument("--append", action="store_true")
     args = ap.parse_args()
     needles = ["ЛИСА", "МЕДЬ", "ОРБИТА"]
-    out = open(args.out, "a", encoding="utf-8")
+    out = open(args.out, "a" if args.append else "w", encoding="utf-8")
     for size in args.sizes.split(","):
         prompt = open(f"{args.docs}/fill_{size}.txt", encoding="utf-8").read()
         base = {"size": size, "model": args.model, "url": args.url}
@@ -71,12 +74,16 @@ def main():
                        "max_tokens": args.max_tokens, "temperature": args.temperature,
                        "stream": True, "stream_options": {"include_usage": True}}
             try:
-                ans, ttft, total = stream_chat(args.url, payload)
+                ans, ttft, total, usage = stream_chat(args.url, payload)
                 err = ""
             except Exception as e:
-                ans, ttft, total, err = f"ERROR: {e}", 0, 0, str(e)[:160]
+                ans, ttft, total, usage, err = f"ERROR: {e}", 0, 0, {}, str(e)[:160]
             low = ans.upper()
+            pt = usage.get("prompt_tokens")
             rec = {**base, "pass": pass_name, "ttft_s": round(ttft, 3), "total_s": round(total, 3),
+                   "prompt_tokens": pt,
+                   "completion_tokens": usage.get("completion_tokens"),
+                   "prefill_tps": round(pt / ttft, 1) if pt and ttft > 0 else None,
                    "needles_found": sum(1 for n in needles if n in low),
                    "verdict": "pass" if all(n in low for n in needles) and not err else ("error" if err else "fail:needle"),
                    "answer_head": ans[:120], "vram_mib": vram_mib(), "server_rss_mib": server_ram_mib(args.pgrep)}
