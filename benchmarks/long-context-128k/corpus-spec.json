@@ -9,7 +9,9 @@
     "variants": 18,
     "same_variant_across_engines": true,
     "filler_only_randomized": true,
-    "target_tokens": 131072,
+    "target_tokens_including_chat_template": 131072,
+    "count_includes_chat_template": true,
+    "chat_template_source": "Qwen4 tokenizer_config.json chat_template; same exact template for every strict-cohort engine",
     "tokenizer_source": "local Qwen4-35B-A3B tokenizer extracted from the tested model; record exact path and SHA256",
     "position_tolerance_percentage_points": 1
   },
@@ -222,7 +224,7 @@
   },
   "prompt_rules": [
     "Append the task question after the corpus.",
-    "Use the Qwen4 tokenizer to ensure exactly 131072 user-content tokens after appending the question.",
+    "Apply the exact Qwen4 chat template and use the Qwen4 tokenizer to ensure exactly 131072 input tokens including template after appending the question.",
     "Do not include answer-key fields in the prompt.",
     "Keep the evidence records at the specified token-percent zones after final padding.",
     "Save every generated prompt and its SHA256 locally for reproducibility; commit hashes and generator, not necessarily all 18 large prompt copies."
