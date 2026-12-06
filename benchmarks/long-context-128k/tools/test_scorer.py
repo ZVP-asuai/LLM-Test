@@ -27,6 +27,13 @@ GOOD_LC02 = ("Первопричина: ослабленный клеммный 
 BAD_LC02_NODEXCL = ("Первопричина: ослабленный зажим XT12-17, 2.7 ohm, 18.6 V, "
                     "PS-24B 24.1 V, после ремонта 24.0 V 0.03 ohm. "
                     "INC-1286 тоже сверхток F-OC-12. INC-1288 — это PS-24A.")
+# v3: те же ID неразрывным дефисом U+2011 (пишет Seppia) — обязан PASS
+GOOD_LC02_UNICODE = GOOD_LC02.replace("-", "\u2011")
+# v3: дистракторы упомянуты как подтверждение, маркеров исключения нет
+BAD_LC02_DISTRAW = ("Причина: зажим XT12-17 ослаб, 2.7 ohm и 18.6 V; PS-24B "
+                    "24.1 V; после ремонта 24.0 V 0.03 ohm. "
+                    "INC-1286 — аналогичный сверхток F-OC-12, INC-1288 — это "
+                    "PS-24A (оба подтверждают версию питания).")
 
 GOOD_LC03 = ("Контактор KM-204 отпал по interlock.\nЦепочка: ALM-204-17 -> "
              "DI_204_FB_LOSS -> X12:17 -> KM-204:A1 -> контактор KM-204.\n"
@@ -89,6 +96,10 @@ def main():
     res.append(check("lc01 no json", S("lc01-multi-needle", BAD_LC01_TXT), False))
     res.append(check("lc02 good", S("lc02-fault-search", GOOD_LC02), True))
     res.append(check("lc02 no exclusion", S("lc02-fault-search", BAD_LC02_NODEXCL), False))
+    res.append(check("lc02 good unicode-dashes",
+                     S("lc02-fault-search", GOOD_LC02_UNICODE), True))
+    res.append(check("lc02 distractors-as-confirm",
+                     S("lc02-fault-search", BAD_LC02_DISTRAW), False))
     res.append(check("lc02 no evidence", S("lc02-fault-search", "Зажим ослаблен."), False))
     res.append(check("lc03 good", S("lc03-cross-document-join", GOOD_LC03), True))
     res.append(check("lc03 bad order", S("lc03-cross-document-join", BAD_LC03_ORDER), False))

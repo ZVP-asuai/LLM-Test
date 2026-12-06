@@ -7,6 +7,11 @@
 цепочки пропускает вхождения, являющиеся префиксом более длинного ID);
 хронология допускается по первым вхождениям в правильном порядке; полнота
 ответа; словесный диапазон lc06 участвует в pass.
+v3 (по фактам перепроверки B2): нормализация Юникод-дефисов (U+2010..U+2014,
+U+2212 -> ASCII '-') и NBSP в тексте ответа — движки (особенно Seppia) пишут
+"INC\u20111288" неразрывным дефисом, из-за чего литеральные поиск/regex давали
+ложный FAIL; маркеры исключения дистрактора расширены (другой/иной/отношени/
+отклон/опроверг) и для lc02 проверяются в окне ±1 предложение вокруг упоминания.
 Self-test: python3 -I test_scorer.py
 """
 import json
@@ -14,6 +19,13 @@ import os
 import re
 
 _NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+_DASH_MAP = dict.fromkeys(
+    [0x2010, 0x2011, 0x2012, 0x2013, 0x2014, 0x2212, 0x2043], "-")
+
+
+def _uni(text):
+    return text.replace("\u00a0", " ").translate(_DASH_MAP)
 
 
 def _sentences(text):
@@ -25,10 +37,13 @@ def _mentions(text, pat):
     return [s for s in _sentences(text) if rx.search(s)]
 
 
+_EXCL_CUES = (r"\b(не|нет|исключ|отверг|отклон|опроверг|не связан|"
+              r"не относится|отношени|не является|не подтвер|не наш|"
+              r"друг(?:ой|ая|ое|ие|их|ему|ой)|инов?|rules? out|excluded)")
+
+
 def _negated(sent):
-    return bool(re.search(r"\b(не|нет|исключ|отверг|не связан|не относится|"
-                          r"не является|не подтвер|rules? out|excluded)",
-                          sent, re.IGNORECASE))
+    return bool(re.search(_EXCL_CUES, sent, re.IGNORECASE))
 
 
 def _negated_any(text, pat):
@@ -129,11 +144,15 @@ def score_lc02(text, key):
         ev += hit
     cause_ok = det["loose_clamp"] or (det["r_2_7"] and det["v_18_6"])
     distr = {}
+    all_s = _sentences(text)
     for name, pat in (("INC-1286", r"INC-1286|F-OC-12"),
                       ("INC-1288", r"INC-1288|PS-24A")):
-        sents = _mentions(text, pat)
-        distr[name] = {"mentioned": bool(sents),
-                       "excluded": any(_negated(s) for s in sents)}
+        rx = re.compile(pat, re.IGNORECASE)
+        idx = [i for i, s in enumerate(all_s) if rx.search(s)]
+        win = sorted({j for i in idx for j in (i - 1, i, i + 1)
+                      if 0 <= j < len(all_s)})
+        distr[name] = {"mentioned": bool(idx),
+                       "excluded": any(_negated(all_s[j]) for j in win)}
     p = (cause_ok and ev >= 3 and distr["INC-1286"]["excluded"]
          and distr["INC-1288"]["excluded"])
     return {"pass": p, "evidence": det, "evidence_count": ev, "distractors": distr}
@@ -235,4 +254,4 @@ SCORERS = {"lc01-multi-needle": score_lc01, "lc02-fault-search": score_lc02,
 def score_task(task_id, answer):
     key = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                       "..", "answer-key.json")))["tasks"][task_id]
-    return SCORERS[task_id](answer or "", key)
+    return SCORERS[task_id](_uni(answer or ""), key)
