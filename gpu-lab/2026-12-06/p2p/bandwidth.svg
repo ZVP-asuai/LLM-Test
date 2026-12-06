@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="330" viewBox="0 0 880 330" role="img" aria-labelledby="title description">
+  <title id="title">PCIe P2P on two RTX 3080 in CT128</title>
+  <desc id="description">Bandwidth in GB/s, with peer access disabled and enabled. One-way CUDA copy: 10.70 and 25.92. Bidirectional CUDA copy: 16.48 and 50.56. NCCL All-Reduce 128 MiB: 3.44 and 23.74.</desc>
+  <rect width="880" height="330" fill="#ffffff"/>
+  <g font-family="system-ui,sans-serif" fill="#18283b">
+    <text x="32" y="34" font-size="21">PCIe P2P | CT128 | 2 × RTX 3080</text>
+    <rect x="34" y="53" width="16" height="12" fill="#64748b"/><text x="57" y="64" font-size="13">P2P disabled</text>
+    <rect x="179" y="53" width="16" height="12" fill="#007d72"/><text x="202" y="64" font-size="13">P2P enabled</text>
+    <g stroke="#dbe4ed" stroke-width="1">
+      <path d="M253 87v183 M347 87v183 M441 87v183 M535 87v183 M629 87v183 M723 87v183 M817 87v183"/>
+    </g>
+    <text x="32" y="111" font-size="14">CUDA copy, one direction</text>
+    <text x="32" y="170" font-size="14">CUDA copy, both directions</text>
+    <text x="32" y="229" font-size="14">NCCL All-Reduce, 128 MiB</text>
+    <g fill="#64748b">
+      <rect x="253" y="94" width="100.58" height="15"/>
+      <rect x="253" y="153" width="154.91" height="15"/>
+      <rect x="253" y="212" width="32.34" height="15"/>
+    </g>
+    <g fill="#007d72">
+      <rect x="253" y="112" width="243.65" height="15"/>
+      <rect x="253" y="171" width="475.26" height="15"/>
+      <rect x="253" y="230" width="223.16" height="15"/>
+    </g>
+    <g font-size="12">
+      <text x="361" y="106">10.70</text><text x="504" y="124">25.92</text>
+      <text x="415" y="165">16.48</text><text x="736" y="183">50.56</text>
+      <text x="293" y="224">3.44</text><text x="484" y="242">23.74</text>
+      <g text-anchor="middle">
+        <text x="253" y="289">0</text><text x="347" y="289">10</text>
+        <text x="441" y="289">20</text><text x="535" y="289">30</text>
+        <text x="629" y="289">40</text><text x="723" y="289">50</text>
+        <text x="817" y="289">60</text>
+        <text x="535" y="311">GB/s</text>
+      </g>
+    </g>
+  </g>
+</svg>

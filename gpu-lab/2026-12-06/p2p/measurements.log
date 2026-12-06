@@ -1,0 +1,54 @@
+# CT128: selected metrics from GPU test logs, 2026-12-06
+
+CUDA
+cudaDeviceCanAccessPeer: A->B 1, B->A 1; P2P access attribute: A->B 1, B->A 1
+bandwidth (cudaMemcpyPeerAsync, 256 MiB x 20, contents checked): A->B 26.39 GB/s, B->A 26.39 GB/s, both ways at once 51.23 GB/s
+RESULT PASS 0000:01:00.0 0000:c1:00.0 max-mib 256 cases 192 transfers 1536 copied 60.8 GiB
+Test passed
+NVBANDWIDTH
+Driver Version: 615.71.09
+SUM device_to_device_memcpy_read_ce 52.71
+COEFFICIENT_OF_VARIATION device_to_device_memcpy_read_ce 0.000757
+SUM device_to_device_memcpy_write_ce 52.79
+COEFFICIENT_OF_VARIATION device_to_device_memcpy_write_ce 0.000652
+SUM device_to_device_memcpy_read_sm 9.43
+COEFFICIENT_OF_VARIATION device_to_device_memcpy_read_sm 0.019273
+SUM device_to_device_memcpy_write_sm 52.75
+COEFFICIENT_OF_VARIATION device_to_device_memcpy_write_sm 0.000531
+NCCL
+== NCCL All-Reduce NCCL_P2P_DISABLE=0 ==
+     2097152        524288     float     sum      -1   140.73   14.90   14.90       0   118.36   17.72   17.72       0
+     4194304       1048576     float     sum      -1   213.67   19.63   19.63       0   207.29   20.23   20.23       0
+     8388608       2097152     float     sum      -1   385.72   21.75   21.75       0   388.05   21.62   21.62       0
+    16777216       4194304     float     sum      -1   748.92   22.40   22.40       0   741.47   22.63   22.63       0
+    33554432       8388608     float     sum      -1  1443.27   23.25   23.25       0  1443.79   23.24   23.24       0
+    67108864      16777216     float     sum      -1  2856.87   23.49   23.49       0  2856.60   23.49   23.49       0
+   134217728      33554432     float     sum      -1  5652.85   23.74   23.74       0  5645.67   23.77   23.77       0
+# Out of bounds values : 0 OK
+# Avg bus bandwidth    : 20.2278 
+== NCCL All-Reduce NCCL_P2P_DISABLE=1 ==
+     2097152        524288     float     sum      -1   572.01    3.67    3.67       0   588.57    3.56    3.56       0
+     4194304       1048576     float     sum      -1  1141.51    3.67    3.67       0  1151.37    3.64    3.64       0
+     8388608       2097152     float     sum      -1  2271.99    3.69    3.69       0  2285.30    3.67    3.67       0
+    16777216       4194304     float     sum      -1  4609.72    3.64    3.64       0  4604.75    3.64    3.64       0
+    33554432       8388608     float     sum      -1  9296.17    3.61    3.61       0  9352.93    3.59    3.59       0
+    67108864      16777216     float     sum      -1  18953.0    3.54    3.54       0  18966.6    3.54    3.54       0
+   134217728      33554432     float     sum      -1  39056.4    3.44    3.44       0  38960.6    3.44    3.44       0
+# Out of bounds values : 0 OK
+# Avg bus bandwidth    : 3.56697 
+TRANSPORT
+      8 via P2P/direct pointer
+      8 via SHM/direct/direct
+
+CUDA sample directional bandwidth, GB/s: peer-off 10.70 / 10.99; peer-on 25.92 / 26.39
+CUDA sample GPU latency, us: peer-off 12.16 / 16.81; peer-on 1.05 / 1.05
+
+COMBINED GPU UNLOCK / BAR1 / P2P
+GPU 01:00.0 FP16 102.839 BF16 103.066 TF32 53.585 TFLOPS, zero mismatches.
+GPU c1:00.0 FP16 102.849 BF16 102.908 TF32 53.545 TFLOPS, zero mismatches.
+cudaMemcpyPeerAsync 256 MiB: 26.38 GB/s per direction, 51.21 GB/s bidirectional.
+RESULT PASS 0000:01:00.0 0000:c1:00.0 max-mib 256 cases 192 transfers 1536 copied 60.8 GiB
+simpleP2P: Test passed.
+NCCL All-Reduce 128 MiB: P2P 23.71 GB/s, SHM 3.41 GB/s; zero out-of-bounds.
+LLM 8192 tokens: TTFT 2.681 s, prefill 3063.047 tok/s, decode 96.551 tok/s, recall 3/3.
+LLM 262144 tokens: TTFT 71.496 s, prefill 3671.759 tok/s, decode 35.753 tok/s, recall 3/3.
