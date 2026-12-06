@@ -1,0 +1,20 @@
+[
+  {
+    "id": "vision-photo", "category": "vision", "max_tokens": 300,
+    "prompt": "Опиши, что изображено на фотографии, одним-двумя предложениями. Укажи, преобладает ли тёплая или холодная цветовая гамма.",
+    "image": "images/photo.jpg",
+    "check": {"min_len": 80}
+  },
+  {
+    "id": "vision-gauge", "category": "vision", "max_tokens": 300,
+    "prompt": "Прочитай значения с панели: температура трансформатора, ток фазы A, напряжение шины. Ответь одной строкой через запятую.",
+    "image": "images/gauge-panel.png",
+    "check": {"must_contain": ["57", "12.4", "398"]}
+  },
+  {
+    "id": "vision-gauge-alert", "category": "vision", "max_tokens": 300,
+    "prompt": "Есть ли на пульте красный аварийный знак и какой он формы? Ответь коротко одним предложением.",
+    "image": "images/gauge-panel.png",
+    "check": {"must_contain": ["красн", "треуголь"]}
+  }
+]
