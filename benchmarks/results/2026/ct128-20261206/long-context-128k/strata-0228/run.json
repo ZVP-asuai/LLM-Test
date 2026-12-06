@@ -1,0 +1,40 @@
+{
+ "benchmark_id": "CT128-QWEN4-LC128K-v1",
+ "runner": "lc-runner.py/2",
+ "engine_id": "strata-0228",
+ "group": "exploratory",
+ "status": "ok",
+ "model_id_at_api": "Qwen4-35B-A3B",
+ "start_cmd": "pkill -f 'strata-q4-lit[e]' 2>/dev/null; sleep 3; exec /opt/strata-0228/.local/bin/strata serve --profile /root/lab-20261206/strata-lc128k.json --output jsonl",
+ "env": {},
+ "port": 8082,
+ "context": 262144,
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1
+ },
+ "conditions_final": {
+  "temperature": 0,
+  "top_p": 1,
+  "reasoning_effort": "high",
+  "tool_choice": "none",
+  "stream_options": "include_usage"
+ },
+ "speculative_expected": "off",
+ "spec_log_lines": [],
+ "startup_s": 311,
+ "gpu_id": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 620.70.06",
+ "gpu_watch": {
+  "max_temp_c": 63.78,
+  "overheat": false
+ },
+ "weights": "UD-IQ4_XS 513d029c…",
+ "kv_note": "Balanced.strata (конвертация, квант не удостоверен как UD-IQ4_XS) + KV int8 + PLE — exploratory; --mtp убран из профиля",
+ "metrics_source": {
+  "tokens": "engine usage (native)",
+  "timings": "client SSE",
+  "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"
+ },
+ "notes": [],
+ "finished": "2026-12-06T21:28:30+0300"
+}

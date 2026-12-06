@@ -1,0 +1,42 @@
+{
+ "benchmark_id": "CT128-QWEN4-LC128K-v1",
+ "runner": "lc-runner.py/2",
+ "engine_id": "decodrs",
+ "group": "strict",
+ "status": "failed",
+ "model_id_at_api": "Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+ "start_cmd": "pkill -x decodrs-server 2>/dev/null; sleep 3; exec /root/models-dl/decodrs/target/release/decodrs-server -m /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -c 262144 --snapshots 1 --host 127.0.0.1 --port 8087",
+ "env": {},
+ "port": 8087,
+ "context": 262144,
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1
+ },
+ "conditions_final": {
+  "temperature": 0,
+  "top_p": 1,
+  "reasoning_effort": "high",
+  "tool_choice": "none",
+  "stream_options": "include_usage"
+ },
+ "speculative_expected": "off",
+ "spec_log_lines": [],
+ "startup_s": 36,
+ "gpu_id": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 620.70.06",
+ "gpu_watch": {
+  "max_temp_c": 53.53,
+  "overheat": false
+ },
+ "weights": "UD-IQ4_XS 513d029c…",
+ "kv_note": "нативные PTX-ядра; KV f16; --snapshots 1 (фикс 500 cache-pool v1: request 3.2 GB > pool 2.38 GB); без DFLASH env — спекуляции нет",
+ "metrics_source": {
+  "tokens": "engine usage (native)",
+  "timings": "client SSE",
+  "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"
+ },
+ "notes": [
+  "3 подряд ошибок API — останов движка"
+ ],
+ "finished": "2026-12-06T21:04:58+0300"
+}

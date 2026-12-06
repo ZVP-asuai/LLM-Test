@@ -1,0 +1,40 @@
+{
+ "benchmark_id": "CT128-QWEN4-LC128K-v1",
+ "runner": "lc-runner.py/2",
+ "engine_id": "llama-b12977",
+ "group": "strict",
+ "status": "ok",
+ "model_id_at_api": "/mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf",
+ "start_cmd": "pkill -x llama-server 2>/dev/null; sleep 3; cd /opt/llamacpp-b12977/llama-b12977 && exec ./llama-server -m /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --ctx-size 262144 --flash-attn on --parallel 1 --fit on --no-webui --port 8081 --host 127.0.0.1",
+ "env": {},
+ "port": 8081,
+ "context": 262144,
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1
+ },
+ "conditions_final": {
+  "temperature": 0,
+  "top_p": 1,
+  "reasoning_effort": "high",
+  "tool_choice": "none",
+  "stream_options": "include_usage"
+ },
+ "speculative_expected": "off",
+ "spec_log_lines": [],
+ "startup_s": 380,
+ "gpu_id": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 620.70.06",
+ "gpu_watch": {
+  "max_temp_c": 62.22,
+  "overheat": false
+ },
+ "weights": "UD-IQ4_XS 513d029c…",
+ "kv_note": "KV по умолчанию f16, --fit on (offload на host при нехватке); speculative выключен (без --spec-type)",
+ "metrics_source": {
+  "tokens": "engine usage (native)",
+  "timings": "client SSE",
+  "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"
+ },
+ "notes": [],
+ "finished": "2026-12-06T21:38:34+0300"
+}

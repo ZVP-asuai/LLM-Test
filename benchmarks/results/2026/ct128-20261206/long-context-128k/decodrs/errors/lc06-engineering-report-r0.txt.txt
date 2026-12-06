@@ -1,0 +1,18 @@
+{"engine_id": "decodrs", "task_id": "lc06-engineering-report", "repeat_id": 0, "file": "lc06-engineering-report-r0.txt", "sha256": "55fa9b8d7e6fd2c8d87912b357f3003a6078ef7077189af0011b1184cfdfdebe", "sha_matches_gen": true, "gen_tokens_with_template": 131072, "error": "conn:stream error: {\"code\": 500, \"message\": \"request needs 3203809280 bytes of cache, more than the 2382397440 byte pool holds\", \"type\": \"server_error\"}", "status": "error"}
+srv  llama_server: config file: none
+srv    load_model: loading model '/mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf' (backend gpu)
+srv    load_model: qwen4exp placement Replica (auto): device weights 18655 MiB + 512 MiB activations + 768 MiB kept free + 1536 MiB minimum pool = 21471 MiB fit in the tighter card's 23879 MiB free
+qwen4: weights uploaded, 18.29 GiB in 23.3 s (verified; 0 chunk(s) arrived wrong and were re-uploaded)
+qwen4: the first shard's weights left the page cache (1.1 s)
+srv    load_model: device 0: qwen4exp, weights 18730 MiB (token_embd and the n-gram table on the host); all 40 blocks and the head on one device (one part); per part a pool of 2272 MiB = 786 units of 2.89 MiB; a page = 128 positions of the part's attention blocks (one unit per part, shared by prefix); a state slot (live sequence or checkpoint) = 30 units per part, 86 MiB in all; a sequence of 262144 positions = 2078 units per part (6006 MiB in all): 0 fit alone; with 0 live at full length, 26 checkpoints fit beside them; with 1 live sequences of 16,384 positions (no sharing), 20 checkpoints; a state slot costs as much as the pages of 3840 positions, so chunk checkpoints every 8,192 positions (the server's default for this model)
+srv    load_model: device 0: 1 sequences at once, 256 rows per pass, context up to 262144 positions per sequence, chunk checkpoints every 8192 positions
+srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
+chat: the template rejects the default reasoning effort "medium"; using the template's own default
+srv  llama_server: model loaded
+srv  llama_server: listening on http://127.0.0.1:8087
+slot print_timing: id  0 | task 0 | prompt eval time =      82.75 ms /    36 tokens (    2.30 ms per token,   435.06 tokens per second)
+slot print_timing: id  0 | task 0 |        eval time =     241.11 ms /    32 tokens (    7.53 ms per token,   132.72 tokens per second)
+slot print_timing: id  0 | task 0 |       total time =     323.85 ms /    68 tokens
+srv  task 1: generation failed: request needs 3203809280 bytes of cache, more than the 2382397440 byte pool holds
+srv  task 2: generation failed: request needs 3203809280 bytes of cache, more than the 2382397440 byte pool holds
+srv  task 3: generation failed: request needs 3203809280 bytes of cache, more than the 2382397440 byte pool holds

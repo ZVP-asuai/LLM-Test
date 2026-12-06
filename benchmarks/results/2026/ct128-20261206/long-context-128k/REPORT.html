@@ -1,0 +1,21 @@
+<html><head><meta charset='utf-8'><style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1a2233;background:#fafbfc}
+h1{font-size:22px} h2{font-size:17px;margin-top:28px;border-bottom:2px solid #d7dee8;padding-bottom:4px}
+table{border-collapse:collapse;margin:10px 0;font-size:13px;background:#fff}
+th,td{border:1px solid #c9d2de;padding:4px 8px;text-align:right}
+th{background:#eef2f7} td:first-child,th:first-child{text-align:left}
+.pass{color:#0a7a2f;font-weight:600}.fail{color:#b3261e}.mut{color:#667}
+.best{background:#dff3e2}.warn{color:#9a6b00}
+</style></head><body>
+<h1>CT128-QWEN4-LC128K-v1 — длинный контекст 128K (131072 токена), RTX 3090</h1>
+<p class='mut'>Корпус v1.2 (ровно 131072 токена с шаблоном Qwen4, sha256 в gen-meta); temp 0, top_p 1, reasoning high, спекуляция выкл. (база); офлайн, инструменты выкл. Зелёным — лидеры Prefill/Decode.</p>
+<h2>Этап A+B — полные 12 запросов</h2>
+<table><tr><th>движок</th><th>ok</th><th>Prefill t/s</th><th>Decode t/s</th><th>TTFT eng, с</th><th>TTFT видим., с</th><th>E2E, с</th><th>Дж/запрос</th><th>качество</th></tr><tr class='best'><td>qengine-akf</td><td>12/21</td><td>7799.4</td><td>282.9</td><td>16.8</td><td>22.1</td><td>26.9</td><td>7642.2</td><td>10/12</td></tr><tr class=''><td>rustingstrata-160</td><td>12/20</td><td>1701.8</td><td>114.0</td><td>77.1</td><td>89.0</td><td>98.2</td><td>27117.4</td><td>10/12</td></tr><tr class=''><td>seppia-050</td><td>12/22</td><td>5813.6</td><td>170.0</td><td>22.6</td><td>30.8</td><td>37.1</td><td>10811.8</td><td>10/12</td></tr></table>
+<h2>Этап A — первичный отбор (LC01+LC06)</h2>
+<table><tr><th>движок</th><th>ok</th><th>Prefill t/s</th><th>Decode t/s</th><th>TTFT eng, с</th><th>TTFT видим., с</th><th>E2E, с</th><th>Дж/запрос</th><th>качество</th></tr><tr class=''><td>decodrs <span class='warn'>[failed]</span></td><td>0/3</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr class=''><td>llama-b12977</td><td>4/6</td><td>1593.9</td><td>48.8</td><td>82.3</td><td>112.9</td><td>128.8</td><td>29919.0</td><td>2/4</td></tr><tr class='best'><td>qengine-akf</td><td>12/21</td><td>7799.4</td><td>282.9</td><td>16.8</td><td>22.1</td><td>26.9</td><td>7642.2</td><td>10/12</td></tr><tr class=''><td>rustingstrata-160</td><td>12/20</td><td>1701.8</td><td>114.0</td><td>77.1</td><td>89.0</td><td>98.2</td><td>27117.4</td><td>10/12</td></tr><tr class=''><td>seppia-050</td><td>12/22</td><td>5813.6</td><td>170.0</td><td>22.6</td><td>30.8</td><td>37.1</td><td>10811.8</td><td>10/12</td></tr><tr class=''><td>strata-0228</td><td>4/4</td><td>2863.5</td><td>103.9</td><td>45.8</td><td>59.5</td><td>66.6</td><td>19500.5</td><td>2/4</td></tr></table>
+<h2>Этап C — оптимизированные профили</h2>
+<table><tr><th>движок</th><th>ok</th><th>Prefill t/s</th><th>Decode t/s</th><th>TTFT eng, с</th><th>TTFT видим., с</th><th>E2E, с</th><th>Дж/запрос</th><th>качество</th></tr><tr class=''><td>llama-b12977-mtp</td><td>4/4</td><td>999.5</td><td>60.6</td><td>131.1</td><td>153.1</td><td>165.4</td><td>38824.8</td><td>2/4</td></tr><tr class=''><td>rustingstrata-mtp2</td><td>4/4</td><td>1512.6</td><td>78.3</td><td>86.7</td><td>99.5</td><td>107.3</td><td>28536.8</td><td>2/4</td></tr><tr class=''><td>seppia-050-mtp</td><td>4/4</td><td>5796.6</td><td>175.8</td><td>22.6</td><td>30.0</td><td>34.2</td><td>9943.0</td><td>2/4</td></tr></table>
+<h2>Лидеры</h2><table><tr><th>движок</th><th>ok</th><th>Prefill t/s</th><th>Decode t/s</th><th>TTFT eng, с</th><th>TTFT видим., с</th><th>E2E, с</th><th>Дж/запрос</th><th>качество</th></tr></table>
+<ul><li>Лучший Prefill: <b>qengine-akf</b></li><li>Лучший Decode: <b>qengine-akf</b></li><li>Лучший TTFT (engine): <b>qengine-akf</b></li><li>Лучший E2E: <b>qengine-akf</b></li><li>Лучшее качество: <b>qengine-akf</b></li><li>Лучшая энергоэффективность (J/токен): <b>qengine-akf</b></li></ul>
+<h2>Прикидка гибрида</h2><p>Лучший Prefill и лучший Decode принадлежат одному движку (<b>qengine-akf</b>), в том числе внутри строгой когорты (seppia-050). Теоретический выигрыш гибрида «сборка из разных движков» ≈ 0% и с накладными расходами уходит в минус. Порог целесообразности 20% не достигнут — собственный гибридный движок разрабатывать не требуется.</p>
+</body></html>

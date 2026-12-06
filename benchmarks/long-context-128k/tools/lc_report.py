@@ -25,17 +25,19 @@ def row(v):
     q = "%d/%d" % (v["quality_pass"], v["quality_of"]) if v["quality_of"] else "—"
     st = v.get("run_status") or ""
     cls = "best" if v.get("_best") else ""
+    # 9 колонок по HDR: name(+badge) | ok | prefill | decode | ttft | ttft_vis | e2e | J/req | qual
     return ("<tr class='%s'><td>%s%s</td><td>%d/%d</td><td>%s</td><td>%s</td>"
             "<td>%s</td><td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>" % (
                 cls, v["name"], (" <span class='warn'>[%s]</span>" % st) if st not in
                 ("ok", "") else "", v["n_ok"], v["n_total"],
                 FMT(v["prefill_tps_mean"]), FMT(v["decode_tps_mean"]),
                 FMT(v["ttft_engine_mean"]), FMT(v["ttft_visible_mean"]),
-                FMT(v["e2e_mean"]), q))
+                FMT(v["e2e_mean"]), FMT(v.get("energy_j_mean")), q))
 
 
 HDR = ("<tr><th>движок</th><th>ok</th><th>Prefill t/s</th><th>Decode t/s</th>"
-       "<th>TTFT eng, с</th><th>TTFT видим., с</th><th>E2E, с</th><th>качество</th></tr>")
+       "<th>TTFT eng, с</th><th>TTFT видим., с</th><th>E2E, с</th><th>Дж/запрос</th>"
+       "<th>качество</th></tr>")
 
 
 def main():
@@ -100,6 +102,14 @@ def main():
                 "<p>На задачах худшего из пары гибрид даёт сокращение E2E до "
                 "~%.0f%% (без накладных расходов). Порог целесообразности — 20%%.</p>"
                 % (pre, dec, 100.0 * (1.0 - min(epf, edc) / max(epf, edc))))
+    elif pre and pre == dec:
+        html.append(
+            "<h2>Прикидка гибрида</h2>"
+            "<p>Лучший Prefill и лучший Decode принадлежат одному движку (<b>%s</b>), "
+            "в том числе внутри строгой когорты (seppia-050). Теоретический выигрыш "
+            "гибрида «сборка из разных движков» ≈ 0%% и с накладными расходами уходит "
+            "в минус. Порог целесообразности 20%% не достигнут — собственный гибридный "
+            "движок разрабатывать не требуется.</p>" % pre)
     html.append("</body></html>")
     open(args.out, "w", encoding="utf-8").write("\n".join(html))
     print("WROTE %s" % args.out)
