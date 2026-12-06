@@ -5,15 +5,17 @@
   "domain": "synthetic industrial automation / electrical maintenance logs",
   "generator": {
     "required": true,
-    "seed_scheme": "seed = 128000 + task_index * 100 + repeat_index",
-    "variants": 18,
+    "seed_scheme": "seed = 128000 + task_index * 100 + repeat_index; repeat_index in [0,1]",
+    "variants": 12,
     "same_variant_across_engines": true,
     "filler_only_randomized": true,
     "target_tokens_including_chat_template": 131072,
     "count_includes_chat_template": true,
     "chat_template_source": "Qwen4 tokenizer_config.json chat_template; same exact template for every strict-cohort engine",
     "tokenizer_source": "local Qwen4-35B-A3B tokenizer extracted from the tested model; record exact path and SHA256",
-    "position_tolerance_percentage_points": 1
+    "position_tolerance_percentage_points": 1,
+    "repeats_per_task": 2,
+    "total_prompts_per_engine": 12
   },
   "target_incident": {
     "incident_id": "INC-1287",
@@ -228,5 +230,50 @@
     "Do not include answer-key fields in the prompt.",
     "Keep the evidence records at the specified token-percent zones after final padding.",
     "Save every generated prompt and its SHA256 locally for reproducibility; commit hashes and generator, not necessarily all 18 large prompt copies."
-  ]
+  ],
+  "execution_architecture": {
+    "generator_creates_prompt_files_locally": true,
+    "runner_reads_and_sends_prompt_files": true,
+    "runner_sends_directly_to_local_engine_api": true,
+    "zcode_reads_full_prompt": false,
+    "zcode_sends_prompt_to_model": false,
+    "zcode_receives": [
+      "task_id",
+      "repeat_id",
+      "engine_id",
+      "prompt_sha256",
+      "verified_input_tokens",
+      "raw_model_answer",
+      "usage",
+      "timings",
+      "quality_score",
+      "telemetry_summary",
+      "error_diagnostics"
+    ],
+    "result_bundle_contains_full_prompt": false
+  },
+  "offline_policy": {
+    "network_mode": "offline",
+    "allowed_api_hosts": [
+      "localhost",
+      "127.0.0.1"
+    ],
+    "external_tools": false,
+    "web_search": false,
+    "function_calling": false,
+    "rag": false,
+    "answer_from_supplied_context_and_model_reasoning": true,
+    "answer_key_in_model_prompt": false
+  },
+  "recovery_policy": {
+    "max_diagnosis_and_fix_minutes_per_engine": 15,
+    "max_focused_fix_attempts": 1,
+    "max_service_restarts": 1,
+    "max_smoke_retries_after_fix": 1,
+    "no_source_rebuild": true,
+    "no_internet_dependency_downloads": true,
+    "no_model_or_quantization_changes": true,
+    "no_prompt_tuning_per_engine": true,
+    "on_unresolved_error": "save_diagnostics_mark_status_and_continue"
+  }
 }
