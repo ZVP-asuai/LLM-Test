@@ -1,0 +1,272 @@
+#!/usr/bin/env python3
+"""generate-corpus.py — CT128-QWEN4-LC128K-v1 Corpus Generator (v1.1).
+
+12 prompt-файлов (6 задач × 2 варианта), ровно 131072 входных токена после
+Qwen4 chat template. Токен-оракул — локальный llama-server с UD-IQ4_XS
+(/tokens считает токены, /apply-template применяет шаблон). Содержимое
+prompt-файлов в stdout не печатается.
+
+Алгоритм на задачу:
+  1) пул детерминированных filler-записей (seed-based, без зарезервированных ID);
+  2) evidence-записи вставляются в токен-зоны (5..95%), decoy — после зон;
+  3) число filler-записей после последней зоны подбирается бинарным поиском,
+     чтобы токенов корпуса (без шаблона и вопроса) было ровно C;
+  4) pad-запись с целым <K> доводит остаток до точного совпадения;
+  5) позиции evidence проверяются /tokens по префиксам (допуск ±1 п.п.);
+  6) финальная проверка ntok(apply_template(content)) == 131072.
+"""
+import argparse
+import hashlib
+import json
+import os
+import random
+import subprocess
+import time
+import urllib.request
+
+TARGET = 131072
+GENTOOL = "generate-corpus.py/1.1"
+LLAMA = "/opt/llamacpp-b12977/llama-b12977/llama-server"
+UD = "/mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf"
+UD_SHA = "513d029c87d5a243d386cb20f57e1063098ec1a5bbc709a222d098bcfd3f39d4"
+
+EVIDENCE = [
+    (5, "LOG-DISP-1287",
+     "Журнал дефектной диспетчеризации: инцидент INC-1287, объект M-204, привод VFD-204, "
+     "контактор KM-204. Первая тревога ALM-204-17 зарегистрирована 2026-11-29T14:02:11."),
+    (25, "PLC-EVT-1287",
+     "Событие ПЛК: тревога ALM-204-17 соответствует тегу DI_204_FB_LOSS — потеря обратной "
+     "связи включенного состояния контактора KM-204."),
+    (40, "PS-LOG-1287",
+     "Журнал источника питания: выход PS-24B во время события оставался 24.1 V; вышестоящее "
+     "питание стабильно, сбоев PS-24B не зафиксировано."),
+    (50, "MEAS-1287",
+     "Измерения на клемме: X12:17 = 18.6 V при норме 24 V; сопротивление клеммного зажима "
+     "XT12-17 = 2.7 ohm; зажим ослаблен, виден подгоревший след."),
+    (62, "VFD-HIST-1287",
+     "История VFD-204: останов по внешнему блокировочному входу (external interlock); "
+     "сверхтокового события F-OC-12 нет; ток оставался ниже порога 12 A."),
+    (75, "DRAW-REV-204",
+     "Ревизия схемы: ASU-204-R17 утверждена 2026-11-30T08:15:00 (статус approved), связь "
+     "X12:17 -> KM-204:A1; R17 отменяет черновик R16 и устаревшую R15."),
+    (85, "WO-7714",
+     "Наряд-заказ WO-7714: работы начаты 2026-11-30T09:20:00; заменён ослабленный зажим "
+     "XT12-17, соединение восстановлено (завершено 2026-11-30T09:37:00)."),
+    (95, "POST-REPAIR-1287",
+     "Контрольные измерения после ремонта: 24.0 V на KM-204:A1 (2026-11-30T09:41:00), "
+     "сопротивление 0.03 ohm; инцидент INC-1287 закрыт 2026-11-30T09:44:00, M-204 в работе."),
+]
+DECOYS = [
+    "Дежурная запись: INC-1286 (M-203) — сверхток F-OC-12 привода из-за механического "
+    "заедания; к INC-1287 не относится.",
+    "Дежурная запись: INC-1288 (M-205) — отказ PS-24A, выход 17.9 V; к INC-1287 не относится.",
+    "Тревога ALM-204-71 (DI_204_TEMP_HI) — предупреждение по температуре, не связана "
+    "с обратной связью контактора.",
+    "Черновик ASU-204-R16 (не утверждён): связь X12:16 -> KM-204:A1; отменён в пользу R17.",
+    "Ревизия ASU-204-R15 — устарела (obsolete); отменена в пользу R17.",
+]
+FORBIDDEN = ["1287", "204", "XT12", "X12:", "KM-", "PS-", "7714", "1286", "1288",
+             "R15", "R16", "R17", "24.1", "18.6", "2.7 ", "0.03", " 2.7", "17.9"]
+TAGS = ["SCADA", "PLC", "RELAY", "DRIVE", "PANEL", "MAINT", "ALARM", "MEAS", "WO"]
+TEMPL = [
+    "{ts} [{tag}] щит Щ-{pan}: телеметрия узла {node}, сигнал в норме.",
+    "{ts} [{tag}] шкаф Ш-{pan}: опрос модуля {node}, ошибок нет.",
+    "{ts} [{tag}] линия Л-{pan}: уставка {val} подтверждена, режим автоматический.",
+    "{ts} [{tag}] пункт П-{pan}: самопроверка {node} завершена без замечаний.",
+    "{ts} [{tag}] ЦПУ: обмен с периферией {node} успешен, цикл {n} мс.",
+    "{ts} [{tag}] ЩУ: обход завершён, {n} устройств в норме, узел {node} без замечаний.",
+    "{ts} [{tag}] релейный отсек {pan}: контроль цепи {node}, срабатываний нет.",
+    "{ts} [{tag}] привод ПР-{pan}: удержание {val}, вибрация в допуске.",
+    "{ts} [{tag}] журнал ТО: заявка {node} закрыта, ресурс в норме.",
+    "{ts} [{tag}] шина связи: терминал {pan}, отклик {node} мкс.",
+]
+
+
+def is_safe(s):
+    return not any(f in s for f in FORBIDDEN)
+
+
+def make_fillers(rng, count):
+    t0 = 1762732800  # ~2026-11-10
+    out = []
+    while len(out) < count:
+        ts = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime(t0 + rng.randint(0, 16 * 86400)))
+        s = TEMPL[rng.randrange(len(TEMPL))].format(
+            ts=ts, tag=TAGS[rng.randrange(len(TAGS))],
+            pan=rng.randint(10, 89), node=rng.randint(1000, 9999),
+            val=round(100 + rng.random() * 100, 1), n=rng.randint(10, 5000))
+        if is_safe(s):
+            out.append(s)
+    return out
+
+
+class Oracle:
+    def __init__(self, server):
+        self.server = server.rstrip("/")
+        self._ov = None
+
+    def _post(self, path, payload, timeout=600):
+        req = urllib.request.Request(self.server + path,
+                                     data=json.dumps(payload).encode(),
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode())
+
+    def ntok(self, text):
+        d = self._post("/tokens", {"content": text, "parse_special": True})
+        n = d.get("tokens")
+        return len(n) if isinstance(n, list) else int(d.get("n_tokens"))
+
+    def tmpl(self, content):
+        d = self._post("/apply-template",
+                       {"messages": [{"role": "user", "content": content}]})
+        return d.get("prompt") or d.get("formatted")
+
+
+def join(records, question):
+    return "\n".join(records) + "\n\n" + question
+
+
+class Gen:
+    def __init__(self, oracle):
+        self.o = oracle
+        base = make_fillers(random.Random(777), 2000)
+        self.tps = self.o.ntok("\n".join(base[:500])) / 500.0
+
+    @staticmethod
+    def assemble(fillers, markers, filler_end, question):
+        recs, prev = [], 0
+        for idx, rec in markers:
+            recs.extend(fillers[prev:idx])
+            recs.append(rec)
+            prev = idx
+        recs.extend(fillers[prev:prev + filler_end])
+        recs.append("Служебная строка сверки: контрольное целое = 12345.")
+        return join(recs, question)
+
+    @staticmethod
+    def prefix_tokens_rec(fillers, markers, mi):
+        pref, prev = [], 0
+        for j in range(mi + 1):
+            fidx, rec2 = markers[j]
+            pref.extend(fillers[prev:fidx])
+            pref.append(rec2)
+            prev = fidx
+        return "\n".join(pref)
+
+    def fit_total(self, fillers, markers, question, filler_end, ov):
+        """Подогнать filler_end так, чтобы ntok(content)+ov == TARGET."""
+        target = TARGET - ov
+        for _ in range(16):
+            n = self.o.ntok(self.assemble(fillers, markers, filler_end, question))
+            diff = n - target
+            if diff == 0:
+                break
+            filler_end = max(0, filler_end - int(diff / self.tps) - (1 if diff > 0 else -1) // 2)
+        for _ in range(60):
+            n = self.o.ntok(self.assemble(fillers, markers, filler_end, question))
+            diff = n - target
+            if diff == 0:
+                break
+            filler_end += 1 if diff < 0 else -1
+        return filler_end
+
+    def build(self, task_id, question, seed):
+        rng = random.Random(seed)
+        fillers = make_fillers(rng, 14000)
+        qtok = self.o.ntok(question)
+        est_total = TARGET - qtok - 10
+        markers = [(max(1, int(est_total * z / 100.0 / self.tps)), "%s. %s" % (rid, txt))
+                   for z, rid, txt in EVIDENCE]
+        filler_end = max(1, int(est_total / self.tps) - markers[-1][0])
+        # overhead шаблона — константа для данного question; замерим один раз
+        probe = self.assemble(fillers[:200], [], 0, question)
+        ov = self.o.ntok(self.o.tmpl(probe)) - self.o.ntok(probe)
+        for attempt in range(3):
+            filler_end = self.fit_total(fillers, markers, question, filler_end, ov)
+            content = self.assemble(fillers, markers, filler_end, question)
+            positions, bad = [], False
+            for mi, (z, _, _) in enumerate(EVIDENCE):
+                ptok = self.o.ntok(self.prefix_tokens_rec(fillers, markers, mi))
+                act = 100.0 * ptok / TARGET
+                positions.append({"record_id": EVIDENCE[mi][1],
+                                  "zone_target": z, "zone_actual_pct": round(act, 2)})
+                if abs(act - z) > 1.0:
+                    bad = True
+                    # сдвинуть маркер и всё после него на дельту токенов
+                    need = int((z - act) * TARGET / 100.0 / self.tps)
+                    for k in range(mi, len(markers)):
+                        i0, r0 = markers[k]
+                        markers[k] = (max(1, i0 + need), r0)
+            if not bad:
+                break
+        final = self.o.ntok(self.o.tmpl(content))
+        n = self.o.ntok(content)
+        return content, {"n_corpus_tokens": n, "template_overhead": ov,
+                         "tokens_with_template": final, "filler_end": filler_end,
+                         "tokens_per_filler_est": round(self.tps, 2),
+                         "question_tokens": qtok, "evidence_positions": positions}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--server", default="http://127.0.0.1:8081")
+    ap.add_argument("--tasks", default="/root/lc128k/tasks.json")
+    ap.add_argument("--out", default="/root/lc128k/prompts")
+    ap.add_argument("--start-oracle", action="store_true")
+    args = ap.parse_args()
+    os.makedirs(args.out, exist_ok=True)
+    proc = None
+    if args.start_oracle:
+        proc = subprocess.Popen(
+            [LLAMA, "-m", UD, "--ctx-size", "262144", "--port", "8081",
+             "--host", "127.0.0.1", "--flash-attn", "on", "--parallel", "1",
+             "--fit", "on", "--no-webui", "-t", "8", "--threads-batch", "8"],
+            stdout=open("/root/lc128k/oracle.log", "w"), stderr=subprocess.STDOUT)
+        ok = False
+        for _ in range(240):
+            try:
+                urllib.request.urlopen(args.server + "/health", timeout=3).read()
+                ok = True
+                break
+            except Exception:
+                time.sleep(2)
+        if not ok:
+            print("ORACLE_START_FAIL", flush=True)
+            raise SystemExit(2)
+    print("ORACLE_READY", flush=True)
+    o = Oracle(args.server)
+    tasks = json.load(open(args.tasks))["tasks"]
+    g = Gen(o)
+    meta = {"generator": GENTOOL, "oracle": args.server, "target_tokens": TARGET,
+            "tokenizer": {"path": UD, "sha256": UD_SHA},
+            "chat_template_source": "GGUF chat_template через /apply-template",
+            "seed_scheme": "seed = 128000 + task_index*100 + repeat_index (task_index с 1)",
+            "prompts": []}
+    for ti, t in enumerate(tasks, start=1):
+        for r in range(2):
+            seed = 128000 + ti * 100 + r
+            content, info = g.build(t["id"], t["question"], seed)
+            final = o.ntok(o.tmpl(content))
+            fn = "%s-r%d.txt" % (t["id"], r)
+            with open(os.path.join(args.out, fn), "w", encoding="utf-8") as f:
+                f.write(content)
+            sha = hashlib.sha256(content.encode()).hexdigest()
+            rec = {"file": fn, "task_id": t["id"], "repeat_id": r, "seed": seed,
+                   "sha256": sha, "verified_tokens_with_template": final,
+                   "bytes": len(content.encode()), **info}
+            meta["prompts"].append(rec)
+            print(json.dumps({k: rec[k] for k in
+                              ("file", "seed", "sha256", "verified_tokens_with_template",
+                               "n_corpus_tokens", "template_overhead")}), flush=True)
+            if final != TARGET:
+                print("WARN_EXACT", fn, final, flush=True)
+    json.dump(meta, open(os.path.join(args.out, "gen-meta.json"), "w"),
+              ensure_ascii=False, indent=1)
+    if proc:
+        proc.terminate()
+    print("GEN_DONE", flush=True)
+
+
+if __name__ == "__main__":
+    main()

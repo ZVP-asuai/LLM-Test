@@ -1,0 +1,58 @@
+{
+  "benchmark_id": "CT128-QWEN4-LC128K-v1",
+  "note": "speculative off; ctx 262144; temp 0 top_p 1; reasoning high. NInfer вне серии: конвертированные веса удалены с диска ради FreeToken (см. summary).",
+  "engines": [
+    {
+      "id": "llama-b12977",
+      "group": "strict",
+      "port": 8081,
+      "start": "pkill -x llama-server 2>/dev/null; sleep 3; cd /opt/llamacpp-b12977/llama-b12977 && exec ./llama-server -m /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --ctx-size 262144 --flash-attn on --parallel 1 --fit on --no-webui --port 8081 --host 127.0.0.1",
+      "kv_note": "KV по умолчанию f16, --fit on (offload на host при нехватке); speculative выключен (без --spec-type)"
+    },
+    {
+      "id": "freetoken-023",
+      "group": "strict",
+      "port": 8086,
+      "api_key_file": "/root/lab-20261206/qwen4-api.key",
+      "start": "pkill -f 'venv/bin/ft serve' 2>/dev/null; sleep 3; cd /root/models-dl/qwen4-freetoken-mtp/runtime && exec env CUDA_HOME=/usr/local/cuda-13.5 PORT=8086 MTP_STEPS=0 CTX_SIZE=262144 PREFILL_CHUNK=1024 ./serve-linux.sh freetoken /root/models-dl/qwen4-freetoken-mtp/runtime/runtimes/freetoken /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf /root/lab-20261206/qwen4-api.key /root/models-dl/freetoken-models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf",
+      "kv_note": "профиль freetoken (offload-эксперты), KV auto (fp16), MTP_STEPS=0 — спекуляции нет"
+    },
+    {
+      "id": "decodrs",
+      "group": "strict",
+      "port": 8087,
+      "start": "pkill -x decodrs-server 2>/dev/null; sleep 3; exec /root/models-dl/decodrs/target/release/decodrs-server -m /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf -c 262144 --snapshots 4 --host 127.0.0.1 --port 8087",
+      "kv_note": "нативные PTX-ядра; KV f16 (иное не конфигурируется); без DFLASH env — спекуляции нет"
+    },
+    {
+      "id": "seppia-050",
+      "group": "strict",
+      "port": 8083,
+      "start": "pkill -x seppia 2>/dev/null; sleep 3; exec /opt/seppia-050/bin/seppia serve /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --quant kv=seal2 --embed-host --ctx 262144 --host 127.0.0.1 --port 8083",
+      "kv_note": "KV seal2 (собственный квант Seppia); drafter не включён — спекуляции нет"
+    },
+    {
+      "id": "rustingstrata-160",
+      "group": "strict",
+      "port": 8088,
+      "env": {"PATH": "/root/.local/bin:/usr/bin:/bin", "LD_LIBRARY_PATH": "/usr/local/cuda-13.5/targets/x86_64-linux/lib"},
+      "start": "pkill -x rustingstrata 2>/dev/null; sleep 2; exec rustingstrata serve --model /mnt/models-store/Qwen4-35B-A3B/llamacpp-test-b12977/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-00002.gguf --gpu --ctx 262144 --mtp 0 --addr 127.0.0.1:8088 --alias qwen4-35b-a3b --no-webui",
+      "kv_note": "--mtp 0 (спекуляции нет); KV placement по умолчанию движка, фиксируется логом"
+    },
+    {
+      "id": "strata-0228",
+      "group": "exploratory",
+      "port": 8082,
+      "start": "pkill -f strata-q4-lite 2>/dev/null; sleep 3; exec strata serve --profile /root/lab-20261206/strata-lc128k.json --output jsonl",
+      "kv_note": "Balanced.strata (конвертация, квант не удостоверен как UD-IQ4_XS) + KV int8 + PLE — exploratory; --mtp убран из профиля"
+    },
+    {
+      "id": "qengine-akf",
+      "group": "exploratory",
+      "port": 8085,
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app.py' 2>/dev/null; sleep 3; QE_DEVICES=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf",
+      "stop_cmd": "pkill -f 'server/app.py'",
+      "kv_note": "A-KF checkpoint (свой формат) — exploratory по методике §7"
+    }
+  ]
+}
