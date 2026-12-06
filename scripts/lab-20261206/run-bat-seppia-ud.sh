@@ -11,7 +11,8 @@ setsid /opt/seppia-050/bin/seppia serve $UD/Qwen4-35B-A3B-UD-IQ4_XS-00001-of-000
   --vision /root/models-dl/UD-Q4_K_XL/mmproj-BF16.gguf \
   --quant kv=seal2 --embed-host --drafter mtp \
   --ctx 262144 --host 127.0.0.1 --port 8083 > logs/seppia-ud.log 2>&1 &
-for i in $(seq 1 180); do curl -s http://127.0.0.1:8083/v1/models 2>/dev/null | grep -q . && break; sleep 2; done
+# Seppia с UD-IQ4_XS + native MTP готов ~240 с (замер 06.12): ждём 200 ОК на /v1/models, до 10 мин
+for i in $(seq 1 300); do [ "$(curl -s -o /dev/null -w '%{http_code}' -m 3 http://127.0.0.1:8083/v1/models)" = "200" ] && break; sleep 2; done
 MODEL=$(python3 -c 'import json,urllib.request; print(json.load(urllib.request.urlopen("http://127.0.0.1:8083/v1/models"))["data"][0]["id"])' 2>/dev/null)
 echo "MODEL_ID=$MODEL"; tail -3 logs/seppia-ud.log
 rm -f /tmp/tele.stop

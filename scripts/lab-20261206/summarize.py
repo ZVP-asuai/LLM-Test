@@ -7,7 +7,7 @@ from collections import defaultdict
 
 def med(xs):
     xs = [x for x in xs if x is not None]
-    return round(st.median(xs), 2) if xs else None
+    return round(st.median(xs), 2) if xs else "—"  # строка: печатается и в пустых записях (запуск на мёртвом порте)
 
 def main():
     rows = defaultdict(list)
