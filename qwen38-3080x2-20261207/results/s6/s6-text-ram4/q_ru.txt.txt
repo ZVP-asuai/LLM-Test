@@ -1,0 +1,9 @@
+We need answer in Russian. User asks: Explain in simple words what expert-cache is in MoE models. Give one concrete practical example. Need likely clarify term: expert cache? In Mixture-of-Experts, expert cache maybe caching activations/outputs of experts? Or in inference, cache expert weights? Need infer. MoE models have many experts, only subset activated per token. Expert cache could mean storing results/activations of experts for reuse, or caching expert weights in fast memory? Need explain simple. Need one concrete example from practice. Need be accurate. Let's think.
+
+MoE: router selects top-k experts per token. During inference, experts are large FFNs. If many tokens share same expert, loading expert weights from CPU/disk to GPU is expensive. Expert cache can keep recently used
+
+Considering the limited time, I have to stop thinking here and give the answer directly, based on my reasoning so far.**Эксперт-кэш в MoE-моделях** — это механизм, который помогает не загружать заново нужные «эксперты» каждый раз, когда они снова требуются.
+
+Простыми словами:
+
+- **MoE** — это модель, у которой

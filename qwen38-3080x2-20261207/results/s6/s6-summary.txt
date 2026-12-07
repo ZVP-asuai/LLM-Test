@@ -1,0 +1,89 @@
+
+######## CONFIG s6-ram8 2026-12-07T22:46:41+03:00 env: FLASH_KV=ram FLASH_KV_BITS=8 ########
+--- startup (s6-ram8):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_KV=ram FLASH_KV_BITS=8 FLASH_MAX_SEQS=1 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[qflash 1s] tensors mapped, embed pinned
+[comm] decode collectives: pinned host memory (no peer access: every collective)
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] pinned 39.0 GB of /mnt/models-store/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/ngram_q6.safetensors: 39.0 GB from the page cache, the rest read directly
+[flash] KV in RAM: 1.00M tokens = ~13.5 GB pinned (all conversations together), max 262144 per conversation; VRAM: 416 MB indexer keys + 886 MB block cache per card
+[flash] no peer access: attention exchanges through pinned host memory (slower than P2P)
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 12.50 GiB free -> 23215 of 61440 routed groups on the device, 38225 host-backed (19.38 GB)
+[flash] GPU0 expert budget: 12.50 GiB free -> 23155 of 61440 routed groups on the device, 38285 host-backed (19.41 GB)
+[flash] GPU1 KV in RAM: pool 500224 rows (1000448 positions, 6.76 GB host, pinned at start), block cache 16384 x 4 rows per layer (886 MB), indexer keys 416 MB
+[flash] GPU0 KV in RAM: pool 500224 rows (1000448 positions, 6.76 GB host, pinned at start), block cache 16384 x 4 rows per layer (886 MB), indexer keys 416 MB
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.71 GB on the card + 19.41 GB host-backed experts, 0.39 GiB free
+--- RSS (s6-ram8): 140.3 GB
+--- probe results (s6-ram8):
+{"tag": "s6-ram8-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 3.1199, "answer_ttft_s": 5.1995, "decode_span_s": 2.3187, "total
+{"tag": "s6-ram8-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 3.0815, "answer_ttft_s": 4.5354, "decode_span_s": 1.6488, "total
+{"tag": "s6-ram8-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 11.2086, "answer_ttft_s": 12.6935, "decode_span_s": 1.6763, "t
+{"tag": "s6-ram8-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 11.3682, "answer_ttft_s": 12.7115, "decode_span_s": 1.5281, "t
+{"tag": "s6-ram8-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196691, "completion_tokens": 40, "ttft_s": 69.5313, "answer_ttft_s": 69.735, "decode_span_s": 0.4062, "t
+--- greedy texts (s6-ram8):
+prompts/q_ru.txt -> results/s6-text-ram8/q_ru.txt.txt: 1085 chars, completion_tokens=256
+prompts/q_code.txt -> results/s6-text-ram8/q_code.txt.txt: 949 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s6-text-ram8/q_reason.txt.txt: 808 chars, completion_tokens=256
+######## CONFIG s6-ram8 DONE 2026-12-07T22:51:06+03:00 ########
+
+######## CONFIG s6-vram4 2026-12-07T22:51:06+03:00 env: FLASH_KV=vram FLASH_KV_BITS=4 ########
+--- startup (s6-vram4):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_KV=vram FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[flash] FLASH_KV_BITS=4: 4-bit K / V cache (Hadamard-rotated q / K / V, groups of 32 with fp16 scales; 576 instead of 1,040 B per layer and token)
+[qflash 1s] tensors mapped, embed pinned
+[comm] decode collectives: pinned host memory (no peer access: every collective)
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] pinned 39.0 GB of /mnt/models-store/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/ngram_q6.safetensors: 39.0 GB from the page cache, the rest read directly
+[flash] rank 0 4-bit KV: fp16 Q.K bound 90.7 x max(Wq Wk) = 4829 < 65,504: prefill-row Q.K in fp16 (FLASH_QPF_H)
+[flash] big prefill batches: 8704 rows, rows 4608-8704 on the KV tails (206 of 208 chunks, 16.0 MB per K / V array; used while the pool's KV rows end below 50% of it)
+[flash] no peer access: attention exchanges through pinned host memory (slower than P2P)
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 13.55 GiB free -> 25521 of 61440 routed groups on the device, 35919 host-backed (18.21 GB)
+[flash] GPU0 expert budget: 13.55 GiB free -> 25451 of 61440 routed groups on the device, 35989 host-backed (18.24 GB)
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 18.24 GB host-backed experts, 0.40 GiB free
+--- RSS (s6-vram4): 125.6 GB
+--- probe results (s6-vram4):
+{"tag": "s6-vram4-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.3914, "answer_ttft_s": 4.4777, "decode_span_s": 2.3293, "tota
+{"tag": "s6-vram4-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.3837, "answer_ttft_s": 3.93, "decode_span_s": 1.747, "total_s
+{"tag": "s6-vram4-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 8.1291, "answer_ttft_s": 9.525, "decode_span_s": 1.5858, "tot
+{"tag": "s6-vram4-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 8.2586, "answer_ttft_s": 9.6092, "decode_span_s": 1.5282, "to
+{"tag": "s6-vram4-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196691, "completion_tokens": 40, "ttft_s": 66.5807, "answer_ttft_s": 66.7988, "decode_span_s": 0.4119, 
+--- greedy texts (s6-vram4):
+prompts/q_ru.txt -> results/s6-text-vram4/q_ru.txt.txt: 1108 chars, completion_tokens=256
+prompts/q_code.txt -> results/s6-text-vram4/q_code.txt.txt: 965 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s6-text-vram4/q_reason.txt.txt: 827 chars, completion_tokens=256
+######## CONFIG s6-vram4 DONE 2026-12-07T22:55:35+03:00 ########
+
+######## CONFIG s6-ram4 2026-12-07T22:55:35+03:00 env: FLASH_KV=ram FLASH_KV_BITS=4 ########
+--- startup (s6-ram4):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_KV=ram FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[flash] FLASH_KV_BITS=4: 4-bit K / V cache (Hadamard-rotated q / K / V, groups of 32 with fp16 scales; 576 instead of 1,040 B per layer and token)
+[qflash 1s] tensors mapped, embed pinned
+[comm] decode collectives: pinned host memory (no peer access: every collective)
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] pinned 39.0 GB of /mnt/models-store/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/ngram_q6.safetensors: 39.0 GB from the page cache, the rest read directly
+[flash] KV in RAM: 1.00M tokens = ~7.5 GB pinned (all conversations together), max 262144 per conversation; VRAM: 416 MB indexer keys + 491 MB block cache per card
+[flash] rank 0 4-bit KV: fp16 Q.K bound 90.7 x max(Wq Wk) = 4829 < 65,504: prefill-row Q.K in fp16 (FLASH_QPF_H)
+[flash] no peer access: attention exchanges through pinned host memory (slower than P2P)
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 13.28 GiB free -> 24938 of 61440 routed groups on the device, 36502 host-backed (18.50 GB)
+[flash] GPU0 expert budget: 13.28 GiB free -> 24868 of 61440 routed groups on the device, 36572 host-backed (18.54 GB)
+[flash] GPU1 KV in RAM: pool 500224 rows (1000448 positions, 3.75 GB host, pinned at start), block cache 16384 x 4 rows per layer (491 MB), indexer keys 416 MB
+--- RSS (s6-ram4): 133.1 GB
+--- probe results (s6-ram4):
+{"tag": "s6-ram4-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 3.1541, "answer_ttft_s": 5.2619, "decode_span_s": 2.3521, "total
+{"tag": "s6-ram4-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 3.0594, "answer_ttft_s": 4.673, "decode_span_s": 1.8249, "total_
+{"tag": "s6-ram4-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 11.1881, "answer_ttft_s": 12.6114, "decode_span_s": 1.6259, "t
+{"tag": "s6-ram4-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 11.2978, "answer_ttft_s": 12.7059, "decode_span_s": 1.6022, "t
+{"tag": "s6-ram4-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196691, "completion_tokens": 40, "ttft_s": 68.7831, "answer_ttft_s": 68.9879, "decode_span_s": 0.3952, "
+--- greedy texts (s6-ram4):
+prompts/q_ru.txt -> results/s6-text-ram4/q_ru.txt.txt: 1108 chars, completion_tokens=256
+prompts/q_code.txt -> results/s6-text-ram4/q_code.txt.txt: 965 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s6-text-ram4/q_reason.txt.txt: 827 chars, completion_tokens=256
+######## CONFIG s6-ram4 DONE 2026-12-07T23:00:38+03:00 ########
+
+S6_DONE 2026-12-07T23:00:38+03:00
