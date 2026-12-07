@@ -211,7 +211,10 @@ def score_lc05(text, key):
 
 
 def score_lc06(text, key):
-    words = re.findall(r"[а-яА-ЯёЁ]+", text)
+    # v3.1 (QE-FINAL): счёт слов как в текстовом процессоре (whitespace-токены,
+    # содержащие букву/цифру), а не только кириллица: ID-плотный отчёт
+    # ("Ссылайся на ID записей") недосчитывался на ~40% при rubric 10/10.
+    words = [t for t in text.split() if re.search(r"\w", t, re.UNICODE)]
     wc = len(words)
     rp = {}
     rp["correct incident and asset identification"] = 1 if (

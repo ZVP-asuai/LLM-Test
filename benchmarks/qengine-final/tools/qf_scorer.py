@@ -36,7 +36,9 @@ def score_code_final(text, key):
             res["indep_tail"] = ((cp.stdout or "") + (cp.stderr or ""))[-300:]
         except subprocess.TimeoutExpired:
             res["indep_tail"] = "timeout"
-    res["pass"] = bool(res["self_pass"] and res["indep_pass"])
+    # вердикт серии = независимые тесты (формулировка директивы); self-check
+    # модели — справочно (ловим случай, когда сами assert'ы модели ошибочны)
+    res["pass"] = bool(res["indep_pass"])
     return res
 
 

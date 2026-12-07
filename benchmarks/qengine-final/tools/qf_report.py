@@ -179,7 +179,7 @@ def main():
     ladder = [r for r in summary["runs"] if r["kind"] == "ladder"]
     print("| Окно | lc01 TTFT/prefill/decode/total/Э | lc02 | lc06 | code | Качество |")
     print("|---|---|---|---|---|---|")
-    for r in sorted(ladder, key=lambda x: int(x["window_k"])):
+    for r in sorted(ladder, key=lambda x: int(str(x["window_k"]).rstrip("K"))):
         def cell(t):
             p = r["per_task"].get(t)
             if not p:
