@@ -24,7 +24,7 @@
 |---|---|---|
 | 0 | Hardware baseline | ✅ `stage0/hardware-baseline.md` — interconnect + `[box]`/`[comm]`-отчёт QEngine, 262144 подтверждён |
 | 1 | Чистый baseline (FLASH_PAR=auto, KV FP8 в VRAM, MTP+Lookup, FLASH_MAX_SEQS=1, stock Expert Cache, ctx 262144, ≥3 повтора, GEMM autotune) | ✅ `results/stage1-baseline.md` — лестница 8K–255K × 3; prefill пик 64K, деградация ≥192K; decode 173→118 tok/s |
-| 2 | Матрица TP2 / PP2 / Auto (FLASH_PAR_AUTO_P 8192/32768) × окна 8K/32K/64K/128K/192K/262144 | `results/` |
+| 2 | Матрица TP2 / PP2 / Auto (FLASH_PAR_AUTO_P 8192/32768) × окна 8K/32K/64K/128K/192K/262144 | ✅ `results/stage2-matrix.md` — кроссовер 64K; pp prefill 1.6× на 192K+ (иммунен к деградации), decode 0.3–0.4× (lookup off); auto всегда tp; ручной split 24/24 ≤6% разницы |
 | 3 | Prefill optimization (FLASH_PFB_BIG, FLASH_PF_STAGE_XMB/MIN/SKIP, FLASH_PFGRAPH_WINDOW, FLASH_GRAPH_MB) | `results/` |
 | 4 | Expert Cache и RAM (FLASH_MAX_SEQS 1/2/4/8/16, FLASH_EC_MARGIN_MB, FLASH_CTX_FIT, FLASH_VRAM_ADAPT) | `results/` |
 | 5 | Q6 N-gram (PR #56 — открыт, не смержен, ветка `lh2892:flash-ngram-lowbit`); применить + пересобрать; FLASH_NGRAM=q6 | `patches/` |
@@ -62,4 +62,5 @@
 - Модель загружена и проверена (67 файлов, SHA256-сверка, 0 ошибок). Сервер QEngine **READY** (tp, ctx 262144, FLASH_MAX_SEQS=1, KV FP8 в VRAM, stock Expert Cache).
 - **Stage 0 закрыт** (`stage0/hardware-baseline.md`).
 - **Stage 1 закрыт** (`results/stage1-baseline.md`): baseline tp/KV-FP8-VRAM/MTP+Lookup/seqs=1/stock-EC/ctx-262144. Лестница 8K–255K × 3 повтора (greedy, nonce). Ключевое: prefill пик 3988 tok/s на 64K, деградация до 2770 на 255K (KV-пул >75% → сжатие big-batch); decode 173.6→118.5 tok/s с контекстом; power пик 289 Вт (<320), temp пик 58.6 °C (<68). Методология decode исправлена (thinking-токены).
-- **Stage 2 следующий**: матрица TP2 / PP2 / Auto (AUTO_P 8192/32768) × те же окна.
+- **Stage 2 закрыт** (`results/stage2-matrix.md`): матрица tp/pp/auto + ручной split 24/24. Auto (AUTO_P=8192 и 32768) всегда выбирает **tp** (pp не beating tp на 10% margin — decode-проигрыш). Кроссовер tp/pp — **64K токенов**: ниже tp (на 8k двукратный разрыв по total time), выше pp (1.03–1.50×; на 192K/255K pp **иммунен к prefill-деградации tp** — 4571/4377 против 2849/2770 tok/s). Decode pp 0.30–0.40× (lookup drafts off в pipeline жёстко, только MTP acceptance ~17%). PP power/temp: 316–318 Вт / 65–66 °C — в лимитах, запас тонкий. `FLASH_KV=ram` несовместим с pp (откат на tp).
+- **Stage 3 следующий**: prefill-оптимизация (FLASH_PFB_BIG/ALIAS, PF_STAGE, GRAPH_MB) — мишень деградации ≥192K в tp и хвостов в pp.
