@@ -1,0 +1,68 @@
+
+######## CONFIG s4c-seqs1 2026-12-07T22:05:48+03:00 env: FLASH_MAX_SEQS=1 ########
+--- startup (s4c-seqs1):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 12.80 GiB free -> 23892 of 61440 routed groups on the device, 37548 host-backed (19.03 GB)
+[flash] GPU0 expert budget: 12.80 GiB free -> 23822 of 61440 routed groups on the device, 37618 host-backed (19.07 GB)
+[flash] GPU0 prefill staging ring: 2 x 963 groups (976 MB, own memory, 2 + 2 copies per layer pair; 434 of them per half in the extension, cache slots outside big batches)
+[qflash] 1 sequence slots over a pool of 256 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+context: requested 262144 tokens, KV pool 262144 tokens, served 262144 tokens per conversation
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- probe results (s4c-seqs1):
+{"tag": "s4c-seqs1-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 3.3236, "answer_ttft_s": 5.1028, "decode_span_s": 2.0472, "tot
+{"tag": "s4c-seqs1-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.3505, "answer_ttft_s": 3.724, "decode_span_s": 1.5575, "tota
+{"tag": "s4c-seqs1-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.2777, "answer_ttft_s": 3.7034, "decode_span_s": 1.61, "total
+{"tag": "s4c-seqs1-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.1794, "answer_ttft_s": 9.3987, "decode_span_s": 1.4317, "t
+{"tag": "s4c-seqs1-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.3389, "answer_ttft_s": 9.5508, "decode_span_s": 1.3809, "t
+{"tag": "s4c-seqs1-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 40, "ttft_s": 68.2933, "answer_ttft_s": 68.5141, "decode_span_s": 0.4261,
+{"tag": "s4c-seqs1-192k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 40, "ttft_s": 68.9804, "answer_ttft_s": 69.1941, "decode_span_s": 0.4077,
+######## CONFIG s4c-seqs1 DONE 2026-12-07T22:11:21+03:00 ########
+
+######## CONFIG s4c-seqs2 2026-12-07T22:11:21+03:00 env: FLASH_MAX_SEQS=2 ########
+--- startup (s4c-seqs2):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] 2 sequence slots: 103 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 12.70 GiB free -> 23671 of 61440 routed groups on the device, 37769 host-backed (19.14 GB)
+[flash] GPU0 expert budget: 12.70 GiB free -> 23603 of 61440 routed groups on the device, 37837 host-backed (19.18 GB)
+[flash] GPU0 prefill staging ring: 2 x 965 groups (978 MB, own memory, 2 + 2 copies per layer pair; 436 of them per half in the extension, cache slots outside big batches)
+[qflash] 2 sequence slots over a pool of 256 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+context: requested 262144 tokens, KV pool 262144 tokens, served 262144 tokens per conversation
+--- probe results (s4c-seqs2):
+{"tag": "s4c-seqs2-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.3957, "answer_ttft_s": 4.4183, "decode_span_s": 2.2881, "tot
+{"tag": "s4c-seqs2-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.3597, "answer_ttft_s": 3.9425, "decode_span_s": 1.8002, "tot
+{"tag": "s4c-seqs2-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.2895, "answer_ttft_s": 3.7114, "decode_span_s": 1.6173, "tot
+{"tag": "s4c-seqs2-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.2266, "answer_ttft_s": 9.621, "decode_span_s": 1.586, "tot
+{"tag": "s4c-seqs2-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.4519, "answer_ttft_s": 9.6921, "decode_span_s": 1.4032, "t
+{"tag": "s4c-seqs2-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 40, "ttft_s": 69.0157, "answer_ttft_s": 69.2466, "decode_span_s": 0.4508,
+{"tag": "s4c-seqs2-192k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 40, "ttft_s": 69.6148, "answer_ttft_s": 69.8366, "decode_span_s": 0.4308,
+######## CONFIG s4c-seqs2 DONE 2026-12-07T22:16:56+03:00 ########
+
+######## CONFIG s4c-seqs8 2026-12-07T22:16:56+03:00 env: FLASH_MAX_SEQS=8 ########
+--- startup (s4c-seqs8):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] 8 sequence slots: 103 MB of recurrent state per extra slot and card (lent to the expert cache while the slot holds no conversation)
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 12.11 GiB free -> 22366 of 61440 routed groups on the device, 39074 host-backed (19.81 GB)
+[flash] GPU0 expert budget: 12.11 GiB free -> 22307 of 61440 routed groups on the device, 39133 host-backed (19.84 GB)
+[flash] GPU0 prefill staging ring: 2 x 984 groups (998 MB, own memory, 2 + 2 copies per layer pair; 455 of them per half in the extension, cache slots outside big batches)
+[qflash] 8 sequence slots over a pool of 256 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+context: requested 262144 tokens, KV pool 262144 tokens, served 262144 tokens per conversation
+--- probe results (s4c-seqs8):
+{"tag": "s4c-seqs8-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.427, "answer_ttft_s": 4.3243, "decode_span_s": 2.1739, "tota
+{"tag": "s4c-seqs8-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.3559, "answer_ttft_s": 4.1085, "decode_span_s": 1.9709, "tot
+{"tag": "s4c-seqs8-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.275, "answer_ttft_s": 3.7216, "decode_span_s": 1.6383, "tota
+{"tag": "s4c-seqs8-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.2595, "answer_ttft_s": 9.6788, "decode_span_s": 1.6086, "t
+{"tag": "s4c-seqs8-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.447, "answer_ttft_s": 9.7515, "decode_span_s": 1.4831, "to
+{"tag": "s4c-seqs8-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 40, "ttft_s": 68.8185, "answer_ttft_s": 69.0412, "decode_span_s": 0.4354,
+{"tag": "s4c-seqs8-192k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 40, "ttft_s": 70.8692, "answer_ttft_s": 71.0801, "decode_span_s": 0.4015,
+######## CONFIG s4c-seqs8 DONE 2026-12-07T22:22:22+03:00 ########
+
+CONFIRM_DONE 2026-12-07T22:22:22+03:00

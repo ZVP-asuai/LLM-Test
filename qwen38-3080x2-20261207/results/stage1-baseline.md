@@ -43,6 +43,8 @@
 
 **Server-side сверка** (`/api/stats`, ground-truth движка, совпадает с bench): 32k prefill 4031 / decode 157.8; 64k 4046 / 159.8; 128k 3970 / 148.1; 192k 2889 / 131.0 tok/s.
 
+> **Поздняя поправка (Stage 4, §5):** decode-уровни этого отчёта (173.6 на 8k и др.) измерены на **полностью прогретом сервере** (server.log содержит два прогона ladder; финальный — после построения всех decode-shape graphs). Свежий сервер после 2-3 репитов одного размера даёт плато ~125-130 tok/s на 8k (s4c-seqs1: server 130.26/126.05 ≈ bench 129.7/125.5). Bench и server-side согласуются в обоих режимах; сравнения decode между Stage 1 и поздними стадиями должны контролировать warmup-протокол. Prefill-цифры от warmup не зависят.
+
 ## 4. Ключевые наблюдения baseline
 
 1. **Prefill пик на 64K (3988 tok/s), деградация на 192K/255K (2849/2770).** Механизм (из логов + docs): `FLASH_PFB_BIG` (default 8192 на 2 карты) использует строки, отображённые на KV-tails, **только пока in-use KV в первых 75% пула (~196K токенов)**; выше — откат к 4096-строчным батчам. Подтверждено сервером: «prefill batches of 4608 rows instead of 8704: the KV rows in use (pool position 198656) reach the big-batch tails». → **Мишень Stage 3** (`FLASH_PFB_BIG` 4096/8192/16384, `FLASH_PFB_ALIAS`) и **Stage 4** (`FLASH_CTX_FIT`).
