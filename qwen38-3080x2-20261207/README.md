@@ -23,7 +23,7 @@
 | # | Этап | Каталог/статус |
 |---|---|---|
 | 0 | Hardware baseline | ✅ `stage0/hardware-baseline.md` — interconnect + `[box]`/`[comm]`-отчёт QEngine, 262144 подтверждён |
-| 1 | Чистый baseline (FLASH_PAR=auto, KV FP8 в VRAM, MTP+Lookup, FLASH_MAX_SEQS=1, stock Expert Cache, ctx 262144, ≥3 повтора, GEMM autotune) | 🔄 лестница 8K–255K × 3 повтора идёт; `results/` |
+| 1 | Чистый baseline (FLASH_PAR=auto, KV FP8 в VRAM, MTP+Lookup, FLASH_MAX_SEQS=1, stock Expert Cache, ctx 262144, ≥3 повтора, GEMM autotune) | ✅ `results/stage1-baseline.md` — лестница 8K–255K × 3; prefill пик 64K, деградация ≥192K; decode 173→118 tok/s |
 | 2 | Матрица TP2 / PP2 / Auto (FLASH_PAR_AUTO_P 8192/32768) × окна 8K/32K/64K/128K/192K/262144 | `results/` |
 | 3 | Prefill optimization (FLASH_PFB_BIG, FLASH_PF_STAGE_XMB/MIN/SKIP, FLASH_PFGRAPH_WINDOW, FLASH_GRAPH_MB) | `results/` |
 | 4 | Expert Cache и RAM (FLASH_MAX_SEQS 1/2/4/8/16, FLASH_EC_MARGIN_MB, FLASH_CTX_FIT, FLASH_VRAM_ADAPT) | `results/` |
@@ -61,4 +61,5 @@
 - Инфраструктура готова: CT128 работает с слотами 5+6; CT130 остановлен (есть vzdump); gpu-mode-guard пропатчен; CT131/CT132 не тронуты; режим GPU=`test`.
 - Модель загружена и проверена (67 файлов, SHA256-сверка, 0 ошибок). Сервер QEngine **READY** (tp, ctx 262144, FLASH_MAX_SEQS=1, KV FP8 в VRAM, stock Expert Cache).
 - **Stage 0 закрыт** (`stage0/hardware-baseline.md`).
-- **Stage 1 в процессе**: контекстная лестница 8K/32K/64K/128K/192K/255K × 3 повтора (greedy, nonce для полного prefill), телеметрия 5 Гц.
+- **Stage 1 закрыт** (`results/stage1-baseline.md`): baseline tp/KV-FP8-VRAM/MTP+Lookup/seqs=1/stock-EC/ctx-262144. Лестница 8K–255K × 3 повтора (greedy, nonce). Ключевое: prefill пик 3988 tok/s на 64K, деградация до 2770 на 255K (KV-пул >75% → сжатие big-batch); decode 173.6→118.5 tok/s с контекстом; power пик 289 Вт (<320), temp пик 58.6 °C (<68). Методология decode исправлена (thinking-токены).
+- **Stage 2 следующий**: матрица TP2 / PP2 / Auto (AUTO_P 8192/32768) × те же окна.

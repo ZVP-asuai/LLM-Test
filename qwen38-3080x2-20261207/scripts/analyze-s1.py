@@ -51,14 +51,14 @@ def main():
         try:
             with open(args.telemetry, encoding="utf-8", errors="replace") as f:
                 for line in f:
-                    if not line.startswith("2026-"):
-                        continue
                     parts = [p.strip() for p in line.split(",")]
-                    if len(parts) < 7:
+                    # nvidia-smi timestamp format is locale-dependent (2026-12-07 or 2026/12/07);
+                    # identify data rows by the power field ending in "W", not by the date format.
+                    if len(parts) < 7 or not parts[2].endswith("W"):
                         continue
                     try:
                         idx = int(parts[1])
-                        p = float(parts[2].replace(" W", ""))
+                        p = float(parts[2][:-1].strip())
                         t = float(parts[3])
                         u = float(parts[5].replace(" %", ""))
                     except ValueError:
