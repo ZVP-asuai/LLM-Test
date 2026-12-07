@@ -19,8 +19,10 @@ def one_call(url, model, prompt, max_tokens, temperature, timeout=3600):
     req = urllib.request.Request(url + "/chat/completions", data=json.dumps(payload).encode())
     req.add_header("Content-Type", "application/json")
     t0 = time.monotonic()
-    ttft = None; t_last = None; t_end = None
-    out_chars = 0; prompt_tokens = None; completion_tokens = None
+    # Qwen streams thinking tokens as delta.reasoning_content and the answer as delta.content.
+    # The decode window must cover BOTH (completion_tokens counts both), else decode tok/s is garbage.
+    t_first_any = None; t_last_any = None; t_first_content = None; t_end = None
+    out_chars = 0; reason_chars = 0; prompt_tokens = None; completion_tokens = None
     with urllib.request.urlopen(req, timeout=timeout) as r:
         for raw in r:
             line = raw.decode("utf-8", "replace").strip()
@@ -39,21 +41,30 @@ def one_call(url, model, prompt, max_tokens, temperature, timeout=3600):
                 if u.get("completion_tokens") is not None: completion_tokens = u["completion_tokens"]
             for c in ch.get("choices", []):
                 d = c.get("delta", {})
-                if d.get("content"):
+                rc = d.get("reasoning_content")
+                cc = d.get("content")
+                if rc or cc:
                     now = time.monotonic()
-                    if ttft is None:
-                        ttft = now
-                    t_last = now
-                    out_chars += len(d["content"])
+                    if t_first_any is None:
+                        t_first_any = now
+                    t_last_any = now
+                    if cc:
+                        out_chars += len(cc)
+                        if t_first_content is None:
+                            t_first_content = now
+                    if rc:
+                        reason_chars += len(rc)
     if t_end is None: t_end = time.monotonic()
-    if ttft is None: ttft = t_end
+    if t_first_any is None: t_first_any = t_end
     return {
-        "ttft_s": ttft - t0,
-        "decode_span_s": (t_last - ttft) if t_last else 0.0,
+        "ttft_s": t_first_any - t0,
+        "answer_ttft_s": (t_first_content - t0) if t_first_content is not None else None,
+        "decode_span_s": (t_last_any - t_first_any) if t_last_any else 0.0,
         "total_s": t_end - t0,
         "prompt_tokens": prompt_tokens,
         "completion_tokens": completion_tokens,
         "out_chars": out_chars,
+        "reason_chars": reason_chars,
     }
 
 def main():
@@ -66,23 +77,31 @@ def main():
     ap.add_argument("--tag", default="run")
     ap.add_argument("--out", required=True)
     ap.add_argument("--repeats", type=int, default=1)
+    ap.add_argument("--nonce", action="store_true",
+                    help="prepend a unique nonce per repeat so the server cannot reuse a cached prefix (full prefill each repeat)")
     args = ap.parse_args()
     prompt = open(args.prompt_file, encoding="utf-8").read()
     out = open(args.out, "a", encoding="utf-8")
     for i in range(args.repeats):
-        r = one_call(args.url, args.model, prompt, args.max_tokens, args.temperature)
+        p = prompt
+        if args.nonce:
+            p = "[nonce %s-%d-%d]\n" % (args.tag, i, int(time.time() * 1000)) + prompt
+        r = one_call(args.url, args.model, p, args.max_tokens, args.temperature)
         pt = r["prompt_tokens"]; ct = r["completion_tokens"]
         prefill_tps = (pt / r["ttft_s"]) if (pt and r["ttft_s"] > 0) else None
+        # decode window covers all generated tokens (thinking + answer); first token excluded (attributed to TTFT)
         decode_tps = ((ct - 1) / r["decode_span_s"]) if (ct and ct > 1 and r["decode_span_s"] > 0) else None
         rec = {
             "tag": args.tag, "repeat": i, "model": args.model,
             "prompt_tokens": pt, "completion_tokens": ct,
             "ttft_s": round(r["ttft_s"], 4),
+            "answer_ttft_s": round(r["answer_ttft_s"], 4) if r["answer_ttft_s"] is not None else None,
             "decode_span_s": round(r["decode_span_s"], 4),
             "total_s": round(r["total_s"], 4),
             "prefill_tok_s": round(prefill_tps, 2) if prefill_tps else None,
             "decode_tok_s": round(decode_tps, 2) if decode_tps else None,
             "out_chars": r["out_chars"],
+            "reason_chars": r["reason_chars"],
         }
         out.write(json.dumps(rec, ensure_ascii=False) + "\n"); out.flush()
         print(json.dumps(rec, ensure_ascii=False))
