@@ -1,0 +1,13 @@
+Найди баг в коде и исправь его. Объясни причину и дай исправленную версию.
+```python
+def find_first_duplicate(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return seen[x]
+        seen[x] = i + 1
+    return None
+
+print(find_first_duplicate([1, 2, 3, 2, 4]))   # ожидалось 2 (значение) или 3 (позиция)?
+print(find_first_duplicate([1, 1, 2]))          # ???
+```

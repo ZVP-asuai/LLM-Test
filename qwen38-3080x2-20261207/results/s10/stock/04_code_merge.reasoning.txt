@@ -1,0 +1,58 @@
+We need answer user's request in Russian? User: "Напиши на Python функцию merge_intervals(intervals), принимающую список интервалов [(start, end), ...] и возвращающую список непересекающихся интервалов, покрывающие те же точки, что и исходный (слитая версия). Функция должна: обрабатывать пустой список, отсортированные и неотсортированные входы, интервалы с common границами (склеивать (1,2),(2,3) в (1,3)). Приведи 4 теста-assert, покрывающие эти случаи. Только код."
+
+Need output only code. Need likely no explanation. Need ensure function merges intervals. Need consider intervals maybe start > end? Not specified. Could normalize? Maybe robust. Need 4 assert tests covering empty, sorted, unsorted, common boundaries. Only code. Could include function and asserts. Need maybe type hints. Need decide inclusive/exclusive? They say points, common boundaries (1,2),(2,3) -> (1,3). If intervals are closed? If (1,2) and (2,3) share point 2, merge. For non-overlap but adjacent? They want common boundaries. If intervals [1,2] and [2,3] merge. If [1,2] and [3,4] not merge? If integer points? They say points, common boundaries. Usually merge intervals if start <= current_end. For (1,2),(2,3) start == end merge. For (1,2),(3,4) start > end no merge. If continuous intervals, (1,2) and (2,3) share endpoint if closed. Good.
+
+Need maybe handle invalid intervals? Could swap if start > end. But tests maybe not. Could include if start > end: start,end=end,start. But if they expect preserve? Not specified. Could be okay. But if interval (2,1) maybe invalid. Simpler.
+
+Need only code. Could include:
+from typing import List, Tuple
+
+def merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
+    if not intervals:
+        return []
+    normalized = []
+    for start, end in intervals:
+        if start > end:
+            start, end = end, start
+        normalized.append((start,end))
+    normalized.sort()
+    merged = [normalized[0]]
+    for start,end in normalized[1:]:
+        last_start,last_end = merged[-1]
+        if start <= last_end:
+            if end > last_end:
+                merged[-1] = (last_start,end)
+        else:
+            merged.append((start,end))
+    return merged
+
+assert merge_intervals([]) == []
+assert merge_intervals([(1,3),(2,4),(5,7)]) == [(1,4),(5,7)]
+assert merge_intervals([(5,7),(1,3),(2,4)]) == [(1,4),(5,7)]
+assert merge_intervals([(1,2),(2,3),(4,5)]) == [(1,3),(4,5)]
+
+Need maybe tests cover sorted and unsorted and common boundaries. Good.
+
+Need ensure "Только код." So final only code block? They said only code. Could output code without markdown? Usually code only. Need no prose. Could include code block? "Только код" maybe no markdown fences? Safer output raw code. But final can be code block? They said only code, maybe no explanation. I'll output raw Python code.
+
+Double-check if intervals with common boundaries: (1,2),(2,3) -> (1,3). Our condition start <= last_end merges. Good.
+
+Potential issue: If intervals are open? (1,2),(2,3) don't cover point 2 if open, but they explicitly want merge. So closed or touching.
+
+Need maybe if intervals list contains tuples with floats? Type int okay but can be generic. Use Sequence? Not necessary.
+
+Need maybe if input is list of lists? Type says tuples. Could handle any sequence.
+
+Need maybe if intervals with negative? sort works.
+
+Need maybe if intervals with same start different end: sort by start then end, merge. Good.
+
+Need maybe if intervals with end < start? We normalize. Could this affect tests? If they test [(2,1)] maybe expected? Not specified. Normalizing is robust. But if they expect invalid intervals ignored? Not specified. Normalizing likely okay. But if they want preserve? Hmm.
+
+Could avoid normalization to keep simple. But robust. If start > end, sorting and merging may produce weird. Normalizing is okay. But if they consider (2,1) invalid and should maybe return []? Not specified. Normalizing may be unexpected. But no tests. Could include normalization comment? Only code. Comments okay? Maybe no comments.
+
+Need maybe use list of tuples. If intervals is empty return [].
+
+Need 4 tests. Good.
+
+Final raw code. Ensure no extra text.

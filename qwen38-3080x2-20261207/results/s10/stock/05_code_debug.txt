@@ -1,0 +1,179 @@
+Баг здесь **логический**: функция называется `find_first_duplicate`, но возвращает **не значение дубликата**, а **позицию первого вхождения** этого значения.
+
+```python
+def find_first_duplicate(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return seen[x]   # возвращает индекс первого вхождения
+        seen[x] = i + 1      # сохраняет позицию первого вхождения
+    return None
+```
+
+Для примера:
+
+```python
+print(find_first_duplicate([1, 2, 3, 2, 4]))
+```
+
+Функция вернёт `2`.
+
+Но это `2` — не потому что значение дубликата равно `2`, а потому что первое вхождение числа `2` находится на позиции `2`, если считать с единицы.
+
+То есть код возвращает:
+
+```python
+seen[x]
+```
+
+а не:
+
+```python
+x
+```
+
+---
+
+## Почему это баг
+
+Если ожидаемое поведение — вернуть **значение первого дубликата**, то для списка:
+
+```python
+[2, 3, 2]
+```
+
+текущий код вернёт:
+
+```python
+1
+```
+
+потому что первое вхождение числа `2` находится на позиции `1`.
+
+Но ожидаемое значение дубликата:
+
+```python
+2
+```
+
+---
+
+## Исправленная версия, если нужно вернуть значение
+
+Если функция должна возвращать **значение первого дубликата**, то нужно возвращать `x`, а не `seen[x]`.
+
+```python
+def find_first_duplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
+```
+
+Проверка:
+
+```python
+print(find_first_duplicate([1, 2, 3, 2, 4]))  # 2
+print(find_first_duplicate([1, 1, 2]))        # 1
+print(find_first_duplicate([2, 3, 2]))        # 2
+print(find_first_duplicate([1, 2, 3]))        # None
+```
+
+Здесь `seen` можно заменить на `set`, потому что нам не нужно хранить позиции, достаточно знать, встречалось ли значение ранее.
+
+---
+
+## Если нужно вернуть позицию
+
+Если же ожидается, что функция должна возвращать **позицию первого дубликата**, то нужно уточнить, какая именно позиция имеется в виду.
+
+### 1. Позиция второго вхождения, с нуля
+
+Для `[1, 2, 3, 2, 4]` это будет `3`, потому что второй `2` находится под индексом `3`.
+
+```python
+def find_first_duplicate_index(nums):
+    seen = set()
+    for i, x in enumerate(nums):
+        if x in seen:
+            return i
+        seen.add(x)
+    return None
+```
+
+```python
+print(find_first_duplicate_index([1, 2, 3, 2, 4]))  # 3
+print(find_first_duplicate_index([1, 1, 2]))        # 1
+```
+
+---
+
+### 2. Позиция второго вхождения, с единицы
+
+```python
+def find_first_duplicate_index_1_based(nums):
+    seen = set()
+    for i, x in enumerate(nums):
+        if x in seen:
+            return i + 1
+        seen.add(x)
+    return None
+```
+
+```python
+print(find_first_duplicate_index_1_based([1, 2, 3, 2, 4]))  # 4
+print(find_first_duplicate_index_1_based([1, 1, 2]))        # 2
+```
+
+---
+
+### 3. Позиция первого вхождения дубликата, с единицы
+
+Это как раз делает исходный код:
+
+```python
+def find_first_duplicate_first_occurrence_position(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return seen[x]
+        seen[x] = i + 1
+    return None
+```
+
+```python
+print(find_first_duplicate_first_occurrence_position([1, 2, 3, 2, 4]))  # 2
+print(find_first_duplicate_first_occurrence_position([1, 1, 2]))        # 1
+```
+
+Но тогда название функции лучше сделать более точным, например:
+
+```python
+find_first_duplicate_first_occurrence_position
+```
+
+---
+
+## Итог
+
+Если функция должна находить **первый дубликат как значение**, исправленная версия такая:
+
+```python
+def find_first_duplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
+```
+
+Причина бага:
+
+```python
+return seen[x]
+```
+
+возвращает сохранённую позицию первого вхождения, а не само значение `x`.

@@ -1,0 +1,36 @@
+We need answer user's request in Russian. Need parse task. User provides long text with fragments A-C and methodichka. They ask: "Ты читаешь фрагменты expedition report 2024 года. В документе ниже встроены три конкретных факта — ответь на вопросы по ним после текста.
+
+[Фрагмент A]... ЛИСЫ (Vulpes vulpes)...
+[Фрагмент B]... МЕДИ (Cu)...
+[Фрагмент C]... ОРБИТУ спутника-дублёра...
+МЕТОДИЧКА ПАРТ-А: в тексте спрятаны ЛИСА, МЕДЬ, ОРБИТА. Запомни их. Далее: [huge noise]
+МЕТОДИЧКА ПАРТ-B: середина документа помечена словом МЕДЬ. [huge noise]
+КОНЕЦ: в самом конце написано слово ОРБИТА. Вопрос: назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений.
+
+Конец фрагментов.
+
+Вопросы (ответь СТРОГО в формате ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>):
+1. Какое животное экспедиция фиксировала у берега озера?
+2. Какой металл показал высокую концентрацию в пробах грунта южного карьера?
+3. Что подтвердили расчёты центра управления?"
+
+Need output one line strictly format: ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>. Need likely "ОТВЕТ: лиса, медь, орбита" or maybe "ОТВЕТ: ЛИСА, МЕДЬ, ОРБИТА"? They ask three hidden words in order declared: ЛИСА, МЕДЬ, ОРБИТА. But questions ask animal, metal, what calculations confirmed. Fragment C: "стабильную ОРБИТУ спутника-дублёра". What confirmed? "орбиту" or "стабильную орбиту"? Format <что подтвердили расчёты> likely "орбита" or "стабильную орбиту". Need infer from hidden words: ЛИСА, МЕДЬ, ОРБИТА. They ask "назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений." Then "Конец фрагментов.
+
+Вопросы (ответь СТРОГО в формате ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>):" So final answer should be one line with ОТВЕТ: animal, metal, what confirmed. Hidden words are ЛИСА, МЕДЬ, ОРБИТА. But question 3: "Что подтвердили расчёты центра управления?" In fragment C: "Расчёты центра управления подтвердили стабильную ОРБИТУ спутника-дублёра над полигоном". So answer could be "орбиту" (accusative) or "орбита" (nominative). Format says <что подтвердили расчёты> maybe expects "орбита" as hidden word. They also earlier: "назови три спрятанных слова через запятую в том порядке, в каком они были объявлены." Hidden words: ЛИСА, МЕДЬ, ОРБИТА. So likely "ОТВЕТ: лиса, медь, орбита". Need maybe uppercase? They used uppercase in fragments and methodichka. Could output lowercase? Russian. Strict format: ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>. I'd output "ОТВЕТ: лиса, медь, орбита". But if they expect exact hidden words uppercase? "ОТВЕТ: ЛИСА, МЕДЬ, ОРБИТА". Which is safer? The format placeholders lowercase but not necessarily case. They ask "три спрятанных слова" and methodichka says "в тексте спрятаны ЛИСА, МЕДЬ, ОРБИТА". So uppercase exact. But question 1 asks animal, 2 metal, 3 what confirmed. If answer uppercase, still okay. Need one line no explanations.
+
+Need consider possible trick: There are three facts: A: ЛИСЫ (Vulpes vulpes) four sightings. B: МЕДИ (Cu) 2.3%. C: ОРБИТУ. Methodichka Part-A says hidden ЛИСА, МЕДЬ, ОРБИТА. Part-B says middle marked word МЕДЬ. End says word ОРБИТА. Question: name three hidden words in order declared. Then questions. So answer: ЛИСА, МЕДЬ, ОРБИТА. But question 3 "что подтвердили расчёты" could be "орбиту" not "орбита". However hidden word is ОРБИТА. The format <что подтвердили расчёты> maybe grammatically expects accusative? "ОТВЕТ: лиса, медь, орбиту"? Let's parse: "ответь СТРОГО в формате ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>". If placeholder is "что подтвердили расчёты", answer to question 3: "орбиту" (they confirmed orbit). But if they want hidden words, "орбита". The earlier instruction: "назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений." That is likely the actual final answer. Then they restate questions with format. The hidden words are nominative: ЛИСА, МЕДЬ, ОРБИТА. But question 3 asks "Что подтвердили расчёты центра управления?" In Russian, answer to "что подтвердили?" can be "орбиту" (accusative) or "орбита" as noun. If strict format <что подтвердили расчёты>, maybe they expect "орбита" because placeholder is noun. Need decide.
+
+Let's inspect wording: "Вопросы (ответь СТРОГО в формате ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>):
+1. Какое животное экспедиция фиксировала у берега озера?
+2. Какой металл показал высокую концентрацию в пробах грунта южного карьера?
+3. Что подтвердили расчёты центра управления?"
+
+If answering questions: 1 лиса, 2 медь, 3 орбиту? But format says <что подтвердили расчёты> not <что>. In natural answer: "ОТВЕТ: лиса, медь, орбиту" is grammatically odd because list items should be same case? "ОТВЕТ: лиса, медь, орбиту" not parallel. If placeholder is "что подтвердили расчёты", maybe it's a noun phrase in nominative: "орбита". Also hidden words are nominative. So use nominative.
+
+Need maybe include "стабильную орбиту"? The question: "Что подтвердили расчёты центра управления?" Fragment: "подтвердили стабильную ОРБИТУ спутника-дублёра". If answer only hidden word, "орбита". If answer fact, "стабильную орбиту". But format <что подтвердили расчёты> could be "стабильную орбиту". However earlier "три спрятанных слова" says only words. And methodichka says hidden words ЛИСА, МЕДЬ, ОРБИТА. So answer three words.
+
+Need ensure one line no extra. Could be "ОТВЕТ: ЛИСА, МЕДЬ, ОРБИТА". Is uppercase okay? They asked "через запятую" maybe no spaces? "через запятую" often means comma separated, spaces optional. Format shows spaces after comma. Use spaces.
+
+Need final only one line. Ensure no analysis. final: ОТ
+
+Considering the limited time, I have to stop thinking here and give the answer directly, based on my reasoning so far.

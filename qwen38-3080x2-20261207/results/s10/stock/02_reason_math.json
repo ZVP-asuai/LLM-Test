@@ -1,0 +1,28 @@
+{
+ "id": "chatcmpl-e31188e841464e65b5172bed",
+ "object": "chat.completion",
+ "created": 1796678929,
+ "model": "qwen3.8-flash-next-qengine",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "У фермера было 17 овец.\n\nФраза «все кроме 9 убежали» означает, что убежали не все овцы, а только те, которые не входят в оставшуюся группу из 9 овец.\n\nЗначит, осталось ровно 9 овец.\n\nОТВЕТ: 9",
+    "reasoning_content": "We need answer in Russian likely. User asks solve with full reasoning and answer at end format ОТВЕТ: <число>. Classic riddle: 17 sheep, all except 9 ran away. How many left? 9. Need provide reasoning. Ensure final has ОТВЕТ: 9."
+   },
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 105,
+  "completion_tokens": 136,
+  "total_tokens": 241,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 64
+  }
+ }
+}

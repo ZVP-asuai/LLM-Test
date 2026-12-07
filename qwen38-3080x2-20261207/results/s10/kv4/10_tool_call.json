@@ -1,0 +1,38 @@
+{
+ "id": "chatcmpl-e0dd331174e249649ef42fd9",
+ "object": "chat.completion",
+ "created": 1796679415,
+ "model": "qwen3.8-flash-next-qengine",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": null,
+    "reasoning_content": "We need answer user in Russian. User asks: \"Какая сейчас погода в Москве? Ответь через вызов инструмента.\" Need call get_weather for Moscow. Need maybe units default? Not specified. Call tool.",
+    "tool_calls": [
+     {
+      "id": "call_936f2151e49c4a67bf998f48",
+      "type": "function",
+      "function": {
+       "name": "get_weather",
+       "arguments": "{\"city\": \"Москва\"}"
+      }
+     }
+    ]
+   },
+   "finish_reason": "tool_calls"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 353,
+  "completion_tokens": 74,
+  "total_tokens": 427,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 46
+  }
+ }
+}

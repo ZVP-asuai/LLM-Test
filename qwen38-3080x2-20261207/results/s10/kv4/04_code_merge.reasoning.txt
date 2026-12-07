@@ -1,0 +1,37 @@
+We need answer user's request in Russian? User asks: "Напиши на Python функцию merge_intervals(intervals), принимающую список интервалов [(start, end), ...] и возвращающую список непересекающихся интервалов, покрывающие те же точки, что и исходный (слитая версия). Функция должна: обрабатывать пустой список, отсортированные и неотсортированные входы, интервалы с common границами (склеивать (1,2),(2,3) в (1,3)). Приведи 4 теста-assert, покрывающие эти случаи. Только код."
+
+Need output only code. Need likely no explanation. Need ensure code only. Need maybe include function and asserts. Need consider intervals maybe start > end? Not specified. Could normalize? Maybe robust. Need merge overlapping and touching. Return list of tuples. Need 4 assert tests covering empty, sorted, unsorted, common boundaries. Could include nested? Only code. Need maybe type hints. Need ensure if intervals have invalid start > end? Could swap? But not required. Could handle. Need if intervals are lists? Accept tuples. Need if empty returns [].
+
+Potential implementation:
+def merge_intervals(intervals):
+    if not intervals: return []
+    normalized = []
+    for start, end in intervals:
+        if start > end: start, end = end, start
+        normalized.append((start,end))
+    normalized.sort(key=lambda x: (x[0], x[1]))
+    merged=[]
+    for start,end in normalized:
+        if not merged or start > merged[-1][1]:
+            merged.append((start,end))
+        else:
+            if end > merged[-1][1]: merged[-1]=(merged[-1][0], end)
+    return merged
+
+Tests:
+assert merge_intervals([]) == []
+assert merge_intervals([(1,3),(2,4),(5,7)]) == [(1,4),(5,7)]
+assert merge_intervals([(5,7),(1,3),(2,4)]) == [(1,4),(5,7)]
+assert merge_intervals([(1,2),(2,3),(4,5)]) == [(1,3),(4,5)]
+
+Need "Только код." So final code block? They said only code. Could output plain code without markdown? Usually code only. Need no prose. Could include if __name__? Not necessary. Need maybe tests as asserts. Ensure common boundaries: start > merged[-1][1] means if start == end merge. Good.
+
+Need think about intervals with common boundaries and nested: (1,5),(2,3) -> (1,5). Good.
+
+Need maybe if intervals contain floats? works.
+
+Need maybe if intervals are not tuples but lists? unpack works.
+
+Need maybe if intervals is None? Not required. Could handle if intervals is None return []? But type list. Could add if not intervals. If None, not intervals true returns [] but then for loop not. Good.
+
+Need final only code. Ensure no markdown? "Только код" likely no code fences? Could output code block? They said only code, maybe code block is okay but safer plain code. Need final answer with code only.

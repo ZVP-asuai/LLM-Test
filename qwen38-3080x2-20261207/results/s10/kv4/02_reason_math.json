@@ -1,0 +1,28 @@
+{
+ "id": "chatcmpl-c7d4077f3f6443aa83a9153f",
+ "object": "chat.completion",
+ "created": 1796679308,
+ "model": "qwen3.8-flash-next-qengine",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "У фермера было 17 овец.\n\nФраза «все кроме 9 убежали» означает, что убежали не все овцы, а все, кроме девяти. То есть 9 овец не убежали и остались у фермера.\n\nМожно рассуждать так: если осталось 9 овец, значит убежали 17 − 9 = 8 овец. Это согласуется с условием: убежали все, кроме 9.\n\nЗначит, у фермера осталось 9 овец.\n\nОТВЕТ: 9",
+    "reasoning_content": "We need answer in Russian likely. User asks solve with full reasoning and answer at end format ОТВЕТ: <число>. Problem: farmer has 17 sheep. All except 9 ran away. How many sheep left? Classic: all except 9 ran away means 9 remained. Need full reasoning. Ensure final line exactly? \"ОТВЕТ: 9\". Need maybe mention 17-? Let's craft concise but full."
+   },
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 105,
+  "completion_tokens": 218,
+  "total_tokens": 323,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 93
+  }
+ }
+}
