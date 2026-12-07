@@ -1,0 +1,1004 @@
+diff --git a/docs/advanced.md b/docs/advanced.md
+index 9ee1fcc4..438f5a86 100644
+--- a/docs/advanced.md
++++ b/docs/advanced.md
+@@ -20,6 +20,7 @@ empty value as set, and a malformed `QE_GEN_TURNS_TOKENS` stops the start. In Do
+   - [Large prefill batches: `FLASH_PFB_BIG`](#large-prefill-batches-flash_pfb_big)
+   - [KV cache in host RAM (Flash-Next)](#kv-cache-in-host-ram-flash-next)
+   - [Disk mode for the n-gram table](#disk-mode-for-the-n-gram-table)
++  - [Low-bit n-gram table](#low-bit-n-gram-table)
+   - [Image input](#image-input)
+   - [Context up to 1M tokens (YaRN, opt-in)](#context-up-to-1m-tokens-yarn-opt-in)
+   - [Qwen3.8-27B](#qwen38-27b)
+@@ -87,8 +88,8 @@ keep-alive and the log file are under [Failure handling](#failure-handling-and-h
+ | `FLASH_PF_STAGE_SKIP` | `1` | A large prefill batch copies only the host-backed expert groups that have no live copy in the expert cache; the others are read from their cache slot (same weights: identical results). Such batches run without a CUDA graph. With the KV cache in RAM at 1M on 3 cards a 4096-row pass staged 5.6 instead of 11.2 GB: 620 -> 530 ms, a 31K prompt 5.3 -> 4.2 s; KV in VRAM 31K 4.6 -> 4.0 s. | `0` stages every host-backed group again (graph replays). |
+ | `FLASH_PF_STAGE_XMB` | `1024` (`2048` on `FLASH_PAR=pp` stages) | Size cap (MB per card) of the ring that stages host-backed expert groups for large prefill batches. The part above 512 MB is lent to the expert cache between large prefill batches and taken back for each one. It matters on 2 cards, where about half of the expert groups live in host RAM; on 3 cards 512 MB already hold a layer. | `0` restores the fixed 512 MB ring (to rule it out while debugging); otherwise leave it. |
+ | `FLASH_PF_STAGE_MIN` | `1024` with peer access when the staging ring holds a whole layer's host-backed expert groups (3 cards), else `2048` | Prefill batches of at least this many rows (and at least two 512-row chunks) copy their host-backed expert groups into the staging ring beside the compute; shorter ones read them straight from host RAM inside the MoE kernels. On 3 cards with peer access, appends of 1,024-2,047 tokens to a long conversation (the agent case) now stage: a 1,024-token turn on a 90K conversation 193-229 -> 179-181 ms to the first token, on 16K about 3 % faster, same output. Without peer access, or on 2 cards where the ring does not hold a layer, staging these batches is slower, so they keep `2048`. | `2048` restores the earlier threshold. |
+-| `FLASH_NGRAM` | auto | n-gram embedding table: `int8` when `ngram_int8.safetensors` exists in the model directory, else `bf16`. | Set `bf16` to force the BF16 table (needs the original shard and 102 GB of pinned RAM). |
+-| `FLASH_NGRAM_PIN` | set by the host-RAM plan (`1` when the table fits) | `0`: disk mode, the INT8 n-gram table is read through the file mapping instead of being pinned; `1`: pinned even if the plan says it does not fit (see [Host memory](hardware.md#host-memory-flash-next); measurements under [Disk mode](#disk-mode-for-the-n-gram-table)). | Leave unset: the start-up picks it from the RAM. |
++| `FLASH_NGRAM` | auto | n-gram embedding table: `int8` when `ngram_int8.safetensors` exists in the model directory, else a low-bit copy (`q6`, `q5`, `q4g32`) when one is the only table there, else `bf16`. | `q6` uses the 6-bit copy (39.0 GB pinned instead of 51.8 GB, same quality within noise; see [Low-bit n-gram table](#low-bit-n-gram-table)). `bf16` forces the BF16 table (needs the original shard and 102 GB of pinned RAM). |
++| `FLASH_NGRAM_PIN` | set by the host-RAM plan (`1` when the table fits) | `0`: disk mode, the quantized n-gram table (INT8 or a low-bit copy) is read through the file mapping instead of being pinned; `1`: pinned even if the plan says it does not fit (see [Host memory](hardware.md#host-memory-flash-next); measurements under [Disk mode](#disk-mode-for-the-n-gram-table)). | Leave unset: the start-up picks it from the RAM. |
+ | `QE_NUMA` | unset | Machines with several NUMA nodes (both models): the nodes of the pinned host buffers (n-gram table, host-backed experts, staging buffers), e.g. `0,1,2,3`; several nodes interleave the pages, one prefers it. Unset: each card's node from sysfs, and when sysfs does not know it (`numa_node` -1, `GPU NUMA ID: N/A` in `nvidia-smi topo -m`, seen on Threadripper Pro boards set to several nodes) the pages are interleaved over all nodes, logged once at start. No effect on a single-node machine. | Set it to keep the buffers on chosen nodes. |
+ | `FLASH_WEIGHTS_COLD` | `1` | After the load, the engine drops the page cache of the model files it no longer reads: every weight file, and the n-gram table file too when the table is pinned. In disk mode the table's file is kept, so the weights' page cache (about 70 GB, read last) no longer pushes the table out. The mappings stay valid; nothing reads them during serving. | `0` keeps the page cache (only to rule it out); it also turns off the load-time drop (`QE_LOAD_DROP`). |
+ | `FLASH_TP_SPIN_US` | `5000` | Tensor parallel: µs a helper thread (one per card after the first) spins after its last job before it sleeps until the next one. The jobs of a decode step and consecutive steps come within this window, so serving speed is unchanged, and an idle server uses no CPU (1.3.4.2 and earlier: one core per helper). | `-1` spins all the time (the old behaviour). |
+@@ -244,7 +245,7 @@ takes up to 886 MB per card, only while long contexts run (`FLASH_KV_CACHE_BLOCK
+ 
+ ### Disk mode for the n-gram table
+ 
+-`FLASH_NGRAM_PIN=0` (INT8 table only): the 52 GB n-gram table is not pinned. It stays in the file mapping, and each
++`FLASH_NGRAM_PIN=0` (a quantized table only: INT8 or a low-bit copy): the 52 GB (q6: 39 GB) n-gram table is not pinned. It stays in the file mapping, and each
+ step a host thread copies the rows it needs (from the page cache, or from disk on a miss) into a small pinned buffer.
+ Since 1.3.4 the start-up also picks this mode by itself when the table does not fit the machine's RAM (the host-RAM
+ plan, see [Host memory](hardware.md#host-memory-flash-next)); it no longer needs the NVIDIA open kernel modules
+@@ -262,6 +263,45 @@ the cold run, 0.22 s pinned). With more free RAM the page cache keeps more of th
+ the warm row. Since 1.3.4.3 the engine drops the weight files' page cache after the load (`FLASH_WEIGHTS_COLD`), so the table is
+ the only model file that competes for the page cache.
+ 
++### Low-bit n-gram table
++
++The INT8 table is the largest single use of host RAM. `tools/convert_ngram_lowbit.py` makes smaller copies of it
++(from `ngram_int8.safetensors`, 30-45 min with 6 workers; `--verify N` re-checks sampled rows byte for byte):
++
++```bash
++python3 tools/convert_ngram_lowbit.py --format q6 --verify 64   # -> ngram_q6.safetensors (39.0 GB)
++```
++
++Start with `FLASH_NGRAM=q6`. The file must be in the model directory: the engine finds the table by tensor name among
++the directory's `.safetensors` files. With Docker, copy it into the model directory on the host: a bind mount of the
++file alone into the read-only model mount fails at container start. Once `ngram_int8.safetensors` is deleted, the q6
++copy is used without the setting.
++The pinned table and disk mode (`FLASH_NGRAM_PIN=0`) both take the format.
++
++| format | bytes / row | table | row error vs the INT8 rows (mean / p99) |
++|---|---:|---:|---|
++| `int8` | 162 | 51.8 GB | (0.66 % vs BF16) |
++| `q6`: 6-bit, fp16 scale per row | 122 | 39.0 GB | 2.66 / 3.61 % |
++| `q5`: 5-bit, fp16 scale per row | 102 | 32.6 GB | 5.30 / 7.20 % |
++| `q4g32`: 4-bit, fp16 scale per 32 values | 90 | 28.8 GB | 9.07 / 10.89 % |
++
++Next-token KL against BF16 on the reference set in [Quality](benchmarks.md#quality) (21 cases, 3× RTX 3090, 1.6.0),
++each format compared with INT8 case by case (two INT8 runs were bit-identical), bootstrap 95 % interval over the cases
++(`tools/flash_kl_compare.py` on the runs' `--work` directories):
++
++| table | mean KL | change vs INT8 [95 % CI] | WikiText-2 KL (10 cases) |
++|---|---:|---|---:|
++| `int8` | 0.1142 | | 0.1246 |
++| `q6` | 0.1152 | +0.0010 [-0.0038, +0.0075] | 0.1242 |
++| `q5` | 0.1158 | +0.0016 [-0.0048, +0.0073] | 0.1353 (+8.7 %, 8 of 10 cases worse) |
++| `q4g32` | 0.1268 | +0.0127 [+0.0034, +0.0238] | 0.1534 (+23 %) |
++
++`q6` is the one to use: within noise overall and flat on WikiText. `q5` loses on WikiText; `q4g32` is clearly worse.
++Speed is unchanged: on 3× RTX 3090, `q5` (the same decode work as `q6`) against INT8 was within the run-to-run spread
++of INT8 for decode, 10K / 90K prefill and a 4 × 50K agent test; on 4× RTX 5080 with 4-bit KV, `q6` against INT8 the
++same for prefill up to 270K and the agent test. On the 5080 box the 12.8 GB
++went to the archive (19.2 -> 30.2 GB) and pinned prefixes (3.2 -> 5.0 GB).
++
+ ### Image input
+ 
+ With `--vision 1` (both models):
+@@ -995,6 +1035,8 @@ cmake --build build --target qe_w8q
+ python3 tools/convert_flash_next.py --mtp-int4 --int8 in_proj_qkv,in_proj_z,out_proj
+ # 3. INT8 n-gram table -> models/Qwen3.8-Flash-Next-QE-INT4/ngram_int8.safetensors (51.8 GB)
+ python3 tools/convert_ngram_int8.py
++#    optional: a 6-bit copy, 12.8 GB less pinned RAM (see "Low-bit n-gram table")
++#    python3 tools/convert_ngram_lowbit.py --format q6
+ # 4. the three small files (shipped in data/flash-next/)
+ cp data/flash-next/token_rank.bin data/flash-next/expert_prior.bin data/flash-next/cold_experts.json \
+    models/Qwen3.8-Flash-Next-QE-INT4/
+@@ -1267,7 +1309,7 @@ server/           app.py (OpenAI + Anthropic API, tool calls, grammars, scheduli
+                   model_profile.py (per-model defaults), think_budget.py, vision.py, steering.py,
+                   dashboard + qetop.py (monitoring), templates/ (chat template), run.sh
+ tests/            regression tests (engines, server, kernels)
+-tools/            model conversion (convert_flash_next.py, convert_ngram_int8.py, convert_ngram_fp8.py), reference dumps, draft vocabulary,
++tools/            model conversion (convert_flash_next.py, convert_ngram_int8.py, convert_ngram_lowbit.py, convert_ngram_fp8.py), KL against BF16 (flash_kl_ref.py, flash_kl_compare.py), reference dumps, draft vocabulary,
+                   GLM-5.3-Flash data files (tools/glm/)
+ bench/            serving_suite.py and the benchmark harness
+ docs/             advanced.md: common settings, more settings, measurements, steering, troubleshooting;
+diff --git a/docs/benchmarks.md b/docs/benchmarks.md
+index 07c804c1..1bec476a 100644
+--- a/docs/benchmarks.md
++++ b/docs/benchmarks.md
+@@ -64,6 +64,9 @@ docker run --rm --gpus all -e QE_GPUS=0,1,2 -e QE_MODEL=/app/models/Qwen3.8-Flas
+ `--cases en_prose_129,python_code_513` scores only those cases (a quick check, not the numbers above); the result
+ is printed and written to `/work/summary.json`.
+ 
++To compare two settings (say two n-gram tables), run each into its own `--work` directory and pass them to
++`tools/flash_kl_compare.py BASE OTHER...`: the per-case KL differences against the first, with a bootstrap 95 % interval.
++
+ club-3090 8-pack (benchlocal, 150 scenarios, 4,096-token answer budget per scenario), QEngine 1.5.0 (November 19-20,
+ 2026), one full run per model on 3 cards (Inkling-2-Mini on 2 cards, below), each on a fresh server with its defaults (the two Qwen models with vision on
+ and the club's launch settings, reasoning effort low). Scenarios passed, thinking off / on (gpt-oss-120B always
+diff --git a/docs/hardware.md b/docs/hardware.md
+index ef701324..2863cd0c 100644
+--- a/docs/hardware.md
++++ b/docs/hardware.md
+@@ -274,7 +274,7 @@ message naming the shortfall, before it pins anything.
+ | part | host RAM |
+ |---|---|
+ | host-resident experts (what VRAM cannot hold) | about 12 GB (3 cards), about 31 GB (2 cards) |
+-| n-gram embedding table (INT8, pinned) | 51.8 GB |
++| n-gram embedding table (INT8, pinned) | 51.8 GB (39.0 GB with `FLASH_NGRAM=q6`) |
+ | conversation archive (`FLASH_KV_ARCHIVE_GB`) | 48 GB, filled as conversations leave VRAM |
+ | pinned system prompts (`FLASH_PREFIX_GB`) | 8 GB, as agent kinds appear |
+ | server process (Python, vision encoder, CUDA) | about 5 GB |
+diff --git a/src/flash/flash.cu b/src/flash/flash.cu
+index 4e92f76d..2abf0f53 100644
+--- a/src/flash/flash.cu
++++ b/src/flash/flash.cu
+@@ -6590,7 +6590,7 @@ void Worker::head_sample_b(int m, int* dst, const int* rs, const int* ext) {  //
+ 
+ bool Worker::start_ngram_stage(const HostTables* ht, bool soft) {
+     CUDA_CHECK(cudaSetDevice(dev_));
+-    CHECK(!ht->ngram8.empty(), "FLASH_NGRAM_PIN=0 needs the INT8 n-gram table");
++    CHECK(!ht->ngram8.empty(), "FLASH_NGRAM_PIN=0 needs a quantized n-gram table (int8, q6, q5, q4g32)");
+     if (ngp_.flags) return true;  // (already staged)
+     const size_t rows = (size_t)MAXM * PLE_HEADS;
+     long long* req = nullptr;
+@@ -6663,8 +6663,8 @@ bool Worker::start_ngram_stage(const HostTables* ht, bool soft) {
+             const int n = *(volatile int*)&flags[2];
+             for (int i = 0; i < n; i++) {
+                 const long long r = ((volatile long long*)req)[i];
+-                memcpy(stage + (size_t)i * NGRAM_Q8_ROW, ht->ngram8[r / NGRAM_ROWS] + (size_t)(r % NGRAM_ROWS) * NGRAM_Q8_ROW,
+-                       NGRAM_Q8_ROW);
++                memcpy(stage + (size_t)i * NGRAM_Q8_ROW, ht->ngram8[r / NGRAM_ROWS] + (size_t)(r % NGRAM_ROWS) * ht->ngrb,
++                       ht->ngrb);  // (slots of NGRAM_Q8_ROW, the largest quantized row)
+             }
+             __sync_synchronize();
+             *(volatile unsigned*)&flags[1] = s2;
+diff --git a/src/flash/flash.h b/src/flash/flash.h
+index 289cee40..a450e6a5 100644
+--- a/src/flash/flash.h
++++ b/src/flash/flash.h
+@@ -24,6 +24,7 @@
+ #include "../kernels/comm.cuh"
+ #include "../kernels/gemv.cuh"
+ #include "../kernels/ops.cuh"
++#include "ngram_fmt.h"
+ #include "../kernels/sample.cuh"
+ #include "../kernels/head4r.cuh"
+ #include "../safetensors.h"
+@@ -96,6 +97,7 @@ constexpr int PLE_LAYER = 1, PLE_HEADS = 16, PLE_DIM = 128, PLE_CONV = 4, PLE_DI
+ constexpr int PLE_LAYER = 1, PLE_HEADS = 16, PLE_DIM = 160, PLE_CONV = 4, PLE_DIL = 3, NGRAM_ROWS = 2500012;
+ #endif
+ static_assert(PLE_HEADS * PLE_DIM == H, "PLE: ple_embed_dim = hidden_size");
++static_assert(PLE_DIM == NGRAM_DIM, "ngram_fmt.h");
+ #if defined(QE_Q35) && defined(QE_PFM)
+ constexpr int PFM = QE_PFM;            // (-DQE_PFM=n: another chunk size, experiments)
+ #elif defined(QE_Q35)
+@@ -347,12 +349,15 @@ struct Layer {
+ };
+ 
+ 
++// n-gram table formats (FLASH_NGRAM=bf16 | int8 | q6 | q5 | q4g32): ngram_fmt.h
+ struct NgramDev {          // n-gram table for the device-side gather (pinned + mapped host memory)
+     const bf16* shard[128];
+-    const uint8_t* q8[128];  // INT8 table (FLASH_NGRAM=int8): rows of 160 int8 + fp16 scale (NGRAM_Q8_ROW bytes)
+-    int is8 = 0;
++    const uint8_t* q8[128];  // quantized table (fmt != NG_BF16): byte rows of ngram_row_bytes(fmt)
++    int is8 = 0;             // a quantized table (any fmt but NG_BF16)
++    int fmt = NG_BF16;       // NgramFmt
+     // FLASH_NGRAM_STAGE=1 (table not pinned): the step's row ids go to the host (req, mapped), a host thread copies the
+-    // rows into the mapped staging buffer (stage, [MAXM * 16][NGRAM_Q8_ROW]) and the kernels read them from there
++    // rows into the mapped staging buffer (stage, [MAXM * 16][NGRAM_Q8_ROW]: one row of any quantized format per slot)
++    // and the kernels read them from there
+     long long* req = nullptr;
+     const uint8_t* stage = nullptr;
+     unsigned* flags = nullptr;  // [0] request seq (GPU), [1] done seq (host), [2] rows requested
+@@ -402,21 +407,19 @@ inline std::string ckpt_dims_mismatch(const SafeTensors& st) {
+              H, LAYERS);
+     return b;
+ }
+-constexpr int NGRAM_Q8_ROW = PLE_DIM + 2;  // INT8 n-gram row: 160 int8, then the fp16 scale (x = q * scale)
++constexpr int NGRAM_Q8_ROW = PLE_DIM + 2;  // INT8 n-gram row: 160 int8, then the fp16 scale (x = q * scale); the
++                                           // largest quantized row, so also the staging slot size
+ struct HostTables {        // shared by the workers (host memory)
+     const bf16* embed = nullptr;     // mapped pinned [vocab][2560]
+     std::vector<const bf16*> ngram;  // 128 shards [2500012][160] (mmap)
+-    std::vector<const uint8_t*> ngram8;  // FLASH_NGRAM=int8: 128 shards [2500012][162] (tools/convert_ngram_int8.py)
++    std::vector<const uint8_t*> ngram8;  // quantized table (FLASH_NGRAM=int8|q6|q5|q4g32): 128 shards of byte rows
++    int ngfmt = NG_BF16, ngrb = PLE_DIM * 2;  // its NgramFmt and row bytes (ngram_row_bytes)
+     long long mult[3] = {0, 0, 0};
+     long long vsz[PLE_HEADS] = {}, voff[PLE_HEADS] = {};
+-    // one table row -> out[160] (bf16), from the INT8 table when it is loaded
++    // one table row -> out[160] (bf16), from the quantized table when it is loaded
+     void row(long long r, bf16* out) const {
+         if (!ngram8.empty()) {
+-            const uint8_t* q = ngram8[r / NGRAM_ROWS] + (size_t)(r % NGRAM_ROWS) * NGRAM_Q8_ROW;
+-            __half_raw hr;
+-            hr.x = (unsigned short)(q[PLE_DIM] | (q[PLE_DIM + 1] << 8));
+-            const float sc = __half2float(__half(hr));
+-            for (int i = 0; i < PLE_DIM; i++) out[i] = __float2bfloat16((float)(int8_t)q[i] * sc);
++            ngram_row_dec(ngram8[r / NGRAM_ROWS] + (size_t)(r % NGRAM_ROWS) * ngrb, ngfmt, out);
+         } else {
+             memcpy(out, ngram[r / NGRAM_ROWS] + (size_t)(r % NGRAM_ROWS) * PLE_DIM, PLE_DIM * 2);
+         }
+diff --git a/src/flash/flash_batch.cuh b/src/flash/flash_batch.cuh
+index 6b49cfd5..a709c2e3 100644
+--- a/src/flash/flash_batch.cuh
++++ b/src/flash/flash_batch.cuh
+@@ -55,7 +55,7 @@ __global__ void k_ngram_b(const int* __restrict__ vtok, const int* __restrict__
+     if (r < 0) r += ng.vsz[hd];
+     const long long row = r + ng.voff[hd];
+     if (ng.phase == 1) { if (sub == 0) ng.req[t * PLE_HEADS + hd] = row; return; }
+-    if (ng.phase == 2) { ngram_gather_q8(ng.stage + (size_t)(t * PLE_HEADS + hd) * NGRAM_Q8_ROW, sub, out + (size_t)t * H + hd * PLE_DIM); return; }
++    if (ng.phase == 2) { ngram_gather_q8(ng, ng.stage + (size_t)(t * PLE_HEADS + hd) * NGRAM_Q8_ROW, sub, out + (size_t)t * H + hd * PLE_DIM); return; }
+     ngram_gather(ng, row, sub, out + (size_t)t * H + hd * PLE_DIM);
+ }
+ // k_ple_conv per segment (grid (RW / 256, nseg)): history / pending rows of the segment's slot
+diff --git a/src/flash/flash_capi.cpp b/src/flash/flash_capi.cpp
+index e0a5118a..dcd8f95a 100644
+--- a/src/flash/flash_capi.cpp
++++ b/src/flash/flash_capi.cpp
+@@ -1772,7 +1772,7 @@ struct FE {
+         {
+             uintptr_t lo = ~(uintptr_t)0, hi = 0;
+             for (const char* m : ng_map) { lo = std::min(lo, (uintptr_t)m); hi = std::max(hi, (uintptr_t)m); }
+-            hi += (size_t)NGRAM_ROWS * NGRAM_Q8_ROW;
++            hi += (size_t)NGRAM_ROWS * ht.ngrb;
+             if (env_int("FLASH_NGRAM_RANDOM", 1)) madvise((void*)(lo & ~(uintptr_t)4095), hi - (lo & ~(uintptr_t)4095), MADV_RANDOM);
+         }
+         ng_pinned = false;
+@@ -3561,16 +3561,29 @@ void* qe_create(const char* model_dir, const char* devices, int max_t, const cha
+     open_mtp_ft(e->mst, model);
+     // the INT8 n-gram table (ngram_int8.safetensors, tools/convert_ngram_int8.py) is pinned instead of the BF16 one when
+     // the model directory has it (51.8 instead of 102.4 GB of host memory; KL vs BF16 below the run-to-run noise,
+-    // see the README); FLASH_NGRAM=bf16 keeps the BF16 table, FLASH_NGRAM=int8 requires the INT8 one
++    // see the README); FLASH_NGRAM=bf16 keeps the BF16 table, FLASH_NGRAM=int8 requires the INT8 one, and
++    // FLASH_NGRAM=q6 / q5 / q4g32 a low-bit copy (tools/convert_ngram_lowbit.py: 39.0 / 32.6 / 28.8 GB; flash.h NgramFmt)
+     const char* ngv = env_str("FLASH_NGRAM");
+-    const bool ng8 = ngv ? !strcmp(ngv, "int8") : e->st.has("model.language_model.layers.1.ple.ple_embedding.ngram_q8.shard_0");
++    // (unset: the INT8 table when present, else a low-bit copy when that is the only one, else BF16)
++    const int ngf = ngram_fmt_env(ngv, [&](int f) {
++        return e->st.has("model.language_model.layers.1.ple.ple_embedding." + ngram_tensor(f, 0));
++    });
++    CHECK(ngf >= 0, "FLASH_NGRAM=%s: use bf16, int8, q6, q5 or q4g32", ngv ? ngv : "");
++    CHECK(e->st.has("model.language_model.layers.1.ple.ple_embedding." + ngram_tensor(ngf, 0)),
++          "FLASH_NGRAM=%s: the model directory has no %s", ngv ? ngv : "", ngram_fmt_file(ngf));
++    const bool ng8 = ngf != NG_BF16;  // (a quantized table: byte rows)
++    e->ht.ngfmt = ngf;
++    e->ht.ngrb = ngram_row_bytes(ngf);
+     {
+         const TensorInfo& emb = e->st.get("model.language_model.embed_tokens.weight");
+         e->ht.embed = (const bf16*)pin_host(emb.data, emb.nbytes);
+         const std::string pe = "model.language_model.layers.1.ple.ple_embedding.";
+         for (int i = 0; i < 128; i++) {
+-            if (ng8) e->ht.ngram8.push_back((const uint8_t*)e->st.get(pe + "ngram_q8.shard_" + std::to_string(i)).data);
+-            else e->ht.ngram.push_back((const bf16*)e->st.get(pe + "ngram_embedding.shard_" + std::to_string(i) + ".weight").data);
++            const TensorInfo& t = e->st.get(pe + ngram_tensor(ngf, i));
++            CHECK(ngf == NG_BF16 || (t.shape.size() == 2 && t.shape[0] == NGRAM_ROWS && t.shape[1] == ngram_row_bytes(ngf)),
++                  "%s: not [%d][%d]", (pe + ngram_tensor(ngf, i)).c_str(), NGRAM_ROWS, ngram_row_bytes(ngf));
++            if (ng8) e->ht.ngram8.push_back((const uint8_t*)t.data);
++            else e->ht.ngram.push_back((const bf16*)t.data);
+         }
+         memcpy(e->ht.mult, e->st.get(pe + "layer_multipliers").data, 24);
+         memcpy(e->ht.vsz, e->st.get(pe + "ngram_heads_vocab_sizes").data, 8 * PLE_HEADS);
+@@ -3614,14 +3627,13 @@ void* qe_create(const char* model_dir, const char* devices, int max_t, const cha
+         uintptr_t lo = ~(uintptr_t)0, hi = 0;
+         const std::string pe = "model.language_model.layers.1.ple.ple_embedding.";
+         for (int i = 0; i < 128; i++) {
+-            const TensorInfo& t = ng8 ? e->st.get(pe + "ngram_q8.shard_" + std::to_string(i))
+-                                      : e->st.get(pe + "ngram_embedding.shard_" + std::to_string(i) + ".weight");
++            const TensorInfo& t = e->st.get(pe + ngram_tensor(ngf, i));
+             lo = std::min(lo, (uintptr_t)t.data);
+             hi = std::max(hi, (uintptr_t)t.data + t.nbytes);
+         }
+         in.ngram = (double)(hi - lo);
+         in.ngram_user = env_set("FLASH_NGRAM_PIN") ? (env_int("FLASH_NGRAM_PIN", 1) ? 1 : 0) : -1;
+-        in.ngram_can_map = ng8 || env_int("FLASH_NGRAM_HMM", 0);  // (staged rows need the INT8 table; BF16 only through HMM)
++        in.ngram_can_map = ng8 || env_int("FLASH_NGRAM_HMM", 0);  // (staged rows need a quantized table; BF16 only through HMM)
+         in.arch_def = 48e9;
+         in.pref_def = 8e9;
+         if (env_set("FLASH_KV_ARCHIVE_GB")) in.arch_user = std::max(0.0, env_double("FLASH_KV_ARCHIVE_GB", 48.0)) * 1e9;
+@@ -3693,8 +3705,7 @@ void* qe_create(const char* model_dir, const char* devices, int max_t, const cha
+         uintptr_t lo = ~(uintptr_t)0, hi = 0;
+         auto tens = [&](int i) -> const TensorInfo& {
+             const std::string pe = "model.language_model.layers.1.ple.ple_embedding.";
+-            return ng8 ? e->st.get(pe + "ngram_q8.shard_" + std::to_string(i))
+-                       : e->st.get(pe + "ngram_embedding.shard_" + std::to_string(i) + ".weight");
++            return e->st.get(pe + ngram_tensor(ngf, i));
+         };
+         for (int i = 0; i < 128; i++) {
+             const TensorInfo& t = tens(i);
+@@ -3759,6 +3770,7 @@ void* qe_create(const char* model_dir, const char* devices, int max_t, const cha
+             ng_host[i] = h;
+         }
+         e->ngd.is8 = ng8;
++        e->ngd.fmt = ngf;
+         ng_bytes = hi - lo;
+         ng_secs = secs() - a;
+         ng_prom.set_value();
+@@ -4212,7 +4224,7 @@ void* qe_create(const char* model_dir, const char* devices, int max_t, const cha
+     memcpy(e->ngd.vsz, e->ht.vsz, sizeof(e->ngd.vsz));
+     memcpy(e->ngd.voff, e->ht.voff, sizeof(e->ngd.voff));
+     fprintf(stderr, "[qflash %.0fs] n-gram table %s %s (%.1f GB, %.1f s, overlapped with the weight load)\n", secs(),
+-            ng8 ? "INT8" : "BF16", !e->ng_pinned ? "mapped, not pinned (page cache)" : "pinned",
++            ngf == NG_Q8 ? "INT8" : ngf == NG_BF16 ? "BF16" : ngram_fmt_name(ngf), !e->ng_pinned ? "mapped, not pinned (page cache)" : "pinned",
+             ng_bytes / 1e9, ng_secs);
+     for (int r = 0; r < e->ng; r++) {
+         for (int g = 0; g < e->ng && !e->ppb; g++) {
+diff --git a/src/flash/flash_kernels.cuh b/src/flash/flash_kernels.cuh
+index 8c10264b..0635ceee 100644
+--- a/src/flash/flash_kernels.cuh
++++ b/src/flash/flash_kernels.cuh
+@@ -6624,21 +6624,14 @@ __global__ void __launch_bounds__(256) k_moe_dn_g(const MoeJob* __restrict__ job
+ 
+ // ------------------------------------------------------------------ device-side speculative step
+ // n-gram embedding rows of the verify rows (hash as HF Qwen4ExpTextNGramEmbedding, table in mapped host memory)
+-__device__ __forceinline__ void ngram_gather_q8(const uint8_t* q, int sub, bf16* __restrict__ dst) {
+-    __half_raw hr;
+-    hr.x = (unsigned short)(q[PLE_DIM] | (q[PLE_DIM + 1] << 8));
+-    const float sc = __half2float(__half(hr));
+-#pragma unroll
+-    for (int e = 0; e < PLE_DIM / 16; e++) dst[sub * (PLE_DIM / 16) + e] = __float2bfloat16((float)(int8_t)q[sub * (PLE_DIM / 16) + e] * sc);
++// ngram_dec (one quantized row, 16 threads x 10 values): ngram_fmt.h
++// a staged row (FLASH_NGRAM_PIN=0 / disk mode): slots of NGRAM_Q8_ROW bytes, one row of the table's format each
++__device__ __forceinline__ void ngram_gather_q8(const NgramDev& ng, const uint8_t* q, int sub, bf16* __restrict__ dst) {
++    ngram_dec(q, ng.fmt, sub, dst);
+ }
+ __device__ __forceinline__ void ngram_gather(const NgramDev& ng, long long row, int sub, bf16* __restrict__ dst) {
+-    if (ng.is8) {  // INT8 table: 160 int8 + fp16 scale per row
+-        const uint8_t* q = ng.q8[row / NGRAM_ROWS] + (size_t)(row % NGRAM_ROWS) * NGRAM_Q8_ROW;
+-        __half_raw hr;
+-        hr.x = (unsigned short)(q[PLE_DIM] | (q[PLE_DIM + 1] << 8));
+-        const float sc = __half2float(__half(hr));
+-#pragma unroll
+-        for (int e = 0; e < PLE_DIM / 16; e++) dst[sub * (PLE_DIM / 16) + e] = __float2bfloat16((float)(int8_t)q[sub * (PLE_DIM / 16) + e] * sc);
++    if (ng.is8) {  // quantized table: byte rows of ngram_row_bytes(fmt)
++        ngram_dec(ng.q8[row / NGRAM_ROWS] + (size_t)(row % NGRAM_ROWS) * ngram_row_bytes(ng.fmt), ng.fmt, sub, dst);
+         return;
+     }
+     const bf16* src = ng.shard[row / NGRAM_ROWS] + (size_t)(row % NGRAM_ROWS) * PLE_DIM;
+@@ -6660,7 +6653,7 @@ __global__ void k_ngram(const int* __restrict__ vtok, const int* __restrict__ hi
+     if (r < 0) r += ng.vsz[hd];
+     const long long row = r + ng.voff[hd];
+     if (ng.phase == 1) { if (sub == 0) ng.req[j * PLE_HEADS + hd] = row; return; }
+-    if (ng.phase == 2) { ngram_gather_q8(ng.stage + (size_t)(j * PLE_HEADS + hd) * NGRAM_Q8_ROW, sub, out + (size_t)j * H + hd * PLE_DIM); return; }
++    if (ng.phase == 2) { ngram_gather_q8(ng, ng.stage + (size_t)(j * PLE_HEADS + hd) * NGRAM_Q8_ROW, sub, out + (size_t)j * H + hd * PLE_DIM); return; }
+     ngram_gather(ng, row, sub, out + (size_t)j * H + hd * PLE_DIM);
+ }
+ // staged n-gram rows: after the row-id pass, announce n rows to the host thread and wait until it has copied them
+diff --git a/src/flash/flash_main.cpp b/src/flash/flash_main.cpp
+index f436a13b..b2104bd0 100644
+--- a/src/flash/flash_main.cpp
++++ b/src/flash/flash_main.cpp
+@@ -241,16 +241,25 @@ int main(int argc, char** argv) {
+         open_mtp_ft(mst, model);
+     }
+     HostTables ht;
+-    // INT8 n-gram table when the model directory has it (FLASH_NGRAM=bf16 / int8 forces one)
++    // INT8 n-gram table when the model directory has it, else a low-bit copy when that is the only one
++    // (FLASH_NGRAM=bf16 / int8 / q6 / q5 / q4g32 forces one)
+     const char* ngv = env_str("FLASH_NGRAM");
+-    const bool ng8 = ngv ? !strcmp(ngv, "int8") : st.has("model.language_model.layers.1.ple.ple_embedding.ngram_q8.shard_0");
++    const int ngf = ngram_fmt_env(ngv, [&](int f) {
++        return st.has("model.language_model.layers.1.ple.ple_embedding." + ngram_tensor(f, 0));
++    });
++    CHECK(ngf >= 0, "FLASH_NGRAM=%s: use bf16, int8, q6, q5 or q4g32", ngv ? ngv : "");
++    CHECK(st.has("model.language_model.layers.1.ple.ple_embedding." + ngram_tensor(ngf, 0)),
++          "FLASH_NGRAM=%s: the model directory has no %s", ngv ? ngv : "", ngram_fmt_file(ngf));
++    const bool ng8 = ngf != NG_BF16;
++    ht.ngfmt = ngf;
++    ht.ngrb = ngram_row_bytes(ngf);
+     {
+         const TensorInfo& emb = st.get("model.language_model.embed_tokens.weight");
+         ht.embed = (const bf16*)pin_host(emb.data, emb.nbytes);
+         const std::string pe = "model.language_model.layers.1.ple.ple_embedding.";
+         for (int i = 0; i < 128; i++) {
+-            if (ng8) ht.ngram8.push_back((const uint8_t*)st.get(pe + "ngram_q8.shard_" + std::to_string(i)).data);
+-            else ht.ngram.push_back((const bf16*)st.get(pe + "ngram_embedding.shard_" + std::to_string(i) + ".weight").data);
++            if (ng8) ht.ngram8.push_back((const uint8_t*)st.get(pe + ngram_tensor(ngf, i)).data);
++            else ht.ngram.push_back((const bf16*)st.get(pe + ngram_tensor(ngf, i)).data);
+         }
+         memcpy(ht.mult, st.get(pe + "layer_multipliers").data, 24);
+         memcpy(ht.vsz, st.get(pe + "ngram_heads_vocab_sizes").data, 8 * PLE_HEADS);
+@@ -262,7 +271,7 @@ int main(int argc, char** argv) {
+         uintptr_t lo = ~(uintptr_t)0, hi = 0;
+         auto tens = [&](int i) -> const TensorInfo& {
+             const std::string pe = "model.language_model.layers.1.ple.ple_embedding.";
+-            return ng8 ? st.get(pe + "ngram_q8.shard_" + std::to_string(i)) : st.get(pe + "ngram_embedding.shard_" + std::to_string(i) + ".weight");
++            return st.get(pe + ngram_tensor(ngf, i));
+         };
+         for (int i = 0; i < 128; i++) {
+             const TensorInfo& t = tens(i);
+@@ -286,6 +295,7 @@ int main(int argc, char** argv) {
+             else { ngd.shard[i] = (const bf16*)dp; ht.ngram[i] = (const bf16*)h; }
+         }
+         ngd.is8 = ng8;
++        ngd.fmt = ngf;
+         memcpy(ngd.mult, ht.mult, sizeof(ngd.mult));
+         memcpy(ngd.vsz, ht.vsz, sizeof(ngd.vsz));
+         memcpy(ngd.voff, ht.voff, sizeof(ngd.voff));
+diff --git a/src/flash/ngram_fmt.h b/src/flash/ngram_fmt.h
+new file mode 100644
+index 00000000..4c95a7d5
+--- /dev/null
++++ b/src/flash/ngram_fmt.h
+@@ -0,0 +1,156 @@
++#pragma once
++// Qwen3.8-Flash-Next n-gram (PLE) table formats (FLASH_NGRAM): the BF16 rows of the checkpoint, or a quantized copy in
++// the model directory with byte rows (ngram_<name>.safetensors, tensors ...ple_embedding.ngram_<name>.shard_<i>,
++// U8 [NGRAM_ROWS][row bytes]). Layouts for Flash-Next's 160-value rows (Qwen4-35B: 128, same layout scaled, see
++// ngram_row_bytes). Value i of a row, x = q * scale:
++//   q8     162 B (tools/convert_ngram_int8.py): 160 int8, fp16 scale
++//   q6     122 B (tools/convert_ngram_lowbit.py): 80 B low nibbles (value i: byte i/2, the low nibble for even i), 40 B
++//          high 2-bit plane (value i: byte i/4, bits 2*(i%4)), fp16 scale; q = u - 32
++//   q5     102 B: 80 B low nibbles, 20 B high-bit plane (value i: byte i/8, bit i%8), fp16 scale; q = u - 16
++//   q4g32   90 B: 80 B nibbles, 5 fp16 scales (value i: scale i/32); q = u - 8
++// The host decode (ngram_row_dec: prompt rows) and the device decode (ngram_dec: the gather of the speculative step)
++// are bit-identical: float(q) * scale, rounded to bf16 (tests/ngram_fmt_test.py).
++#include <cstdint>
++#include <cstring>
++#include <initializer_list>
++#include <string>
++#include "../common.h"
++
++// values per row (PLE_DIM = hidden / 16): 160 (Flash-Next) or 128 (Qwen4-35B). The layouts below are written for
++// D = NGRAM_DIM: low nibbles D/2 bytes, then the high plane, then the scale(s); the gather gives each of 16 threads
++// NGRAM_SUB = D/16 consecutive values (10 or 8), an even count, so a thread's nibbles are whole bytes
++#ifdef QE_Q35
++constexpr int NGRAM_DIM = 128;
++#else
++constexpr int NGRAM_DIM = 160;
++#endif
++constexpr int NGRAM_SUB = NGRAM_DIM / 16;
++constexpr int NGRAM_NIB = NGRAM_DIM / 2;  // nibble plane bytes
++static_assert(NGRAM_DIM % 32 == 0 && NGRAM_SUB % 2 == 0, "n-gram row layout");
++enum NgramFmt : int { NG_BF16 = 0, NG_Q8 = 1, NG_Q6 = 2, NG_Q5 = 3, NG_Q4G32 = 4 };
++constexpr int ngram_row_bytes(int f) {  // Flash-Next: 162 / 122 / 102 / 90 / 320; Qwen4-35B: 130 / 98 / 82 / 72 / 256
++    return f == NG_Q8 ? NGRAM_DIM + 2
++         : f == NG_Q6 ? NGRAM_NIB + NGRAM_DIM / 4 + 2
++         : f == NG_Q5 ? NGRAM_NIB + NGRAM_DIM / 8 + 2
++         : f == NG_Q4G32 ? NGRAM_NIB + NGRAM_DIM / 32 * 2
++         : NGRAM_DIM * 2;
++}
++inline const char* ngram_fmt_name(int f) {
++    return f == NG_Q8 ? "q8" : f == NG_Q6 ? "q6" : f == NG_Q5 ? "q5" : f == NG_Q4G32 ? "q4g32" : "bf16";
++}
++// file a converter writes for a format (ngram_int8.safetensors holds the q8 tensors)
++inline const char* ngram_fmt_file(int f) {
++    return f == NG_Q8 ? "ngram_int8.safetensors (tools/convert_ngram_int8.py)"
++         : f == NG_Q6 ? "ngram_q6.safetensors (tools/convert_ngram_lowbit.py --format q6)"
++         : f == NG_Q5 ? "ngram_q5.safetensors (tools/convert_ngram_lowbit.py --format q5)"
++         : f == NG_Q4G32 ? "ngram_q4g32.safetensors (tools/convert_ngram_lowbit.py --format q4g32)"
++         : "BF16 n-gram shard (model-00016-of-00017.safetensors of the AutoRound download)";
++}
++// FLASH_NGRAM (bf16 | int8 | q8 | q6 | q5 | q4g32) -> NgramFmt, -1 unknown. Unset: the first table the model directory
++// has (has(fmt) true) of int8, q6, q5, q4g32, else bf16; so INT8 stays the default when present, and a directory that
++// holds only a low-bit copy uses it
++template <class Has>
++inline int ngram_fmt_env(const char* v, Has&& has) {
++    if (!v || !*v) {
++        for (int f : {NG_Q8, NG_Q6, NG_Q5, NG_Q4G32})
++            if (has(f)) return f;
++        return NG_BF16;
++    }
++    if (!strcmp(v, "bf16")) return NG_BF16;
++    if (!strcmp(v, "int8") || !strcmp(v, "q8")) return NG_Q8;
++    if (!strcmp(v, "q6")) return NG_Q6;
++    if (!strcmp(v, "q5")) return NG_Q5;
++    if (!strcmp(v, "q4g32")) return NG_Q4G32;
++    return -1;
++}
++// tensor name of shard i, after "model.language_model.layers.1.ple.ple_embedding."
++inline std::string ngram_tensor(int fmt, int i) {
++    return fmt == NG_BF16 ? "ngram_embedding.shard_" + std::to_string(i) + ".weight"
++                          : std::string("ngram_") + ngram_fmt_name(fmt) + ".shard_" + std::to_string(i);
++}
++
++__host__ __device__ __forceinline__ float ngram_h2f(const uint8_t* p) {
++    __half_raw hr;
++    hr.x = (unsigned short)(p[0] | (p[1] << 8));
++    return __half2float(__half(hr));
++}
++
++// one quantized row -> out[NGRAM_DIM] (host: prompt rows)
++inline void ngram_row_dec(const uint8_t* q, int fmt, bf16* out) {
++    switch (fmt) {
++    case NG_Q8: {
++        const float sc = ngram_h2f(q + NGRAM_DIM);
++        for (int i = 0; i < NGRAM_DIM; i++) out[i] = __float2bfloat16((float)(int8_t)q[i] * sc);
++        break;
++    }
++    case NG_Q6: {
++        const float sc = ngram_h2f(q + NGRAM_NIB + NGRAM_DIM / 4);
++        for (int i = 0; i < NGRAM_DIM; i++) {
++            const int u = ((q[i >> 1] >> ((i & 1) * 4)) & 15) | (((q[NGRAM_NIB + (i >> 2)] >> ((i & 3) * 2)) & 3) << 4);
++            out[i] = __float2bfloat16((float)(u - 32) * sc);
++        }
++        break;
++    }
++    case NG_Q5: {
++        const float sc = ngram_h2f(q + NGRAM_NIB + NGRAM_DIM / 8);
++        for (int i = 0; i < NGRAM_DIM; i++) {
++            const int u = ((q[i >> 1] >> ((i & 1) * 4)) & 15) | (((q[NGRAM_NIB + (i >> 3)] >> (i & 7)) & 1) << 4);
++            out[i] = __float2bfloat16((float)(u - 16) * sc);
++        }
++        break;
++    }
++    default: {  // NG_Q4G32
++        for (int g = 0; g < NGRAM_DIM / 32; g++) {
++            const float sc = ngram_h2f(q + NGRAM_NIB + 2 * g);
++            for (int i = 32 * g; i < 32 * g + 32; i++) out[i] = __float2bfloat16((float)(((q[i >> 1] >> ((i & 1) * 4)) & 15) - 8) * sc);
++        }
++        break;
++    }
++    }
++}
++
++#ifdef __CUDACC__
++// values sub*NGRAM_SUB .. + NGRAM_SUB - 1 of one quantized row (device: 16 threads per row); each byte is read once (the
++// row sits in mapped host memory)
++__device__ __forceinline__ void ngram_dec(const uint8_t* q, int fmt, int sub, bf16* __restrict__ dst) {
++    constexpr int E = NGRAM_SUB;
++    const int i0 = sub * E;
++    if (fmt == NG_Q8) {
++        const float sc = ngram_h2f(q + NGRAM_DIM);
++#pragma unroll
++        for (int e = 0; e < E; e++) dst[i0 + e] = __float2bfloat16((float)(int8_t)q[i0 + e] * sc);
++        return;
++    }
++    uint8_t nb[E / 2];  // the nibbles of values i0 .. i0 + E - 1 (i0 even: bytes E/2 sub .., the low nibble first)
++#pragma unroll
++    for (int e = 0; e < E / 2; e++) nb[e] = q[E / 2 * sub + e];
++    if (fmt == NG_Q4G32) {
++        const int g0 = i0 >> 5, g1 = (i0 + E - 1) >> 5, split = g1 != g0 ? 32 * g1 - i0 : E;
++        const float s0 = ngram_h2f(q + NGRAM_NIB + 2 * g0), s1 = g1 != g0 ? ngram_h2f(q + NGRAM_NIB + 2 * g1) : s0;
++#pragma unroll
++        for (int e = 0; e < E; e++)
++            dst[i0 + e] = __float2bfloat16((float)(((nb[e >> 1] >> ((e & 1) * 4)) & 15) - 8) * (e < split ? s0 : s1));
++        return;
++    }
++    if (fmt == NG_Q5) {  // high bits i0 .. i0 + E - 1 of the plane: 3 bytes from NIB + i0/8 (the third may be the scale's)
++        const float sc = ngram_h2f(q + NGRAM_NIB + NGRAM_DIM / 8);
++        const int b0 = NGRAM_NIB + (i0 >> 3);
++        const unsigned hb = (unsigned)(q[b0] | (q[b0 + 1] << 8) | (q[b0 + 2] << 16)) >> (i0 & 7);
++#pragma unroll
++        for (int e = 0; e < E; e++) {
++            const int u = ((nb[e >> 1] >> ((e & 1) * 4)) & 15) | (((hb >> e) & 1) << 4);
++            dst[i0 + e] = __float2bfloat16((float)(u - 16) * sc);
++        }
++        return;
++    }
++    // NG_Q6: plane bits 2 i0 .. 2 (i0 + E) - 1: 4 bytes from NIB + i0/4 (the last may be the scale's)
++    const float sc = ngram_h2f(q + NGRAM_NIB + NGRAM_DIM / 4);
++    const int b0 = NGRAM_NIB + ((2 * i0) >> 3);
++    const unsigned hb = (unsigned)(q[b0] | (q[b0 + 1] << 8) | (q[b0 + 2] << 16) | ((unsigned)q[b0 + 3] << 24)) >> ((2 * i0) & 7);
++#pragma unroll
++    for (int e = 0; e < E; e++) {
++        const int u = ((nb[e >> 1] >> ((e & 1) * 4)) & 15) | (((hb >> (2 * e)) & 3) << 4);
++        dst[i0 + e] = __float2bfloat16((float)(u - 32) * sc);
++    }
++}
++#endif
+diff --git a/tests/ngram_fmt_test.py b/tests/ngram_fmt_test.py
+new file mode 100755
+index 00000000..9dbd5210
+--- /dev/null
++++ b/tests/ngram_fmt_test.py
+@@ -0,0 +1,64 @@
++#!/usr/bin/env python3
++"""Decode check of the quantized n-gram table formats (src/flash/ngram_fmt.h).
++
++  python3 tests/ngram_fmt_test.py BIN [--model DIR] [--rows N]
++
++BIN is tests/ngram_fmt_unit.cu built with nvcc (it needs one GPU: CUDA_VISIBLE_DEVICES). For each format: random-byte
++rows, plus real rows of <model>/ngram_<int8|q6|q5|q4g32>.safetensors when present. The binary checks device == host
++decode bit for bit; this script decodes the same bytes with numpy (a bit-stream reading of the layout, written apart
++from the C++) and checks the host decode against it bit for bit (float32 product, rounded to bf16 to nearest even).
++"""
++import argparse, os, subprocess, sys, tempfile
++import numpy as np
++
++ap = argparse.ArgumentParser()
++ap.add_argument("bin")
++ap.add_argument("--model", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "Qwen3.8-Flash-Next-QE-INT4"))
++ap.add_argument("--rows", type=int, default=20000)
++a = ap.parse_args()
++DIM = 160
++FMT = {"int8": (162, "ngram_int8"), "q6": (122, "ngram_q6"), "q5": (102, "ngram_q5"), "q4g32": (90, "ngram_q4g32")}
++
++
++def ref(fmt, d):  # d uint8 [n][rb] -> bf16 bits [n][160]
++    n = d.shape[0]
++    if fmt == "int8":
++        q = d[:, :DIM].view(np.int8).astype(np.float32)
++        s = np.repeat(d[:, DIM:].copy().view(np.float16).astype(np.float32), DIM, 1)
++    else:
++        bits = np.unpackbits(d, axis=1, bitorder="little").astype(np.int64)
++        u = (bits[:, :640].reshape(n, DIM, 4) << np.arange(4)).sum(2)
++        if fmt == "q5":
++            u += bits[:, 640:800] << 4
++            q, s = u - 16, d[:, 100:102]
++        elif fmt == "q6":
++            u += (bits[:, 640:960].reshape(n, DIM, 2) << np.arange(2)).sum(2) << 4
++            q, s = u - 32, d[:, 120:122]
++        else:
++            q, s = u - 8, d[:, 80:90]
++        g = s.shape[1] // 2
++        s = np.repeat(s.copy().view(np.float16).astype(np.float32), DIM // g, 1)
++        q = q.astype(np.float32)
++    f = (q * s).astype(np.float32).view(np.uint32).astype(np.uint64)
++    return ((f + 0x7FFF + ((f >> 16) & 1)) >> 16).astype(np.uint16)
++
++
++fails = 0
++with tempfile.TemporaryDirectory() as td:
++    for fmt, (rb, stem) in FMT.items():
++        path = os.path.join(a.model, stem + ".safetensors")
++        for src in ["-"] + ([path] if os.path.exists(path) else []):
++            out = os.path.join(td, "o.bin")
++            r = subprocess.run([a.bin, fmt, src, str(a.rows), "7", out], capture_output=True, text=True)
++            print((r.stdout + r.stderr).strip())
++            if r.returncode:
++                fails += 1
++                continue
++            raw = np.fromfile(out, np.uint8)
++            d = raw[:a.rows * rb].reshape(a.rows, rb)
++            host = raw[a.rows * rb:].view(np.uint16).reshape(a.rows, DIM)
++            nb = int((ref(fmt, d) != host).sum())
++            print(f"  numpy decode == host decode: {'yes' if nb == 0 else f'NO ({nb} values differ)'}")
++            fails += nb != 0
++print("PASS" if not fails else f"FAIL ({fails})")
++sys.exit(1 if fails else 0)
+diff --git a/tests/ngram_fmt_unit.cu b/tests/ngram_fmt_unit.cu
+new file mode 100644
+index 00000000..6220f040
+--- /dev/null
++++ b/tests/ngram_fmt_unit.cu
+@@ -0,0 +1,75 @@
++// Device vs host decode of quantized n-gram rows (src/flash/ngram_fmt.h); run by tests/ngram_fmt_test.py, which also
++// checks the host decode against its own numpy decoder.
++// Build: nvcc -std=c++20 -O2 -arch=sm_86 -I src tests/ngram_fmt_unit.cu -o /tmp/ngu
++//   ngu FMT FILE N SEED OUT   N random rows of a table file (128 shards stored back to back after the safetensors header,
++//                             as tools/convert_ngram_int8.py / convert_ngram_lowbit.py write them)
++//   ngu FMT - N SEED OUT      N rows of random bytes (scales: random finite fp16 in [2^-14, 1))
++// OUT: the N rows' bytes, then N x 160 bf16 of the host decode (ngram_row_dec). Exit 1 if the device decode (ngram_dec,
++// 16 threads per row) differs from the host decode in any bit.
++#include <cstdio>
++#include <cstdlib>
++#include <random>
++#include <vector>
++
++#include "flash/ngram_fmt.h"
++
++#define CK(x) do { cudaError_t e_ = (x); if (e_ != cudaSuccess) { fprintf(stderr, "%s: %s\n", #x, cudaGetErrorString(e_)); return 2; } } while (0)
++
++__global__ void k_dec(const uint8_t* rows, int rb, int fmt, bf16* out) {
++    ngram_dec(rows + (size_t)blockIdx.x * rb, fmt, threadIdx.x, out + (size_t)blockIdx.x * NGRAM_DIM);
++}
++
++int main(int argc, char** argv) {
++    if (argc != 6) { fprintf(stderr, "usage: ngu FMT FILE|- N SEED OUT\n"); return 2; }
++    const int fmt = ngram_fmt_env(argv[1], [](int) { return false; });
++    if (fmt <= NG_BF16) { fprintf(stderr, "FMT: int8, q6, q5 or q4g32\n"); return 2; }
++    const int rb = ngram_row_bytes(fmt), n = atoi(argv[3]);
++    std::mt19937_64 rng(strtoull(argv[4], nullptr, 10));
++    std::vector<uint8_t> rows((size_t)n * rb);
++    if (std::string(argv[2]) == "-") {
++        for (auto& b : rows) b = (uint8_t)rng();
++        std::uniform_real_distribution<float> u(6.2e-5f, 1.f);
++        for (int r = 0; r < n; r++) {
++            uint8_t* q = rows.data() + (size_t)r * rb;
++            const int ns = fmt == NG_Q4G32 ? 5 : 1, at = fmt == NG_Q4G32 ? 80 : rb - 2;
++            for (int g = 0; g < ns; g++) {
++                __half_raw h = __half_raw(__float2half(u(rng)));
++                q[at + 2 * g] = h.x & 255;
++                q[at + 2 * g + 1] = h.x >> 8;
++            }
++        }
++    } else {
++        FILE* f = fopen(argv[2], "rb");
++        if (!f) { perror(argv[2]); return 2; }
++        unsigned long long hl = 0;
++        if (fread(&hl, 8, 1, f) != 1) return 2;
++        const long long total = 128LL * 2500012;
++        for (int r = 0; r < n; r++) {
++            const long long id = (long long)(rng() % (unsigned long long)total);
++            if (fseeko(f, (off_t)(8 + hl + id * rb), SEEK_SET) || fread(rows.data() + (size_t)r * rb, rb, 1, f) != 1) { perror("read"); return 2; }
++        }
++        fclose(f);
++    }
++    std::vector<bf16> host((size_t)n * NGRAM_DIM), dev((size_t)n * NGRAM_DIM);
++    for (int r = 0; r < n; r++) ngram_row_dec(rows.data() + (size_t)r * rb, fmt, host.data() + (size_t)r * NGRAM_DIM);
++    uint8_t* drows = nullptr;
++    bf16* dout = nullptr;
++    CK(cudaMalloc(&drows, rows.size()));
++    CK(cudaMalloc(&dout, dev.size() * 2));
++    CK(cudaMemcpy(drows, rows.data(), rows.size(), cudaMemcpyHostToDevice));
++    k_dec<<<n, 16>>>(drows, rb, fmt, dout);
++    CK(cudaGetLastError());
++    CK(cudaMemcpy(dev.data(), dout, dev.size() * 2, cudaMemcpyDeviceToHost));
++    long bad = 0;
++    for (size_t i = 0; i < host.size(); i++) {
++        unsigned short a, b;
++        memcpy(&a, &host[i], 2);
++        memcpy(&b, &dev[i], 2);
++        if (a != b && bad++ < 5) fprintf(stderr, "row %zu value %zu: host %04x device %04x\n", i / NGRAM_DIM, i % NGRAM_DIM, a, b);
++    }
++    FILE* o = fopen(argv[5], "wb");
++    if (!o || fwrite(rows.data(), 1, rows.size(), o) != rows.size() || fwrite(host.data(), 2, host.size(), o) != host.size()) return 2;
++    fclose(o);
++    printf("%s %s: %d rows, device == host: %s\n", ngram_fmt_name(fmt), argv[2], n, bad ? "NO" : "yes");
++    return bad ? 1 : 0;
++}
+diff --git a/tools/convert_ngram_lowbit.py b/tools/convert_ngram_lowbit.py
+new file mode 100755
+index 00000000..92a05844
+--- /dev/null
++++ b/tools/convert_ngram_lowbit.py
+@@ -0,0 +1,211 @@
++#!/usr/bin/env python3
++"""Low-bit copies of the Flash-Next n-gram (PLE) embedding table, built from ngram_int8.safetensors.
++
++  python3 tools/convert_ngram_lowbit.py --format q5|q6|q4g32 [--model DIR] [--src FILE] [--out FILE]
++                                        [--workers N] [--shards LIST] [--no-clip] [--verify N]
++
++Source: the INT8 table (tools/convert_ngram_int8.py; 128 shards of [2500012][162]: 160 int8 then the fp16 row scale),
++dequantized in fp32. Its own error vs BF16 is 0.66 % per row, small next to the low-bit error.
++Output: same 128 shards, tensors model.language_model.layers.1.ple.ple_embedding.ngram_<format>.shard_<i>,
++U8 [2500012][row bytes]. Row layouts (value i = 0..159; the gather's 16 threads read 10 values each):
++  q6     122 B: 80 B low nibbles (value i in byte i/2, the low nibble for even i), 40 B high 2-bit plane
++                (value i in byte i/4 at bits 2*(i%4)), fp16 scale.  u = q + 32, q in [-31, 31].
++  q5     102 B: 80 B low nibbles, 20 B high-bit plane (value i in byte i/8 at bit i%8), fp16 scale.  u = q + 16,
++                q in [-15, 15].
++  q4g32   90 B: 80 B nibbles, then 5 fp16 scales (value i uses scale i/32).  u = q + 8, q in [-7, 7].
++  x = (u - off) * scale.
++Scales: fp16(absmax * c / qmax) per row (q5, q6) or per 32 values (q4g32), with c the one of 19 values in
++[0.55, 1] that gives the smallest squared error (clip search; --no-clip: c = 1).
++Qwen4-35B-A3B: the INT8 table is [1250028][130] (128 values, the gather's 16 threads read 8 each); the same layouts
++scaled to 128 values: q6 98 B, q5 82 B, q4g32 72 B (sizes from the INT8 table).
++Row error vs the INT8 rows on 160K sampled rows (~/logs/ng4/ng4_err.py, 2026-11-29): q6 2.7 %, q5 5.5 %,
++q4g32 + clip 9.1 % mean relative (L2) error.
++
++--shards 0,1 converts only those shards (the file still gets its full size, sparse): for tests.
++--verify N: re-reads N random rows per shard (of --shards, or all), checks that the stored bytes equal a fresh
++quantization of the source rows, decodes them with a separate bit-stream decoder and prints the relative error.
++Reads and writes go through pread / pwrite with posix_fadvise(DONTNEED), so the page cache doesn't grow by tens of GB
++on a box whose RAM is mostly in use. Run it niced: nice -n 19 ionice -c 3 python3 ...
++"""
++import argparse, json, os, struct, time
++from multiprocessing import Pool
++import numpy as np
++
++ap = argparse.ArgumentParser()
++ap.add_argument("--format", required=True, choices=["q6", "q5", "q4g32"])
++ap.add_argument("--model", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "models", "Qwen3.8-Flash-Next-QE-INT4"))
++ap.add_argument("--src", default=None, help="INT8 table (default: <model>/ngram_int8.safetensors)")
++ap.add_argument("--out", default=None, help="default: <model>/ngram_<format>.safetensors")
++ap.add_argument("--workers", type=int, default=6)
++ap.add_argument("--shards", default=None)
++ap.add_argument("--no-clip", action="store_true")
++ap.add_argument("--verify", type=int, default=0)
++a = ap.parse_args()
++
++NSH = 128
++PRE = "model.language_model.layers.1.ple.ple_embedding."
++SRC = a.src or os.path.join(a.model, "ngram_int8.safetensors")
++
++
++def header(path):
++    with open(path, "rb") as f:
++        n = struct.unpack("<Q", f.read(8))[0]
++        return json.loads(f.read(n)), 8 + n
++
++
++SH, SBASE = header(SRC)
++# rows and values per row from the INT8 table: Flash-Next [2500012][162] (160 values), Qwen4-35B [1250028][130] (128)
++ROWS, SRB = SH[PRE + "ngram_q8.shard_0"]["shape"]
++DIM = SRB - 2
++NIB = DIM // 2  # nibble plane bytes
++assert DIM % 32 == 0 and (DIM // 16) % 2 == 0, f"{SRC}: {DIM} values per row (the gather needs a multiple of 32)"
++FMT = {  # bits, group, row bytes (Flash-Next 122 / 102 / 90, Qwen4-35B 98 / 82 / 72)
++    "q6": (6, DIM, NIB + DIM // 4 + 2),
++    "q5": (5, DIM, NIB + DIM // 8 + 2),
++    "q4g32": (4, 32, NIB + DIM // 32 * 2),
++}
++BITS, G, RB = FMT[a.format]
++QMAX, OFF, NG = (1 << (BITS - 1)) - 1, 1 << (BITS - 1), DIM // G
++CLIP = [1.0] if a.no_clip else list(np.linspace(0.55, 1.0, 19))
++OUT = a.out or os.path.join(a.model, f"ngram_{a.format}.safetensors")
++SHARDS = [int(s) for s in a.shards.split(",")] if a.shards else list(range(NSH))
++CH = 50000  # rows per chunk: ~200 MB of temporaries per worker
++LAYOUT = {
++    "q6": f"per row: {NIB} B low nibbles (value i: byte i/2, low nibble for even i), {DIM // 4} B high 2-bit plane (value "
++          "i: byte i/4, bits 2*(i%4)), fp16 scale; x = (u - 32) * scale",
++    "q5": f"per row: {NIB} B low nibbles (value i: byte i/2, low nibble for even i), {DIM // 8} B high-bit plane (value i: "
++          "byte i/8, bit i%8), fp16 scale; x = (u - 16) * scale",
++    "q4g32": f"per row: {NIB} B nibbles (value i: byte i/2, low nibble for even i), {DIM // 32} fp16 scales (value i: "
++             "scale i/32); x = (u - 8) * scale",
++}[a.format]
++
++
++def src_offset(i):
++    t = SH[PRE + f"ngram_q8.shard_{i}"]
++    assert t["dtype"] == "U8" and t["shape"] == [ROWS, SRB], t
++    return SBASE + t["data_offsets"][0]
++
++
++def out_layout():
++    hdr = {"__metadata__": {"format": "pt", "source": os.path.basename(os.path.realpath(SRC)),
++                            "ngram_format": a.format, "bits": str(BITS), "group": str(G),
++                            "clip_search": "off" if a.no_clip else "19 values in [0.55, 1]", "layout": LAYOUT}}
++    off = 0
++    for i in range(NSH):
++        hdr[PRE + f"ngram_{a.format}.shard_{i}"] = {"dtype": "U8", "shape": [ROWS, RB], "data_offsets": [off, off + ROWS * RB]}
++        off += ROWS * RB
++    hb = json.dumps(hdr, separators=(",", ":")).encode()
++    hb += b" " * ((8 - len(hb) % 8) % 8)
++    return hb, 8 + len(hb), off
++
++
++HB, OBASE, TOTAL = out_layout()
++
++
++def read_src(fd, i, r0, n):
++    off = src_offset(i) + r0 * SRB
++    b = os.pread(fd, n * SRB, off)
++    assert len(b) == n * SRB
++    os.posix_fadvise(fd, off, n * SRB, os.POSIX_FADV_DONTNEED)
++    d = np.frombuffer(b, np.uint8).reshape(n, SRB)
++    return d[:, :DIM].view(np.int8).astype(np.float32) * d[:, DIM:].copy().view(np.float16).astype(np.float32)
++
++
++def quant(x):  # float32 [n][DIM] -> uint8 [n][RB]
++    n = x.shape[0]
++    xr = x.reshape(n, NG, G)
++    am = np.abs(xr).max(2, keepdims=True)
++    am[am == 0] = 1.0
++    bq = bs = berr = None
++    for c in CLIP:
++        s16 = np.maximum((am * c / QMAX).astype(np.float16), np.float16(2 ** -24))
++        s = s16.astype(np.float32)
++        q = np.clip(np.rint(xr / s), -QMAX, QMAX)
++        err = ((q * s - xr) ** 2).sum(2, keepdims=True)
++        if bq is None:
++            bq, bs, berr = q, s16, err
++        else:
++            m = err < berr
++            bq = np.where(m, q, bq); bs = np.where(m, s16, bs); berr = np.where(m, err, berr)
++    u = (bq.reshape(n, DIM) + OFF).astype(np.uint8)
++    o = np.empty((n, RB), np.uint8)
++    lo = u & 15
++    o[:, :NIB] = lo[:, 0::2] | (lo[:, 1::2] << 4)
++    if BITS == 5:
++        o[:, NIB:NIB + DIM // 8] = np.packbits((u >> 4) & 1, axis=1, bitorder="little")
++    elif BITS == 6:
++        h = (u >> 4) & 3
++        o[:, NIB:NIB + DIM // 4] = h[:, 0::4] | (h[:, 1::4] << 2) | (h[:, 2::4] << 4) | (h[:, 3::4] << 6)
++    o[:, RB - 2 * NG:] = np.ascontiguousarray(bs.reshape(n, NG)).view(np.uint8)
++    return o
++
++
++def decode(d):  # independent of quant(): reads the row as a little-endian bit stream
++    n = d.shape[0]
++    bits = np.unpackbits(d, axis=1, bitorder="little").astype(np.int32)  # [n][RB*8]
++    w = 1 << np.arange(4)
++    u = (bits[:, :4 * DIM].reshape(n, DIM, 4) * w).sum(2)  # nibble of value i = bits 4i..4i+3
++    if BITS == 5:
++        u += bits[:, 4 * DIM:5 * DIM] << 4  # high bit of value i = plane bit i
++    elif BITS == 6:
++        u += (bits[:, 4 * DIM:6 * DIM].reshape(n, DIM, 2) * np.array([1, 2])).sum(2) << 4  # 2 bits of value i = plane bits 2i, 2i+1
++    s = d[:, RB - 2 * NG:].copy().view(np.float16).astype(np.float32)  # [n][NG]
++    return (u - OFF).astype(np.float32) * np.repeat(s, G, axis=1)
++
++
++def shard(i):
++    fs = os.open(SRC, os.O_RDONLY)
++    fo = os.open(OUT, os.O_WRONLY)
++    base = OBASE + i * ROWS * RB
++    for r0 in range(0, ROWS, CH):
++        n = min(CH, ROWS - r0)
++        o = quant(read_src(fs, i, r0, n))
++        assert os.pwrite(fo, o.tobytes(), base + r0 * RB) == n * RB
++    os.fdatasync(fo)
++    os.posix_fadvise(fo, base, ROWS * RB, os.POSIX_FADV_DONTNEED)
++    os.close(fs); os.close(fo)
++    return i
++
++
++def verify(i):
++    fs = os.open(SRC, os.O_RDONLY)
++    fo = os.open(OUT, os.O_RDONLY)
++    idx = np.sort(np.random.default_rng(1000 + i).choice(ROWS, a.verify, replace=False))
++    x = np.concatenate([read_src(fs, i, int(r), 1) for r in idx])
++    d = np.stack([np.frombuffer(os.pread(fo, RB, OBASE + (i * ROWS + int(r)) * RB), np.uint8) for r in idx])
++    os.close(fs); os.close(fo)
++    same = bool((d == quant(x)).all())
++    y = decode(d)
++    keep = np.linalg.norm(x, axis=1) > 0
++    e = np.linalg.norm(y - x, axis=1)[keep] / np.linalg.norm(x, axis=1)[keep]
++    return i, same, e
++
++
++if __name__ == "__main__":
++    print(f"{a.format}: {SRC} -> {OUT}, {RB} B/row, {TOTAL / 1e9:.2f} GB, shards {len(SHARDS)}, "
++          f"clip {'off' if a.no_clip else 'search'}", flush=True)
++    if not a.verify:
++        if os.path.realpath(OUT) == os.path.realpath(SRC):
++            raise SystemExit("refusing to overwrite the source")
++        if not os.path.exists(OUT) or os.path.getsize(OUT) != OBASE + TOTAL or a.shards is None:
++            with open(OUT, "wb") as f:
++                f.write(struct.pack("<Q", len(HB)))
++                f.write(HB)
++                f.truncate(OBASE + TOTAL)
++        t0 = time.time()
++        with Pool(a.workers) as p:
++            for k, i in enumerate(p.imap_unordered(shard, SHARDS)):
++                el = time.time() - t0
++                if k % 8 == 7 or k + 1 == len(SHARDS):
++                    print(f"  {k + 1}/{len(SHARDS)} shards, {el:.0f} s, eta {el / (k + 1) * (len(SHARDS) - k - 1):.0f} s", flush=True)
++        print(f"done in {time.time() - t0:.0f} s", flush=True)
++    else:
++        with Pool(a.workers) as p:
++            r = p.map(verify, SHARDS)
++        bad = [i for i, s, _ in r if not s]
++        e = np.concatenate([x for _, _, x in r])
++        print(f"verify {len(SHARDS)} shards x {a.verify} rows: bytes match a fresh quantization: "
++              f"{'yes' if not bad else 'NO, shards ' + str(bad)}; relative row error vs the INT8 rows "
++              f"mean {100 * e.mean():.2f} %, p99 {100 * np.percentile(e, 99):.2f} %, max {100 * e.max():.2f} %", flush=True)
++        if bad:
++            raise SystemExit(1)
+diff --git a/tools/flash_kl_compare.py b/tools/flash_kl_compare.py
+new file mode 100644
+index 00000000..a9496b81
+--- /dev/null
++++ b/tools/flash_kl_compare.py
+@@ -0,0 +1,58 @@
++#!/usr/bin/env python3
++"""Paired comparison of tools/flash_kl_ref.py runs: is one setting closer to BF16 than another, or within noise?
++
++  python3 tools/flash_kl_compare.py /scratch/int8 /scratch/int8-again /scratch/q6 /scratch/q5
++
++Each argument is a --work directory of a finished flash_kl_ref.py run (it reads compare.json and summary.json there;
++--keep is not needed). The first is the base. For every other run: the macro case-mean KL, the top-1 agreement, the
++WikiText-2 KL, and against the base the mean of the per-case KL differences with a bootstrap 95 % interval over the
++cases (10,000 resamples, fixed seed), how many cases got worse or better, and the top-1 change. Then the per-case KL
++table. A second run of the base setting gives the run-to-run floor (on the 3090s two INT8 runs were bit-identical).
++All runs must cover the same cases.
++"""
++import json, os, sys
++import numpy as np
++
++if len(sys.argv) < 3 or sys.argv[1] in ("-h", "--help"):
++    sys.exit(__doc__)
++dirs = sys.argv[1:]
++names = [os.path.basename(os.path.normpath(x)) for x in dirs]
++if len(set(names)) != len(names):
++    names = dirs
++
++
++def load(d):
++    r = json.load(open(os.path.join(d, "compare.json")))
++    s = json.load(open(os.path.join(d, "summary.json")))
++    return ({c["id"]: c["kld"]["mean"] for c in r["cases"]}, {c["id"]: c["top1_agreement"] for c in r["cases"]}, s)
++
++
++runs = [load(d) for d in dirs]
++B, Bt, _ = runs[0]
++ids = sorted(B)
++for n, (X, _, _) in zip(names[1:], runs[1:]):
++    assert sorted(X) == ids, f"{n}: not the same cases as {names[0]}"
++rng = np.random.default_rng(0)
++w = max(8, *map(len, names))
++
++
++def wiki(s):
++    return f"{s['wikitext2_kl']:9.4f}" if s.get("wikitext2_kl") is not None else f"{'-':>9s}"
++
++
++print(f"{len(ids)} cases, base {names[0]}")
++print(f"{'run':{w}s} {'macro KL':>9s} {'top-1 %':>8s} {'wiki2 KL':>9s} {'delta KL':>9s} {'95 % CI':>20s} "
++      f"{'worse':>6s} {'better':>6s} {'top-1 delta':>11s}")
++print(f"{names[0]:{w}s} {np.mean([B[i] for i in ids]):9.4f} {100 * np.mean([Bt[i] for i in ids]):8.2f} {wiki(runs[0][2])}")
++for n, (X, Xt, Xs) in zip(names[1:], runs[1:]):
++    diff = np.array([X[i] - B[i] for i in ids])
++    bs = diff[rng.integers(0, len(ids), (10000, len(ids)))].mean(1)
++    lo, hi = np.percentile(bs, [2.5, 97.5])
++    print(f"{n:{w}s} {np.mean([X[i] for i in ids]):9.4f} {100 * np.mean([Xt[i] for i in ids]):8.2f} {wiki(Xs)} "
++          f"{diff.mean():+9.4f} [{lo:+8.4f}, {hi:+8.4f}] {int((diff > 1e-6).sum()):6d} {int((diff < -1e-6).sum()):6d} "
++          f"{100 * np.mean([Xt[i] - Bt[i] for i in ids]):+11.2f}")
++print("\nper-case KL:")
++c = max(4, *map(len, ids))
++print(f"{'case':{c}s} " + " ".join(f"{n:>{max(8, len(n))}s}" for n in names))
++for i in ids:
++    print(f"{i:{c}s} " + " ".join(f"{r[0][i]:{max(8, len(n))}.4f}" for n, r in zip(names, runs)))
