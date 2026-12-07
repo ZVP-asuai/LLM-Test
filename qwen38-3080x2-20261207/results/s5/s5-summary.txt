@@ -1,0 +1,59 @@
+
+######## CONFIG s5-int8 2026-12-07T22:26:49+03:00 env: FLASH_MAX_SEQS=1 FLASH_NGRAM=int8 ########
+--- startup (s5-int8):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] pinned 51.8 GB of /mnt/models-store/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/ngram_int8.safetensors: 51.8 GB from the page cache, the rest read directly
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 12.79 GiB free -> 23868 of 61440 routed groups on the device, 37572 host-backed (19.04 GB)
+[flash] GPU0 expert budget: 12.79 GiB free -> 23797 of 61440 routed groups on the device, 37643 host-backed (19.08 GB)
+[qflash] host RAM plan: MemTotal 214.7 GB, MemAvailable 211.1 GB, reserve 17.2 GB (OS + desktop), server base 6.0 GB, engine buffers 1.3 GB; experts in host memory 38.1 GB (estimate 40.5 GB), n-gram table 51.8 GB pinned; pinned at start 90.
+[qflash] 1 sequence slots over a pool of 256 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+context: requested 262144 tokens, KV pool 262144 tokens, served 262144 tokens per conversation
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- RSS (s5-int8): 139.1 GB
+--- probe results (s5-int8):
+{"tag": "s5-int8-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.8377, "answer_ttft_s": 4.6737, "decode_span_s": 2.0831, "total
+{"tag": "s5-int8-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3521, "answer_ttft_s": 3.8712, "decode_span_s": 1.7261, "total
+{"tag": "s5-int8-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.1688, "answer_ttft_s": 9.4793, "decode_span_s": 1.4908, "tot
+{"tag": "s5-int8-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.3645, "answer_ttft_s": 9.7496, "decode_span_s": 1.5719, "tot
+{"tag": "s5-int8-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196690, "completion_tokens": 40, "ttft_s": 68.1986, "answer_ttft_s": 68.4203, "decode_span_s": 0.4407, "
+--- greedy texts (s5-int8):
+prompts/q_ru.txt -> results/s5-text-int8/q_ru.txt.txt: 1010 chars, completion_tokens=256
+prompts/q_code.txt -> results/s5-text-int8/q_code.txt.txt: 1020 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s5-text-int8/q_reason.txt.txt: 835 chars, completion_tokens=256
+######## CONFIG s5-int8 DONE 2026-12-07T22:31:29+03:00 ########
+
+######## CONFIG s5-q6 2026-12-07T22:31:29+03:00 env: FLASH_MAX_SEQS=1 FLASH_NGRAM=q6 ########
+--- startup (s5-q6):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] pinned 39.0 GB of /mnt/models-store/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/ngram_q6.safetensors: 39.0 GB from the page cache, the rest read directly
+[flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU1 expert budget: 12.82 GiB free -> 23917 of 61440 routed groups on the device, 37523 host-backed (19.02 GB)
+[flash] GPU0 expert budget: 12.81 GiB free -> 23847 of 61440 routed groups on the device, 37593 host-backed (19.06 GB)
+[qflash] host RAM plan: MemTotal 214.7 GB, MemAvailable 212.5 GB, reserve 17.2 GB (OS + desktop), server base 6.0 GB, engine buffers 1.3 GB; experts in host memory 38.1 GB (estimate 40.5 GB), n-gram table 39.0 GB pinned; pinned at start 77.
+[qflash] 1 sequence slots over a pool of 256 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+context: requested 262144 tokens, KV pool 262144 tokens, served 262144 tokens per conversation
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- RSS (s5-q6): 127.1 GB
+--- probe results (s5-q6):
+{"tag": "s5-q6-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3965, "answer_ttft_s": 4.5491, "decode_span_s": 2.4085, "total_s
+{"tag": "s5-q6-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3876, "answer_ttft_s": 3.9048, "decode_span_s": 1.7244, "total_s
+{"tag": "s5-q6-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.208, "answer_ttft_s": 9.6637, "decode_span_s": 1.6494, "total_
+{"tag": "s5-q6-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.3848, "answer_ttft_s": 9.7733, "decode_span_s": 1.5782, "total
+{"tag": "s5-q6-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196690, "completion_tokens": 40, "ttft_s": 68.271, "answer_ttft_s": 68.4916, "decode_span_s": 0.4347, "tot
+--- greedy texts (s5-q6):
+prompts/q_ru.txt -> results/s5-text-q6/q_ru.txt.txt: 1085 chars, completion_tokens=256
+prompts/q_code.txt -> results/s5-text-q6/q_code.txt.txt: 949 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s5-text-q6/q_reason.txt.txt: 808 chars, completion_tokens=256
+######## CONFIG s5-q6 DONE 2026-12-07T22:35:58+03:00 ########
+
+--- text diff (int8 vs q6):
+  q_code.txt.txt: DIFFER (1152 vs 1060 bytes)
+  q_reason.txt.txt: DIFFER (896 vs 869 bytes)
+  q_ru.txt.txt: DIFFER (1176 vs 1256 bytes)
+
+AB5_DONE 2026-12-07T22:35:58+03:00

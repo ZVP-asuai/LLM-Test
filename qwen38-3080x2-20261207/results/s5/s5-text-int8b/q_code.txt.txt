@@ -1,0 +1,11 @@
+We need answer user's request in Russian: "Напиши функцию на Python: бинарный поиск в отсортированном списке с возвратом инсации вставки (bisect_left семантика). Только код без пояснений." Need provide only code no explanations. Need likely typo "инсации" insertion. Need produce Python function binary search returning insertion index with bisect_left semantics. Only code. Ensure no extra text. Could include function. Need maybe handle list, x, lo, hi? Simple.
+Need final only code block? "Только код без пояснений" likely just code, maybe no markdown? Could output code block? They said only code. Better plain code without fences? Usually code only. Need ensure no explanation. Function:
+def bisect_left(a, x,
+
+Considering the limited time, I have to stop thinking here and give the answer directly, based on my reasoning so far.def bisect_left(a, x, lo=0, hi=None):
+    if lo < 0:
+        raise ValueError("lo must be non-negative")
+    if hi is None:
+        hi = len(a)
+    while lo < hi:
+        mid = (lo + hi)

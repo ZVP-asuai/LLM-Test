@@ -1,0 +1,7 @@
+We need answer in Russian. User asks: Explain simply what expert-cache is in MoE models. Give one concrete practical example. Need likely clarify term. Need think. MoE = Mixture of Experts. Expert-cache? Could refer to caching expert activations/outputs? Or expert routing cache? Need infer. In MoE, expert cache maybe storing results of expert computations for repeated tokens/queries to avoid recomputation? Or in inference, cache expert weights? Let's analyze.
+
+MoE models have many expert FFNs, router selects top-k experts per token. Expert-cache could be a cache of expert outputs or expert states? There is term "expert cache" maybe in vLLM? Let's recall. In MoE inference, there are optimizations: expert parallelism, all-to-all, expert caching?
+
+Considering the limited time, I have to stop thinking here and give the answer directly, based on my reasoning so far.**Эксперт-кэш в MoE-моделях** — это кэш, в котором временно сохраняются результаты работы отдельных «экспертов» или связанные с ними данные, чтобы не вычислять их заново при повторных запросах.
+
+Простыми словами:
