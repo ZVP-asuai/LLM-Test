@@ -1,0 +1,17 @@
+{
+  "benchmark_id": "CT131-DEPLOY",
+  "note": "CT131 production: QEngine 1.7.4 (3fe0a6b, бинарники верифицированной сборки CT128) + Qwen4 A-KF (/mnt/models-akf, SHA==CT128) + KV4 + 384K + xhigh default + vision. Порт 8085, bind 0.0.0.0, ingress nft: .2/.135/.206.",
+  "engines": [
+    {
+      "id": "qf131",
+      "group": "ct131",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "reasoning_value": "xhigh",
+      "timeout_s": 2400,
+      "start": "cd /opt/QEngine-174 && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_REASONING_EFFORT=xhigh exec server/run.sh 8085 --host 0.0.0.0 --model /mnt/models-akf --vision 1 --max-ctx 384K",
+      "env": {"LD_LIBRARY_PATH": "/opt/nvidia-host:/usr/local/lib"},
+      "kv_note": "profile = CT128 qf-final/qf174 победитель; отличие только каталоги/порт/384K; env.LD_LIBRARY_PATH — копия Environment= из systemd-юнита (runner наследует окружение systemd-run, libcuda только в /opt/nvidia-host)"
+    }
+  ]
+}

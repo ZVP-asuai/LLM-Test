@@ -1,0 +1,190 @@
+{
+ "lc01-multi-needle-r0": {
+  "pass": true,
+  "fields": {
+   "incident_id": {
+    "want": "INC-1287",
+    "got": "INC-1287",
+    "ok": true
+   },
+   "alarm_id": {
+    "want": "ALM-204-17",
+    "got": "ALM-204-17",
+    "ok": true
+   },
+   "plc_tag": {
+    "want": "DI_204_FB_LOSS",
+    "got": "DI_204_FB_LOSS",
+    "ok": true
+   },
+   "ps24b_voltage_v": {
+    "want": 24.1,
+    "got": 24.1,
+    "ok": true
+   },
+   "terminal_voltage_v": {
+    "want": 18.6,
+    "got": 18.6,
+    "ok": true
+   },
+   "terminal_resistance_ohm": {
+    "want": 2.7,
+    "got": 2.7,
+    "ok": true
+   },
+   "repaired_voltage_v": {
+    "want": 24.0,
+    "got": 24.0,
+    "ok": true
+   },
+   "repaired_resistance_ohm": {
+    "want": 0.03,
+    "got": 0.03,
+    "ok": true
+   }
+  }
+ },
+ "lc01-multi-needle-r1": {
+  "pass": true,
+  "fields": {
+   "incident_id": {
+    "want": "INC-1287",
+    "got": "INC-1287",
+    "ok": true
+   },
+   "alarm_id": {
+    "want": "ALM-204-17",
+    "got": "ALM-204-17",
+    "ok": true
+   },
+   "plc_tag": {
+    "want": "DI_204_FB_LOSS",
+    "got": "DI_204_FB_LOSS",
+    "ok": true
+   },
+   "ps24b_voltage_v": {
+    "want": 24.1,
+    "got": 24.1,
+    "ok": true
+   },
+   "terminal_voltage_v": {
+    "want": 18.6,
+    "got": 18.6,
+    "ok": true
+   },
+   "terminal_resistance_ohm": {
+    "want": 2.7,
+    "got": 2.7,
+    "ok": true
+   },
+   "repaired_voltage_v": {
+    "want": 24.0,
+    "got": 24.0,
+    "ok": true
+   },
+   "repaired_resistance_ohm": {
+    "want": 0.03,
+    "got": 0.03,
+    "ok": true
+   }
+  }
+ },
+ "lc02-fault-search-r0": {
+  "pass": true,
+  "evidence": {
+   "loose_clamp": true,
+   "r_2_7": true,
+   "v_18_6": true,
+   "ps_24_1": true,
+   "post_repair": true
+  },
+  "evidence_count": 5,
+  "distractors": {
+   "INC-1286": {
+    "mentioned": true,
+    "excluded": true
+   },
+   "INC-1288": {
+    "mentioned": true,
+    "excluded": true
+   }
+  }
+ },
+ "lc02-fault-search-r1": {
+  "pass": true,
+  "evidence": {
+   "loose_clamp": true,
+   "r_2_7": true,
+   "v_18_6": true,
+   "ps_24_1": true,
+   "post_repair": true
+  },
+  "evidence_count": 5,
+  "distractors": {
+   "INC-1286": {
+    "mentioned": true,
+    "excluded": true
+   },
+   "INC-1288": {
+    "mentioned": true,
+    "excluded": true
+   }
+  }
+ },
+ "lc06-engineering-report-r0": {
+  "pass": true,
+  "rubric": {
+   "correct incident and asset identification": 1,
+   "correct root cause": 2,
+   "electrical measurements and interpretation": 2,
+   "correct alarm-to-PLC-to-terminal-to-contactor chain": 1,
+   "chronology and revision authority": 1,
+   "exclusion of PSU failure and VFD overcurrent": 1,
+   "corrective action and post-repair verification": 1,
+   "record references and no unsupported claims": 1
+  },
+  "score": 10,
+  "max": 10,
+  "word_count": 364,
+  "word_count_strict_range": false
+ },
+ "lc06-engineering-report-r1": {
+  "pass": true,
+  "rubric": {
+   "correct incident and asset identification": 1,
+   "correct root cause": 2,
+   "electrical measurements and interpretation": 2,
+   "correct alarm-to-PLC-to-terminal-to-contactor chain": 1,
+   "chronology and revision authority": 1,
+   "exclusion of PSU failure and VFD overcurrent": 1,
+   "corrective action and post-repair verification": 1,
+   "record references and no unsupported claims": 1
+  },
+  "score": 10,
+  "max": 10,
+  "word_count": 373,
+  "word_count_strict_range": false
+ },
+ "code-small-r0": {
+  "pass": true,
+  "blocks": 1,
+  "code_chars": 6024,
+  "exit": 1,
+  "stdout_tail": "",
+  "stderr_tail": "ssert_checks()\n  File \"/tmp/qe-score-ikcvjk_p/solution.py\", line 144, in _extra_assert_checks\n    assert normalize(10, 0, 3, 0, 100) == 33.333         # округление до 3 знаков\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError\n",
+  "self_pass": false,
+  "indep_pass": true,
+  "indep_tail": "INDEP_FAILS=0\n"
+ },
+ "code-small-r1": {
+  "pass": true,
+  "blocks": 1,
+  "code_chars": 6107,
+  "exit": 0,
+  "stdout_tail": "",
+  "stderr_tail": ".test_rounding_to_three_decimals) ... ok\ntest_string_raw_raises_type_error (__main__.TestNormalize.test_string_raw_raises_type_error) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 0.000s\n\nOK\n",
+  "self_pass": true,
+  "indep_pass": true,
+  "indep_tail": "INDEP_FAILS=0\n"
+ }
+}

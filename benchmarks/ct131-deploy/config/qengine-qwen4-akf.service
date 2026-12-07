@@ -1,0 +1,26 @@
+[Unit]
+Description=QEngine 1.7.4 Qwen4-35B-A3B A-KF (KV4, 384K, RTX 3090 slot1)
+After=network-online.target ct131-model-ingress.service
+Wants=network-online.target
+Requires=ct131-model-ingress.service
+ConditionPathExists=/mnt/models-akf/config.json
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=/opt/QEngine-174
+Environment=QE_DEVICES=0
+Environment=FLASH_KV_BITS=4
+Environment=FLASH_MAX_SEQS=1
+Environment=QE_REASONING_EFFORT=xhigh
+Environment=LD_LIBRARY_PATH=/opt/nvidia-host:/usr/local/lib
+ExecStart=/bin/bash -c 'exec server/run.sh 8085 --host 0.0.0.0 --model /mnt/models-akf --vision 1 --max-ctx 384K'
+Restart=on-failure
+RestartSec=15
+TimeoutStartSec=1800
+TimeoutStopSec=90
+LimitMEMLOCK=infinity
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target
