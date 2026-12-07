@@ -1,0 +1,88 @@
+# ct131-units-static.txt — состояние юнитов CT131 до/после развёртывания (переснят 2026-12-07 14:46 после архивации старого стека)
+
+## Старый Strata-стек (архив /opt/archive-20261208, НЕ удалён):
+/opt/archive-20261208/:
+etc-strata-qwen4
+qwen4-35b-a3b.service
+qwen4-35b-a3b.service.d
+strata-qwen4
+
+/opt/archive-20261208/etc-strata-qwen4:
+config.json
+ingress.nft
+ingress.nft.before-zcode
+
+/opt/archive-20261208/qwen4-35b-a3b.service.d:
+ct135-ingress.conf
+
+/opt/archive-20261208/strata-qwen4:
+control
+engine
+
+/opt/archive-20261208/strata-qwen4/control:
+BUNDLE.json
+
+## Enabled-юниты CT131 после деплоя:
+UNIT FILE                                    STATE   PRESET
+postfix-resolvconf.path                      enabled enabled
+apparmor.service                             enabled enabled
+console-setup.service                        enabled enabled
+cron.service                                 enabled enabled
+ct131-model-ingress.service                  enabled enabled
+dmesg.service                                enabled enabled
+e2scrub_reap.service                         enabled enabled
+keyboard-setup.service                       enabled enabled
+networkd-dispatcher.service                  enabled enabled
+nftables.service                             enabled enabled
+postfix-resolvconf.service                   enabled enabled
+postfix.service                              enabled enabled
+proxmox-regenerate-snakeoil.service          enabled enabled
+qengine-qwen4-akf.service                    enabled enabled
+rsync.service                                enabled enabled
+rsyslog.service                              enabled enabled
+setvtrgb.service                             enabled enabled
+ssh.service                                  enabled enabled
+ssl-cert.service                             enabled enabled
+sysstat.service                              enabled enabled
+systemd-confext.service                      enabled enabled
+systemd-network-generator.service            enabled enabled
+systemd-networkd-wait-online.service         enabled enabled
+systemd-networkd.service                     enabled enabled
+systemd-pcrlock-file-system.service          enabled enabled
+systemd-pcrlock-firmware-code.service        enabled enabled
+systemd-pcrlock-firmware-config.service      enabled enabled
+systemd-pcrlock-machine-id.service           enabled enabled
+systemd-pcrlock-make-policy.service          enabled enabled
+systemd-pcrlock-secureboot-authority.service enabled enabled
+systemd-pcrlock-secureboot-policy.service    enabled enabled
+systemd-pstore.service                       enabled enabled
+systemd-resolved.service                     enabled enabled
+systemd-sysext.service                       enabled enabled
+systemd-timesyncd.service                    enabled enabled
+ua-reboot-cmds.service                       enabled enabled
+ubuntu-advantage.service                     enabled enabled
+ufw.service                                  enabled enabled
+ssh.socket                                   enabled enabled
+systemd-networkd.socket                      enabled enabled
+systemd-pcrextend.socket                     enabled enabled
+systemd-sysext.socket                        enabled enabled
+uuidd.socket                                 enabled enabled
+reboot.target                                enabled enabled
+remote-cryptsetup.target                     enabled enabled
+remote-fs.target                             enabled enabled
+remote-veritysetup.target                    enabled enabled
+apt-daily-upgrade.timer                      enabled enabled
+apt-daily.timer                              enabled enabled
+dpkg-db-backup.timer                         enabled enabled
+e2scrub_all.timer                            enabled enabled
+fstrim.timer                                 enabled enabled
+logrotate.timer                              enabled enabled
+man-db.timer                                 enabled enabled
+motd-news.timer                              enabled enabled
+sysstat-collect.timer                        enabled enabled
+sysstat-summary.timer                        enabled enabled
+systemd-sysupdate-reboot.timer               enabled enabled
+systemd-sysupdate.timer                      enabled enabled
+ua-timer.timer                               enabled enabled
+
+60 unit files listed.
