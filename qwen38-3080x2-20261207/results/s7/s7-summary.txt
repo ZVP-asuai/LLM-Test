@@ -1,0 +1,133 @@
+
+######## CONFIG s7-base 2026-12-07T23:04:42+03:00 env:  ########
+--- spec startup (s7-base):
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.06 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-base):
+{"tag": "s7-base-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 203, "ttft_s": 2.3697, "answer_ttft_s": 4.3293, "
+{"tag": "s7-base-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 203, "ttft_s": 2.3741, "answer_ttft_s": 3.8182, "
+{"tag": "s7-base-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 203, "ttft_s": 2.2894, "answer_ttft_s": 3.5461, "
+{"tag": "s7-base-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32849, "completion_tokens": 203, "ttft_s": 8.1701, "answer_ttft_s": 9.5608,
+--- SpecDecoding (s7-base):
+Mean acceptance length: 3.26, Accepted throughput: 63.44 tokens/s, Drafted throughput: 118.72 tokens/s, Accepted: 140 tokens, Drafted: 262 tokens, Avg
+Mean acceptance length: 3.31, Accepted throughput: 86.00 tokens/s, Drafted throughput: 162.25 tokens/s, Accepted: 141 tokens, Drafted: 266 tokens, Avg
+Mean acceptance length: 3.37, Accepted throughput: 99.05 tokens/s, Drafted throughput: 183.45 tokens/s, Accepted: 142 tokens, Drafted: 263 tokens, Avg
+Mean acceptance length: 3.01, Accepted throughput: 85.53 tokens/s, Drafted throughput: 187.54 tokens/s, Accepted: 135 tokens, Drafted: 296 tokens, Avg
+######## CONFIG s7-base DONE 2026-12-07T23:08:35+03:00 ########
+
+######## CONFIG s7-conf0k3 2026-12-07T23:08:35+03:00 env: FLASH_MTP_CONF=0 ########
+--- spec startup (s7-conf0k3):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_MAX_SEQS=1 FLASH_MTP_CONF=0 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.06 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-conf0k3):
+{"tag": "s7-conf0k3-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.384, "answer_ttft_s": 4.2708,
+{"tag": "s7-conf0k3-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.3848, "answer_ttft_s": 3.7687
+{"tag": "s7-conf0k3-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.2967, "answer_ttft_s": 3.7796
+{"tag": "s7-conf0k3-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.1862, "answer_ttft_s": 9.39
+--- SpecDecoding (s7-conf0k3):
+Mean acceptance length: 3.31, Accepted throughput: 67.10 tokens/s, Drafted throughput: 122.78 tokens/s, Accepted: 141 tokens, Drafted: 258 tokens, Avg
+Mean acceptance length: 3.37, Accepted throughput: 90.81 tokens/s, Drafted throughput: 163.07 tokens/s, Accepted: 142 tokens, Drafted: 255 tokens, Avg
+Mean acceptance length: 2.81, Accepted throughput: 77.87 tokens/s, Drafted throughput: 179.09 tokens/s, Accepted: 130 tokens, Drafted: 299 tokens, Avg
+Mean acceptance length: 3.42, Accepted throughput: 104.29 tokens/s, Drafted throughput: 186.70 tokens/s, Accepted: 143 tokens, Drafted: 256 tokens, Av
+######## CONFIG s7-conf0k3 DONE 2026-12-07T23:11:56+03:00 ########
+
+######## CONFIG s7-k1 2026-12-07T23:11:56+03:00 env: FLASH_MTP_CONF=0 FLASH_MTP_K=1 ########
+--- spec startup (s7-k1):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_MAX_SEQS=1 FLASH_MTP_CONF=0 FLASH_MTP_K=1 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.06 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-k1):
+{"tag": "s7-k1-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3636, "answer_ttft_s": 4.2953, "de
+{"tag": "s7-k1-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3662, "answer_ttft_s": 3.7651, "de
+{"tag": "s7-k1-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.2928, "answer_ttft_s": 3.5616, "de
+{"tag": "s7-k1-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.1589, "answer_ttft_s": 9.3902, "
+--- SpecDecoding (s7-k1):
+Mean acceptance length: 2.49, Accepted throughput: 57.19 tokens/s, Drafted throughput: 92.16 tokens/s, Accepted: 121 tokens, Drafted: 195 tokens, Avg 
+Mean acceptance length: 2.62, Accepted throughput: 80.54 tokens/s, Drafted throughput: 114.04 tokens/s, Accepted: 125 tokens, Drafted: 177 tokens, Avg
+Mean acceptance length: 2.62, Accepted throughput: 87.21 tokens/s, Drafted throughput: 123.49 tokens/s, Accepted: 125 tokens, Drafted: 177 tokens, Avg
+Mean acceptance length: 2.62, Accepted throughput: 90.59 tokens/s, Drafted throughput: 128.28 tokens/s, Accepted: 125 tokens, Drafted: 177 tokens, Avg
+######## CONFIG s7-k1 DONE 2026-12-07T23:15:27+03:00 ########
+
+######## CONFIG s7-k2 2026-12-07T23:15:27+03:00 env: FLASH_MTP_CONF=0 FLASH_MTP_K=2 ########
+--- spec startup (s7-k2):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_MAX_SEQS=1 FLASH_MTP_CONF=0 FLASH_MTP_K=2 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.06 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-k2):
+{"tag": "s7-k2-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3716, "answer_ttft_s": 4.232, "dec
+{"tag": "s7-k2-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3678, "answer_ttft_s": 3.9598, "de
+{"tag": "s7-k2-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.2928, "answer_ttft_s": 3.6849, "de
+{"tag": "s7-k2-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.1889, "answer_ttft_s": 9.5464, "
+--- SpecDecoding (s7-k2):
+Mean acceptance length: 3.01, Accepted throughput: 65.61 tokens/s, Drafted throughput: 106.43 tokens/s, Accepted: 135 tokens, Drafted: 219 tokens, Avg
+Mean acceptance length: 2.69, Accepted throughput: 71.52 tokens/s, Drafted throughput: 139.67 tokens/s, Accepted: 127 tokens, Drafted: 248 tokens, Avg
+Mean acceptance length: 2.69, Accepted throughput: 81.79 tokens/s, Drafted throughput: 159.07 tokens/s, Accepted: 127 tokens, Drafted: 247 tokens, Avg
+Mean acceptance length: 2.69, Accepted throughput: 83.62 tokens/s, Drafted throughput: 162.63 tokens/s, Accepted: 127 tokens, Drafted: 247 tokens, Avg
+######## CONFIG s7-k2 DONE 2026-12-07T23:19:20+03:00 ########
+
+######## CONFIG s7-k4 2026-12-07T23:19:20+03:00 env: FLASH_MTP_CONF=0 FLASH_MTP_K=4 ########
+--- spec startup (s7-k4):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_MAX_SEQS=1 FLASH_MTP_CONF=0 FLASH_MTP_K=4 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.06 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-k4):
+{"tag": "s7-k4-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.5078, "answer_ttft_s": 4.7154, "de
+{"tag": "s7-k4-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3768, "answer_ttft_s": 3.9244, "de
+{"tag": "s7-k4-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.2911, "answer_ttft_s": 3.6512, "de
+{"tag": "s7-k4-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.1693, "answer_ttft_s": 9.352, "d
+--- SpecDecoding (s7-k4):
+Mean acceptance length: 2.73, Accepted throughput: 52.84 tokens/s, Drafted throughput: 127.13 tokens/s, Accepted: 128 tokens, Drafted: 308 tokens, Avg
+Mean acceptance length: 2.93, Accepted throughput: 76.97 tokens/s, Drafted throughput: 164.94 tokens/s, Accepted: 133 tokens, Drafted: 285 tokens, Avg
+Mean acceptance length: 3.01, Accepted throughput: 87.91 tokens/s, Drafted throughput: 186.24 tokens/s, Accepted: 135 tokens, Drafted: 286 tokens, Avg
+Mean acceptance length: 3.37, Accepted throughput: 106.21 tokens/s, Drafted throughput: 191.48 tokens/s, Accepted: 142 tokens, Drafted: 256 tokens, Av
+######## CONFIG s7-k4 DONE 2026-12-07T23:22:51+03:00 ########
+
+######## CONFIG s7-k5 2026-12-07T23:22:52+03:00 env: FLASH_MTP_CONF=0 FLASH_MTP_K=5 ########
+--- spec startup (s7-k5):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_MAX_SEQS=1 FLASH_MTP_CONF=0 FLASH_MTP_K=5 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.06 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-k5):
+{"tag": "s7-k5-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3693, "answer_ttft_s": 4.2244, "de
+{"tag": "s7-k5-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.3629, "answer_ttft_s": 3.9344, "de
+{"tag": "s7-k5-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.2927, "answer_ttft_s": 3.6805, "de
+{"tag": "s7-k5-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.1608, "answer_ttft_s": 9.5266, "
+--- SpecDecoding (s7-k5):
+Mean acceptance length: 3.31, Accepted throughput: 68.24 tokens/s, Drafted throughput: 124.87 tokens/s, Accepted: 141 tokens, Drafted: 258 tokens, Avg
+Mean acceptance length: 3.01, Accepted throughput: 76.57 tokens/s, Drafted throughput: 164.48 tokens/s, Accepted: 135 tokens, Drafted: 290 tokens, Avg
+Mean acceptance length: 3.01, Accepted throughput: 85.94 tokens/s, Drafted throughput: 181.44 tokens/s, Accepted: 135 tokens, Drafted: 285 tokens, Avg
+Mean acceptance length: 3.01, Accepted throughput: 87.60 tokens/s, Drafted throughput: 187.54 tokens/s, Accepted: 135 tokens, Drafted: 289 tokens, Avg
+######## CONFIG s7-k5 DONE 2026-12-07T23:26:13+03:00 ########
+
+######## CONFIG s7-nolookup 2026-12-07T23:26:13+03:00 env: FLASH_LOOKUP=0 ########
+--- spec startup (s7-nolookup):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_LOOKUP=0 FLASH_MAX_SEQS=1 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.05 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-nolookup):
+{"tag": "s7-nolookup-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.4352, "answer_ttft_s": 5.702
+{"tag": "s7-nolookup-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.3979, "answer_ttft_s": 4.775
+{"tag": "s7-nolookup-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 203, "ttft_s": 2.2945, "answer_ttft_s": 4.489
+{"tag": "s7-nolookup-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32852, "completion_tokens": 203, "ttft_s": 8.198, "answer_ttft_s": 10.4
+--- SpecDecoding (s7-nolookup):
+Mean acceptance length: 1.53, Accepted throughput: 19.89 tokens/s, Drafted throughput: 117.07 tokens/s, Accepted: 70 tokens, Drafted: 412 tokens, Avg 
+Mean acceptance length: 1.53, Accepted throughput: 26.61 tokens/s, Drafted throughput: 158.12 tokens/s, Accepted: 70 tokens, Drafted: 416 tokens, Avg 
+Mean acceptance length: 1.54, Accepted throughput: 29.24 tokens/s, Drafted throughput: 168.85 tokens/s, Accepted: 71 tokens, Drafted: 410 tokens, Avg 
+Mean acceptance length: 1.51, Accepted throughput: 27.01 tokens/s, Drafted throughput: 167.65 tokens/s, Accepted: 68 tokens, Drafted: 422 tokens, Avg 
+######## CONFIG s7-nolookup DONE 2026-12-07T23:29:39+03:00 ########
+
+######## CONFIG s7-nospec 2026-12-07T23:29:39+03:00 env: FLASH_MTP_K=0 FLASH_LOOKUP=0 ########
+--- spec startup (s7-nospec):
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_LOOKUP=0 FLASH_MAX_SEQS=1 FLASH_MTP_K=0 FLASH_NGRAM=q6 QE_DEVICES=0,1 QE_DIR=/root/models-dl/QEngine-pr56 QE_RUNSH_DEVICES=qe
+[layout] worker 0 GPU0: stage 0 of 1, rank 0 of 2, layers 0-47 + head + MTP, 1283 expert groups per layer, KV period 1024 (own 512 from 0), 19.75 GB on the card + 19.05 GB host-backed experts, 0.40 Gi
+[layout] worker 1 GPU1: stage 0 of 1, rank 1 of 2, layers 0-47 + head + MTP, 1282 expert groups per layer, KV period 1024 (own 512 from 512), 19.76 GB on the card + 19.02 GB host-backed experts, 0.39 
+--- probe results (s7-nospec):
+{"tag": "s7-nospec-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.4058, "answer_ttft_s": 5.2144,
+{"tag": "s7-nospec-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.3445, "answer_ttft_s": 4.6951,
+{"tag": "s7-nospec-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.2826, "answer_ttft_s": 4.4272,
+{"tag": "s7-nospec-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 8.1256, "answer_ttft_s": 10.22
+--- SpecDecoding (s7-nospec):
+######## CONFIG s7-nospec DONE 2026-12-07T23:33:04+03:00 ########
+
+S7_DONE 2026-12-07T23:33:04+03:00

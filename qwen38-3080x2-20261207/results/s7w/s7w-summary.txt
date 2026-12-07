@@ -1,0 +1,36 @@
+
+######## CONFIG s7w-def 2026-12-07T23:33:41+03:00 env:  ########
+--- warmup (s7w-def): 3x8k + 3x32k maxtok 64 (discarded)
+--- warmup done 2026-12-07T23:37:06+03:00; measuring
+--- probe results (s7w-def):
+{"tag": "s7w-def-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.4781, "answer_ttft_s": 4.164, "d
+{"tag": "s7w-def-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.2948, "answer_ttft_s": 3.5865, "
+{"tag": "s7w-def-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 203, "ttft_s": 2.2842, "answer_ttft_s": 3.664, "d
+{"tag": "s7w-def-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.8092, "answer_ttft_s": 10.0058
+{"tag": "s7w-def-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32850, "completion_tokens": 203, "ttft_s": 8.3677, "answer_ttft_s": 9.7267,
+--- server-side eval (last 5, s7w-def):
+[stats]        eval time =    1555.47 ms /   203 tokens (    7.66 ms per token,   130.51 tokens per second)
+[stats] prompt eval time =    8033.59 ms / 32850 tokens (    0.24 ms per token,  4089.08 tokens per second)
+[stats]        eval time =    1406.46 ms /   203 tokens (    6.93 ms per token,   144.33 tokens per second)
+[stats] prompt eval time =    8237.21 ms / 32850 tokens (    0.25 ms per token,  3988.00 tokens per second)
+[stats]        eval time =    1538.17 ms /   203 tokens (    7.58 ms per token,   131.98 tokens per second)
+######## CONFIG s7w-def DONE 2026-12-07T23:37:39+03:00 ########
+
+######## CONFIG s7w-a0b8 2026-12-07T23:37:39+03:00 env: FLASH_PFB_ALIAS=0 FLASH_PFB_BIG=8192 ########
+--- warmup (s7w-a0b8): 3x8k + 3x32k maxtok 64 (discarded)
+--- warmup done 2026-12-07T23:41:04+03:00; measuring
+--- probe results (s7w-a0b8):
+{"tag": "s7w-a0b8-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8274, "completion_tokens": 203, "ttft_s": 2.4969, "answer_ttft_s": 4.166, "
+{"tag": "s7w-a0b8-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8274, "completion_tokens": 203, "ttft_s": 2.3032, "answer_ttft_s": 3.7876, 
+{"tag": "s7w-a0b8-8k-r3", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8274, "completion_tokens": 203, "ttft_s": 2.3011, "answer_ttft_s": 3.6095, 
+{"tag": "s7w-a0b8-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32853, "completion_tokens": 203, "ttft_s": 8.1891, "answer_ttft_s": 9.4422
+{"tag": "s7w-a0b8-32k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32853, "completion_tokens": 203, "ttft_s": 8.3811, "answer_ttft_s": 9.7077
+--- server-side eval (last 5, s7w-a0b8):
+[stats]        eval time =    1482.11 ms /   203 tokens (    7.30 ms per token,   136.97 tokens per second)
+[stats] prompt eval time =    8051.16 ms / 32853 tokens (    0.25 ms per token,  4080.53 tokens per second)
+[stats]        eval time =    1424.08 ms /   203 tokens (    7.02 ms per token,   142.55 tokens per second)
+[stats] prompt eval time =    8245.86 ms / 32853 tokens (    0.25 ms per token,  3984.18 tokens per second)
+[stats]        eval time =    1500.90 ms /   203 tokens (    7.39 ms per token,   135.25 tokens per second)
+######## CONFIG s7w-a0b8 DONE 2026-12-07T23:41:36+03:00 ########
+
+S7W_DONE 2026-12-07T23:41:36+03:00
