@@ -4,12 +4,15 @@
 1) стартует движок из engines.json;
 2) вытаскивает из server.log строки-доказательства (context/KV/reasoning
    probe/vision/drafter/accept);
-3) шлёт ОДИН и тот же prompt дважды: reasoning_effort=high и xhigh;
-   считает reasoning/visible токены (tokenizer.json, CPU);
-4) пишет verify.json; сервер гасит.
+3) шлёт ОДИН и тот же prompt трижды: reasoning_effort=off/high/xhigh
+   (ТЗ §5.1 — проверка уровней); считает reasoning/visible токены
+   (tokenizer.json, CPU);
+4) сверяет строки конфига с логом (config_problems из lc-runner, ТЗ §5.2);
+5) пишет verify.json; сервер гасит.
 
 xhigh считается применённым, если reasoning(xhigh) > reasoning(high)
-(хотя бы заметно) — при равенстве фиксируется несоответствие.
+(хотя бы заметно) — при равенстве фиксируется несоответствие;
+off — если reasoning(off) заметно меньше reasoning(high).
 """
 import argparse
 import importlib.util
@@ -40,7 +43,8 @@ def main():
     cfg = {e["id"]: e for e in json.load(open(args.engines))["engines"]}[args.engine]
     base = "http://127.0.0.1:%s/v1" % cfg["port"]
 
-    os.makedirs(os.path.dirname(args.log), exist_ok=True)
+    if os.path.dirname(args.log):
+        os.makedirs(os.path.dirname(args.log), exist_ok=True)
     logf = open(args.log, "w")
     proc = subprocess.Popen(["bash", "-c", cfg["start"]], stdout=logf,
                             stderr=subprocess.STDOUT, preexec_fn=os.setsid)
@@ -67,31 +71,45 @@ def main():
         out["model_id"] = model_id
         content = open(args.prompt, encoding="utf-8").read()
         res = {}
-        for eff in ("high", "xhigh"):
-            p = lcr.build_payload(cfg, model_id, content, 1024)
-            p["reasoning_effort"] = eff
-            sr = lcr.stream_chat(base, p, "", 1200)
-            usage = sr.usage or {}
-            comp = usage.get("completion_tokens")
-            vis = len(TOK.encode(sr.content or "", add_special_tokens=False).ids)
-            res[eff] = {"completion_tokens": comp, "visible_tokens": vis,
-                        "reasoning_tokens_est": (comp - vis) if comp else None,
-                        "reasoning_chars": len(sr.reasoning or ""),
-                        "finish": sr.finish_reason,
-                        "prompt_tokens": usage.get("prompt_tokens")}
+        for eff in ("off", "high", "xhigh"):
+            try:
+                p = lcr.build_payload(cfg, model_id, content, 1024)
+                p["reasoning_effort"] = eff
+                sr = lcr.stream_chat(base, p, "", 1200)
+                usage = sr.usage or {}
+                comp = usage.get("completion_tokens")
+                vis = len(TOK.encode(sr.content or "", add_special_tokens=False).ids)
+                res[eff] = {"completion_tokens": comp, "visible_tokens": vis,
+                            "reasoning_tokens_est": (comp - vis) if comp else None,
+                            "reasoning_chars": len(sr.reasoning or ""),
+                            "finish": sr.finish_reason,
+                            "prompt_tokens": usage.get("prompt_tokens")}
+            except Exception as e:   # 1.7.3 отвечает 400 на off (исправлено в 1.7.4)
+                res[eff] = {"error": ("%s: %s" % (type(e).__name__, e))[:160]}
             time.sleep(3)
         out["ab"] = res
-        rh = (res["high"].get("reasoning_tokens_est") or 0)
-        rx = (res["xhigh"].get("reasoning_tokens_est") or 0)
-        out["xhigh_applied"] = rx > rh
+        rh = res.get("high", {}).get("reasoning_tokens_est")
+        rx = res.get("xhigh", {}).get("reasoning_tokens_est")
+        ro = res.get("off", {}).get("reasoning_tokens_est")
+        if rx is None or rh is None:
+            out["xhigh_applied"] = None
+        else:
+            out["xhigh_applied"] = (rx or 0) > (rh or 0)
+        if "error" in res.get("off", {}):
+            out["off_applied"] = False   # уровень не поддерживается (1.7.3: 400)
+        elif ro is None or rh is None:
+            out["off_applied"] = None
+        else:
+            out["off_applied"] = (ro or 0) < (rh or 0)
         time.sleep(2)
         with open(args.log, encoding="utf-8", errors="replace") as f:
             lines = f.read().splitlines()
         evi = [ln[:300] for ln in lines
                if any(k in ln.lower() for k in
                       ("context:", "kv", "reasoning effort probe", "vision",
-                       "drafter", "accept"))][:25]
+                       "drafter", "accept", "env:", "flash_", "4-bit"))][:30]
         out["startup_evidence"] = evi
+        out["config_check"] = lcr.config_problems(evi, cfg)
         out["status"] = "ok"
     finally:
         try:
@@ -105,7 +123,9 @@ def main():
             pass
         logf.close()
     json.dump(out, open(args.out, "w"), ensure_ascii=False, indent=1)
-    print(json.dumps({k: out[k] for k in ("status", "xhigh_applied")}, ensure_ascii=False))
+    print(json.dumps({k: out.get(k) for k in
+                      ("status", "xhigh_applied", "off_applied",
+                       "config_check")}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -118,24 +118,38 @@ try:
     follow = ["Теперь без объяснений: какое сопротивление было после ремонта? Одно число.",
               "Какую ревизию схемы считать действующей? Только номер ревизии.",
               "Какое напряжение было на KM-204:A1 до ремонта и после — одной строкой?"]
-    msgs = []
     pow_ = Pow()
     pow_.start()
-    turns = []
     t_all0 = time.time()
-    seq = [corpus] + follow
-    for i, c in enumerate(seq):
-        msgs.append({"role": "user", "content": c})
-        r = chat_stream(base, msgs, 1024 if i == 0 else 256)
-        r["turn"] = i + 1
-        r["sha256_user"] = hashlib.sha256(c.encode()).hexdigest()[:12]
-        r["pt"] = (r.get("usage") or {}).get("prompt_tokens")
-        r["cached"] = ((r.get("usage") or {}).get("prompt_tokens_details") or {}).get("cached_tokens")
-        turns.append({"turn": r["turn"], "ttft_s": r["ttft_s"], "total_s": r["total_s"],
-                      "pt": r["pt"], "cached": r["cached"], "finish": r["finish"],
-                      "reasoning_chars": r["reasoning_chars"],
-                      "content_head": r["content"][:200]})
+
+    # v2 (ТЗ §9): холодный запрос -> повтор того же запроса (тот же контекст)
+    # -> продолжение диалога (3 уточнения, всего ≥4 сообщения) -> повторное
+    # использование длинного документа в НОВОМ диалоге (префикс-кэш).
+    def do(kind, m, mt):
+        r = chat_stream(base, m, mt)
+        r["kind"] = kind
+        return r
+
+    m_doc = [{"role": "user", "content": corpus}]
+    steps = [do("cold", m_doc, 1024)]                    # T1 холодный
+    steps.append(do("repeat-same-request", m_doc, 1024))  # T2 повтор контекста
+    msgs = m_doc + [{"role": "assistant", "content": steps[1]["content"]}]
+    for q in follow:                                      # T3..T5 диалог
+        msgs.append({"role": "user", "content": q})
+        r = do("dialog-continuation", msgs, 256)
         msgs.append({"role": "assistant", "content": r["content"]})
+        steps.append(r)
+    steps.append(do("doc-reuse-new-conversation",            # T6 документ снова
+                    [{"role": "user", "content": corpus}], 1024))
+    turns = []
+    for i, r in enumerate(steps, 1):
+        turns.append({"turn": i, "kind": r["kind"],
+                      "sha256_user": hashlib.sha256(corpus.encode()).hexdigest()[:12],
+                      "ttft_s": r["ttft_s"], "total_s": r["total_s"],
+                      "pt": (r.get("usage") or {}).get("prompt_tokens"),
+                      "cached": ((r.get("usage") or {}).get("prompt_tokens_details") or {}).get("cached_tokens"),
+                      "finish": r["finish"], "reasoning_chars": r["reasoning_chars"],
+                      "content_head": r["content"][:200]})
     pow_.stop_flag.set()
     total_wall = round(time.time() - t_all0, 1)
     pw = [s[1] for s in pow_.samples] or [0]

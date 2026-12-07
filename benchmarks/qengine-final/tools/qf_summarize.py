@@ -29,7 +29,7 @@ def parse_ts(s):
 def tele2_window(path, t0, t1):
     agg = {}
     if not os.path.exists(path):
-        return agg
+        return {"tele2_err": "missing"}   # ТЗ §5.5: N/A с причиной, не тишина
     try:
         rows = []
         with open(path, newline="", encoding="utf-8") as f:
@@ -49,8 +49,8 @@ def tele2_window(path, t0, t1):
               if r.get("mem_avail_mib") not in (None, "", "N/A")]
         if av:
             agg["min_mem_avail_mib"] = min(av)
-    except Exception:
-        pass
+    except Exception as e:   # ТЗ §5.5: ошибки парсинга видны в отчёте
+        agg["tele2_err"] = ("%s:%s" % (type(e).__name__, e))[:140]
     return agg
 
 
@@ -106,7 +106,11 @@ def one_run(d, window_k, kind, engine):
                "max_temp_c": gpu.get("max_temp_c"),
                "max_memtemp_c": gpu.get("max_memtemp_c"),
                "max_used_mib": gpu.get("max_used_mib"),
-               "spec_last": j.get("spec_last")}
+               "spec_last": j.get("spec_last"),
+               # ТЗ §5.7: обязательные поля записи
+               "finish_reason": j.get("finish_reason"),
+               "cached_tokens": j.get("cached_tokens"),
+               "reasoning_effort_sent": j.get("reasoning_effort_sent")}
         rec.update(t2)
         if sc:
             rec["pass"] = bool(sc.get("pass"))
@@ -130,7 +134,9 @@ def one_run(d, window_k, kind, engine):
             "max_memtemp_c": max([r.get("max_memtemp_c") or 0 for r in rs] or [None]) if rs else None,
             "avg_pcie_tx_mb_s": num("avg_pcie_tx_mb_s"),
             "avg_pcie_rx_mb_s": num("avg_pcie_rx_mb_s"),
-            "avg_cpu_pct": num("cpu_pct"), "min_mem_avail_mib": num("min_mem_avail_mib"),
+            # ТЗ §5.5: tele2_window возвращает avg_cpu_pct — читать то же имя
+            "avg_cpu_pct": num("avg_cpu_pct"),
+            "min_mem_avail_mib": num("min_mem_avail_mib"),
             "spec_last": [r.get("spec_last") for r in rs if r.get("spec_last")],
         }
     runjson = {}
@@ -140,9 +146,59 @@ def one_run(d, window_k, kind, engine):
         runjson = {"status": rj.get("status"),
                    "conditions_final": rj.get("conditions_final"),
                    "startup_evidence": rj.get("engine_startup_evidence"),
+                   "config_check": rj.get("config_check"),
+                   "engine_id": rj.get("engine_id"),
+                   "context": rj.get("context"),
+                   "env": rj.get("env"),
+                   "runner": rj.get("runner"),
                    "startup_s": rj.get("startup_s")}
     return {"kind": kind, "engine": engine, "window_k": window_k,
             "run": runjson, "per_task": per_task, "rows": recs, "excl": excl}
+
+
+def manifest_check(root, runs):
+    """ТЗ §5.6: план берётся из tasks-final.json (windows + code_windows ×
+    repeats), а не «сколько файлов нашлось»."""
+    o = {"source": "tasks-final.json", "repeats": 2, "windows": [], "error": None}
+    try:
+        man = json.load(open(os.path.join(root, "tasks-final.json"),
+                             encoding="utf-8"))
+    except Exception as e:
+        o["error"] = str(e)[:140]
+        return o
+    rep = int(man.get("repeats", 2))
+    o["repeats"] = rep
+    ids = [t.get("id") for t in man.get("tasks", [])]
+    noncode = [t for t in ids if not str(t).startswith("code")]
+    code = [t for t in ids if str(t).startswith("code")]
+    cw = set(man.get("code_windows", []))
+    for W in man.get("windows", []):
+        k = "%dK" % (W // 1024)
+        planned = (len(noncode) + (len(code) if W in cw else 0)) * rep
+        done = passed = excl = trunc = oom = dup = 0
+        for r in runs:
+            if r["kind"] != "ladder" or r["window_k"] != k:
+                continue
+            seen = {}
+            for row in r["rows"]:
+                done += 1
+                passed += 1 if row.get("pass") else 0
+                seen[row["key"]] = seen.get(row["key"], 0) + 1
+            dup += sum(v - 1 for v in seen.values() if v > 1)
+            for e in r["excl"]:
+                excl += 1
+                reason = str(e.get("reason", ""))
+                if reason.startswith("truncat"):
+                    trunc += 1
+                elif "CUDA" in reason.upper() or "OOM" in reason.upper():
+                    oom += 1
+        o["windows"].append({"window_k": k, "planned": planned,
+                             "completed": done, "passed": passed,
+                             "excluded": excl, "truncated": trunc,
+                             "cuda_oom": oom, "retries": dup})
+    o["planned_total"] = sum(w["planned"] for w in o["windows"])
+    o["completed_total"] = sum(w["completed"] for w in o["windows"])
+    return o
 
 
 def main():
@@ -154,19 +210,40 @@ def main():
         if r:
             out["runs"].append(r)
     for d in sorted(glob.glob(os.path.join(root, "results-opt-*K", "*"))):
-        base = d.split("results-opt-")[1]
-        eng, kk = base.rsplit("-", 1)
+        parts = d.split(os.sep)
+        eng = parts[-1]                       # каталог движка — надёжнее парсинга имени
+        kk = parts[-2].replace("results-opt-", "").rsplit("-", 1)[-1]
         r = one_run(d, kk, "opt", eng)
         if r:
             out["runs"].append(r)
-    for f in ("verify.json", "probe-warm.json"):
+    for d in sorted(glob.glob(os.path.join(root, "results-lc02b-*K", "*"))):
+        kk = d.split("results-lc02b-")[1].split(os.sep)[0]
+        r = one_run(d, kk, "lc02b", d.split(os.sep)[-1])
+        if r:
+            out["runs"].append(r)
+    for d in sorted(glob.glob(os.path.join(root, "results-ab174-*K", "*"))):
+        kk = d.split("results-ab174-")[1].split(os.sep)[0]
+        r = one_run(d, kk, "ab174", d.split(os.sep)[-1])
+        if r:
+            out["runs"].append(r)
+    extra_files = ["verify.json", "verify2.json", "verify174.json",
+                   "probe-warm.json", "probe-warm-r1.json",
+                   "probe-warm512-v2.json", "probe-warm512-v2-174.json",
+                   "release-173.json", "release-174.json"]
+    extra_files += [os.path.basename(p) for p in
+                    sorted(glob.glob(os.path.join(root, "par-*.json")))]
+    for f in extra_files:
         p = os.path.join(root, f)
         if os.path.exists(p):
             out["files"][f] = json.load(open(p, encoding="utf-8"))
+    out["manifest_check"] = manifest_check(root, out["runs"])
     json.dump(out, open(os.path.join(root, "qf-summary.json"), "w"),
               ensure_ascii=False, indent=1)
-    print("WROTE %s runs=%d" % (os.path.join(root, "qf-summary.json"),
-                                len(out["runs"])))
+    mc = out["manifest_check"]
+    print("WROTE %s runs=%d planned=%s completed=%s%s" % (
+        os.path.join(root, "qf-summary.json"), len(out["runs"]),
+        mc.get("planned_total"), mc.get("completed_total"),
+        (" ERR:" + mc["error"]) if mc.get("error") else ""))
 
 
 if __name__ == "__main__":

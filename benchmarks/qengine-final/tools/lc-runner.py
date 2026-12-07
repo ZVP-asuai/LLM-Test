@@ -33,6 +33,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -197,6 +198,39 @@ def parse_spec_last(text):
 
 class StreamResult:
     pass
+
+
+def config_problems(evi, cfg):
+    """ТЗ §5.2: сверка фактических строк движка с ожидаемой конфигурацией.
+
+    Возвращает список проблем ([] = конфигурация подтверждена логом)."""
+    txt = "\n".join(evi).lower()
+    env = {k: str(v) for k, v in (cfg.get("env") or {}).items()}
+    st = cfg.get("start", "")
+    for k in ("FLASH_KV_BITS", "FLASH_DFLASH"):   # env может быть в start-строке
+        if k not in env:
+            m = re.search(r"%s=(\S+)" % k, st)
+            if m:
+                env[k] = m.group(1)
+    envline = next((e.lower() for e in evi
+                    if e.lower().lstrip().startswith("env:")), None)
+    probs = []
+    want_kv4 = env.get("FLASH_KV_BITS") == "4"
+    if want_kv4:
+        if "4-bit" not in txt:
+            probs.append("FLASH_KV_BITS=4, но в логе нет строки '4-bit K / V cache'")
+        if envline is not None and "flash_kv_bits=4" not in envline:
+            probs.append("в env-строке лога нет FLASH_KV_BITS=4")
+    else:
+        if "4-bit" in txt:
+            probs.append("KV4 не задан, но в логе есть '4-bit K / V cache'")
+    want_dflash = env.get("FLASH_DFLASH") != "0"
+    drafter = "dflash2 drafter:" in txt
+    if want_dflash and not drafter:
+        probs.append("ожидался DFlash2 (auto), но в логе нет 'DFlash2 drafter:'")
+    if not want_dflash and drafter:
+        probs.append("FLASH_DFLASH=0, но в логе есть 'DFlash2 drafter:'")
+    return probs
 
 
 def stream_chat(base, payload, key_hdr, timeout):
@@ -518,6 +552,10 @@ def main():
                     "reasoning_chars": len(sr.reasoning),
                     "content_chars": len(sr.content),
                     "reasoning_excerpt": sr.reasoning[:4000],
+                    # ТЗ §5.1: фактический reasoning_effort каждого запроса
+                    "reasoning_effort_sent": (cfg.get("reasoning_value", "high")
+                                              if "reasoning_effort" not in drop
+                                              else "DROPPED"),
                     "finish_reason": sr.finish_reason,
                     "answer": sr.content,  # только видимый ответ
                     "spec_last": parse_spec_last(spec_txt),
@@ -602,18 +640,23 @@ def main():
             low = ln.lower()
             if any(k in low for k in ("context:", "kv pool", "reasoning effort probe",
                                       "vision", "drafter", "max-ctx", "max ctx",
-                                      "kv bits", "4-bit", "fp8")):
+                                      "kv bits", "4-bit", "fp8", "env:")):
                 evi.append(ln[:300])
             if len(evi) >= 14:
                 break
     except Exception:
         pass
-    run = {"benchmark_id": eng_bs, "runner": "lc-runner.py/3",
+    probs = config_problems(evi, cfg)   # ТЗ §5.2: недействительный тест при
+    if probs and status == "ok":        # неприменённой обязательной настройке
+        status = "invalid_config"
+    notes.extend(probs)
+    run = {"benchmark_id": eng_bs, "runner": "lc-runner.py/3.1",
            "engine_id": args.engine, "group": cfg.get("group", "strict"),
            "status": status, "model_id_at_api": model_id,
            "start_cmd": cfg["start"], "env": cfg.get("env", {}),
            "port": cfg["port"], "context": cfg.get("context", 262144),
            "engine_startup_evidence": evi,
+           "config_check": probs,
            "sampling": {"temperature": 0, "top_p": 1},
            "conditions_final": conditions_final,
            "speculative_expected": cfg.get("speculative", "off"),
