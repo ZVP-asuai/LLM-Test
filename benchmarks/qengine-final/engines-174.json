@@ -1,0 +1,16 @@
+{
+  "benchmark_id": "CT128-QE-AUDIT-174",
+  "note": "A/B Этап V: qf174 — тот же профиль, что qf-final (KV4, MAX_SEQS=1, xhigh, vision, 512K), но worktree QEngine 1.7.4 (3fe0a6b). Отличие испытаний — только версия движка.",
+  "engines": [
+    {
+      "id": "qf174",
+      "group": "ab174",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "reasoning_value": "xhigh",
+      "timeout_s": 2400,
+      "start": "cd /root/models-dl/QEngine-174 && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+      "kv_note": "профиль qf-final на движке 1.7.4; сборка CT128 (cmake+Ninja, CUDA 13.5), sha256 библиотек в sha256-libs-20261207.txt"
+    }
+  ]
+}
