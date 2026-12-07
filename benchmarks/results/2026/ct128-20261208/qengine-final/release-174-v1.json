@@ -1,0 +1,69 @@
+{
+ "engine": "qf174",
+ "engine_dir": "cd /root/models-dl/QEngine-174",
+ "tests": [
+  {
+   "name": "stop_seq_parallel",
+   "pass": false,
+   "note": "[('stop', ''), ('stop', ''), ('stop', '')]"
+  },
+  {
+   "name": "cancelled_tokens_determinism",
+   "pass": false,
+   "note": "['e3b0c44298fc', 'e3b0c44298fc', 'e3b0c44298fc']"
+  },
+  {
+   "name": "ttft_no_round_degradation",
+   "pass": true,
+   "note": "[0.434, 0.436, 0.428]"
+  },
+  {
+   "name": "think_budget_forced_close_combo",
+   "pass": true,
+   "note": "finish=length"
+  },
+  {
+   "name": "think_budget_small",
+   "pass": true,
+   "note": "finish=stop"
+  },
+  {
+   "name": "reasoning_effort_off",
+   "pass": true,
+   "note": "ct=3 content='72'"
+  },
+  {
+   "name": "json_object",
+   "pass": true,
+   "note": "len=278"
+  },
+  {
+   "name": "json_schema",
+   "pass": true,
+   "note": "ok"
+  },
+  {
+   "name": "tools_parallel",
+   "pass": true,
+   "note": "tool_calls=3 errors=[]"
+  },
+  {
+   "name": "logprobs",
+   "pass": true,
+   "note": "n=64"
+  },
+  {
+   "name": "vision_memory_return",
+   "pass": true,
+   "note": "decode before=500.0 after=501.9 vision_finish=True"
+  },
+  {
+   "name": "no_cuda_oom_in_log",
+   "pass": false,
+   "note": "['[sched] no room for 52 tokens next to the running sequences', '[qflash] expert cache: 6 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards), cold-group hit rate 100.0% decode (764/764) 100.', '[qflash] expert cache: 6 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards),"
+  }
+ ],
+ "passed": 9,
+ "failed": 3,
+ "notes_skipped": 0
+}

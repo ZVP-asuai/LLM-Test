@@ -1,0 +1,26 @@
+{
+ "engine": "qf174",
+ "conc": 1,
+ "max_ctx": "16K",
+ "start_cmd": "cd /root/models-dl/QEngine-174 && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 16K",
+ "env_line": "env: CUDA_VISIBLE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_DEVICES=0 QE_RUNSH_DEVICES=qe",
+ "served_line": "context: requested 16384 tokens, KV pool 16384 tokens, served 16384 tokens per conversation",
+ "warm_ttft_s": 0.439,
+ "requests": [
+  {
+   "i": 0,
+   "ttft_s": 0.04,
+   "total_s": 0.518,
+   "completion_tokens": 253,
+   "decode_tps": 529.3,
+   "finish": "stop",
+   "cached": 4096
+  }
+ ],
+ "wall_s": 0.5,
+ "total_completion_tokens": 253,
+ "agg_decode_tps": 488.2,
+ "median_req_decode_tps": 529.3,
+ "min_req_decode_tps": 529.3,
+ "all_finished": true
+}

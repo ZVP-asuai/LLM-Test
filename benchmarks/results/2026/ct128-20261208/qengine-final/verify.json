@@ -1,0 +1,45 @@
+{
+ "engine": "qf-final",
+ "start_cmd": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+ "notes": [],
+ "model_id": "qwen4-35b-a3b-qengine",
+ "ab": {
+  "high": {
+   "completion_tokens": 328,
+   "visible_tokens": 107,
+   "reasoning_tokens_est": 221,
+   "reasoning_chars": 404,
+   "finish": "stop",
+   "prompt_tokens": 23552
+  },
+  "xhigh": {
+   "completion_tokens": 463,
+   "visible_tokens": 125,
+   "reasoning_tokens_est": 338,
+   "reasoning_chars": 682,
+   "finish": "stop",
+   "prompt_tokens": 23553
+  }
+ },
+ "xhigh_applied": true,
+ "startup_evidence": [
+  "argv: server/app.py --host 127.0.0.1 --port 8085 --devices 0 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+  "env: CUDA_VISIBLE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_DEVICES=0 QE_RUNSH_DEVICES=qe",
+  "vision encoder on cuda:0 in 2.7s (max 4.2 MPix per image)",
+  "[flash] FLASH_KV_BITS=4: 4-bit K / V cache (Hadamard-rotated q / K / V, groups of 32 with fp16 scales; 576 instead of 1,040 B per layer and token)",
+  "[qflash] CUDA module loading is LAZY (CUDA was started before the engine, e.g. by the vision encoder): 1208 engine kernels loaded on every card now (0.2 s), not at their first launch while serving (FLASH_PRELOAD=0: off)",
+  "[flash] verify head: no INT8 head (0.51 GB free for experts / KV): every head row takes the two-stage head (FLASH_HEAD_INT8=1 keeps it)",
+  "[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors",
+  "[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 65536 rows",
+  "[flash] rank 0 4-bit KV: fp16 Q.K bound 90.7 x max(Wq Wk) = 601 < 65,504: prefill-row Q.K in fp16 (FLASH_QPF_H)",
+  "[qflash] host RAM plan: MemTotal 214.7 GB, MemAvailable 210.6 GB, reserve 17.2 GB (OS + desktop), server base 6.0 GB, engine buffers 2.3 GB; experts in host memory 1.9 GB (estimate 6.7 GB), n-gram table 20.8 GB pinned; pinned at start 22.7 GB, free above the margin at start 199.9 GB; KV archive 48.0",
+  "context: requested 524288 tokens, KV pool 524288 tokens, served 524288 tokens per conversation",
+  "vision encoder: on demand (weights in pinned host memory, device memory only during an encode, the engine lends it; QE_VISION_ONDEMAND=0: resident)",
+  "[server] warning: reasoning effort probe of the chat template: 5 of 9 renders failed (first: effort 'medium': TemplateError: Unexpected reasoning effort medium. Supported efforts are xhigh, high, low and off.)",
+  "[flash] rank 0 attention layout: KV1 for prefill rows and decode / verify launches of > 16 rows (KV1 occupancy 2 blocks per SM)",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.60, Accepted throughput: 196.52 tokens/s, Drafted throughput: 302.11 tokens/s, Accepted: 201 tokens, Drafted: 309 tokens, Avg Draft acceptance rate: 65.0% (MTP 201/309, lookup 0/0, 126 steps)",
+  "[qflash] expert cache: 126 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards), cold-group hit rate 100.0% decode (22028/22028) 100.0% prefill (19830/19830); copies 0, evicted kv 0 (copy in flight 0) freq 0; resident 4675/4675 cold groups, live slots 8288/8640; seed H2D 22.6 GB/s; grap",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 3.02, Accepted throughput: 243.76 tokens/s, Drafted throughput: 352.62 tokens/s, Accepted: 309 tokens, Drafted: 447 tokens, Avg Draft acceptance rate: 69.1% (MTP 309/447, lookup 0/0, 153 steps)"
+ ],
+ "status": "ok"
+}

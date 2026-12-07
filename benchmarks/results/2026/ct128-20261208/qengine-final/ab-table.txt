@@ -1,0 +1,151 @@
+kinds: ['ab174', 'ladder', 'lc02b', 'opt']  (kind,window,engine): [('ab174', '128K', 'qf174'), ('ab174', '32K', 'qf174'), ('ab174', '512K', 'qf174'), ('ab174', 'conf32K', 'qf-final'), ('ab174', 'conf32K', 'qf174'), ('ladder', '128K', 'qf-final'), ('ladder', '16K', 'qf-final'), ('ladder', '192K', 'qf-final'), ('ladder', '256K', 'qf-final'), ('ladder', '32K', 'qf-final'), ('ladder', '384K', 'qf-final'), ('ladder', '512K', 'qf-final'), ('ladder', '64K', 'qf-final'), ('ladder', '8K', 'qf-final'), ('lc02b', '256K', 'qf-final'), ('lc02b', '512K', 'qf-final'), ('lc02b', '64K', 'qf-final'), ('opt', '128K', 'qf-kvfp8'), ('opt', '128K', 'qf-mtp'), ('opt', '32K', 'qf-kvfp8'), ('opt', '32K', 'qf-mtp'), ('opt', '384K', 'qf-kvfp8'), ('opt', '384K', 'qf-mtp'), ('opt', '512K', 'qf-kvfp8'), ('opt', '512K', 'qf-mtp')]
+
+== window 32K ==
+task                     field                       173        174   delta%
+code-small               ttft_s                    2.742      2.736    -0.2%
+code-small               prefill_tps              8591.3     8610.5    +0.2%
+code-small               decode_tps               372.85     371.85    -0.3%
+code-small               total_s                  13.101     13.119    +0.1%
+code-small               energy_j                   4190       3886    -7.3%  <- >5%
+code-small               avg_power_w              299.25     298.95    -0.1%
+code-small               visible_tokens             2165       2165    +0.0%
+code-small               reasoning_tokens_est     1698.5     1698.5    +0.0%
+code-small               pass_n/n                    1/2        1/2
+lc01-multi-needle        ttft_s                    2.644      2.617    -1.0%
+lc01-multi-needle        prefill_tps                8916     9005.5    +1.0%
+lc01-multi-needle        decode_tps                346.5      347.1    +0.2%
+lc01-multi-needle        total_s                   3.795      3.766    -0.8%
+lc01-multi-needle        energy_j                 1019.5       1006    -1.3%
+lc01-multi-needle        avg_power_w              254.75      251.5    -1.3%
+lc01-multi-needle        visible_tokens              125        125    +0.0%
+lc01-multi-needle        reasoning_tokens_est      275.5      275.5    +0.0%
+lc01-multi-needle        pass_n/n                    2/2        2/2
+lc02-fault-search        ttft_s                    2.683      2.679    -0.1%
+lc02-fault-search        prefill_tps                8777     8790.5    +0.2%
+lc02-fault-search        decode_tps               253.95     254.35    +0.2%
+lc02-fault-search        total_s                  13.385      13.37    -0.1%
+lc02-fault-search        energy_j                 3843.5     3844.5    +0.0%
+lc02-fault-search        avg_power_w              295.65      295.7    +0.0%
+lc02-fault-search        visible_tokens             1238       1238    +0.0%
+lc02-fault-search        reasoning_tokens_est     1458.5     1458.5    +0.0%
+lc02-fault-search        pass_n/n                    2/2        2/2
+lc06-engineering-report  ttft_s                    2.765      2.704    -2.2%
+lc06-engineering-report  prefill_tps              8518.5     8711.4    +2.3%
+lc06-engineering-report  decode_tps               251.25     251.35    +0.0%
+lc06-engineering-report  total_s                  19.211     19.145    -0.3%
+lc06-engineering-report  energy_j                 5960.5     5665.5    -4.9%
+lc06-engineering-report  avg_power_w                 298     298.15    +0.1%
+lc06-engineering-report  visible_tokens           1456.5     1456.5    +0.0%
+lc06-engineering-report  reasoning_tokens_est     2676.5     2676.5    +0.0%
+lc06-engineering-report  pass_n/n                    2/2        2/2
+
+== window 128K ==
+task                     field                       173        174   delta%
+code-small               ttft_s                   14.919     14.865    -0.4%
+code-small               prefill_tps              8167.6     8197.5    +0.4%
+code-small               decode_tps               355.65      354.6    -0.3%
+code-small               total_s                  24.404     24.377    -0.1%
+code-small               energy_j                   7272       7294    +0.3%
+code-small               avg_power_w               290.8      291.7    +0.3%
+code-small               visible_tokens             2059       2059    +0.0%
+code-small               reasoning_tokens_est     1314.5     1314.5    +0.0%
+code-small               pass_n/n                    2/2        2/2
+lc01-multi-needle        ttft_s                   14.541     14.573    +0.2%
+lc01-multi-needle        prefill_tps              8383.5     8363.3    -0.2%
+lc01-multi-needle        decode_tps                  337      336.3    -0.2%
+lc01-multi-needle        total_s                  15.875      15.91    +0.2%
+lc01-multi-needle        energy_j                   4513     4500.5    -0.3%
+lc01-multi-needle        avg_power_w               282.1     281.25    -0.3%
+lc01-multi-needle        visible_tokens              107        107    +0.0%
+lc01-multi-needle        reasoning_tokens_est      342.5      342.5    +0.0%
+lc01-multi-needle        pass_n/n                    2/2        2/2
+lc02-fault-search        ttft_s                   14.875     14.851    -0.2%
+lc02-fault-search        prefill_tps                8192     8205.4    +0.2%
+lc02-fault-search        decode_tps               235.15     234.65    -0.2%
+lc02-fault-search        total_s                  26.178      26.18    +0.0%
+lc02-fault-search        energy_j                 7314.5     7321.5    +0.1%
+lc02-fault-search        avg_power_w              292.45      292.7    +0.1%
+lc02-fault-search        visible_tokens             1106       1106    +0.0%
+lc02-fault-search        reasoning_tokens_est       1549       1549    +0.0%
+lc02-fault-search        pass_n/n                    2/2        2/2
+lc06-engineering-report  ttft_s                    14.93     14.896    -0.2%
+lc06-engineering-report  prefill_tps              8161.9     8180.9    +0.2%
+lc06-engineering-report  decode_tps               240.55      240.1    -0.2%
+lc06-engineering-report  total_s                   34.65     34.651    +0.0%
+lc06-engineering-report  energy_j                  10024      10028    +0.0%
+lc06-engineering-report  avg_power_w               294.4     294.55    +0.1%
+lc06-engineering-report  visible_tokens           1403.5     1403.5    +0.0%
+lc06-engineering-report  reasoning_tokens_est     3364.5     3364.5    +0.0%
+lc06-engineering-report  pass_n/n                    2/2        2/2
+
+== window 512K ==
+task                     field                       173        174   delta%
+code-small               ttft_s                   81.269     81.473    +0.3%
+code-small               prefill_tps              6337.9     6322.1    -0.3%
+code-small               decode_tps                254.1      253.3    -0.3%
+code-small               total_s                  95.803     96.056    +0.3%
+code-small               energy_j                  27196      27456    +1.0%
+code-small               avg_power_w              292.45     292.05    -0.1%
+code-small               visible_tokens             2250       2250    +0.0%
+code-small               reasoning_tokens_est       1432       1432    +0.0%
+code-small               pass_n/n                    2/2        2/2
+lc01-multi-needle        ttft_s                   81.279     80.341    -1.2%
+lc01-multi-needle        prefill_tps              6342.2     6412.1    +1.1%
+lc01-multi-needle        decode_tps                  272     271.35    -0.2%
+lc01-multi-needle        total_s                  83.073     82.137    -1.1%
+lc01-multi-needle        energy_j                  23808      23622    -0.8%
+lc01-multi-needle        avg_power_w              290.45     291.65    +0.4%
+lc01-multi-needle        visible_tokens              107        107    +0.0%
+lc01-multi-needle        reasoning_tokens_est      372.5      372.5    +0.0%
+lc01-multi-needle        pass_n/n                    2/2        2/2
+lc02-fault-search        ttft_s                   81.495     81.688    +0.2%
+lc02-fault-search        prefill_tps              6320.3     6305.3    -0.2%
+lc02-fault-search        decode_tps                178.8      178.9    +0.1%
+lc02-fault-search        total_s                  96.544     96.728    +0.2%
+lc02-fault-search        energy_j                  27538      27573    +0.1%
+lc02-fault-search        avg_power_w                 293      293.3    +0.1%
+lc02-fault-search        visible_tokens             1071       1071    +0.0%
+lc02-fault-search        reasoning_tokens_est       1620       1620    +0.0%
+lc02-fault-search        pass_n/n                    1/1        1/1
+lc06-engineering-report  ttft_s                   81.282     81.505    +0.3%
+lc06-engineering-report  prefill_tps              6336.9     6319.4    -0.3%
+lc06-engineering-report  decode_tps                183.6      183.4    -0.1%
+lc06-engineering-report  total_s                  103.93     104.18    +0.2%
+lc06-engineering-report  energy_j                  29667      29870    +0.7%
+lc06-engineering-report  avg_power_w              293.75     292.85    -0.3%
+lc06-engineering-report  visible_tokens             1469       1469    +0.0%
+lc06-engineering-report  reasoning_tokens_est       2687       2687    +0.0%
+lc06-engineering-report  pass_n/n                    0/2        0/2
+
+== CONFIRM 32K (повтор по правилу >5%) ==
+task                     field                       173        174   delta%
+code-small               ttft_s                     2.78       2.74    -1.4%
+code-small               prefill_tps                8471       8596    +1.5%
+code-small               decode_tps                371.5      372.6    +0.3%
+code-small               total_s                  13.174     13.109    -0.5%
+code-small               energy_j                   4157     3858.5    -7.2%  <- >5%
+code-small               avg_power_w               296.6      296.6    +0.0%
+code-small               pass_n/n                    1/2        1/2
+lc01-multi-needle        ttft_s                    2.671      2.679    +0.3%
+lc01-multi-needle        prefill_tps              8825.2     8806.6    -0.2%
+lc01-multi-needle        decode_tps                337.9     340.45    +0.8%
+lc01-multi-needle        total_s                   3.854      3.851    -0.1%
+lc01-multi-needle        energy_j                 1024.5     1034.5    +1.0%
+lc01-multi-needle        avg_power_w               256.2     258.65    +1.0%
+lc01-multi-needle        pass_n/n                    2/2        2/2
+lc02-fault-search        ttft_s                    2.742      2.781    +1.4%
+lc02-fault-search        prefill_tps              8588.6     8467.9    -1.4%
+lc02-fault-search        decode_tps               253.85     250.35    -1.4%
+lc02-fault-search        total_s                  13.453     13.655    +1.5%
+lc02-fault-search        energy_j                 3857.5       3861    +0.1%
+lc02-fault-search        avg_power_w              296.85      297.1    +0.1%
+lc02-fault-search        pass_n/n                    2/2        2/2
+lc06-engineering-report  ttft_s                    2.752      2.742    -0.4%
+lc06-engineering-report  prefill_tps              8559.6     8588.6    +0.3%
+lc06-engineering-report  decode_tps               249.55     251.65    +0.8%
+lc06-engineering-report  total_s                  19.312     19.166    -0.8%
+lc06-engineering-report  energy_j                 5954.5       5665    -4.9%
+lc06-engineering-report  avg_power_w               297.7      298.2    +0.2%
+lc06-engineering-report  pass_n/n                    2/2        2/2
+
+ANY_DELTA_GT_5PCT = True

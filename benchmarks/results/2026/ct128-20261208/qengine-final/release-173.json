@@ -1,0 +1,69 @@
+{
+ "engine": "qf-final",
+ "engine_dir": "cd /root/models-dl/QEngine",
+ "tests": [
+  {
+   "name": "stop_seq_parallel",
+   "pass": false,
+   "note": "[('stop', ''), ('stop', ''), ('stop', '')]"
+  },
+  {
+   "name": "cancelled_tokens_determinism",
+   "pass": false,
+   "note": "['e3b0c44298fc', 'e3b0c44298fc', 'e3b0c44298fc']"
+  },
+  {
+   "name": "ttft_no_round_degradation",
+   "pass": true,
+   "note": "[0.436, 0.454, 0.426]"
+  },
+  {
+   "name": "think_budget_forced_close_combo",
+   "pass": true,
+   "note": "finish=length"
+  },
+  {
+   "name": "think_budget_small",
+   "pass": true,
+   "note": "finish=stop"
+  },
+  {
+   "name": "reasoning_effort_off",
+   "pass": false,
+   "note": "HTTPError HTTP Error 400: Bad Request | {\"error\":{\"message\":\"the chat template refused the messages: Conflicting thinking settings: enable_thinking=true with reasoning_effort=off.\",\"type\":\"invalid_request_error\",\"param\":\"messages\"}}"
+  },
+  {
+   "name": "json_object",
+   "pass": true,
+   "note": "len=208"
+  },
+  {
+   "name": "json_schema",
+   "pass": true,
+   "note": "ok"
+  },
+  {
+   "name": "tools_parallel",
+   "pass": true,
+   "note": "tool_calls=3 errors=[]"
+  },
+  {
+   "name": "logprobs",
+   "pass": true,
+   "note": "n=53"
+  },
+  {
+   "name": "vision_memory_return",
+   "pass": true,
+   "note": "decode before=490.6 after=501.9 vision_finish=False"
+  },
+  {
+   "name": "no_cuda_oom_in_log",
+   "pass": true,
+   "note": "[]"
+  }
+ ],
+ "passed": 9,
+ "failed": 3,
+ "notes_skipped": 0
+}

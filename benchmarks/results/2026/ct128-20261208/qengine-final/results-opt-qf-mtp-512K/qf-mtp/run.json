@@ -1,0 +1,58 @@
+{
+ "benchmark_id": "CT128-QE-FINAL-v1",
+ "runner": "lc-runner.py/3",
+ "engine_id": "qf-mtp",
+ "group": "opt-matrix",
+ "status": "ok",
+ "model_id_at_api": "qwen4-35b-a3b-qengine",
+ "start_cmd": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 FLASH_DFLASH=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+ "env": {},
+ "port": 8085,
+ "context": 262144,
+ "engine_startup_evidence": [
+  "argv: server/app.py --host 127.0.0.1 --port 8085 --devices 0 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+  "vision encoder on cuda:0 in 5.4s (max 4.2 MPix per image)",
+  "[flash] FLASH_KV_BITS=4: 4-bit K / V cache (Hadamard-rotated q / K / V, groups of 32 with fp16 scales; 576 instead of 1,040 B per layer and token)",
+  "[qflash] CUDA module loading is LAZY (CUDA was started before the engine, e.g. by the vision encoder): 1208 engine kernels loaded on every card now (0.3 s), not at their first launch while serving (FLASH_PRELOAD=0: off)",
+  "[flash] rank 0 4-bit KV: fp16 Q.K bound 90.7 x max(Wq Wk) = 601 < 65,504: prefill-row Q.K in fp16 (FLASH_QPF_H)",
+  "context: requested 524288 tokens, KV pool 524288 tokens, served 524288 tokens per conversation",
+  "vision encoder: on demand (weights in pinned host memory, device memory only during an encode, the engine lends it; QE_VISION_ONDEMAND=0: resident)",
+  "[server] warning: reasoning effort probe of the chat template: 5 of 9 renders failed (first: effort 'medium': TemplateError: Unexpected reasoning effort medium. Supported efforts are xhigh, high, low and off.)"
+ ],
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1
+ },
+ "conditions_final": {
+  "temperature": 0,
+  "top_p": 1,
+  "reasoning_effort": "xhigh",
+  "tool_choice": "none",
+  "stream_options": "include_usage"
+ },
+ "speculative_expected": "native:mtp",
+ "spec_log_lines": [
+  "[stats] SpecDecoding metrics: Mean acceptance length: 1.60, Accepted throughput: 57.02 tokens/s, Drafted throughput: 190.05 tokens/s, Accepted: 3 tokens, Drafted: 10 tokens, Avg Draft acceptance rate:",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.58, Accepted throughput: 124.55 tokens/s, Drafted throughput: 265.95 tokens/s, Accepted: 266 tokens, Drafted: 568 tokens, Avg Draft acceptance r",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.97, Accepted throughput: 159.36 tokens/s, Drafted throughput: 293.99 tokens/s, Accepted: 335 tokens, Drafted: 618 tokens, Avg Draft acceptance r",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.58, Accepted throughput: 136.19 tokens/s, Drafted throughput: 283.54 tokens/s, Accepted: 1609 tokens, Drafted: 3350 tokens, Avg Draft acceptance",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.32, Accepted throughput: 113.18 tokens/s, Drafted throughput: 283.40 tokens/s, Accepted: 1746 tokens, Drafted: 4372 tokens, Avg Draft acceptance",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 3.04, Accepted throughput: 166.48 tokens/s, Drafted throughput: 331.81 tokens/s, Accepted: 2631 tokens, Drafted: 5244 tokens, Avg Draft acceptance"
+ ],
+ "startup_s": 821,
+ "gpu_id": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 620.70.06",
+ "gpu_watch": {
+  "max_temp_c": 61.72,
+  "overheat": false
+ },
+ "weights": "UD-IQ4_XS 513d029c…",
+ "kv_note": "фактор: только MTP (без DFlash2), прочее как qf-final",
+ "metrics_source": {
+  "tokens": "engine usage (native)",
+  "timings": "client SSE",
+  "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"
+ },
+ "notes": [],
+ "finished": "2026-12-07T10:49:52+0300",
+ "config_check": []
+}

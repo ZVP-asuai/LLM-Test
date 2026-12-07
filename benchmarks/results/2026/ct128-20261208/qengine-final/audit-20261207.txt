@@ -1,0 +1,276 @@
+QE-AUDIT-START 2026-12-07 11:00:50
+== 1. процессы (потребители GPU / серии)
+ 684285 441077233-17:08:16 0.0  0.0 bash tools/chain2b.sh
+ 751350 441077233-16:54:56 0.0  0.0 python3 -I tools/lc-runner.py --engine qf-kvfp8 --engines engines.json --tasks tasks-524288.json --prompts prompts-512K --outdir results-opt-qf-kvfp8-512K
+ 751353 441077233-16:54:56 0.0 45.9 python3 server/app.py --host 127.0.0.1 --port 8085 --devices 0 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K
+ 756898 441077233-16:54:24 0.0  0.0 /bin/bash /root/qefinal/tools/qf_tele.sh /root/qefinal/results-opt-qf-kvfp8-512K/qf-kvfp8/tele2.csv
+ 805654 441077233-16:43:44 0.0  0.0 /bin/bash /root/qefinal/tools/qf_tele.sh /root/qefinal/results-opt-qf-kvfp8-512K/qf-kvfp8/tele2.csv
+ 805662 441077233-16:43:44 0.0  0.0 bash -c cd /root/qefinal && setsid nohup bash tools/qf_audit.sh > audit-20261207.txt 2>&1 < /dev/null & echo AUDIT_STARTED
+ 805663 441077233-16:43:44 0.0  0.0 bash tools/qf_audit.sh
+== 2. статусы цепочек (tail + число EXIT=0)
+--- /root/qefinal/logs-chain1.log
+LADDER_384K_EXIT=0 ENGINE_DONE qf-final ok
+LADDER_512K_EXIT=0 ENGINE_DONE qf-final ok
+CHAIN1_DONE 09:07
+exit0_count=19
+--- /root/qefinal/logs-chain1b.log
+LADDER_384K_EXIT=0 ENGINE_DONE qf-final ok
+LADDER_512K_EXIT=0 ENGINE_DONE qf-final ok
+CHAIN1B_DONE 09:59
+exit0_count=9
+--- /root/qefinal/logs-chain2.log
+TOKSTATS_EXIT=0
+SUMMARIZE_EXIT=0
+CHAIN2_DONE 10:35
+exit0_count=10
+--- /root/qefinal/logs-chain2b.log
+CHAIN2B_START 10:36
+OPT_qf-mtp_512K_EXIT=0 ENGINE_DONE qf-mtp ok
+exit0_count=1
+== 3. слушающие порты 8081/8085
+LISTEN 0      2048       127.0.0.1:8085      0.0.0.0:*    users:(("python3",pid=751353,fd=49))                 
+== 4. завершённые прогоны (строки raw / ok)
+/root/qefinal/results-ladder-128K/qf-final raw=8 ok=8 scores=yes
+/root/qefinal/results-ladder-16K/qf-final raw=6 ok=6 scores=yes
+/root/qefinal/results-ladder-192K/qf-final raw=6 ok=6 scores=yes
+/root/qefinal/results-ladder-256K/qf-final raw=8 ok=7 scores=yes
+/root/qefinal/results-ladder-32K/qf-final raw=8 ok=8 scores=yes
+/root/qefinal/results-ladder-384K/qf-final raw=6 ok=6 scores=yes
+/root/qefinal/results-ladder-512K/qf-final raw=8 ok=7 scores=yes
+/root/qefinal/results-ladder-64K/qf-final raw=6 ok=5 scores=yes
+/root/qefinal/results-ladder-8K/qf-final raw=6 ok=6 scores=yes
+/root/qefinal/results-opt-qf-kvfp8-128K/qf-kvfp8 raw=8 ok=8 scores=yes
+/root/qefinal/results-opt-qf-kvfp8-32K/qf-kvfp8 raw=8 ok=7 scores=yes
+/root/qefinal/results-opt-qf-kvfp8-384K/qf-kvfp8 raw=6 ok=5 scores=yes
+/root/qefinal/results-opt-qf-kvfp8-512K/qf-kvfp8 raw=5 ok=5 scores=no
+/root/qefinal/results-opt-qf-mtp-128K/qf-mtp raw=8 ok=6 scores=yes
+/root/qefinal/results-opt-qf-mtp-32K/qf-mtp raw=8 ok=7 scores=yes
+/root/qefinal/results-opt-qf-mtp-384K/qf-mtp raw=6 ok=5 scores=yes
+/root/qefinal/results-opt-qf-mtp-512K/qf-mtp raw=8 ok=7 scores=yes
+-rw-r--r-- 1 root root   1192 Dec  7 10:33 /root/qefinal/probe-warm.json
+-rw-r--r-- 1 root root   1221 Dec  7 10:35 /root/qefinal/probe-warm-r1.json
+-rw-r--r-- 1 root root 152489 Dec  7 10:37 /root/qefinal/qf-summary.json
+-rw-r--r-- 1 root root   3669 Dec  7 08:19 /root/qefinal/verify.json
+== 5. GPU (имя/драйвер/лимит)
+NVIDIA GeForce RTX 3090, 620.70.06, 24576 MiB, 62.69, 299.43 W, 300.00 W
+751353, 23694 MiB
+== 6. версии тулчейна
+Python 3.12.3
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+nvcc: N/A
+NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.70.06  Release Build  (root@AI)  Fri Dec  4 08:41:48 AM MSK 2026
+== 7. QEngine 1.7.3 (каталог, версия, git)
+1.7.3
+7058ef917b08bcab6feff2b4a58ecb67c1131211
+-- версия из свежего server.log:
+server.log=/root/qefinal/results-opt-qf-kvfp8-512K/qf-kvfp8/server.log
+==== qengine server start: QEngine 1.7.3, pid 751353, build 7058ef9 (/root/models-dl/QEngine), log /root/.cache/qengine/logs/qwen4-35b-a3b-qengine.log
+QEngine 1.7.3 (build 7058ef9)
+== 8. модель A-KF: файлы, размер, sha256
+total 45068836
+drwxr-xr-x  3 root root        4096 Dec  6 15:06 .
+drwxr-xr-x 16 root root        4096 Dec  6 17:25 ..
+-rw-r--r--  1 root root  2935823336 Dec  6 14:52 base.safetensors
+-rw-r--r--  1 root root       11897 Dec  6 14:52 chat_template.jinja
+-rw-r--r--  1 root root        7753 Dec  6 14:52 config.json
+drwxr-xr-x  2 root root        4096 Dec  6 15:06 dflash2
+-rw-r--r--  1 root root       40960 Dec  6 14:53 expert_prior.bin
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-00.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-01.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-02.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-03.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-04.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-05.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-06.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:53 experts-07.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:54 experts-08.safetensors
+-rw-r--r--  1 root root   415236880 Dec  6 14:54 experts-09.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:54 experts-10.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:54 experts-11.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:54 experts-12.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:54 experts-13.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:54 experts-14.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:54 experts-15.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-16.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-17.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-18.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-19.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-20.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-21.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-22.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:55 experts-23.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-24.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-25.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-26.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-27.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-28.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-29.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-30.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:56 experts-31.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-32.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-33.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-34.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-35.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-36.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-37.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-38.safetensors
+-rw-r--r--  1 root root   415236888 Dec  6 14:57 experts-39.safetensors
+-rw-r--r--  1 root root         201 Dec  6 14:57 generation_config.json
+-rw-r--r--  1 root root        1570 Dec  6 14:52 .gitattributes
+-rw-r--r--  1 root root    91725112 Dec  6 14:57 layer-00.safetensors
+-rw-r--r--  1 root root   133784232 Dec  6 14:58 layer-01.safetensors
+-rw-r--r--  1 root root    91725112 Dec  6 14:58 layer-02.safetensors
+-rw-r--r--  1 root root    81437136 Dec  6 14:58 layer-03.safetensors
+-rw-r--r--  1 root root    91725112 Dec  6 14:58 layer-04.safetensors
+-rw-r--r--  1 root root    91725112 Dec  6 14:58 layer-05.safetensors
+-rw-r--r--  1 root root    91725112 Dec  6 14:58 layer-06.safetensors
+-rw-r--r--  1 root root    81437136 Dec  6 14:58 layer-07.safetensors
+-rw-r--r--  1 root root    91725112 Dec  6 14:58 layer-08.safetensors
+-rw-r--r--  1 root root    91725112 Dec  6 14:58 layer-09.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-10.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:58 layer-11.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-12.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-13.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-14.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:58 layer-15.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-16.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-17.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-18.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:58 layer-19.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-20.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-21.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:58 layer-22.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:58 layer-23.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-24.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-25.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-26.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:59 layer-27.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-28.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-29.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-30.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:59 layer-31.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-32.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-33.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-34.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:59 layer-35.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-36.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-37.safetensors
+-rw-r--r--  1 root root    91725128 Dec  6 14:59 layer-38.safetensors
+-rw-r--r--  1 root root    81437160 Dec  6 14:59 layer-39.safetensors
+-rw-r--r--  1 root root      179522 Dec  6 14:59 model.safetensors.index.json
+-rw-r--r--  1 root root   464287944 Dec  6 14:59 mtp-int4.safetensors
+-rw-r--r--  1 root root  1717345656 Dec  6 15:00 mtp.safetensors
+-rw-r--r--  1 root root 20800484632 Dec  6 15:06 ngram_int8.safetensors
+-rw-r--r--  1 root root         476 Dec  6 15:06 preprocessor_config.json
+-rw-r--r--  1 root root         132 Dec  6 15:06 processor_config.json
+-rw-r--r--  1 root root         280 Dec  6 15:06 q35_nf4_build.json
+-rw-r--r--  1 root root        2662 Dec  6 14:52 README.md
+-rw-r--r--  1 root root        7334 Dec  6 15:06 tokenizer_config.json
+-rw-r--r--  1 root root    13305274 Dec  6 15:06 tokenizer.json
+-rw-r--r--  1 root root      992308 Dec  6 15:06 token_rank.bin
+44G	/root/models-dl/qengine-akf/
+9fa4bdb392641971b4dc20b81faf89ff7e86e66d9392a9928c3ebbe42ef35779  /root/models-dl/qengine-akf/base.safetensors
+33d8fe1cbc49b3320af4afe54b00b9cb14dbf26745e2284fa601bbf46eb958e0  /root/models-dl/qengine-akf/chat_template.jinja
+f837ec8ac1a5b5d09e485027c6a5f4f075d547d62e87360f5b9e717a6cbf6711  /root/models-dl/qengine-akf/config.json
+aec6825bf63197d36c87aeb9c8e8d8995d61b714d68ccddf7b0b8e370f279e31  /root/models-dl/qengine-akf/expert_prior.bin
+8fea5da90add8efdbfd2c07e480cef869eebda00ea02184adc159d1a1fea64fe  /root/models-dl/qengine-akf/experts-00.safetensors
+030c5811eca53479875b545a4d2dfe73fcf5088766ed9549e9b5d8d7f6d6b9fc  /root/models-dl/qengine-akf/experts-01.safetensors
+dd16c6fe362f6364cf3d706aa2cdf0e0bebea74a667448c18fa8b6cde8becae5  /root/models-dl/qengine-akf/experts-02.safetensors
+c3e9d33439edf72b9eb4afeb4eaeda823ca4997926ca9048a9051d2bf9cdaa44  /root/models-dl/qengine-akf/experts-03.safetensors
+283d5b0f6c0e930f8817361529618591df5aa35e807bea4c5202aedd02c7e349  /root/models-dl/qengine-akf/experts-04.safetensors
+e10f055a1ce7a51032541e241b7329c4fbe07b85a26f986cc0340d32503c6eb4  /root/models-dl/qengine-akf/experts-05.safetensors
+e4c2fa0cdd4337a28f131c79bcdd44dda76ca97ecc033c60408d3f0b7b2af5f7  /root/models-dl/qengine-akf/experts-06.safetensors
+29e88f41d9340d7d0ade1b6da34faa7f7ca68f153316197356a6a15174ff7503  /root/models-dl/qengine-akf/experts-07.safetensors
+b8cb40a05a2da84009f98065fd89905bd91ee2ff86b66b766c2721dd7b2cbdd3  /root/models-dl/qengine-akf/experts-08.safetensors
+d323f388a342da3ea73c1afc13808a5080c3f1f4b8e79b63479aebcc3bc91eca  /root/models-dl/qengine-akf/experts-09.safetensors
+8aa8e7f162b99cb00555cf2ae938c5ac2bd0acc2cf13cac36ac418f0b7bf3256  /root/models-dl/qengine-akf/experts-10.safetensors
+46fbe894437231f9aa6f502b356cd2fa796e0b3bfe62004de079ae26849f57bf  /root/models-dl/qengine-akf/experts-11.safetensors
+907264f41691eec7bf13fff0037782df9a26766958d5f4549d880a6cb60f8a00  /root/models-dl/qengine-akf/experts-12.safetensors
+b6ecdc98f31cece6422c677026c86a2c6c163a696ca165cffed5aefd48867491  /root/models-dl/qengine-akf/experts-13.safetensors
+1e482229727dc464f9e16c17f17268e1a58706d32e6284f32bd94a73b74d5cd6  /root/models-dl/qengine-akf/experts-14.safetensors
+2db0cd7f0bc1f0179cc6301a5a0e25c2527be27ef59d074ccbb689f48a11b76a  /root/models-dl/qengine-akf/experts-15.safetensors
+9dde165225afa7b5d8b16318866815ed809cac3bf2c028db1e66e8a2b8a1d5e0  /root/models-dl/qengine-akf/experts-16.safetensors
+525fb966c9502dc2e94dbe589854dc46ed8cc6b467d3ac9cdc3619af593b8ce6  /root/models-dl/qengine-akf/experts-17.safetensors
+7de9cebb77aa6b713fee992fa802d8767e374e00db503bc85fc74b7bb89bc15a  /root/models-dl/qengine-akf/experts-18.safetensors
+4c1523db9cc4e2c1353b1d6fb4348470e8ff31f546b83c375e8d95cbc53e0d90  /root/models-dl/qengine-akf/experts-19.safetensors
+9585e979d667d5f30c708cab333b61fe054715d15f06813d3ecef77145ae0f8f  /root/models-dl/qengine-akf/experts-20.safetensors
+9400af69054988d676f11f1e3e3f10e2da519bc35fd95a4fed85efa0aa71813c  /root/models-dl/qengine-akf/experts-21.safetensors
+e1b2146362b6cfd93eec1f7169578af55a40def5097aa2c3605a268ed31ea698  /root/models-dl/qengine-akf/experts-22.safetensors
+5858108ca6dbbe3553ae7711b9dcd9682f7b5ee4341e5224eba27681837dead4  /root/models-dl/qengine-akf/experts-23.safetensors
+e03a75150fc69f6bf6c40e39727cd08d85e7dfee0865396586e18b8616c44915  /root/models-dl/qengine-akf/experts-24.safetensors
+a1d8e797c8badaebb605a5947cd8576505cdb9a36e9e5d64b0d8a93ac36005c1  /root/models-dl/qengine-akf/experts-25.safetensors
+0d6c501328faaeab61bcd56b9dea66eb11abe343d0d0ccca5886caf8a16b88c2  /root/models-dl/qengine-akf/experts-26.safetensors
+e2f20d3b7a5170c6a6b1a0665069d1ba94997a7a8a68420e6ff8e9b98e70ccf8  /root/models-dl/qengine-akf/experts-27.safetensors
+b9683efb60528552d8ab8255759e2f2aa11c61cd860f649f7a66ded08396f6ef  /root/models-dl/qengine-akf/experts-28.safetensors
+4468cf6d84fb7c31066fd184b253472049a738216a58bde4ee7e4334a2f1abe3  /root/models-dl/qengine-akf/experts-29.safetensors
+57c3a2d00189777c759f56f8b9356b9069859f8b5ae8f7091354bf4c0f241c2f  /root/models-dl/qengine-akf/experts-30.safetensors
+51bf98f8939e94587e130bddd0658ed5bd7d3d555f16ee0489a6d769247c9831  /root/models-dl/qengine-akf/experts-31.safetensors
+53d312e1990a63fc6a3af778f688fada3efe526691d3b63658f90cbedf27adea  /root/models-dl/qengine-akf/experts-32.safetensors
+03f9f475fe482b64d81e3e2c1db93b777341aa5f11259e1631c50207e728b19d  /root/models-dl/qengine-akf/experts-33.safetensors
+403efe23ad9c6eea108aa1a71dee0145c54069a2bbec2a57e179844ecc197803  /root/models-dl/qengine-akf/experts-34.safetensors
+8445025f1941f797108de809fb3cb2a021d8ff94137a43176b9b101d3de2f184  /root/models-dl/qengine-akf/experts-35.safetensors
+435bf5d8d11695dabf5acabe1f25460b52d3e45673a01150ad2968e3ccd835b8  /root/models-dl/qengine-akf/experts-36.safetensors
+e5718bd80118575e00f55de0cd6b516775448d33b3740e1eb41ce28a42a465e2  /root/models-dl/qengine-akf/experts-37.safetensors
+e23d077a6d373faf43ba0e8ee98e335ad64e26c91b6f7c3f8b02816f97fea08e  /root/models-dl/qengine-akf/experts-38.safetensors
+517b558699230bf53d099ff266a2a7132f082d00a1f8159e46a3ff1a7ffea9d9  /root/models-dl/qengine-akf/experts-39.safetensors
+fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc  /root/models-dl/qengine-akf/generation_config.json
+fc26857068bf2c04aca2af7a4cacc2b8a75a621db2053f3b87818ee39803e172  /root/models-dl/qengine-akf/layer-00.safetensors
+93ef3cdf1d4c69a38b9452026638863477f8485f7dd4f5a07a4e0d043a0330d3  /root/models-dl/qengine-akf/layer-01.safetensors
+4a3f34d9df8b5c0d789f9152b51b90f3e0e0af9a1b948bbf768b1c8436ce91b6  /root/models-dl/qengine-akf/layer-02.safetensors
+cc194a4312d4c03efac1afacb74ac378568126749f0036c7b14a71c401f0e76e  /root/models-dl/qengine-akf/layer-03.safetensors
+4fd8734dc440b3f5531031fc29e618defd38cf2ba4a56c9830a06b1bb472d1b1  /root/models-dl/qengine-akf/layer-04.safetensors
+c5c742c08e60c5a9de40fb9e79f2450bce534e643b3579d0104aced5e1dcd0fc  /root/models-dl/qengine-akf/layer-05.safetensors
+6b481174af228f37b06ef3f41e733484ff57c553c37ba06a2694864c38fc7b40  /root/models-dl/qengine-akf/layer-06.safetensors
+762d12b4bb4285bd5c3e783b2e92d2efc04b20ccbd94175fba5e35d68759cea8  /root/models-dl/qengine-akf/layer-07.safetensors
+b0267dc4c06b5beaeb1f2ecbae74f25a2650e03049da6f83054ad0e96cdfacd6  /root/models-dl/qengine-akf/layer-08.safetensors
+21b50b87af4d05b6927cac140d33edc2800e2d745ceb220ec11baa61d30d7d8d  /root/models-dl/qengine-akf/layer-09.safetensors
+de5f9e7c322f652751d7a12d71baeeff7093f7d3de584a2c41731bd702d53b35  /root/models-dl/qengine-akf/layer-10.safetensors
+7261c4fd601b2f24f33dbc57116068e23e709832c540cc2ccbf4ab49a9da0887  /root/models-dl/qengine-akf/layer-11.safetensors
+c6846336d4a15358dc0dda8c7b73aa8b3bf40ad32a77cef50c54ccd7a8508084  /root/models-dl/qengine-akf/layer-12.safetensors
+c43805be683c72622a3670cf8d62c212653768897b236ec5e8ca0ffe69c370c4  /root/models-dl/qengine-akf/layer-13.safetensors
+82b72f253832747759deec920255e38de6c13bf4955bdb89557aecdd9e150410  /root/models-dl/qengine-akf/layer-14.safetensors
+2c2871e3e994b7eb0f177bf80be881d706a613f04a07590a0654a5c1dc9a9e91  /root/models-dl/qengine-akf/layer-15.safetensors
+c65576de98cac7b8704baddd09eafcdadc0465791841a34b560d4266a71271cc  /root/models-dl/qengine-akf/layer-16.safetensors
+9464654b21719f9135ef03797abb27a896145fbdd31e919f8099425401eae23a  /root/models-dl/qengine-akf/layer-17.safetensors
+d42644f941a4164fb93b64d8404dd2e1af85fef20d93dfe59b9906f93f3e1c38  /root/models-dl/qengine-akf/layer-18.safetensors
+98491568297646a04eeee4d70d3e53c7515f062c004dcf125f31c6e874d14723  /root/models-dl/qengine-akf/layer-19.safetensors
+dcd744bdb2ab21bcd74b0f332d036bd5ed78a78c8c8f949bb2bc1f570c16e0a8  /root/models-dl/qengine-akf/layer-20.safetensors
+30861b07c248a0d6e8009027e526a6aea86075630fce86f3d5455a7042cb091f  /root/models-dl/qengine-akf/layer-21.safetensors
+2f57aefa8472bca9334c4e8cb47c783ed79271a91cd78166d8365812c3dc241b  /root/models-dl/qengine-akf/layer-22.safetensors
+8f7c68b999941c84abbc0cd98a2d5611144a466e0db6a03784f600ff5ce81756  /root/models-dl/qengine-akf/layer-23.safetensors
+1501b38dcfe0307f4f6d822d24f1258d55f979aa6b2879e6d89b72ed62fa6a98  /root/models-dl/qengine-akf/layer-24.safetensors
+207183327b0f02e2c6f34f91fecaf8dc80b1b8eb959f09c93c531c446f840873  /root/models-dl/qengine-akf/layer-25.safetensors
+58e208a975df580b9bf0ebfe150e6ac3c2789039131cf7e0bb7b3c7dfd50d5a4  /root/models-dl/qengine-akf/layer-26.safetensors
+333ed45206b15a3997d988452c150bc17fef31d468e0f87b5f675373ec3e02ae  /root/models-dl/qengine-akf/layer-27.safetensors
+2140ee116747506ff71607ddefc3fd2e4c892d336f7acc8a83a104f46f4ddc57  /root/models-dl/qengine-akf/layer-28.safetensors
+129d7fd85cb683c2ee36848236c9f09ef5fbc3d188e845bbffc4719a973d7c58  /root/models-dl/qengine-akf/layer-29.safetensors
+b22c2e428bcebba34e64c1b206de505fb337699489b46c3306763e6a61d6a089  /root/models-dl/qengine-akf/layer-30.safetensors
+ecc99dadba807c44ca3fe183e812651a7ffa4d447605b4ee8bfd4b8dbeaa3d6d  /root/models-dl/qengine-akf/layer-31.safetensors
+356d397374de51f6b3162f9b5ad2c542f2820afd249317353ca153a842aef395  /root/models-dl/qengine-akf/layer-32.safetensors
+043186b41d3045de67d90204a56f210454054c327bf7a7f090d2da214e092806  /root/models-dl/qengine-akf/layer-33.safetensors
+42756696f8d02bc0231424d645457d4a21ed75c9ac9fb0c701bddfd8510ce8a9  /root/models-dl/qengine-akf/layer-34.safetensors
+6313c9c582128ccadb22dc0f5e41114fe354bc4b113e9a62a85b8e25d39c3671  /root/models-dl/qengine-akf/layer-35.safetensors
+a42705fae84e8289f13072fd7224a0ff4043498705b7bda78e62b135b9a1e630  /root/models-dl/qengine-akf/layer-36.safetensors
+d802f85abc5781e768d4cace5d00e7f2c2fd725f1a640b9107b4fa9061ea3bd4  /root/models-dl/qengine-akf/layer-37.safetensors
+d34bdd252424e4f5d882bb4471fb0213f4ae021b9e031f363c5120c9253aa6e3  /root/models-dl/qengine-akf/layer-38.safetensors
+1477467ec8c1ceea2037fa0491d3f76583605ff2435d1979cf9e268e970f3c56  /root/models-dl/qengine-akf/layer-39.safetensors
+b46b7bfede004ed451a3f360de463447b3c18df7884e5c8fe9eb1aa47df42b70  /root/models-dl/qengine-akf/model.safetensors.index.json
+d4531d0e5bb068c9bae41aad6c679f83a9b017b23c349b4e35030eab86c26870  /root/models-dl/qengine-akf/mtp-int4.safetensors
+a7528a04f9d5a10e921e5c59f83fb64a4cc77d1c2f32a08919d4e045c2ebe2d7  /root/models-dl/qengine-akf/mtp.safetensors
+c3636f3dbdc9c2fae28dc48c1cd38565b8c84db285c21a27635a6dc937174ca7  /root/models-dl/qengine-akf/ngram_int8.safetensors
+87f21cf5bc2c54d3932ae6f9c1a7a7bae4fa08f622a78b92242ff291f1aaad3b  /root/models-dl/qengine-akf/preprocessor_config.json
+7d9a7834fe6f1b1510142f99002d51cef1654761976925642f08997b4dc276af  /root/models-dl/qengine-akf/processor_config.json
+8066d2a5363efee305160dea328a2da323539c6bbbbdbc88c1e3960aa5e22501  /root/models-dl/qengine-akf/q35_nf4_build.json
+ad127158e603e5bb4aa3da82fb8566986d927d2555f831f4ff4a8d61a98af0f4  /root/models-dl/qengine-akf/README.md
+905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15  /root/models-dl/qengine-akf/tokenizer_config.json
+acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e  /root/models-dl/qengine-akf/tokenizer.json
+3aef8e8598e107d323a089afa6acd61dfc3921b72d4dbd42103751d858480885  /root/models-dl/qengine-akf/token_rank.bin
+== 9. DFlash2 drafter
+/root/models-dl/freetoken-models/dflash2
+[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors
+[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 65536 rows
+== 10. сохранение исходных настроек
+engines.json
+tasks-final.json
+tools
+QE-AUDIT-DONE 2026-12-07 11:01:41

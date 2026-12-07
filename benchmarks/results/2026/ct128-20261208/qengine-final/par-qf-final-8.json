@@ -1,0 +1,89 @@
+{
+ "engine": "qf-final",
+ "conc": 8,
+ "max_ctx": "16K",
+ "start_cmd": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=8 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 16K",
+ "env_line": "env: CUDA_VISIBLE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=8 QE_DEVICES=0 QE_RUNSH_DEVICES=qe",
+ "served_line": "context: requested 16384 tokens, KV pool 16384 tokens, served 16384 tokens per conversation",
+ "warm_ttft_s": 0.439,
+ "requests": [
+  {
+   "i": 0,
+   "ttft_s": 0.08,
+   "total_s": 1.051,
+   "completion_tokens": 253,
+   "decode_tps": 260.6,
+   "finish": "stop",
+   "cached": 4096
+  },
+  {
+   "i": 1,
+   "ttft_s": 0.102,
+   "total_s": 1.052,
+   "completion_tokens": 253,
+   "decode_tps": 266.3,
+   "finish": "stop",
+   "cached": 4096
+  },
+  {
+   "i": 2,
+   "ttft_s": 1.121,
+   "total_s": 2.062,
+   "completion_tokens": 253,
+   "decode_tps": 268.9,
+   "finish": "stop",
+   "cached": 4096
+  },
+  {
+   "i": 3,
+   "ttft_s": 1.098,
+   "total_s": 2.062,
+   "completion_tokens": 253,
+   "decode_tps": 262.4,
+   "finish": "stop",
+   "cached": 4096
+  },
+  {
+   "i": 4,
+   "ttft_s": 2.101,
+   "total_s": 3.096,
+   "completion_tokens": 253,
+   "decode_tps": 254.3,
+   "finish": "stop",
+   "cached": 4096
+  },
+  {
+   "i": 5,
+   "ttft_s": 3.064,
+   "total_s": 4.125,
+   "completion_tokens": 253,
+   "decode_tps": 238.5,
+   "finish": "stop",
+   "cached": 4096
+  },
+  {
+   "i": 6,
+   "ttft_s": 2.122,
+   "total_s": 3.177,
+   "completion_tokens": 253,
+   "decode_tps": 239.8,
+   "finish": "stop",
+   "cached": 4096
+  },
+  {
+   "i": 7,
+   "ttft_s": 3.145,
+   "total_s": 4.14,
+   "completion_tokens": 253,
+   "decode_tps": 254.3,
+   "finish": "stop",
+   "cached": 4096
+  }
+ ],
+ "wall_s": 4.1,
+ "total_completion_tokens": 2024,
+ "agg_decode_tps": 488.5,
+ "median_req_decode_tps": 260.6,
+ "min_req_decode_tps": 238.5,
+ "all_finished": true
+}

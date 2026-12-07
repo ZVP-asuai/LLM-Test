@@ -1,0 +1,82 @@
+{
+ "engine": "qf-final",
+ "prompt": "lc01-multi-needle-r0.txt",
+ "turns": [
+  {
+   "turn": 1,
+   "kind": "cold",
+   "sha256_user": "7445566ce052",
+   "ttft_s": 79.205,
+   "total_s": 80.691,
+   "pt": 515073,
+   "cached": 0,
+   "finish": "stop",
+   "reasoning_chars": 658,
+   "content_head": "{\"incident_id\": \"INC-1287\", \"alarm_id\": \"ALM-204-17\", \"plc_tag\": \"DI_204_FB_LOSS\", \"ps24b_voltage_v\": 24.1, \"terminal_voltage_v\": 18.6, \"terminal_resistance_ohm\": 2.7, \"repaired_voltage_v\": 24.0, \"rep"
+  },
+  {
+   "turn": 2,
+   "kind": "repeat-same-request",
+   "sha256_user": "7445566ce052",
+   "ttft_s": 2.781,
+   "total_s": 3.907,
+   "pt": 515073,
+   "cached": 515072,
+   "finish": "stop",
+   "reasoning_chars": 454,
+   "content_head": "{\"incident_id\": \"INC-1287\", \"alarm_id\": \"ALM-204-17\", \"plc_tag\": \"DI_204_FB_LOSS\", \"ps24b_voltage_v\": 24.1, \"terminal_voltage_v\": 18.6, \"terminal_resistance_ohm\": 2.7, \"repaired_voltage_v\": 24.0, \"rep"
+  },
+  {
+   "turn": 3,
+   "kind": "dialog-continuation",
+   "sha256_user": "7445566ce052",
+   "ttft_s": 0.363,
+   "total_s": 0.645,
+   "pt": 515208,
+   "cached": 515073,
+   "finish": "stop",
+   "reasoning_chars": 172,
+   "content_head": "0.03"
+  },
+  {
+   "turn": 4,
+   "kind": "dialog-continuation",
+   "sha256_user": "7445566ce052",
+   "ttft_s": 0.336,
+   "total_s": 0.517,
+   "pt": 515241,
+   "cached": 515208,
+   "finish": "stop",
+   "reasoning_chars": 83,
+   "content_head": "R17"
+  },
+  {
+   "turn": 5,
+   "kind": "dialog-continuation",
+   "sha256_user": "7445566ce052",
+   "ttft_s": 0.337,
+   "total_s": 1.433,
+   "pt": 515277,
+   "cached": 515241,
+   "finish": "stop",
+   "reasoning_chars": 505,
+   "content_head": "До ремонта — 18.6 V (клемма X12:17, цепь по ASU-204-R17 → KM-204:A1), после ремонта — 24.0 V."
+  },
+  {
+   "turn": 6,
+   "kind": "doc-reuse-new-conversation",
+   "sha256_user": "7445566ce052",
+   "ttft_s": 0.307,
+   "total_s": 1.435,
+   "pt": 515073,
+   "cached": 515072,
+   "finish": "stop",
+   "reasoning_chars": 454,
+   "content_head": "{\"incident_id\": \"INC-1287\", \"alarm_id\": \"ALM-204-17\", \"plc_tag\": \"DI_204_FB_LOSS\", \"ps24b_voltage_v\": 24.1, \"terminal_voltage_v\": 18.6, \"terminal_resistance_ohm\": 2.7, \"repaired_voltage_v\": 24.0, \"rep"
+  }
+ ],
+ "wall_s": 88.6,
+ "avg_power_w": 288.7,
+ "max_temp_c": 62.28,
+ "kv_reuse_seen": true
+}

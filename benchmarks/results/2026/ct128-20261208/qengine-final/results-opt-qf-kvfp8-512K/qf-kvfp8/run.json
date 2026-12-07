@@ -1,0 +1,58 @@
+{
+ "benchmark_id": "CT128-QE-FINAL-v1",
+ "runner": "lc-runner.py/3",
+ "engine_id": "qf-kvfp8",
+ "group": "opt-matrix",
+ "status": "ok",
+ "model_id_at_api": "qwen4-35b-a3b-qengine",
+ "start_cmd": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+ "env": {},
+ "port": 8085,
+ "context": 262144,
+ "engine_startup_evidence": [
+  "argv: server/app.py --host 127.0.0.1 --port 8085 --devices 0 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+  "vision encoder on cuda:0 in 2.1s (max 4.2 MPix per image)",
+  "[qflash] CUDA module loading is LAZY (CUDA was started before the engine, e.g. by the vision encoder): 1208 engine kernels loaded on every card now (0.2 s), not at their first launch while serving (FLASH_PRELOAD=0: off)",
+  "[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors",
+  "[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 65536 rows",
+  "context: requested 524288 tokens, KV pool 524288 tokens, served 524288 tokens per conversation",
+  "vision encoder: on demand (weights in pinned host memory, device memory only during an encode, the engine lends it; QE_VISION_ONDEMAND=0: resident)",
+  "[server] warning: reasoning effort probe of the chat template: 5 of 9 renders failed (first: effort 'medium': TemplateError: Unexpected reasoning effort medium. Supported efforts are xhigh, high, low and off.)"
+ ],
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1
+ },
+ "conditions_final": {
+  "temperature": 0,
+  "top_p": 1,
+  "reasoning_effort": "xhigh",
+  "tool_choice": "none",
+  "stream_options": "include_usage"
+ },
+ "speculative_expected": "native:auto(mtp+dflash2)",
+ "spec_log_lines": [
+  "[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors",
+  "[flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 65536 rows",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 1.60, Accepted throughput: 61.33 tokens/s, Drafted throughput: 204.45 tokens/s, Accepted: 3 tokens, Drafted: 10 tokens, Avg Draft acceptance rate:",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 3.41, Accepted throughput: 134.93 tokens/s, Drafted throughput: 230.94 tokens/s, Accepted: 371 tokens, Drafted: 635 tokens, Avg Draft acceptance r",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.87, Accepted throughput: 121.69 tokens/s, Drafted throughput: 231.16 tokens/s, Accepted: 418 tokens, Drafted: 794 tokens, Avg Draft acceptance r",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 1.88, Accepted throughput: 71.17 tokens/s, Drafted throughput: 174.56 tokens/s, Accepted: 1250 tokens, Drafted: 3066 tokens, Avg Draft acceptance "
+ ],
+ "startup_s": 886,
+ "gpu_id": "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 620.70.06",
+ "gpu_watch": {
+  "max_temp_c": 63.38,
+  "overheat": false
+ },
+ "weights": "UD-IQ4_XS 513d029c…",
+ "kv_note": "фактор: штатная точность KV (FP8), прочее как qf-final; на 512K KV ~7.1 GiB — следим за ёмкостью",
+ "metrics_source": {
+  "tokens": "engine usage (native)",
+  "timings": "client SSE",
+  "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"
+ },
+ "notes": [],
+ "finished": "2026-12-07T11:04:38+0300",
+ "config_check": []
+}

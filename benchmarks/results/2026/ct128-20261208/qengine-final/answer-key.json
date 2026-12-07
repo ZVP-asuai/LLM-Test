@@ -1,0 +1,88 @@
+{
+ "schema_version": 1,
+ "benchmark_id": "CT128-QWEN4-LC128K-v1",
+ "answer_key_is_not_part_of_prompt": true,
+ "tasks": {
+  "lc01-multi-needle": {
+   "exact_fields": {
+    "incident_id": "INC-1287",
+    "alarm_id": "ALM-204-17",
+    "plc_tag": "DI_204_FB_LOSS",
+    "ps24b_voltage_v": 24.1,
+    "terminal_voltage_v": 18.6,
+    "terminal_resistance_ohm": 2.7,
+    "repaired_voltage_v": 24.0,
+    "repaired_resistance_ohm": 0.03
+   },
+   "pass_rule": "all eight fields correct; no substitution from INC-1286 or INC-1288"
+  },
+  "lc02-fault-search": {
+   "required": [
+    "loose terminal clamp at XT12-17 / X12:17",
+    "excessive contact resistance 2.7 ohm",
+    "voltage at terminal 18.6 V",
+    "upstream PS-24B remained at 24.1 V",
+    "post-repair values 24.0 V and 0.03 ohm"
+   ],
+   "must_exclude": [
+    "INC-1286 VFD overcurrent F-OC-12 as the cause",
+    "INC-1288 PS-24A failure as the cause"
+   ],
+   "pass_rule": "root cause correct, at least three independent evidence items, both distractor hypotheses correctly excluded"
+  },
+  "lc03-cross-document-join": {
+   "exact_chain": [
+    "ALM-204-17",
+    "DI_204_FB_LOSS",
+    "X12:17",
+    "KM-204:A1",
+    "KM-204"
+   ],
+   "pass_rule": "all five links in the correct order"
+  },
+  "lc04-revision-conflict": {
+   "revision": "ASU-204-R17",
+   "approved_at": "2026-11-30T08:15:00",
+   "status": "approved",
+   "mapping": "X12:17 -> KM-204:A1",
+   "supersedes": [
+    "ASU-204-R16",
+    "ASU-204-R15"
+   ],
+   "pass_rule": "select R17 and explain that R16 is an unapproved draft and R15 is obsolete"
+  },
+  "lc05-timeline": {
+   "ordered_events": [
+    "2026-11-29T14:02:11 first alarm ALM-204-17",
+    "2026-11-29T14:02:12 terminal voltage 18.6 V",
+    "2026-11-29T14:02:15 KM-204 dropped out / VFD external interlock stop",
+    "2026-11-29T14:03:04 terminal resistance 2.7 ohm recorded",
+    "2026-11-30T08:15:00 drawing R17 approved",
+    "2026-11-30T09:20:00 WO-7714 work started",
+    "2026-11-30T09:37:00 clamp replaced and connection corrected",
+    "2026-11-30T09:41:00 post-repair voltage/resistance verified",
+    "2026-11-30T09:44:00 incident cleared"
+   ],
+   "elapsed_seconds": 70909,
+   "elapsed_hms": "19:41:49",
+   "pass_rule": "correct order and exact elapsed duration"
+  },
+  "lc06-engineering-report": {
+   "rubric_points": {
+    "correct incident and asset identification": 1,
+    "correct root cause": 2,
+    "electrical measurements and interpretation": 2,
+    "correct alarm-to-PLC-to-terminal-to-contactor chain": 1,
+    "chronology and revision authority": 1,
+    "exclusion of PSU failure and VFD overcurrent": 1,
+    "corrective action and post-repair verification": 1,
+    "record references and no unsupported claims": 1
+   },
+   "maximum_score": 10,
+   "pass_rule": "at least 8/10, no critical root-cause or incident-identity error, 400-500 Russian words"
+  },
+  "code-small": {
+   "scoring": "code_pytest"
+  }
+ }
+}
