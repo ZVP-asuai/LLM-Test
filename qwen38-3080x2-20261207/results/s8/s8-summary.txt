@@ -1,0 +1,101 @@
+
+######## CONFIG s8-base 2026-12-07T23:43:04+03:00 env:  ########
+--- comm startup (s8-base):
+[box] build 3fe0a6b-dirty, CUDA archs 86, runtime 13050, driver API 13050, module loading EAGER, watchdog budget 20000 ms, kernel driver: NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.7
+[box] GPU0 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:01:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 26.2 GB/s
+[box] GPU1 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:C1:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 26.2 GB/s
+[box] GPU0 -> GPU1: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 10.5 GB/s
+[box] GPU1 -> GPU0: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 11.2 GB/s
+[comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:none
+--- probe results (s8-base):
+{"tag": "s8-base-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 203, "ttft_s": 2.4099, "answer_ttft_s": 4.291, "d
+{"tag": "s8-base-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 203, "ttft_s": 2.3688, "answer_ttft_s": 3.8155, "
+{"tag": "s8-base-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32849, "completion_tokens": 203, "ttft_s": 8.1658, "answer_ttft_s": 9.6422,
+{"tag": "s8-base-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196689, "completion_tokens": 40, "ttft_s": 68.1317, "answer_ttft_s": 68.35
+--- SpecDecoding (s8-base):
+Mean acceptance length: 2.97, Accepted throughput: 80.20 tokens/s, Drafted throughput: 178.36 tokens/s, Accepted: 134 tokens, Draf
+Mean acceptance length: 2.79, Accepted throughput: 56.64 tokens/s, Drafted throughput: 113.28 tokens/s, Accepted: 25 tokens, Draft
+--- greedy texts (s8-base):
+prompts/q_ru.txt -> results/s8-text-base/q_ru.txt.txt: 1085 chars, completion_tokens=256
+prompts/q_code.txt -> results/s8-text-base/q_code.txt.txt: 949 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s8-text-base/q_reason.txt.txt: 808 chars, completion_tokens=256
+######## CONFIG s8-base DONE 2026-12-07T23:47:29+03:00 ########
+
+######## CONFIG s8-ce 2026-12-07T23:47:29+03:00 env: FLASH_COMM=ce ########
+--- comm startup (s8-ce):
+[box] build 3fe0a6b-dirty, CUDA archs 86, runtime 13050, driver API 13050, module loading EAGER, watchdog budget 20000 ms, kernel driver: NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.7
+[box] GPU0 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:01:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 26.0 GB/s
+[box] GPU1 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:C1:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 26.2 GB/s
+[box] GPU0 -> GPU1: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 10.9 GB/s
+[box] GPU1 -> GPU0: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 11.1 GB/s
+[comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:none
+--- probe results (s8-ce):
+{"tag": "s8-ce-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 203, "ttft_s": 2.3654, "answer_ttft_s": 4.3167, "de
+{"tag": "s8-ce-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 203, "ttft_s": 2.3903, "answer_ttft_s": 4.0288, "de
+{"tag": "s8-ce-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32849, "completion_tokens": 203, "ttft_s": 8.2195, "answer_ttft_s": 9.6707, "
+{"tag": "s8-ce-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196689, "completion_tokens": 40, "ttft_s": 68.3621, "answer_ttft_s": 68.5866
+--- SpecDecoding (s8-ce):
+Mean acceptance length: 3.06, Accepted throughput: 82.48 tokens/s, Drafted throughput: 178.31 tokens/s, Accepted: 136 tokens, Draf
+Mean acceptance length: 2.79, Accepted throughput: 55.46 tokens/s, Drafted throughput: 117.58 tokens/s, Accepted: 25 tokens, Draft
+--- greedy texts (s8-ce):
+prompts/q_ru.txt -> results/s8-text-ce/q_ru.txt.txt: 1085 chars, completion_tokens=256
+prompts/q_code.txt -> results/s8-text-ce/q_code.txt.txt: 949 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s8-text-ce/q_reason.txt.txt: 808 chars, completion_tokens=256
+######## CONFIG s8-ce DONE 2026-12-07T23:51:45+03:00 ########
+
+######## CONFIG s8-dchost 2026-12-07T23:51:45+03:00 env: QE_DECODE_COMM=host ########
+--- comm startup (s8-dchost):
+[box] build 3fe0a6b-dirty, CUDA archs 86, runtime 13050, driver API 13050, module loading EAGER, watchdog budget 20000 ms, kernel driver: NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.7
+[box] GPU0 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:01:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 25.9 GB/s
+[box] GPU1 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:C1:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 26.0 GB/s
+[box] GPU0 -> GPU1: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 11.0 GB/s
+[box] GPU1 -> GPU0: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 11.0 GB/s
+[comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:none
+--- probe results (s8-dchost):
+{"tag": "s8-dchost-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.3687, "answer_ttft_s": 4.5122,
+{"tag": "s8-dchost-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.3805, "answer_ttft_s": 3.8161,
+{"tag": "s8-dchost-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 8.1912, "answer_ttft_s": 9.605
+{"tag": "s8-dchost-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196691, "completion_tokens": 40, "ttft_s": 68.3307, "answer_ttft_s": 68.
+--- SpecDecoding (s8-dchost):
+Mean acceptance length: 3.11, Accepted throughput: 85.07 tokens/s, Drafted throughput: 179.46 tokens/s, Accepted: 137 tokens, Draf
+Mean acceptance length: 2.79, Accepted throughput: 56.31 tokens/s, Drafted throughput: 114.88 tokens/s, Accepted: 25 tokens, Draft
+--- greedy texts (s8-dchost):
+prompts/q_ru.txt -> results/s8-text-dchost/q_ru.txt.txt: 1085 chars, completion_tokens=256
+prompts/q_code.txt -> results/s8-text-dchost/q_code.txt.txt: 949 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s8-text-dchost/q_reason.txt.txt: 808 chars, completion_tokens=256
+######## CONFIG s8-dchost DONE 2026-12-07T23:56:01+03:00 ########
+
+######## CONFIG s8-p2p 2026-12-07T23:56:01+03:00 env: QE_DECODE_COMM=p2p ########
+--- comm startup (s8-p2p):
+[box] build 3fe0a6b-dirty, CUDA archs 86, runtime 13050, driver API 13050, module loading EAGER, watchdog budget 20000 ms, kernel driver: NVRM version: NVIDIA UNIX Open Kernel Module for x86_64  620.7
+[box] GPU0 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:01:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 26.0 GB/s
+[box] GPU1 NVIDIA GeForce RTX 3080 sm_86 (native sm_86), 68 SMs, 21.0 GB, bus 0000:C1:00.0, NUMA -1, PCIe 16.0 GT/s PCIe x16 (max 16.0 GT/s PCIe x16), host->card 26.1 GB/s
+[box] GPU0 -> GPU1: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 11.0 GB/s
+[box] GPU1 -> GPU0: peer access no (perf rank 0, atomics 0), cudaMemcpyPeer before peer access is enabled 11.1 GB/s
+[comm] topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:none
+--- probe results (s8-p2p):
+{"tag": "s8-p2p-8k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.3776, "answer_ttft_s": 4.4143, "d
+{"tag": "s8-p2p-8k-r2", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8272, "completion_tokens": 203, "ttft_s": 2.3635, "answer_ttft_s": 4.0795, "d
+{"tag": "s8-p2p-32k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 32851, "completion_tokens": 203, "ttft_s": 8.1876, "answer_ttft_s": 9.4789, 
+{"tag": "s8-p2p-192k-r1", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196691, "completion_tokens": 40, "ttft_s": 68.1461, "answer_ttft_s": 68.370
+--- SpecDecoding (s8-p2p):
+Mean acceptance length: 3.37, Accepted throughput: 96.88 tokens/s, Drafted throughput: 181.48 tokens/s, Accepted: 142 tokens, Draf
+Mean acceptance length: 2.79, Accepted throughput: 56.54 tokens/s, Drafted throughput: 115.34 tokens/s, Accepted: 25 tokens, Draft
+--- greedy texts (s8-p2p):
+prompts/q_ru.txt -> results/s8-text-p2p/q_ru.txt.txt: 1085 chars, completion_tokens=256
+prompts/q_code.txt -> results/s8-text-p2p/q_code.txt.txt: 949 chars, completion_tokens=256
+prompts/q_reason.txt -> results/s8-text-p2p/q_reason.txt.txt: 808 chars, completion_tokens=256
+######## CONFIG s8-p2p DONE 2026-12-08T00:00:57+03:00 ########
+
+--- text diff vs base:
+  ce/q_code.txt.txt: EXACT
+  ce/q_reason.txt.txt: EXACT
+  ce/q_ru.txt.txt: EXACT
+  dchost/q_code.txt.txt: EXACT
+  dchost/q_reason.txt.txt: EXACT
+  dchost/q_ru.txt.txt: EXACT
+  p2p/q_code.txt.txt: EXACT
+  p2p/q_reason.txt.txt: EXACT
+  p2p/q_ru.txt.txt: EXACT
+
+S8_DONE 2026-12-08T00:00:57+03:00
