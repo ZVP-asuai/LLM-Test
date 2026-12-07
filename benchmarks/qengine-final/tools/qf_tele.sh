@@ -2,10 +2,10 @@
 # qf_tele.sh OUT_CSV — 1 Гц: PCIe rx/tx (dmon -s t), CPU busy %, MemAvailable.
 # Остановка по тому же флагу, что telemetry.sh (TELEMETRY_FLAG, файл появился).
 out="$1"; flag="${TELEMETRY_FLAG:-/tmp/tele.stop}"
-echo "timestamp,pcie_rx_kb_s,pcie_tx_kb_s,cpu_pct,mem_avail_mib" > "$out"
+echo "timestamp,pcie_rx_mb_s,pcie_tx_mb_s,cpu_pct,mem_avail_mib" > "$out"
 read -r _ u1 n1 s1 i1 w1 pq1 sd1 st1 rest < /proc/stat
 while [ ! -f "$flag" ]; do
-  dmon=$(nvidia-smi dmon -s t -d 1 -c 1 2>/dev/null | awk '/^[0-9]/{print $2","$3; exit}')
+  dmon=$(nvidia-smi dmon -s t -d 1 -c 1 2>/dev/null | awk '/^[[:space:]]*[0-9]/{print $2","$3; exit}')
   rx=${dmon%%,*}; tx=${dmon##*,}
   [ -z "$rx" ] && rx=N/A && tx=N/A
   read -r _ u2 n2 s2 i2 w2 pq2 sd2 st2 rest < /proc/stat

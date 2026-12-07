@@ -81,8 +81,14 @@ class TempWatch(threading.Thread):
                      "--query-gpu=power.draw,temperature.gpu,temperature.memory,"
                      "memory.used,clocks.sm",
                      "--format=csv,noheader,nounits"], text=True, timeout=5)
-                pw, tc, mtc, mi, sm = [float(x.strip()) for x in
-                                       out.strip().splitlines()[0].split(",")]
+                vals = out.strip().splitlines()[0].split(",")
+                def f(i):
+                    v = vals[i].strip()
+                    return float(v) if v not in ("N/A", "N/A.", "") else None
+                pw, tc, mtc, mi, sm = f(0), f(1), f(2), f(3), f(4)
+                if pw is None or tc is None:
+                    self.stop_flag.wait(self.period)
+                    continue
                 e = time.time()
                 self.samples.append((e, pw, tc, mtc, mi, sm))
                 if tc > self.max_temp:
@@ -97,11 +103,14 @@ class TempWatch(threading.Thread):
         ss = [s for s in self.samples if t0 - 0.5 <= s[0] <= t1 + 0.5]
         if not ss:
             return {}
+        mt = [s[3] for s in ss if s[3] is not None]
         return {"avg_power_w": round(sum(s[1] for s in ss) / len(ss), 1),
                 "max_temp_c": max(s[2] for s in ss),
-                "max_memtemp_c": max(s[3] for s in ss),
-                "max_used_mib": max(s[4] for s in ss),
-                "max_sm_mhz": max(s[5] for s in ss),
+                "max_memtemp_c": max(mt) if mt else None,
+                "max_used_mib": max(s[4] for s in ss if s[4] is not None)
+                if any(s[4] is not None for s in ss) else None,
+                "max_sm_mhz": max([s[5] for s in ss if s[5] is not None] or [None])
+                if any(s[5] is not None for s in ss) else None,
                 "gpu_energy_j": round(sum(s[1] * self.period for s in ss))}
 
 
@@ -423,14 +432,15 @@ def main():
             if os.path.exists(TELE_STOP):
                 os.remove(TELE_STOP)
             env = dict(os.environ, TELEMETRY_FLAG=TELE_STOP)
+            eroot_abs = os.path.abspath(eroot)
             tele = subprocess.Popen(["bash", "-c",
-                                     "./telemetry.sh %s" % os.path.join(eroot, "telemetry.csv")],
+                                     "./telemetry.sh %s" % os.path.join(eroot_abs, "telemetry.csv")],
                                     cwd=LAB, env=env,
                                     stdout=open(os.path.join(eroot, "telemetry.log"), "w"),
                                     stderr=subprocess.STDOUT)
             tele2 = subprocess.Popen(
                 ["bash", "-c", "%s %s" % (os.path.join(TOOLS_DIR, "qf_tele.sh"),
-                                          os.path.join(eroot, "tele2.csv"))],
+                                          os.path.join(eroot_abs, "tele2.csv"))],
                 env=env,
                 stdout=open(os.path.join(eroot, "tele2.log"), "w"),
                 stderr=subprocess.STDOUT)
