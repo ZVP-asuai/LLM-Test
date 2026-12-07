@@ -1,0 +1,116 @@
+
+######## CONFIG s3-alias0 2026-12-07T20:06:01+03:00 env: FLASH_PFB_ALIAS=0 ########
+--- startup (s3-alias0):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step), host link 24.0 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.97 s / B 2.08 s, c=1 TP 4.60 s (195 tok/s) / B 6.35 s (120 tok/s)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 prefill staging ring: 2 x 963 groups (976 MB, own memory, 2 + 2 copies per layer pair; 434 of them per half in the extension, cache slots outside big batches)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- probe results (s3-alias0):
+{"tag": "s3-alias0-8k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 15, "ttft_s": 3.0345, "answer_ttft_s": 3.1237, "decode_span_s": 0.4061, "total_s": 3.4625, "prefill_tok_s": 2725.35, "decode_tok_s": 34.48, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-8k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8270, "completion_tokens": 15, "ttft_s": 2.9281, "answer_ttft_s": 2.9787, "decode_span_s": 0.3128, "total_s": 3.2613, "prefill_tok_s": 2824.38, "decode_tok_s": 44.75, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-192k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196689, "completion_tokens": 15, "ttft_s": 68.1289, "answer_ttft_s": 68.1789, "decode_span_s": 0.3123, "total_s": 68.4685, "prefill_tok_s": 2887.01, "decode_tok_s": 44.82, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-192k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196689, "completion_tokens": 15, "ttft_s": 68.917, "answer_ttft_s": 68.9699, "decode_span_s": 0.2943, "total_s": 69.2389, "prefill_tok_s": 2854.0, "decode_tok_s": 47.57, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261202, "completion_tokens": 15, "ttft_s": 93.1311, "answer_ttft_s": 93.1781, "decode_span_s": 0.2887, "total_s": 93.4515, "prefill_tok_s": 2804.67, "decode_tok_s": 48.49, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-255k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261202, "completion_tokens": 15, "ttft_s": 93.4087, "answer_ttft_s": 93.454, "decode_span_s": 0.261, "total_s": 93.6988, "prefill_tok_s": 2796.33, "decode_tok_s": 53.63, "out_chars": 18, "reason_chars": 4}
+######## CONFIG s3-alias0 DONE 2026-12-07T20:13:53+03:00 ########
+
+######## CONFIG s3-big16k 2026-12-07T20:13:53+03:00 env: FLASH_PFB_BIG=16384 ########
+--- startup (s3-big16k):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step), host link 25.3 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.97 s / B 2.08 s, c=1 TP 4.59 s (196 tok/s) / B 6.34 s (120 tok/s)
+[flash] big prefill batches of 16384 rows need 46 MB of each K / V array's 64 MB tail (more than FLASH_PFB_ALIAS_FRAC 0.50): 4608 rows
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 prefill staging ring: 2 x 963 groups (976 MB, own memory, 2 + 2 copies per layer pair; 434 of them per half in the extension, cache slots outside big batches)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- probe results (s3-big16k):
+{"tag": "s3-big16k-8k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 15, "ttft_s": 3.0313, "answer_ttft_s": 3.1187, "decode_span_s": 0.3897, "total_s": 3.4436, "prefill_tok_s": 2728.54, "decode_tok_s": 35.93, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-8k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8271, "completion_tokens": 15, "ttft_s": 2.9254, "answer_ttft_s": 2.9701, "decode_span_s": 0.2717, "total_s": 3.218, "prefill_tok_s": 2827.27, "decode_tok_s": 51.53, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-192k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196690, "completion_tokens": 15, "ttft_s": 68.0625, "answer_ttft_s": 68.1124, "decode_span_s": 0.3036, "total_s": 68.3957, "prefill_tok_s": 2889.84, "decode_tok_s": 46.12, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-192k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196690, "completion_tokens": 15, "ttft_s": 68.8881, "answer_ttft_s": 68.9404, "decode_span_s": 0.2912, "total_s": 69.2107, "prefill_tok_s": 2855.21, "decode_tok_s": 48.07, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261203, "completion_tokens": 15, "ttft_s": 93.8479, "answer_ttft_s": 93.9003, "decode_span_s": 0.3021, "total_s": 94.1821, "prefill_tok_s": 2783.26, "decode_tok_s": 46.35, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-255k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261203, "completion_tokens": 15, "ttft_s": 94.175, "answer_ttft_s": 94.2209, "decode_span_s": 0.2774, "total_s": 94.4817, "prefill_tok_s": 2773.59, "decode_tok_s": 50.46, "out_chars": 18, "reason_chars": 4}
+######## CONFIG s3-big16k DONE 2026-12-07T20:21:58+03:00 ########
+
+######## CONFIG s3-big4k 2026-12-07T20:21:58+03:00 env: FLASH_PFB_BIG=4096 ########
+--- startup (s3-big4k):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step), host link 24.1 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.97 s / B 2.08 s, c=1 TP 4.60 s (195 tok/s) / B 6.35 s (120 tok/s)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 prefill staging ring: 2 x 963 groups (976 MB, own memory, 2 + 2 copies per layer pair; 434 of them per half in the extension, cache slots outside big batches)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+
+######## CONFIG s3-pfx2048 2026-12-07T20:31:07+03:00 env: FLASH_PF_STAGE_XMB=2048 ########
+--- startup (s3-pfx2048):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step), host link 23.6 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.97 s / B 2.08 s, c=1 TP 4.60 s (195 tok/s) / B 6.35 s (120 tok/s)
+[flash] big prefill batches: 8704 rows, rows 4608-8704 on the KV tails (206 of 208 chunks, 16.0 MB per K / V array; used while the pool's KV rows end below 75% of it)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 prefill staging ring: 2 x 963 groups (976 MB, own memory, 2 + 2 copies per layer pair; 434 of them per half in the extension, cache slots outside big batches)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- probe results (s3-pfx2048):
+{"tag": "s3-pfx2048-8k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 15, "ttft_s": 2.3912, "answer_ttft_s": 2.4666, "decode_span_s": 0.3943, "total_s": 2.8068, "prefill_tok_s": 3459.71, "decode_tok_s": 35.51, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-pfx2048-8k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 15, "ttft_s": 2.3264, "answer_ttft_s": 2.3709, "decode_span_s": 0.3064, "total_s": 2.6539, "prefill_tok_s": 3556.14, "decode_tok_s": 45.7, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-pfx2048-192k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 15, "ttft_s": 68.1309, "answer_ttft_s": 68.188, "decode_span_s": 0.3203, "total_s": 68.4791, "prefill_tok_s": 2886.97, "decode_tok_s": 43.71, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-pfx2048-192k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 15, "ttft_s": 69.0257, "answer_ttft_s": 69.0764, "decode_span_s": 0.2992, "total_s": 69.3532, "prefill_tok_s": 2849.55, "decode_tok_s": 46.79, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-pfx2048-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261205, "completion_tokens": 15, "ttft_s": 93.7858, "answer_ttft_s": 93.8355, "decode_span_s": 0.2894, "total_s": 94.1063, "prefill_tok_s": 2785.12, "decode_tok_s": 48.38, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-pfx2048-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261205, "completion_tokens": 15, "ttft_s": 92.4596, "answer_ttft_s": 92.5049, "decode_span_s": 0.2687, "total_s": 92.7586, "prefill_tok_s": 2825.07, "decode_tok_s": 52.1, "out_chars": 18, "reason_chars": 4}
+######## CONFIG s3-pfx2048 DONE 2026-12-07T20:39:42+03:00 ########
+
+######## CONFIG s3-nograph 2026-12-07T20:39:42+03:00 env: FLASH_PFGRAPH_WINDOW=0 ########
+--- startup (s3-nograph):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step), host link 23.5 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.96 s / B 2.07 s, c=1 TP 4.58 s (196 tok/s) / B 6.34 s (120 tok/s)
+[flash] big prefill batches: 8704 rows, rows 4608-8704 on the KV tails (206 of 208 chunks, 16.0 MB per K / V array; used while the pool's KV rows end below 75% of it)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 prefill staging ring: 2 x 963 groups (976 MB, own memory, 2 + 2 copies per layer pair; 434 of them per half in the extension, cache slots outside big batches)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- probe results (s3-nograph):
+{"tag": "s3-nograph-8k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8269, "completion_tokens": 15, "ttft_s": 2.382, "answer_ttft_s": 2.4681, "decode_span_s": 0.4129, "total_s": 2.8166, "prefill_tok_s": 3471.45, "decode_tok_s": 33.91, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-nograph-8k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8269, "completion_tokens": 15, "ttft_s": 2.3234, "answer_ttft_s": 2.3701, "decode_span_s": 0.2807, "total_s": 2.6244, "prefill_tok_s": 3559.07, "decode_tok_s": 49.88, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-nograph-192k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196688, "completion_tokens": 15, "ttft_s": 68.2874, "answer_ttft_s": 68.3443, "decode_span_s": 0.3088, "total_s": 68.6253, "prefill_tok_s": 2880.3, "decode_tok_s": 45.34, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-nograph-192k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196688, "completion_tokens": 15, "ttft_s": 68.9679, "answer_ttft_s": 69.0151, "decode_span_s": 0.3065, "total_s": 69.3037, "prefill_tok_s": 2851.88, "decode_tok_s": 45.68, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-nograph-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261201, "completion_tokens": 15, "ttft_s": 93.4802, "answer_ttft_s": 93.5283, "decode_span_s": 0.2854, "total_s": 93.7959, "prefill_tok_s": 2794.18, "decode_tok_s": 49.05, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-nograph-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261201, "completion_tokens": 15, "ttft_s": 92.4495, "answer_ttft_s": 92.4952, "decode_span_s": 0.2699, "total_s": 92.7481, "prefill_tok_s": 2825.34, "decode_tok_s": 51.86, "out_chars": 18, "reason_chars": 4}
+######## CONFIG s3-nograph DONE 2026-12-07T20:49:35+03:00 ########
+
+######## CONFIG s3-alias0-big8k 2026-12-07T20:49:35+03:00 env: FLASH_PFB_ALIAS=0 FLASH_PFB_BIG=8192 ########
+--- startup (s3-alias0-big8k):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step), host link 23.4 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.96 s / B 2.07 s, c=1 TP 4.58 s (196 tok/s) / B 6.34 s (120 tok/s)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 prefill staging ring: 2 x 974 groups (987 MB, own memory, 2 + 2 copies per layer pair; 445 of them per half in the extension, cache slots outside big batches)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- probe results (s3-alias0-big8k):
+{"tag": "s3-alias0-big8k-8k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 15, "ttft_s": 2.3983, "answer_ttft_s": 2.477, "decode_span_s": 0.4108, "total_s": 2.8311, "prefill_tok_s": 3449.48, "decode_tok_s": 34.08, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-big8k-8k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8273, "completion_tokens": 15, "ttft_s": 3.6197, "answer_ttft_s": 3.6661, "decode_span_s": 0.2852, "total_s": 3.9255, "prefill_tok_s": 2285.56, "decode_tok_s": 49.08, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-big8k-192k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 15, "ttft_s": 50.8263, "answer_ttft_s": 50.8764, "decode_span_s": 0.3103, "total_s": 51.1651, "prefill_tok_s": 3869.88, "decode_tok_s": 45.12, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-big8k-192k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196692, "completion_tokens": 15, "ttft_s": 51.8038, "answer_ttft_s": 51.8571, "decode_span_s": 0.3029, "total_s": 52.1343, "prefill_tok_s": 3796.86, "decode_tok_s": 46.22, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-big8k-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261205, "completion_tokens": 15, "ttft_s": 69.12, "answer_ttft_s": 69.1926, "decode_span_s": 0.3174, "total_s": 69.4709, "prefill_tok_s": 3779.01, "decode_tok_s": 44.1, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-alias0-big8k-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261205, "completion_tokens": 15, "ttft_s": 69.0098, "answer_ttft_s": 69.0561, "decode_span_s": 0.2741, "total_s": 69.3126, "prefill_tok_s": 3785.04, "decode_tok_s": 51.08, "out_chars": 18, "reason_chars": 4}
+######## CONFIG s3-alias0-big8k DONE 2026-12-07T20:57:18+03:00 ########
+
+######## CONFIG s3-big16k-frac75 2026-12-07T20:57:18+03:00 env: FLASH_PFB_BIG=16384 FLASH_PFB_ALIAS_FRAC=0.75 ########
+--- startup (s3-big16k-frac75):
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step), host link 23.7 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 1.96 s / B 2.07 s, c=1 TP 4.59 s (195 tok/s) / B 6.35 s (120 tok/s)
+[flash] big prefill batches: 16384 rows, rows 4608-16384 on the KV tails (584 of 598 chunks, 46.0 MB per K / V array; used while the pool's KV rows end below 28% of it)
+[flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+[flash] GPU0 prefill staging ring: 2 x 963 groups (976 MB, own memory, 2 + 2 copies per layer pair; 434 of them per half in the extension, cache slots outside big batches)
+[qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+engine parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix)
+--- probe results (s3-big16k-frac75):
+{"tag": "s3-big16k-frac75-8k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8275, "completion_tokens": 15, "ttft_s": 2.4713, "answer_ttft_s": 2.5566, "decode_span_s": 0.3908, "total_s": 2.8845, "prefill_tok_s": 3348.41, "decode_tok_s": 35.82, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-frac75-8k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 8275, "completion_tokens": 15, "ttft_s": 2.4245, "answer_ttft_s": 2.4696, "decode_span_s": 0.2827, "total_s": 2.728, "prefill_tok_s": 3413.06, "decode_tok_s": 49.51, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-frac75-192k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196694, "completion_tokens": 15, "ttft_s": 68.12, "answer_ttft_s": 68.1706, "decode_span_s": 0.3125, "total_s": 68.4608, "prefill_tok_s": 2887.46, "decode_tok_s": 44.81, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-frac75-192k", "repeat": 1, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 196694, "completion_tokens": 15, "ttft_s": 68.9478, "answer_ttft_s": 68.9957, "decode_span_s": 0.2959, "total_s": 69.2712, "prefill_tok_s": 2852.8, "decode_tok_s": 47.31, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-frac75-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261207, "completion_tokens": 15, "ttft_s": 93.6394, "answer_ttft_s": 93.7034, "decode_span_s": 0.306, "total_s": 93.9768, "prefill_tok_s": 2789.5, "decode_tok_s": 45.75, "out_chars": 18, "reason_chars": 4}
+{"tag": "s3-big16k-frac75-255k", "repeat": 0, "model": "qwen3.8-flash-next-qengine", "prompt_tokens": 261207, "completion_tokens": 15, "ttft_s": 92.495, "answer_ttft_s": 92.5404, "decode_span_s": 0.2664, "total_s": 92.7912, "prefill_tok_s": 2824.01, "decode_tok_s": 52.54, "out_chars": 18, "reason_chars": 4}
+######## CONFIG s3-big16k-frac75 DONE 2026-12-07T21:05:42+03:00 ########
+
+RESUME_DONE 2026-12-07T21:05:42+03:00
+######## CONFIG s3-full-a0b8 FULL LADDER 2026-12-07T21:08:35+03:00 env: FLASH_PFB_ALIAS=0 FLASH_PFB_BIG=8192 ########
+[qflash] parallel mode: tp (auto: no peer access, but TP not beaten by the margin over the mix); probe: 2 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.075 ms/token, +0.8 ms/step),
+[flash] GPU1 expert budget: 12.40 GiB free -> 23012 of 61440 routed groups on the device, 38428 host-backed (19.48 GB)
+[flash] GPU0 expert budget: 12.40 GiB free -> 22948 of 61440 routed groups on the device, 38492 host-backed (19.51 GB)
+[flash] GPU0 prefill staging ring: 2 x 974 groups (987 MB, own memory, 2 + 2 copies per layer pair; 445 of them per half in the extension, cache slots outside big batches)
+TAIL_DONE 2026-12-07T21:22:14+03:00
