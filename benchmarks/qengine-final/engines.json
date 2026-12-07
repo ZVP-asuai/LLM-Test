@@ -1,0 +1,36 @@
+{
+  "benchmark_id": "CT128-QE-FINAL-v1",
+  "note": "Финальная серия. Один профиль qf-final для ladder; qf-mtp/qf-kvfp8 — матрица §7 (один фактор). Все движки: reasoning_value=xhigh (в pass-payload!), max-ctx 512K, vision, MAX_SEQS=1. Шаблоны: --max-ctx до 1M родной (mpe=1048576), выше 262K двойная точность RoPE-углов (FLASH_ROPE_ACC).",
+  "engines": [
+    {
+      "id": "qf-final",
+      "group": "final",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "reasoning_value": "xhigh",
+      "timeout_s": 2400,
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+      "kv_note": "итоговый профиль: KV 4-bit, одна беседа, 512K окно, vision"
+    },
+    {
+      "id": "qf-mtp",
+      "group": "opt-matrix",
+      "port": 8085,
+      "speculative": "native:mtp",
+      "reasoning_value": "xhigh",
+      "timeout_s": 2400,
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 FLASH_DFLASH=0 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+      "kv_note": "фактор: только MTP (без DFlash2), прочее как qf-final"
+    },
+    {
+      "id": "qf-kvfp8",
+      "group": "opt-matrix",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "reasoning_value": "xhigh",
+      "timeout_s": 2400,
+      "start": "cd /root/models-dl/QEngine && pkill -f 'server/app[.]py' 2>/dev/null; sleep 3; QE_DEVICES=0 FLASH_MAX_SEQS=1 exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 512K",
+      "kv_note": "фактор: штатная точность KV (FP8), прочее как qf-final; на 512K KV ~7.1 GiB — следим за ёмкостью"
+    }
+  ]
+}
