@@ -1,0 +1,59 @@
+# Qwen3.8-Flash-Next на 2× RTX 3080 (CT128) · QEngine 1.7.4
+
+Ветка `qwen38-qengine-3080x2-20261207`. Цель — максимальная производительность
+**Qwen3.8-Flash-Next** на двух **RTX 3080 20 GB** (физ. слоты 5 и 6) в контейнере **CT128**
+без деградации качества. Это не просто установка движка: исследование конфигураций,
+оптимизаций, CUDA-ядер, алгоритмов обмена между GPU, KV-cache, speculative decoding и Expert Cache.
+
+## Модель и движок
+- **Модель:** `bpx03/Qwen3.8-Flash-Next-QEngine`, revision **1.3.4.1**, HF commit `c002201804c49f746e5b21484c60bf4bfffcfb67`.
+  Путь на HOST: `/mnt/ai-models/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/`; в CT128: `/mnt/models-store/...` (ro bind). 67 файлов, ~129 GB, SHA256 LFS-файлов сверяется при загрузке.
+- **Движок:** QEngine **1.7.4**, commit `3fe0a6b`, `/root/models-dl/QEngine-174`, сборка CUDA **13.5.37**, sm_86.
+
+## Неприкосновенные ограничения (ТЗ 07.12)
+- **CT131** (3090, управляющая модель Qwen4-35B-A3B) — не останавливать, не перезапускать, не изменять. **CT132** не трогать.
+- **CT130** остановлен после полного резервного копирования Strata (vzdump 2026-12-07 18:16) и остаётся остановленным на время лабораторных исследований.
+- Все эксперименты — в **CT128**. Proxmox **HOST не перезагружать**. Драйверы NVIDIA **не обновлять**.
+- **IOMMU, PCIe, BIOS и системные параметры хоста не менять.** Power Limit **не выше штатного 320 Вт**.
+- Температурный предел **70 °C**, прекращать испытание при **68 °C**.
+- Веса моделей **не коммитить**. Существующие рабочие репозитории и незакоммиченные файлы **не перезаписывать**.
+- Host-операции — только через разрешённые механизмы (`host.sh`); команды в CT128 — через `pct exec 128 --` (`ct128.sh`). Не подключаться к CT130 изнутри.
+
+## Этапы (0–11)
+| # | Этап | Каталог/статус |
+|---|---|---|
+| 0 | Hardware baseline | `stage0/hardware-baseline.md` — interconnect готов; `[box]`-отчёт QEngine при старте сервера |
+| 1 | Чистый baseline (FLASH_PAR=auto, KV FP8 в VRAM, MTP+Lookup, FLASH_MAX_SEQS=1, stock Expert Cache, ctx 262144, ≥3 повтора, GEMM autotune) | `results/` |
+| 2 | Матрица TP2 / PP2 / Auto (FLASH_PAR_AUTO_P 8192/32768) × окна 8K/32K/64K/128K/192K/262144 | `results/` |
+| 3 | Prefill optimization (FLASH_PFB_BIG, FLASH_PF_STAGE_XMB/MIN/SKIP, FLASH_PFGRAPH_WINDOW, FLASH_GRAPH_MB) | `results/` |
+| 4 | Expert Cache и RAM (FLASH_MAX_SEQS 1/2/4/8/16, FLASH_EC_MARGIN_MB, FLASH_CTX_FIT, FLASH_VRAM_ADAPT) | `results/` |
+| 5 | Q6 N-gram (PR #56 — открыт, не смержен, ветка `lh2892:flash-ngram-lowbit`); применить + пересобрать; FLASH_NGRAM=q6 | `patches/` |
+| 6 | KV-cache (FLASH_KV vram/ram, FLASH_KV_BITS 8/4) | `results/` |
+| 7 | Speculative decoding (MTP/Lookup, FLASH_MTP_K) | `results/` |
+| 8 | Communication/PCIe (FLASH_COMM auto/ce/host, QE_DECODE_COMM) | `results/` |
+| 9 | CUDA-профилирование (Nsight); свои патчи только после поиска узкого места | `results/` |
+| 10 | Quality gate (KL против BF16, retrieval начало/середина/конец, русский, код, tools, Vision) | `results/` |
+| 11 | 60-мин stability test | `results/` |
+
+Критерии завершения: матрица TP2/PP2/Auto, исследование Expert Cache, проверка Q6 N-gram PR, KV и speculative decoding, prefill-оптимизация, все проверки качества, 60-мин stability, итоговая конфигурация, сохранение в GitHub, инструкция отката Strata. Улучшения в пределах шума измерений не считаются доказанным ускорением. Не мигрировать в CT130, пока не выполнены все критерии.
+
+## Структура каталога
+- `stage0/` — hardware baseline
+- `configs/` — launch-конфиги по этапам
+- `results/` — jsonl-результаты прогонов
+- `telemetry/` — GPU-телеметрия (1 Гц)
+- `reports/` — отчёты этапов
+- `patches/` — патчи (PR #56 и др.) + provenance
+- `scripts/` — `bench-qe.py` (бенчмарк), `bwtest.cu` (PCIe/P2P硬件-тест)
+
+## Ключевые итоги Stage 0 (2026-12-07)
+- PCIe **слота 6 (01:00.0) под нагрузкой = Gen4 x16** (idle-даунклок Gen1 — норма power-management).
+- H2D pinned ~**24.7 ГБ/с**, D2H ~20.7, pageable ~16.1 (PCIe 4.0 x16).
+- **P2P недоступен** (`cudaDeviceCanAccessPeer=0`, стоковый драйвер GeForce) → QEngine использует host-staged DMA / copy engines.
+- CPU AMD EPYC 7452, 1 NUMA-узел, 24 vCPU в CT128; RAM 200 ГиБ (cgroup без лимита), swap 8 ГиБ.
+- Датчик `temperature.memory` (Memory Junction) недоступен (N/A) — фиксируется честно.
+
+## Статус на 2026-12-07
+- Инфраструктура готова: CT128 работает с слотами 5+6; CT130 остановлен (есть vzdump); gpu-mode-guard пропатчен (opposite 131→130, expected-устройства 128 = слоты 5+6); CT131/CT132 не тронуты; режим GPU=`test`.
+- Модель загружается в `/mnt/ai-models` (фон, SHA256-сверка).
+- Stage 0 interconnect закрыт; ожидается `[box]`-отчёт QEngine при первом старте сервера.
