@@ -67,10 +67,40 @@
 - Тулчейн в CT128: `/usr/local/cuda-13.0` (симлинк `cuda`) и `/usr/local/cuda-13.5`; драйверные либы из host-bind `/opt/nvidia-host` (620.70.06).
 - Rootfs CT128: 246G total, занято 217G (**94 %**), свободно **17G** — существовало до начала задачи (веса льются на `/mnt/ai-models`, не в rootfs). Контролирую; кэш QEngine пишет в `~/.cache/qengine`.
 
-## 8. [PENDING — заполняется при старте сервера] QEngine `FLASH_BOX_REPORT`
+## 8. QEngine `FLASH_BOX_REPORT` (сервер `s0-s1-baseline`, старт 2026-12-07 19:08 MSK)
 
-- При старте сервера с `FLASH_BOX_REPORT=1` зафиксировать: `[box]`-отчёт (build, CUDA archs, driver, per-card PCIe / NUMA / host rate, per-pair peer access и copy rate), строки `[comm]` (topology, P2P data check, prefill transfers, decode collectives), `[qflash] parallel mode`, `[qflash] cards`, `[settings]`.
-- Power / temp / clocks **под реальной инференс-нагрузкой** (после запуска модели и прогона baseline).
+Замер снят при старте QEngine-сервера с `FLASH_BOX_REPORT=1` (tp, ctx 262144, FLASH_MAX_SEQS=1). Полный лог: CT128`/root/qe-lab/s0-s1-baseline/server.log`.
+
+### 8.1 `[box]` — build / драйвер / карты
+- Build **3fe0a6b**, CUDA archs **86**, runtime **13050**, driver API **13050**, module loading **EAGER**, watchdog budget 20000 ms.
+- Kernel driver: **NVRM 620.70.06** (NVIDIA UNIX Open Kernel Module for x86_64, Release Build Fri Dec 4 08:41:48 MSK 2026).
+- **GPU0** RTX 3080 sm_86 (native), 68 SMs, 21.0 GB, bus `0000:01:00.0`, NUMA -1, **PCIe 16.0 GT/s x16 (max 16.0 GT/s x16)**, host→card **24.0 GB/s**.
+- **GPU1** RTX 3080 sm_86 (native), 68 SMs, 21.0 GB, bus `0000:C1:00.0`, NUMA -1, **PCIe 16.0 GT/s x16 (max 16.0 GT/s x16)**, host→card **25.4 GB/s**.
+- GPU0→GPU1: **peer access no** (perf rank 0, atomics 0), cudaMemcpyPeer (без peer access) **10.6 GB/s**; GPU1→GPU0: peer access no, cudaMemcpyPeer **11.1 GB/s**.
+- Карты равны: **28.7 TFLOPS fp16-FMA**, **714 / 712 GB/s** пропускания памяти, 20.7/21.0 GB free; relative speed **1.00/1.00 (even)**.
+
+### 8.2 `[comm]` — топология и пути обмена
+- `topology: numa -1,-1 (1 node), PCIe x16,x16, P2P rank 0-1:none`.
+- `decode collectives: pinned host memory (no peer access: every collective)` — все decode-коллективы идут через pinned host memory.
+- `prefill transfers: host-staged (FLASH_COMM=auto, no peer access)` — prefill-обмены host-staged.
+- `host -> card link: 24.7 GB/s (slowest card)` — согласуется с `bwtest` (§3: H2D pinned 24.3–24.7).
+
+### 8.3 `[qflash]` — режим параллелизма и загрузка
+- **parallel mode: tp** (auto: «no peer access, but TP not beaten by the margin over the mix»). Probe (8K prompt / 512 reply): prefill TP 1.96 s / B 2.07 s; c=1 TP 4.59 s (195 tok/s) / B 6.35 s (120 tok/s).
+- Загрузка: weights 19.7/20.3 s на карту; **n-gram INT8 таблица 51.8 GB pinned** (17.3 s, overlapped); experts на host 19.07/19.03 GB; **готов за ~88 s**.
+- Layout (tp): оба worker'а держат **layers 0–47 + head + MTP**; 1283/1282 expert groups per layer; KV period 1024 (каждая карта owns 512 periods); **19.74/19.75 GB на карте + 0.41/0.39 GiB free**.
+- Expert budget: 12.80 GiB free → **23822/23892 из 61440** routed groups на устройстве, **37618/37548 host-backed** (эксперты «холодные» в RAM).
+- Host RAM plan: MemTotal 214.7 GB, MemAvailable 212.6 GB, reserve 17.2 GB, server base 6.0 GB, engine buffers 1.3 GB; experts host **38.1 GB**, n-gram **51.8 GB pinned**; pinned at start **89.9 GB**; **KV archive 48.0 GB** + pinned prefixes 8.0 GB.
+
+### 8.4 Контекст и serving-параметры (подтверждение 262144)
+- `context: requested 262144 tokens, KV pool 262144 tokens, served 262144 tokens per conversation` — **262144 реально обслуживается**.
+- `/v1/models`: `max_model_len 262144`, `max_num_seqs 1`, `max_prompt_tokens 262139`, `kv_pool_tokens 262144`, **`kv_cache: "vram"`** (KV в VRAM, FP8 по умолчанию `FLASH_KV_BITS=8`).
+- Monitoring: `http://127.0.0.1:9393/` (qetop, /api/stats, /metrics).
+
+### 8.5 Power / temp под реальной инференс-нагрузкой (smoke, 8242-token prompt)
+- Во время prefill (util 100 %): **GPU0 280 Вт / 32.7 °C / 1980 МГц**, **GPU1 276 Вт / 33.2 °C / 1920 МГц**. В пределах лимитов (320 Вт / 70 °C), запас до 68 °C — большой.
+- Server-side: prefill **3711 tok/s**, gen 40 @ 73.3 tok/s. **SpecDecoding (MTP+Lookup активны): mean acceptance length 2.79, accepted 45.84 tok/s, drafted 93.51 tok/s, acceptance rate 49.0 % (MTP 23/43, lookup 2/8, 14 steps).**
+- Полная power/temp-кривая под лестницей Stage 1 — в `telemetry/` (результат Stage 1).
 
 ---
-*Источники: `nvidia-smi`, `lspci`, `nvidia-smi topo -m`, собственный CUDA-тест `bwtest.cu` (H2D/D2H/P2P), `/proc/meminfo`, `lscpu`, cgroup fs. Сырые файлы: CT128`/root/lab-stage0/` (bwtest.cu, bwtest_load.out, smi_load.csv).*
+*Источники: `nvidia-smi`, `lspci`, `nvidia-smi topo -m`, собственный CUDA-тест `bwtest.cu` (H2D/D2H/P2P), `/proc/meminfo`, `lscpu`, cgroup fs, лог старта QEngine (`FLASH_BOX_REPORT=1`). Сырые файлы: CT128`/root/lab-stage0/` (bwtest.cu, bwtest_load.out, smi_load.csv), CT128`/root/qe-lab/s0-s1-baseline/server.log`.*

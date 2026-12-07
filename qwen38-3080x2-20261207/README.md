@@ -22,8 +22,8 @@
 ## Этапы (0–11)
 | # | Этап | Каталог/статус |
 |---|---|---|
-| 0 | Hardware baseline | `stage0/hardware-baseline.md` — interconnect готов; `[box]`-отчёт QEngine при старте сервера |
-| 1 | Чистый baseline (FLASH_PAR=auto, KV FP8 в VRAM, MTP+Lookup, FLASH_MAX_SEQS=1, stock Expert Cache, ctx 262144, ≥3 повтора, GEMM autotune) | `results/` |
+| 0 | Hardware baseline | ✅ `stage0/hardware-baseline.md` — interconnect + `[box]`/`[comm]`-отчёт QEngine, 262144 подтверждён |
+| 1 | Чистый baseline (FLASH_PAR=auto, KV FP8 в VRAM, MTP+Lookup, FLASH_MAX_SEQS=1, stock Expert Cache, ctx 262144, ≥3 повтора, GEMM autotune) | 🔄 лестница 8K–255K × 3 повтора идёт; `results/` |
 | 2 | Матрица TP2 / PP2 / Auto (FLASH_PAR_AUTO_P 8192/32768) × окна 8K/32K/64K/128K/192K/262144 | `results/` |
 | 3 | Prefill optimization (FLASH_PFB_BIG, FLASH_PF_STAGE_XMB/MIN/SKIP, FLASH_PFGRAPH_WINDOW, FLASH_GRAPH_MB) | `results/` |
 | 4 | Expert Cache и RAM (FLASH_MAX_SEQS 1/2/4/8/16, FLASH_EC_MARGIN_MB, FLASH_CTX_FIT, FLASH_VRAM_ADAPT) | `results/` |
@@ -47,13 +47,18 @@
 - `scripts/` — `bench-qe.py` (бенчмарк), `bwtest.cu` (PCIe/P2P硬件-тест)
 
 ## Ключевые итоги Stage 0 (2026-12-07)
-- PCIe **слота 6 (01:00.0) под нагрузкой = Gen4 x16** (idle-даунклок Gen1 — норма power-management).
-- H2D pinned ~**24.7 ГБ/с**, D2H ~20.7, pageable ~16.1 (PCIe 4.0 x16).
-- **P2P недоступен** (`cudaDeviceCanAccessPeer=0`, стоковый драйвер GeForce) → QEngine использует host-staged DMA / copy engines.
+- PCIe **слота 6 (01:00.0) под нагрузкой = Gen4 x16** (idle-даунклок Gen1 — норма power-management). QEngine `[box]` подтверждает: обе карты **PCIe 16.0 GT/s x16**.
+- H2D pinned ~**24.7 ГБ/с**, D2H ~20.7, pageable ~16.1 (PCIe 4.0 x16). QEngine: host→card **24.0/25.4 ГБ/с**, link 24.7 ГБ/с.
+- **P2P недоступен** (`cudaDeviceCanAccessPeer=0`, стоковый драйвер GeForce) → QEngine `[comm]`: decode collectives = **pinned host memory**, prefill transfers = **host-staged**; cudaMemcpyPeer без peer access 10.6/11.1 ГБ/с.
+- QEngine выбрал **tp** (auto: TP не beaten by margin); карты равные (28.7 TFLOPS fp16-FMA, 714/712 ГБ/с, relative 1.00/1.00).
+- **Контекст 262144 реально обслуживается** (`KV pool 262144 tokens, served 262144 per conversation`, `kv_cache: vram`).
+- Под prefill-нагрузкой: **280/276 Вт, 32.7/33.2 °C** (лимиты 320 Вт / 70 °C не превышены).
+- MTP+Lookup активны по умолчанию: mean acceptance length **2.79**, acceptance **49 %** (smoke 8K).
 - CPU AMD EPYC 7452, 1 NUMA-узел, 24 vCPU в CT128; RAM 200 ГиБ (cgroup без лимита), swap 8 ГиБ.
 - Датчик `temperature.memory` (Memory Junction) недоступен (N/A) — фиксируется честно.
 
 ## Статус на 2026-12-07
-- Инфраструктура готова: CT128 работает с слотами 5+6; CT130 остановлен (есть vzdump); gpu-mode-guard пропатчен (opposite 131→130, expected-устройства 128 = слоты 5+6); CT131/CT132 не тронуты; режим GPU=`test`.
-- Модель загружается в `/mnt/ai-models` (фон, SHA256-сверка).
-- Stage 0 interconnect закрыт; ожидается `[box]`-отчёт QEngine при первом старте сервера.
+- Инфраструктура готова: CT128 работает с слотами 5+6; CT130 остановлен (есть vzdump); gpu-mode-guard пропатчен; CT131/CT132 не тронуты; режим GPU=`test`.
+- Модель загружена и проверена (67 файлов, SHA256-сверка, 0 ошибок). Сервер QEngine **READY** (tp, ctx 262144, FLASH_MAX_SEQS=1, KV FP8 в VRAM, stock Expert Cache).
+- **Stage 0 закрыт** (`stage0/hardware-baseline.md`).
+- **Stage 1 в процессе**: контекстная лестница 8K/32K/64K/128K/192K/255K × 3 повтора (greedy, nonce для полного prefill), телеметрия 5 Гц.
