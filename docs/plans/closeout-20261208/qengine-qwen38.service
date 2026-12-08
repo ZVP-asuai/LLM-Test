@@ -1,0 +1,28 @@
+[Unit]
+Description=QEngine 1.7.4 Qwen 3.8V Flash Next (2x RTX 3080, ctx 262144, vision, PL 260W)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists="/mnt/models-store/Qwen 3.8V Flash Next/QEngine-v1.3.4.1"
+StartLimitIntervalSec=0
+
+[Service]
+WorkingDirectory=/root/models-dl/QEngine-pr56
+Environment=QE_DEVICES=0,1
+Environment=FLASH_KV=vram
+Environment=FLASH_KV_BITS=8
+Environment=FLASH_MAX_SEQS=1
+Environment=FLASH_NGRAM=q6
+Environment=FLASH_PFB_ALIAS=0
+Environment=FLASH_PFB_BIG=8192
+Environment=FLASH_BOX_REPORT=1
+ExecStart=/bin/bash -c 'exec server/run.sh 8080 --model "/mnt/models-store/Qwen 3.8V Flash Next/QEngine-v1.3.4.1" --max-ctx 262144 --vision 1'
+Restart=on-failure
+RestartSec=15
+TimeoutStartSec=1800
+TimeoutStopSec=90
+LimitMEMLOCK=infinity
+User=root
+Group=root
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,11 @@
+[Unit]
+Description=Power Limit 260 W for lab RTX 3080 (CT128 slots 5+6) after boot
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/host-pl260.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
