@@ -1,0 +1,73 @@
+[strata] 2026-12-09 00:47:34 engine started: /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context
+strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)
+strata generate: CPU workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62 (12 workers, your --pool-cores list, one per physical core; host on 63)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 12 expert-pool workers + the host thread
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata serve: prompt chunk auto: 8192 tokens, a 512-slot ring
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 3 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the drafter is on CUDA1 (last stage), the other stages' taps are gathered onto it
+strata serve: PCIe share: start 0.25 from 12 pool workers (assumed 48 GB/s of expert bytes) and the 26.3 GB/s link (was 0.55)
+strata serve: 1973 MiB of VRAM free with everything loaded
+strata serve: CUDA1: 1835 MiB of VRAM free with everything loaded
+strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8
+strata: STRATA_PREFILL_ROUTED_STREAM=1: a streamed prompt chunk drops the experts no token routes to before they are copied (at most 32 copies queued ahead of the link)
+strata verify: captured the 4-token window (upload no error, sync no error) in 9.6 ms
+strata verify: captured the 4-token window (upload no error, sync no error) in 8.6 ms
+strata verify: captured the 1-token window (upload no error, sync no error) in 8.5 ms
+strata verify: captured the 1-token window (upload no error, sync no error) in 8.2 ms
+strata verify: captured the 5-token window (upload no error, sync no error) in 8.8 ms
+strata verify: captured the 5-token window (upload no error, sync no error) in 8.4 ms
+strata verify: captured the 3-token window (upload no error, sync no error) in 10.5 ms
+strata verify: captured the 3-token window (upload no error, sync no error) in 9.5 ms
+strata serve: PCIe share: the CPU pool takes 54 us per missed expert (57.6 GB/s of expert bytes), the link 26.3 GB/s -> pcie_frac 0.20 (was 0.25; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: PCIe share: stage 2 (link 24.1 GB/s) -> pcie_frac 0.20
+strata verify: captured the 2-token window (upload no error, sync no error) in 9.7 ms
+strata verify: captured the 2-token window (upload no error, sync no error) in 9.6 ms
+strata serve: prompt 8242 tokens = 0 reused + 8242 read in 4148 ms (1986.9 tok/s), 64 generated in 922 ms (69.4 tok/s), drafts accepted 33 of 36, 1 checkpoints
+strata serve: suffix drafts: 8 windows, 24 of 24 drafts accepted
+strata verify: captured the 6-token window (upload no error, sync no error) in 8.7 ms
+strata verify: captured the 6-token window (upload no error, sync no error) in 8.4 ms
+strata diag-pool (running): calls 2000 batches 2007 phases 2007 experts 12994 entries 20021 workers 12 host_works 1 numa_slices 0 run_ms 728.380 wp_before_ms 0.238 phase_ms 725.973 wp_after_ms 0.561 quant_ms 0.000 worker_busy_ms 8051.872 worker_wake_ms 7498.071 worker_tasks 156390 host_busy_ms 679.877 host_tasks 9939
+strata diag-pool (running): calls 4000 batches 4007 phases 4007 experts 21713 entries 30652 workers 12 host_works 1 numa_slices 0 run_ms 1167.224 wp_before_ms 0.429 phase_ms 1162.662 wp_after_ms 1.110 quant_ms 0.000 worker_busy_ms 12890.216 worker_wake_ms 7516.248 worker_tasks 308075 host_busy_ms 1087.551 host_tasks 19898
+strata verify: captured the 7-token window (upload no error, sync no error) in 9.2 ms
+strata verify: captured the 7-token window (upload no error, sync no error) in 8.3 ms
+strata diag-pool (running): calls 6000 batches 6007 phases 6007 experts 27486 entries 37113 workers 12 host_works 1 numa_slices 0 run_ms 1443.162 wp_before_ms 0.615 phase_ms 1436.592 wp_after_ms 1.680 quant_ms 0.000 worker_busy_ms 15915.539 worker_wake_ms 7533.176 worker_tasks 457474 host_busy_ms 1344.173 host_tasks 29375
+strata verify: captured the 8-token window (upload no error, sync no error) in 11.9 ms
+strata verify: captured the 8-token window (upload no error, sync no error) in 10.9 ms
+strata serve: prompt 178 tokens = 0 reused + 178 read in 723 ms (246.2 tok/s), 384 generated in 4045 ms (94.9 tok/s), drafts accepted 222 of 243, 1 checkpoints
+strata serve: suffix drafts: 17 windows, 80 of 85 drafts accepted
+strata serve: DFlash2: 173 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata diag-pool (running): calls 8000 batches 8007 phases 8007 experts 34902 entries 46060 workers 12 host_works 1 numa_slices 0 run_ms 1820.158 wp_before_ms 0.833 phase_ms 1811.397 wp_after_ms 2.248 quant_ms 0.000 worker_busy_ms 20065.713 worker_wake_ms 7552.717 worker_tasks 608205 host_busy_ms 1695.465 host_tasks 39100
+strata diag-pool (running): calls 10000 batches 10007 phases 10007 experts 41371 entries 53217 workers 12 host_works 1 numa_slices 0 run_ms 2139.546 wp_before_ms 1.016 phase_ms 2128.648 wp_after_ms 2.843 quant_ms 0.000 worker_busy_ms 23584.081 worker_wake_ms 7571.609 worker_tasks 757755 host_busy_ms 1994.857 host_tasks 49056
+strata diag-pool (running): calls 12000 batches 12007 phases 12007 experts 51178 entries 65310 workers 12 host_works 1 numa_slices 0 run_ms 2606.476 wp_before_ms 1.202 phase_ms 2593.553 wp_after_ms 3.367 quant_ms 0.000 worker_busy_ms 28768.266 worker_wake_ms 7589.033 worker_tasks 910405 host_busy_ms 2432.394 host_tasks 58758
+strata serve: prompt 178 tokens = 173 reused + 5 read in 44 ms (113.7 tok/s), 384 generated in 3569 ms (107.6 tok/s), drafts accepted 257 of 310, 1 checkpoints
+strata serve: suffix drafts: 17 windows, 80 of 85 drafts accepted
+strata serve: DFlash2: 173 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata diag-pool (running): calls 14000 batches 14007 phases 14007 experts 61018 entries 77207 workers 12 host_works 1 numa_slices 0 run_ms 3072.835 wp_before_ms 1.383 phase_ms 3057.941 wp_after_ms 3.864 quant_ms 0.000 worker_busy_ms 33952.988 worker_wake_ms 7606.542 worker_tasks 1063093 host_busy_ms 2869.024 host_tasks 68482
+strata diag-pool (running): calls 16000 batches 16007 phases 16007 experts 66736 entries 83423 workers 12 host_works 1 numa_slices 0 run_ms 3361.186 wp_before_ms 1.588 phase_ms 3344.102 wp_after_ms 4.435 quant_ms 0.000 worker_busy_ms 37097.750 worker_wake_ms 7626.415 worker_tasks 1212288 host_busy_ms 3136.664 host_tasks 78357
+strata diag-pool (running): calls 18000 batches 18007 phases 18007 experts 72758 entries 90229 workers 12 host_works 1 numa_slices 0 run_ms 3667.996 wp_before_ms 1.769 phase_ms 3648.642 wp_after_ms 5.108 quant_ms 0.000 worker_busy_ms 40466.484 worker_wake_ms 7645.122 worker_tasks 1361479 host_busy_ms 3422.859 host_tasks 88332
+strata serve: prompt 178 tokens = 173 reused + 5 read in 43 ms (117.3 tok/s), 384 generated in 4049 ms (94.8 tok/s), drafts accepted 219 of 267, 1 checkpoints
+strata serve: suffix drafts: 17 windows, 93 of 113 drafts accepted
+strata serve: DFlash2: 173 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata diag-pool (running): calls 20000 batches 20007 phases 20007 experts 81434 entries 100648 workers 12 host_works 1 numa_slices 0 run_ms 4097.373 wp_before_ms 1.957 phase_ms 4075.920 wp_after_ms 5.647 quant_ms 0.000 worker_busy_ms 45213.885 worker_wake_ms 7664.020 worker_tasks 1513173 host_busy_ms 3823.479 host_tasks 98072
+strata diag-pool (running): calls 22000 batches 22007 phases 22007 experts 86796 entries 106435 workers 12 host_works 1 numa_slices 0 run_ms 4374.550 wp_before_ms 2.180 phase_ms 4350.806 wp_after_ms 6.308 quant_ms 0.000 worker_busy_ms 48227.031 worker_wake_ms 7683.077 worker_tasks 1661949 host_busy_ms 4080.106 host_tasks 107914
+strata serve: prompt 178 tokens = 173 reused + 5 read in 47 ms (107.2 tok/s), 384 generated in 3738 ms (102.7 tok/s), drafts accepted 245 of 310, 1 checkpoints
+strata serve: suffix drafts: 15 windows, 84 of 105 drafts accepted
+strata serve: DFlash2: 2042 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata diag-pool (running): calls 24000 batches 24007 phases 24007 experts 98519 entries 121520 workers 12 host_works 1 numa_slices 0 run_ms 4956.392 wp_before_ms 2.355 phase_ms 4930.585 wp_after_ms 6.811 quant_ms 0.000 worker_busy_ms 54692.721 worker_wake_ms 7700.891 worker_tasks 1815665 host_busy_ms 4623.421 host_tasks 117994
+strata diag-pool (running): calls 26000 batches 26007 phases 26007 experts 105647 entries 129741 workers 12 host_works 1 numa_slices 0 run_ms 5323.300 wp_before_ms 2.537 phase_ms 5295.314 wp_after_ms 7.369 quant_ms 0.000 worker_busy_ms 58715.975 worker_wake_ms 7719.651 worker_tasks 1965969 host_busy_ms 4964.862 host_tasks 127946
+strata diag-pool (running): calls 28000 batches 28007 phases 28007 experts 112348 entries 137432 workers 12 host_works 1 numa_slices 0 run_ms 5659.947 wp_before_ms 2.736 phase_ms 5629.814 wp_after_ms 7.936 quant_ms 0.000 worker_busy_ms 62400.748 worker_wake_ms 7737.830 worker_tasks 2115710 host_busy_ms 5276.761 host_tasks 137907
+strata serve: prompt 8242 tokens = 8237 reused + 5 read in 93 ms (53.9 tok/s), 271 generated in 3268 ms (82.9 tok/s), drafts accepted 149 of 226, 1 checkpoints
+strata serve: suffix drafts: 20 windows, 94 of 134 drafts accepted
+strata serve: DFlash2: 2042 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata diag-pool (running): calls 30000 batches 30007 phases 30007 experts 117909 entries 143856 workers 12 host_works 1 numa_slices 0 run_ms 5933.594 wp_before_ms 2.928 phase_ms 5901.509 wp_after_ms 8.452 quant_ms 0.000 worker_busy_ms 65366.936 worker_wake_ms 7754.986 worker_tasks 2265225 host_busy_ms 5529.085 host_tasks 147310
+strata serve: prompt 8242 tokens = 8237 reused + 5 read in 542 ms (9.2 tok/s), 285 generated in 3039 ms (93.8 tok/s), drafts accepted 153 of 247, 1 checkpoints
+strata serve: suffix drafts: 21 windows, 99 of 147 drafts accepted
+strata serve: DFlash2: 2042 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata diag-pool (running): calls 32000 batches 32007 phases 32007 experts 123474 entries 149991 workers 12 host_works 1 numa_slices 0 run_ms 6195.949 wp_before_ms 3.119 phase_ms 6161.882 wp_after_ms 8.971 quant_ms 0.000 worker_busy_ms 68242.266 worker_wake_ms 7772.508 worker_tasks 2414824 host_busy_ms 5773.250 host_tasks 156779
+strata diag-pool (running): calls 34000 batches 34007 phases 34007 experts 128502 entries 155466 workers 12 host_works 1 numa_slices 0 run_ms 6434.495 wp_before_ms 3.311 phase_ms 6398.488 wp_after_ms 9.483 quant_ms 0.000 worker_busy_ms 70838.576 worker_wake_ms 7789.269 worker_tasks 2563613 host_busy_ms 5994.442 host_tasks 166416
+strata serve: prompt 8242 tokens = 8237 reused + 5 read in 42 ms (119.4 tok/s), 205 generated in 2064 ms (99.3 tok/s), drafts accepted 113 of 156, 1 checkpoints
+strata serve: suffix drafts: 14 windows, 76 of 98 drafts accepted

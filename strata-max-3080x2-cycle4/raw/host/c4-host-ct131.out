@@ -1,0 +1,36 @@
+T 00:37:22
+== tid 1472493 comm=python3 tgid=1464807 allowed=0,4,18,44,46,48 
+   state+cpu (12 x 0.4 s): R@0 R@0 R@0 S@0 S@0 S@44 S@46 S@46 R@44 R@44 R@4 R@4 
+   cmdline: python3 server/app.py --host 127.0.0.1 --port 8085 --devices 0 --host 0.0.0.0 --model /mnt/models-akf --vision 1 --max-ctx 384K 
+   smaps_rollup: Rss: 39244532 kB Pss: 39227820 kB Pss_Dirty: 19569676 kB Pss_Anon: 16752452 kB Pss_File: 19684104 kB Pss_Shmem: 2791264 kB Shared_Clean: 22448 kB Anonymous: 16752452 kB AnonHugePages: 8370176 kB Shared_Hugetlb: 0 kB 
+== tid 1472666 comm=python3 tgid=1464807 allowed=0,4,18,44,46,48 
+   state+cpu (12 x 0.4 s): R@0 R@4 R@4 R@4 R@0 R@4 R@4 R@4 R@4 R@4 R@4 R@4 
+   cmdline: python3 server/app.py --host 127.0.0.1 --port 8085 --devices 0 --host 0.0.0.0 --model /mnt/models-akf --vision 1 --max-ctx 384K 
+   smaps_rollup: Rss: 39244928 kB Pss: 39228216 kB Pss_Dirty: 19569676 kB Pss_Anon: 16752452 kB Pss_File: 19684500 kB Pss_Shmem: 2791264 kB Shared_Clean: 22448 kB Anonymous: 16752452 kB AnonHugePages: 8370176 kB Shared_Hugetlb: 0 kB 
+== vmstat deltas over 5 s:
+  nr_anon_pages +30503888
+  nr_file_pages +31926794
+  pswpin +1024716
+  pswpout +2418598
+  allocstall_normal +18320
+  allocstall_movable +579044
+  pgsteal_kswapd +953063577
+  pgscan_kswapd +979778075
+  pageoutrun +77881
+  pgmigrate_success +370091388
+  compact_stall +1023144
+  compact_fail +691470
+  compact_success +331674
+  thp_fault_alloc +5161252
+  thp_fault_fallback +59286
+  thp_collapse_alloc +49605
+  thp_zero_page_alloc +1
+== thp: enabled=always [madvise] never defrag=always defer defer+madvise [madvise] never khp_defrag=1
+== meminfo: MemTotal: 263756212 kB MemFree: 3143688 kB MemAvailable: 94559124 kB Cached: 126082084 kB SwapCached: 356476 kB Unevictable: 28178384 kB Mlocked: 28175312 kB SwapFree: 4191972 kB AnonPages: 121998104 kB Shmem: 8400040 kB AnonHugePages: 14553088 kB ShmemHugePages: 0 kB ShmemPmdMapped: 0 kB HugePages_Total: 0 
+== buddyinfo: Node 0, zone DMA 0 0 0 0 0 0 0 0 1 1 2 Node 0, zone DMA32 1876 954 530 345 243 65 52 45 30 25 206 Node 0, zone Normal 663 514 524 2249 2575 3836 3230 933 43 14 1 
+== zoneinfo watermarks: DMA managed=3840 min=0 low=3 high=6; DMA32 managed=666613 min=166 low=814 high=1462; Normal managed=65268600 min=20824 low=86090 high=151356; Movable managed=0 min=32 low=32 high=32; Device managed=0 min=0 low=0 high=0; 
+== top THP users (AnonHugePages>1G):
+  12641 kvm 12641 AnonHugePages=3184MiB 0::/qemu.slice/206.scope
+  1464807 python3 1464807 AnonHugePages=8174MiB 0::/lxc/131/ns/system.slice/qengine-qwen4-akf.service
+  930207 kvm 930207 AnonHugePages=2854MiB 0::/qemu.slice/200.scope
+T 00:37:45

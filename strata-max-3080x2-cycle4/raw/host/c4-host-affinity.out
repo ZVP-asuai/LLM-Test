@@ -1,0 +1,19 @@
+00:53:40
+== pct config 128 (cpu-related)
+cores: 24
+hookscript: local:snippets/gpu-mode-guard-20261206.sh
+onboot: 0
+== pct config 131 (cpu-related)
+cores: 8
+hookscript: local:snippets/gpu-mode-guard-20261206.sh
+nameserver: 192.168.1.1
+onboot: 1
+== effective cpusets
+128: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63 | cpu.weight 100
+131: 0,4,18-20,44,46,48 | cpu.weight 100
+== cpuset.cpus (configured)
+128: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+131: 0,4,18-20,44,46,48
+== all guest cpu.stat (1 s delta, %)
+128: 107% 131: 43% 132: 0% 135: 5% 136: 1% 137: 0% 138: 0% 140: 1% 141: 1% 145: 2% 146: 0% 150: 0% 151: 2% 152: 0% 153: 16% 
+ 00:53:42 up 2 days,  8:36,  3 users,  load average: 14.08, 13.39, 12.12

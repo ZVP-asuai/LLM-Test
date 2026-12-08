@@ -1,0 +1,25 @@
+=== CHAIN_START C7 00:56:03 tags: PIN2 deadline=00:57:20
+=CFG_DIFF_BASE=
+-- PIN2: < "18",
+> "12",
+< "0"
+> "0",
+> "--pool-cores",
+> "22,42,43,47,49,53,56,58,59,60,61,62",
+> "--host-core",
+> "last"
+< "STRATA_GRAPH_PRIO": "1"
+> "STRATA_GRAPH_PRIO": "1",
+0, 1 MiB, 39.84
+1, 1 MiB, 36.62
+CONTROL_DIR=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
+Running as unit: strata-c2.service; invocation ID: 2575485927a34df6beabc523eb997116
+API_8083=200 00:56:23
+--- C7-PIN2 rc=0 (manual battery: chain control stopped by operator to extend the deadline; 4 short + 8K probes)
+strata serve: PCIe share: stage 2 (link 24.4 GB/s) -> pcie_frac 0.20
+strata serve: PCIe share: the CPU pool takes 47 us per missed expert (66.5 GB/s of expert bytes), the link 26.1 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.4 GB/s) -> pcie_frac 0.15
+=== C7-PIN2_DONE 00:58:35
+RECREATING_UNIT
+API_8080=200
+=== CHAIN_DONE C7 00:58:59 ===

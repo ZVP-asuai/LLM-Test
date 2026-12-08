@@ -1,0 +1,519 @@
+=== CHAIN_START C5 00:16:32 tags: BASE MTP2 BASE2 AUX PREF BASE3 BASE4 MTP2B deadline=00:55:00
+=CFG_DIFF_BASE=
+-- BASE: 
+-- MTP2: < "dflash2",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-fallback",
+< "none",
+> "mtp",
+< "8",
+< "--draft-cap",
+< 16,
+< "--draft-conf",
+< 0.85,
+> "4",
+< "drafting": "dflash2",
+> "drafting": "mtp",
+< "8",
+< "--draft-cap",
+< "16",
+> "4",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-conf",
+< "0.85",
+-- BASE2: 
+-- AUX: < "23",
+> "auto",
+-- PREF: < "auto",
+> "auto:16384",
+-- BASE3: 
+-- BASE4: 
+-- MTP2B: < "dflash2",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-fallback",
+< "none",
+> "mtp",
+< "8",
+< "--draft-cap",
+< 16,
+< "--draft-conf",
+< 0.85,
+> "4",
+> "STRATA_SPLIT_MTP_BATCH": "1",
+< "drafting": "dflash2",
+> "drafting": "mtp",
+< "8",
+< "--draft-cap",
+< "16",
+> "4",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-conf",
+< "0.85",
+fill_128k.txt fill_192k.txt fill_255k.txt fill_32k.txt fill_64k.txt fill_8k.txt pl280 pl280kv4 pl280kv4r2 pl280kv4w pl300 pl320 pl-ladder q_code.txt q_needle_long.txt q_reason.txt q_ru.txt quality s8-cold s8-warm s8-warmv soak soak60 soak-cont st6-s1 st6-s2 st6-s4 vs-spot vs-warm 
+=THREADS_PROD=
+pid=
+cat: '/proc//task/*/comm': No such file or directory
+      1 |
+0, 1 MiB, 33.88
+1, 1 MiB, 33.44
+Running as unit: strata-c2.service; invocation ID: 774cc8431ee64d6f998e93d60f7f3f1d
+API_8083=200 00:16:51
+--- C5-BASE rc=0 00:20:11 temp_max=52
+strata serve: PCIe share: start 0.15 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 24.9 GB/s link (was 0.55)
+strata diag-pool (running): calls 38000 batches 38012 phases 38012 experts 113673 entries 140290 workers 18 host_works 1 numa_slices 0 run_ms 4753.462 wp_before_ms 4.847 phase_ms 4714.910 wp_after_ms 9.734 quant_ms 0.000 worker_busy_ms 76055.456 worker_wake_ms 11423.688 worker_tasks 4126013 host_busy_ms 4259.325 host_tasks 304899
+strata diag-pool (running): calls 40000 batches 40012 phases 40012 experts 117065 entries 143815 workers 18 host_works 1 numa_slices 0 run_ms 4909.789 wp_before_ms 5.158 phase_ms 4869.137 wp_after_ms 10.245 quant_ms 0.000 worker_busy_ms 78527.665 worker_wake_ms 11453.661 worker_tasks 4340799 host_busy_ms 4400.579 host_tasks 319985
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+--- threads
+pid=86724
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-BASE_DONE 00:20:11
+Running as unit: strata-c2.service; invocation ID: b3381e25697c4f28a887b22fbb9f3374
+API_8083=200 00:20:33
+--- C5-MTP2 rc=0 00:23:49 temp_max=53
+strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 26.0 GB/s link (was 0.55)
+strata serve: PCIe share: the CPU pool takes 41 us per missed expert (75.8 GB/s of expert bytes), the link 26.0 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.15
+strata diag-pool (running): calls 46000 batches 46011 phases 46011 experts 122291 entries 138503 workers 18 host_works 1 numa_slices 0 run_ms 5075.784 wp_before_ms 6.462 phase_ms 5028.872 wp_after_ms 11.995 quant_ms 0.000 worker_busy_ms 80509.987 worker_wake_ms 11625.724 worker_tasks 4978207 host_busy_ms 4534.892 host_tasks 365274
+strata diag-pool (running): calls 48000 batches 48011 phases 48011 experts 128458 entries 146282 workers 18 host_works 1 numa_slices 0 run_ms 5343.548 wp_before_ms 6.742 phase_ms 5294.658 wp_after_ms 12.477 quant_ms 0.000 worker_busy_ms 84750.786 worker_wake_ms 11661.839 worker_tasks 5194743 host_busy_ms 4769.597 host_tasks 381540
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 9186 resident experts, decided on the device
+strata serve: 2013 MiB of VRAM free with everything loaded
+--- threads
+pid=89197
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-MTP2_DONE 00:23:49
+Running as unit: strata-c2.service; invocation ID: b3e0966919194f5a8b2dff7bcb7da7a5
+API_8083=200 00:24:11
+--- C5-BASE2 rc=0 00:27:14 temp_max=53
+strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 26.0 GB/s link (was 0.55)
+strata serve: PCIe share: the CPU pool takes 40 us per missed expert (78.5 GB/s of expert bytes), the link 26.0 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.4 GB/s) -> pcie_frac 0.15
+strata diag-pool (running): calls 34000 batches 34014 phases 34014 experts 134039 entries 163363 workers 18 host_works 1 numa_slices 0 run_ms 5323.490 wp_before_ms 4.706 phase_ms 5288.040 wp_after_ms 8.359 quant_ms 0.000 worker_busy_ms 86176.724 worker_wake_ms 11406.590 worker_tasks 3732361 host_busy_ms 4817.988 host_tasks 275725
+strata diag-pool (running): calls 36000 batches 36014 phases 36014 experts 142651 entries 174454 workers 18 host_works 1 numa_slices 0 run_ms 5677.635 wp_before_ms 4.990 phase_ms 5640.046 wp_after_ms 8.869 quant_ms 0.000 worker_busy_ms 91887.921 worker_wake_ms 11440.964 worker_tasks 3952194 host_busy_ms 5137.877 host_tasks 292230
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+--- threads
+pid=91916
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-BASE2_DONE 00:27:14
+Running as unit: strata-c2.service; invocation ID: 919147ffd41147a8aa7d8afc40943304
+API_8083=200 00:27:37
+--- C5-AUX rc=0 00:30:53 temp_max=54
+strata serve: PCIe share: the CPU pool takes 127 us per missed expert (24.6 GB/s of expert bytes), the link 26.2 GB/s -> pcie_frac 0.40 (was 0.50; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the 
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.40
+strata serve: PCIe share: the CPU pool takes 141 us per missed expert (22.3 GB/s of expert bytes), the link 26.2 GB/s -> pcie_frac 0.45 (was 0.40; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the 
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.45
+strata diag-pool (running): calls 40000 batches 40000 phases 40000 experts 107409 entries 128176 workers 18 host_works 1 numa_slices 0 run_ms 12015.516 wp_before_ms 5.857 phase_ms 11864.194 wp_after_ms 119.981 quant_ms 0.000 worker_busy_ms 112613.357 worker_wake_ms 8521.461 worker_tasks 4310199 host_busy_ms 7508.245 host_tasks 342840
+strata diag-pool (running): calls 42000 batches 42000 phases 42000 experts 111204 entries 132226 workers 18 host_works 1 numa_slices 0 run_ms 12523.442 wp_before_ms 6.162 phase_ms 12370.018 wp_after_ms 120.537 quant_ms 0.000 worker_busy_ms 117149.099 worker_wake_ms 8607.011 worker_tasks 4524426 host_busy_ms 7768.351 host_tasks 359199
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 62,63 (on; 7 threads placed so far)
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+--- threads
+pid=94412
+      8 strata-stage|c000000000000000
+      4 strata|c000000000000000
+      2 cuda-EvtHandlr|c000000000000000
+      1 strata-watchdog|c000000000000000
+      1 strata-stdin|c000000000000000
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-AUX_DONE 00:30:53
+Running as unit: strata-c2.service; invocation ID: 7b6c16c4b7894026912847ba28b98981
+API_8083=200 00:31:15
+--- C5-PREF rc=0 00:34:40 temp_max=55
+strata serve: PCIe share: the CPU pool takes 127 us per missed expert (24.6 GB/s of expert bytes), the link 26.2 GB/s -> pcie_frac 0.40 (was 0.70; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the 
+strata serve: PCIe share: stage 2 (link 24.4 GB/s) -> pcie_frac 0.40
+strata serve: PCIe share: the CPU pool takes 311 us per missed expert (10.1 GB/s of expert bytes), the link 26.2 GB/s -> pcie_frac 0.75 (was 0.40; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the 
+strata serve: PCIe share: stage 2 (link 24.4 GB/s) -> pcie_frac 0.75
+strata diag-pool (running): calls 32000 batches 32013 phases 32013 experts 57011 entries 74045 workers 18 host_works 1 numa_slices 0 run_ms 7807.295 wp_before_ms 4.005 phase_ms 7672.739 wp_after_ms 91.441 quant_ms 0.000 worker_busy_ms 72956.593 worker_wake_ms 7239.782 worker_tasks 3431869 host_busy_ms 5195.696 host_tasks 250157
+strata diag-pool (running): calls 34000 batches 34014 phases 34014 experts 61718 entries 80554 workers 18 host_works 1 numa_slices 0 run_ms 8208.042 wp_before_ms 4.268 phase_ms 8071.368 wp_after_ms 91.996 quant_ms 0.000 worker_busy_ms 76997.801 worker_wake_ms 7323.186 worker_tasks 3646564 host_busy_ms 5446.063 host_tasks 266154
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+--- threads
+pid=97077
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-PREF_DONE 00:34:40
+Running as unit: strata-c2.service; invocation ID: aa942103f94045b6b971f267cb29beae
+API_8083=200 00:35:02
+--- C5-BASE3 rc=0 00:38:42 temp_max=56
+strata serve: PCIe share: the CPU pool takes 143 us per missed expert (21.9 GB/s of expert bytes), the link 26.3 GB/s -> pcie_frac 0.45 (was 0.30; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the 
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.45
+strata serve: PCIe share: the CPU pool takes 380 us per missed expert (8.2 GB/s of expert bytes), the link 26.3 GB/s -> pcie_frac 0.80 (was 0.45; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.80
+strata diag-pool (running): calls 38000 batches 38004 phases 38004 experts 62341 entries 76440 workers 18 host_works 1 numa_slices 0 run_ms 10241.543 wp_before_ms 5.190 phase_ms 10178.472 wp_after_ms 10.166 quant_ms 0.000 worker_busy_ms 92514.507 worker_wake_ms 14871.948 worker_tasks 4057003 host_busy_ms 6303.458 host_tasks 305087
+strata diag-pool (running): calls 40000 batches 40004 phases 40004 experts 64462 entries 78651 workers 18 host_works 1 numa_slices 0 run_ms 10804.771 wp_before_ms 5.469 phase_ms 10739.658 wp_after_ms 10.715 quant_ms 0.000 worker_busy_ms 97781.181 worker_wake_ms 15142.334 worker_tasks 4268891 host_busy_ms 6734.605 host_tasks 321417
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+--- threads
+pid=99701
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-BASE3_DONE 00:38:42
+Running as unit: strata-c2.service; invocation ID: cda7bd6e94ac4806b64c723e345808f8
+API_8083=200 00:39:04
+--- C5-BASE4 rc=0 00:42:28 temp_max=55
+strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 26.1 GB/s link (was 0.55)
+strata serve: PCIe share: the CPU pool takes 41 us per missed expert (75.7 GB/s of expert bytes), the link 26.1 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.2 GB/s) -> pcie_frac 0.15
+strata diag-pool (running): calls 34000 batches 34017 phases 34017 experts 134031 entries 162781 workers 18 host_works 1 numa_slices 0 run_ms 5360.236 wp_before_ms 4.660 phase_ms 5323.174 wp_after_ms 9.836 quant_ms 0.000 worker_busy_ms 86667.826 worker_wake_ms 10120.322 worker_tasks 3727135 host_busy_ms 4887.527 host_tasks 282004
+strata diag-pool (running): calls 36000 batches 36017 phases 36017 experts 141329 entries 172152 workers 18 host_works 1 numa_slices 0 run_ms 5662.443 wp_before_ms 4.933 phase_ms 5623.358 wp_after_ms 10.351 quant_ms 0.000 worker_busy_ms 91552.812 worker_wake_ms 10155.498 worker_tasks 3944490 host_busy_ms 5160.627 host_tasks 298855
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+--- threads
+pid=102416
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-BASE4_DONE 00:42:28
+Running as unit: strata-c2.service; invocation ID: 700b538923b0416292c98fc2454ee1f3
+API_8083=200 00:42:50
+--- C5-MTP2B rc=0 00:46:48 temp_max=57
+strata serve: PCIe share: the CPU pool takes 146 us per missed expert (21.5 GB/s of expert bytes), the link 26.1 GB/s -> pcie_frac 0.45 (was 0.75; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the 
+strata serve: PCIe share: stage 2 (link 24.4 GB/s) -> pcie_frac 0.45
+strata serve: PCIe share: the CPU pool takes 282 us per missed expert (11.1 GB/s of expert bytes), the link 26.1 GB/s -> pcie_frac 0.75 (was 0.45; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the 
+strata serve: PCIe share: stage 2 (link 24.4 GB/s) -> pcie_frac 0.75
+strata diag-pool (running): calls 54000 batches 54010 phases 54010 experts 70128 entries 80306 workers 18 host_works 1 numa_slices 0 run_ms 13593.910 wp_before_ms 30.543 phase_ms 13261.254 wp_after_ms 250.261 quant_ms 0.000 worker_busy_ms 111552.553 worker_wake_ms 15104.276 worker_tasks 5724865 host_busy_ms 8632.649 host_tasks 452327
+strata diag-pool (running): calls 56000 batches 56010 phases 56010 experts 74275 entries 86046 workers 18 host_works 1 numa_slices 0 run_ms 13799.919 wp_before_ms 30.784 phase_ms 13465.241 wp_after_ms 250.776 quant_ms 0.000 worker_busy_ms 114778.964 worker_wake_ms 15140.566 worker_tasks 5939291 host_busy_ms 8815.915 host_tasks 468149
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: 18 expert-pool workers + the host thread
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 9186 resident experts, decided on the device
+strata serve: 2013 MiB of VRAM free with everything loaded
+--- threads
+pid=105004
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+=== C5-MTP2B_DONE 00:46:48
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: c9ddc3cdd5ff40fbb555f4e861efd6ac
+API_8080=200
+=PROCS=
+=UNITS=
+active
+inactive
+0, 1 MiB, 47.41
+1, 1 MiB, 43.28
+=TABLES=
+C5-BASE-warm             70.5 tok/s    64 tok  ttft  132.25s  length
+C5-BASE-s1               85.9 tok/s   384 tok  ttft    0.78s  length
+C5-BASE-s2               93.0 tok/s   384 tok  ttft    0.09s  length
+C5-BASE-s3              100.9 tok/s   384 tok  ttft    0.09s  length
+C5-BASE-s4               97.0 tok/s   384 tok  ttft    0.10s  length
+C5-BASE-8k-r1            78.3 tok/s   295 tok  ttft    0.15s  stop
+C5-BASE-8k-r2            83.1 tok/s   241 tok  ttft    0.09s  stop
+C5-BASE-8k-r3            91.8 tok/s   205 tok  ttft    0.09s  stop
+C5-BASE-128k-r1          79.9 tok/s   256 tok  ttft   34.42s  length
+C5-BASE2-warm            75.2 tok/s    64 tok  ttft  117.41s  length
+C5-BASE2-s1             103.5 tok/s   384 tok  ttft    0.77s  length
+C5-BASE2-s2              67.7 tok/s   384 tok  ttft    0.12s  length
+C5-BASE2-s3             102.4 tok/s   384 tok  ttft    0.09s  length
+C5-BASE2-s4             111.2 tok/s   384 tok  ttft    0.09s  length
+C5-BASE2-8k-r1           88.3 tok/s   205 tok  ttft    0.14s  stop
+C5-BASE2-8k-r2           95.4 tok/s   273 tok  ttft    0.10s  stop
+C5-BASE2-8k-r3           97.0 tok/s   273 tok  ttft    0.09s  stop
+C5-BASE2-128k-r1         93.1 tok/s   229 tok  ttft   33.62s  stop
+C5-BASE3-warm            33.6 tok/s    64 tok  ttft  104.18s  length
+C5-BASE3-s1              22.5 tok/s   384 tok  ttft    1.23s  length
+C5-BASE3-s2              33.7 tok/s   384 tok  ttft    0.71s  length
+C5-BASE3-s3              43.4 tok/s   384 tok  ttft    0.15s  length
+C5-BASE3-s4              35.2 tok/s   384 tok  ttft    0.12s  length
+C5-BASE3-8k-r1           23.9 tok/s   237 tok  ttft    0.18s  stop
+C5-BASE3-8k-r2           79.2 tok/s   237 tok  ttft    0.09s  stop
+C5-BASE3-8k-r3           80.4 tok/s   237 tok  ttft    0.09s  stop
+C5-BASE3-128k-r1         30.3 tok/s   229 tok  ttft   36.16s  stop
+C5-BASE4-warm            74.4 tok/s    64 tok  ttft  139.82s  length
+C5-BASE4-s1             112.4 tok/s   384 tok  ttft    0.72s  length
+C5-BASE4-s2             102.4 tok/s   384 tok  ttft    0.08s  length
+C5-BASE4-s3             111.9 tok/s   384 tok  ttft    0.10s  length
+C5-BASE4-s4              97.7 tok/s   384 tok  ttft    0.09s  length
+C5-BASE4-8k-r1           90.1 tok/s   271 tok  ttft    0.15s  stop
+C5-BASE4-8k-r2          101.4 tok/s   272 tok  ttft    0.08s  stop
+C5-BASE4-8k-r3           94.3 tok/s   209 tok  ttft    0.09s  stop
+C5-BASE4-128k-r1         93.2 tok/s   256 tok  ttft   34.09s  length
+C5-MTP2-warm             84.8 tok/s    64 tok  ttft  129.53s  length
+C5-MTP2-s1               78.0 tok/s   384 tok  ttft    0.75s  length
+C5-MTP2-s2               82.9 tok/s   384 tok  ttft    0.08s  length
+C5-MTP2-s3               85.0 tok/s   384 tok  ttft    0.08s  length
+C5-MTP2-s4               83.8 tok/s   384 tok  ttft    0.09s  length
+C5-MTP2-8k-r1            98.5 tok/s   199 tok  ttft    0.14s  stop
+C5-MTP2-8k-r2            99.4 tok/s   244 tok  ttft    0.08s  stop
+C5-MTP2-8k-r3           109.7 tok/s   199 tok  ttft    0.12s  stop
+C5-MTP2-128k-r1          96.3 tok/s   229 tok  ttft   33.68s  stop
+C5-MTP2B-warm            50.7 tok/s    64 tok  ttft  102.39s  length
+C5-MTP2B-s1              21.3 tok/s   384 tok  ttft    0.78s  length
+C5-MTP2B-s2              16.0 tok/s   384 tok  ttft    0.11s  length
+C5-MTP2B-s3              25.9 tok/s   384 tok  ttft    0.15s  length
+C5-MTP2B-s4              29.0 tok/s   384 tok  ttft    0.18s  length
+C5-MTP2B-8k-r1           32.4 tok/s   282 tok  ttft    0.18s  stop
+C5-MTP2B-8k-r2           36.3 tok/s   295 tok  ttft    0.09s  stop
+C5-MTP2B-8k-r3           40.5 tok/s   199 tok  ttft    0.11s  stop
+C5-MTP2B-128k-r1         81.7 tok/s   229 tok  ttft   34.63s  stop
+C5-BASE2-warm            75.2 tok/s    64 tok  ttft  117.41s  length
+C5-BASE2-s1             103.5 tok/s   384 tok  ttft    0.77s  length
+C5-BASE2-s2              67.7 tok/s   384 tok  ttft    0.12s  length
+C5-BASE2-s3             102.4 tok/s   384 tok  ttft    0.09s  length
+C5-BASE2-s4             111.2 tok/s   384 tok  ttft    0.09s  length
+C5-BASE2-8k-r1           88.3 tok/s   205 tok  ttft    0.14s  stop
+C5-BASE2-8k-r2           95.4 tok/s   273 tok  ttft    0.10s  stop
+C5-BASE2-8k-r3           97.0 tok/s   273 tok  ttft    0.09s  stop
+C5-BASE2-128k-r1         93.1 tok/s   229 tok  ttft   33.62s  stop
+C5-AUX-warm              49.0 tok/s    64 tok  ttft  102.57s  length
+C5-AUX-s1                38.0 tok/s   384 tok  ttft    1.61s  length
+C5-AUX-s2                73.4 tok/s   384 tok  ttft    0.10s  length
+C5-AUX-s3                81.0 tok/s   384 tok  ttft    0.10s  length
+C5-AUX-s4                41.0 tok/s   384 tok  ttft    0.11s  length
+C5-AUX-8k-r1             65.5 tok/s   285 tok  ttft    0.16s  stop
+C5-AUX-8k-r2             52.2 tok/s   295 tok  ttft    0.09s  stop
+C5-AUX-8k-r3             37.5 tok/s   295 tok  ttft    0.11s  stop
+C5-AUX-128k-r1           57.0 tok/s   229 tok  ttft   35.72s  stop
+C5-PREF-warm             22.7 tok/s    64 tok  ttft  110.74s  length
+C5-PREF-s1               38.6 tok/s   384 tok  ttft    0.81s  length
+C5-PREF-s2               61.5 tok/s   384 tok  ttft    0.36s  length
+C5-PREF-s3               69.9 tok/s   384 tok  ttft    0.12s  length
+C5-PREF-s4               64.8 tok/s   384 tok  ttft    0.17s  length
+C5-PREF-8k-r1            16.8 tok/s   213 tok  ttft    0.56s  stop
+C5-PREF-8k-r2            79.4 tok/s   234 tok  ttft    0.09s  stop
+C5-PREF-8k-r3            37.6 tok/s   199 tok  ttft    0.09s  stop
+C5-PREF-128k-r1          52.3 tok/s   229 tok  ttft   33.14s  stop
+C5-BASE3-warm            33.6 tok/s    64 tok  ttft  104.18s  length
+C5-BASE3-s1              22.5 tok/s   384 tok  ttft    1.23s  length
+C5-BASE3-s2              33.7 tok/s   384 tok  ttft    0.71s  length
+C5-BASE3-s3              43.4 tok/s   384 tok  ttft    0.15s  length
+C5-BASE3-s4              35.2 tok/s   384 tok  ttft    0.12s  length
+C5-BASE3-8k-r1           23.9 tok/s   237 tok  ttft    0.18s  stop
+C5-BASE3-8k-r2           79.2 tok/s   237 tok  ttft    0.09s  stop
+C5-BASE3-8k-r3           80.4 tok/s   237 tok  ttft    0.09s  stop
+C5-BASE3-128k-r1         30.3 tok/s   229 tok  ttft   36.16s  stop
+C5-BASE4-warm            74.4 tok/s    64 tok  ttft  139.82s  length
+C5-BASE4-s1             112.4 tok/s   384 tok  ttft    0.72s  length
+C5-BASE4-s2             102.4 tok/s   384 tok  ttft    0.08s  length
+C5-BASE4-s3             111.9 tok/s   384 tok  ttft    0.10s  length
+C5-BASE4-s4              97.7 tok/s   384 tok  ttft    0.09s  length
+C5-BASE4-8k-r1           90.1 tok/s   271 tok  ttft    0.15s  stop
+C5-BASE4-8k-r2          101.4 tok/s   272 tok  ttft    0.08s  stop
+C5-BASE4-8k-r3           94.3 tok/s   209 tok  ttft    0.09s  stop
+C5-BASE4-128k-r1         93.2 tok/s   256 tok  ttft   34.09s  length
+C5-MTP2B-warm            50.7 tok/s    64 tok  ttft  102.39s  length
+C5-MTP2B-s1              21.3 tok/s   384 tok  ttft    0.78s  length
+C5-MTP2B-s2              16.0 tok/s   384 tok  ttft    0.11s  length
+C5-MTP2B-s3              25.9 tok/s   384 tok  ttft    0.15s  length
+C5-MTP2B-s4              29.0 tok/s   384 tok  ttft    0.18s  length
+C5-MTP2B-8k-r1           32.4 tok/s   282 tok  ttft    0.18s  stop
+C5-MTP2B-8k-r2           36.3 tok/s   295 tok  ttft    0.09s  stop
+C5-MTP2B-8k-r3           40.5 tok/s   199 tok  ttft    0.11s  stop
+C5-MTP2B-128k-r1         81.7 tok/s   229 tok  ttft   34.63s  stop
+=== CHAIN_DONE C5 00:47:12 ===
