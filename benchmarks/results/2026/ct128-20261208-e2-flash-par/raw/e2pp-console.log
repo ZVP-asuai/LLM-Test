@@ -1,0 +1,18 @@
+E2_PP_START 2026-12-08T16:47:58+03:00
+E2FULL_FLAG_SEEN 2026-12-08T16:52:18+03:00
+PP_PID=1473598 2026-12-08T16:52:38+03:00
+PP_API_UP=1 2026-12-08T16:55:43+03:00
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_KV=vram FLASH_KV_BITS=8 FLASH_MAX_SEQS=1 FLASH_NGRAM=q6 FLASH_PAR=pp FLASH_PFB_ALIAS=0 FLASH_PFB_BIG=8192 QE_DEVICES=0,1 QE_RUNSH_DEVICES=qe
+[qflash] parallel mode: pp (forced by FLASH_PAR=pp); probe: 2 cards, peer access no, TP prefill exchanges (not used in this mode) would be host-staged, decode collectives none across cards (model: +0.075 ms/token, +0.8 ms/step), host link 25.9 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 2.24 s / B 2.21 s, c=1 TP 4.86 s (195 tok/s) / B 6.48 s (120 tok/s)
+[qflash] FLASH_PAR=pp: lookup drafts off (not supported by the pipeline stages)
+PP_PROBES_EXIT=0 2026-12-08T16:56:34+03:00
+math: content=DIFF reasoning=DIFF finish=stop/stop sec tp=2.82 pp=4.07 d=44.3%
+logic: content=DIFF reasoning=DIFF finish=stop/stop sec tp=4.72 pp=6.27 d=32.8%
+code: content=DIFF reasoning=DIFF finish=stop/stop sec tp=7.2 pp=13.26 d=84.2%
+needle: content=DIFF reasoning=DIFF finish=stop/stop sec tp=5.17 pp=26.96 d=421.5%
+VERDICT: DIFF — pp НЕ побитово равен tp
+BASELINE_RESTORED=1 2026-12-08T16:59:24+03:00
+0, 19775 MiB, 43.41, 260.00 W
+1, 19775 MiB, 40.72, 260.00 W
+{"object":"list","data":[{"id":"qwen3.8-flash-next-qengine","object":"model","owned_by":"qengine","input_modalities":["text","image"],"max_model_len":
+E2_PP_DONE 2026-12-08T16:59:24+03:00

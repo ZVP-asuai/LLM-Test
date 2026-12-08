@@ -1,0 +1,2 @@
+env: CUDA_VISIBLE_DEVICES=0,1 FLASH_BOX_REPORT=1 FLASH_KV=vram FLASH_KV_BITS=8 FLASH_MAX_SEQS=1 FLASH_NGRAM=q6 FLASH_PAR=pp FLASH_PFB_ALIAS=0 FLASH_PFB_BIG=8192 QE_DEVICES=0,1 QE_RUNSH_DEVICES=qe
+[qflash] parallel mode: pp (forced by FLASH_PAR=pp); probe: 2 cards, peer access no, TP prefill exchanges (not used in this mode) would be host-staged, decode collectives none across cards (model: +0.075 ms/token, +0.8 ms/step), host link 25.9 GB/s; model per request (8K-token prompt, 512-token reply): prefill TP 2.24 s / B 2.21 s, c=1 TP 4.86 s (195 tok/s) / B 6.48 s (120 tok/s)

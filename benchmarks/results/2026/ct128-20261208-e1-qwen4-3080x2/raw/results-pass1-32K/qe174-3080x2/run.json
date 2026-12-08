@@ -1,0 +1,64 @@
+{
+ "benchmark_id": "E1-3080X2-QWEN4-20261208",
+ "runner": "lc-runner.py/3.1",
+ "engine_id": "qe174-3080x2",
+ "group": "e1",
+ "status": "ok",
+ "model_id_at_api": "qwen4-35b-a3b-qengine",
+ "start_cmd": "cd /root/models-dl/QEngine-174 && pkill -f server/app[.]py 2>/dev/null; sleep 3; QE_DEVICES=0,1 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_REASONING_EFFORT=xhigh exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 262144",
+ "env": {},
+ "port": 8085,
+ "context": 262144,
+ "engine_startup_evidence": [
+  "argv: server/app.py --host 127.0.0.1 --port 8085 --devices 0,1 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 262144",
+  "env: CUDA_VISIBLE_DEVICES=0,1 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_DEVICES=0,1 QE_REASONING_EFFORT=xhigh QE_RUNSH_DEVICES=qe",
+  "vision encoder on cuda:1 in 4.1s (max 4.2 MPix per image)",
+  "[flash] FLASH_KV_BITS=4: 4-bit K / V cache (Hadamard-rotated q / K / V, groups of 32 with fp16 scales; 576 instead of 1,040 B per layer and token)",
+  "[qflash] CUDA module loading is LAZY (CUDA was started before the engine, e.g. by the vision encoder): 1215 engine kernels loaded on every card now (0.3 s), not at their first launch while serving (FLASH_PRELOAD=0: off)",
+  "[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors",
+  "[flash] DFlash2 drafter: 0.27 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 32768 rows",
+  "[flash] GPU1 KV pool (2+ cards: sized from the VRAM left after full expert residency): 1459 periods = 1494016 tokens (context 262144), 5.26 GB",
+  "[flash] GPU0 KV pool (2+ cards: sized from the VRAM left after full expert residency): 1473 periods = 1508352 tokens (context 262144), 5.31 GB",
+  "[flash] rank 0 4-bit KV: fp16 Q.K bound 90.7 x max(Wq Wk) = 601 < 65,504: prefill-row Q.K in fp16 (FLASH_QPF_H)",
+  "[flash] GPU0: DFlash2 D3 capture off (no D3 context-parallel workers / capture on this layout): D3 prompts start the drafter without the prompt's rows",
+  "[flash] GPU1: DFlash2 D3 capture off (no D3 context-parallel workers / capture on this layout): D3 prompts start the drafter without the prompt's rows",
+  "context: requested 262144 tokens, KV pool 1494016 tokens, served 262144 tokens per conversation",
+  "vision encoder: on demand (weights in pinned host memory, device memory only during an encode, the engine lends it; QE_VISION_ONDEMAND=0: resident)"
+ ],
+ "config_check": [],
+ "sampling": {
+  "temperature": 0,
+  "top_p": 1
+ },
+ "conditions_final": {
+  "temperature": 0,
+  "top_p": 1,
+  "reasoning_effort": "xhigh",
+  "tool_choice": "none",
+  "stream_options": "include_usage"
+ },
+ "speculative_expected": "native:auto(mtp+dflash2)",
+ "spec_log_lines": [
+  "[flash] DFlash2 drafter: /root/models-dl/qengine-akf/dflash2/model.safetensors",
+  "[flash] DFlash2 drafter: 0.27 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 32768 rows",
+  "[flash] GPU0: DFlash2 D3 capture off (no D3 context-parallel workers / capture on this layout): D3 prompts start the drafter without the prompt's rows",
+  "[flash] GPU1: DFlash2 D3 capture off (no D3 context-parallel workers / capture on this layout): D3 prompts start the drafter without the prompt's rows",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 1.60, Accepted throughput: 54.86 tokens/s, Drafted throughput: 182.88 tokens/s, Accepted: 3 tokens, Drafted: 10 tokens, Avg Draft acceptance rate:",
+  "[stats] SpecDecoding metrics: Mean acceptance length: 2.65, Accepted throughput: 211.41 tokens/s, Drafted throughput: 323.50 tokens/s, Accepted: 215 tokens, Drafted: 329 tokens, Avg Draft acceptance r"
+ ],
+ "startup_s": 152,
+ "gpu_id": "GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2, 620.70.06\nGPU-b7699725-1a85-e056-dfc3-74c6495187b6, 620.70.06",
+ "gpu_watch": {
+  "max_temp_c": 60.19,
+  "overheat": false
+ },
+ "weights": "UD-IQ4_XS 513d029c…",
+ "kv_note": "",
+ "metrics_source": {
+  "tokens": "engine usage (native)",
+  "timings": "client SSE",
+  "power_temp": "nvidia-smi 2s watchdog + telemetry.sh 1s"
+ },
+ "notes": [],
+ "finished": "2026-12-08T15:53:57+0300"
+}

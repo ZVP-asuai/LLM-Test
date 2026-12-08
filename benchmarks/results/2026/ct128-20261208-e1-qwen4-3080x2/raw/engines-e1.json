@@ -1,0 +1,15 @@
+{
+  "benchmark_id": "E1-3080X2-QWEN4-20261208",
+  "note": "E1 closeout 08.12: Qwen4-35B-A3B A-KF на 2x RTX 3080 (tp), QEngine 1.7.4 build 3fe0a6b (та же сборка, что в CT131), KV4, MAX_SEQS=1, xhigh, vision, ctx 262144, PL 260W (выставлен до старта)",
+  "engines": [
+    {
+      "id": "qe174-3080x2",
+      "group": "e1",
+      "port": 8085,
+      "speculative": "native:auto(mtp+dflash2)",
+      "reasoning_value": "xhigh",
+      "timeout_s": 2400,
+      "start": "cd /root/models-dl/QEngine-174 && pkill -f server/app[.]py 2>/dev/null; sleep 3; QE_DEVICES=0,1 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_REASONING_EFFORT=xhigh exec server/run.sh 8085 --model /root/models-dl/qengine-akf --vision 1 --max-ctx 262144"
+    }
+  ]
+}
