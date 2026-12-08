@@ -1,0 +1,80 @@
+{
+ "variant": "final",
+ "url": "http://127.0.0.1:8080/v1",
+ "started": "2026-12-08T10:35:29+0300",
+ "items": [
+  {
+   "idx": 1,
+   "name": "ru_grammar",
+   "score": "SUBJECTIVE",
+   "detail": "870 chars, 22s"
+  },
+  {
+   "idx": 2,
+   "name": "reason_math",
+   "score": "PASS",
+   "detail": "answer=9 expect=9, 2s"
+  },
+  {
+   "idx": 3,
+   "name": "reason_logic",
+   "score": "PASS",
+   "detail": "answer=('3', '1', '2') expect=('3','1','2'), 5s"
+  },
+  {
+   "idx": 4,
+   "name": "code_merge",
+   "score": "PASS",
+   "detail": "model_asserts_rc=0 extra_rc=0, 7s; out2='EXTRA_ASSERTS_OK\\n'"
+  },
+  {
+   "idx": 5,
+   "name": "code_debug",
+   "score": "PASS",
+   "detail": "rc=0, 34s; out='2\\n1\\nT1: 2\\nT2: 1\\nT3: None\\n'"
+  },
+  {
+   "idx": 6,
+   "name": "tech_kv",
+   "score": "SUBJECTIVE",
+   "detail": "920 chars, 24s"
+  },
+  {
+   "idx": 7,
+   "name": "needle_short",
+   "score": "PASS",
+   "detail": "answer=лисица expect~лис, 5s"
+  },
+  {
+   "idx": 8,
+   "name": "needle_long",
+   "score": "PASS",
+   "detail": "answer='лиса, медь, орбита', 15s"
+  },
+  {
+   "idx": 9,
+   "name": "vision",
+   "score": "FAIL",
+   "detail": "answer='я не могу описать изображение, потому что оно не было передано/не доступно для просмотра.\\n\\nпожалуйста, загрузите изображение ещё раз или опишите его словами, и ', 2s"
+  },
+  {
+   "idx": 10,
+   "name": "tool_call",
+   "score": "PASS",
+   "detail": "name=get_weather args='{\"city\": \"Москва\", \"units\": \"celsius\"}', 1s"
+  },
+  {
+   "idx": 11,
+   "name": "long_dialog",
+   "score": "PASS",
+   "detail": "t2='4' t3='казань', 3s"
+  }
+ ],
+ "finished": "2026-12-08T10:37:30+0300",
+ "totals": {
+  "pass": 8,
+  "fail": 1,
+  "error": 0,
+  "subjective": 2
+ }
+}

@@ -1,0 +1,28 @@
+{
+ "id": "chatcmpl-e97ca2d88ee14229ac07d4b2",
+ "object": "chat.completion",
+ "created": 1796715825,
+ "model": "qwen3.8-flash-next-qengine",
+ "choices": [
+  {
+   "index": 0,
+   "message": {
+    "role": "assistant",
+    "content": "from typing import List, Tuple\n\n\ndef merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:\n    if not intervals:\n        return []\n\n    normalized = []\n    for start, end in intervals:\n        if start > end:\n            start, end = end, start\n        normalized.append((start, end))\n\n    normalized.sort()\n\n    merged = [normalized[0]]\n\n    for start, end in normalized[1:]:\n        last_start, last_end = merged[-1]\n\n        if start <= last_end:\n            if end > last_end:\n                merged[-1] = (last_start, end)\n        else:\n            merged.append((start, end))\n\n    return merged\n\n\nassert merge_intervals([]) == []\nassert merge_intervals([(1, 3), (2, 4), (5, 7)]) == [(1, 4), (5, 7)]\nassert merge_intervals([(5, 7), (1, 3), (2, 4)]) == [(1, 4), (5, 7)]\nassert merge_intervals([(1, 2), (2, 3), (4, 5)]) == [(1, 3), (4, 5)]",
+    "reasoning_content": "We need answer user's request in Russian? User: \"Напиши на Python функцию merge_intervals(intervals), принимающую список интервалов [(start, end), ...] и возвращающую список непересекающихся интервалов, покрывающие те же точки, что и исходный (слитая версия). Функция должна: обрабатывать пустой список, отсортированные и неотсортированные входы, интервалы с common границами (склеивать (1,2),(2,3) в (1,3)). Приведи 4 теста-assert, покрывающие эти случаи. Только код.\"\n\nNeed output only code. Need likely no explanation. Need ensure code only. Could include function and asserts. Need consider intervals maybe start > end? Not specified. Could normalize? Maybe robust. Need merge overlapping and touching. Return list of tuples. Sort by start then end. If empty return []. For each interval, if start > end maybe swap? Could be helpful but not required. Need tests: empty, sorted, unsorted, common boundaries. Maybe also nested? 4 asserts.\n\nNeed final only code. Ensure no markdown? \"Только код.\" So plain code. Could include type hints. Need maybe use list of tuples.\n\nPotential implementation:\nfrom typing import List, Tuple\n\ndef merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:\n    if not intervals:\n        return []\n    normalized = []\n    for start, end in intervals:\n        if start > end:\n            start, end = end, start\n        normalized.append((start, end))\n    normalized.sort()\n    merged = [normalized[0]]\n    for start, end in normalized[1:]:\n        last_start, last_end = merged[-1]\n        if start <= last_end:\n            if end > last_end:\n                merged[-1] = (last_start, end)\n        else:\n            merged.append((start, end))\n    return merged\n\nassert merge_intervals([]) == []\nassert merge_intervals([(1,3),(2,4),(5,7)]) == [(1,4),(5,7)]\nassert merge_intervals([(5,7),(1,3),(2,4)]) == [(1,4),(5,7)]\nassert merge_intervals([(1,2),(2,3),(4,5)]) == [(1,3),(4,5)]\n\nNeed maybe tests cover common boundaries and unsorted. Good.\n\nNeed only code. final code. Ensure no extra text."
+   },
+   "finish_reason": "stop"
+  }
+ ],
+ "usage": {
+  "prompt_tokens": 178,
+  "completion_tokens": 829,
+  "total_tokens": 1007,
+  "prompt_tokens_details": {
+   "cached_tokens": 0
+  },
+  "completion_tokens_details": {
+   "reasoning_tokens": 551
+  }
+ }
+}

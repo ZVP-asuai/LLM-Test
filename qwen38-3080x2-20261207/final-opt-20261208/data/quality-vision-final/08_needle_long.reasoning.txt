@@ -1,0 +1,22 @@
+We need answer user's request in Russian. Need parse task. User provides long text with fragments A-C and methodichka. They ask: "Ты читаешь фрагменты expedition report 2024 года. В документе ниже встроены три конкретных факта — ответь на вопросы по ним после текста.
+
+[Фрагмент A]... ЛИСЫ ...
+[Фрагмент B]... МЕДИ ...
+[Фрагмент C]... ОРБИТУ ...
+
+МЕТОДИЧКА ПАРТ-A: в тексте спрятаны ЛИСА, МЕДЬ, ОРБИТА. Запомни их. Далее: ... huge noise ...
+МЕТОДИЧКА ПАРТ-B: середина документа помечена словом МЕДЬ. ... huge noise ...
+КОНЕЦ: в самом конце написано слово ОРБИТА. Вопрос: назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений.
+
+Конец фрагментов.
+
+Вопросы (ответь СТРОГО в формате ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>):
+1. Какое животное экспедиция фиксировала у берега озера?
+2. Какой металл показал высокую концентрацию в пробах грунта южного карьера?
+3. Что подтвердили расчёты центра управления?"
+
+Need output one line: ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>. Need likely "лиса, медь, орбита" or maybe "ЛИСА, МЕДЬ, ОРБИТА". Questions: animal: fox (лиса). metal: copper (медь). what confirmed calculations: orbit (орбита) of backup satellite. Format says <что подтвердили расчёты> maybe "орбита". Need strict one line no explanations. Ensure comma separated. Could be "ОТВЕТ: лиса, медь, орбита". Need maybe capitalization? They ask three hidden words in order announced: ЛИСА, МЕДЬ, ОРБИТА. But questions ask animal, metal, what confirmed. Could answer lowercase. Need one line.
+
+Double-check if any trick: Fragment A says "следы ЛИСЫ (Vulpes vulpes) — четыре отдельных sighting". Animal is fox. Fragment B: "высокую концентрацию МЕДИ (Cu)". Metal copper. Fragment C: "подтвердили стабильную ОРБИТУ спутника-дублёра". What confirmed calculations? orbit. The methodichka says hidden words ЛИСА, МЕДЬ, ОРБИТА. Need answer in that order. Format: ОТВЕТ: <животное>, <металл>, <что подтвердили расчёты>. So "ОТВЕТ: лиса, медь, орбита". Could use nominative. Good.
+
+Need final only one line. Ensure no extra.
