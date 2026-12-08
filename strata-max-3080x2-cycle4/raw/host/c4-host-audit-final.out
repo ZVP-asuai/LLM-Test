@@ -1,0 +1,38 @@
+== T 01:11:43 nproc=64 online=0-63 isolated=[] nohz_full=[] numa_nodes=1
+== guests: id [status] name eff=.. cfg=.. cpu(3s)=
+128 [running] llm-test-128 eff=[0,4,18-20,22,36,42-44,46-50,52-53,56,58-63] cfg=[0,4,18-20,22,36,42-44,46-50,52-53,56,58-63] cpu=0%
+131 [running] Qwen4-35B eff=[0,4,18-20,44,46,48] cfg=[0,4,18-20,44,46,48] cpu=3%
+132 [running] LLM-Smal eff=[22,36,42-43] cfg=[22,36,42-43] cpu=6%
+135 [running] mgw-135 eff=[16,33-35] cfg=[16,33-35] cpu=8%
+136 [running] ct136 eff=[37-38,40-41,45,47,49,51] cfg=[37-38,40-41,45,47,49,51] cpu=13%
+137 [running] ct137 eff=[50,52-56,58-61] cfg=[50,52-56,58-61] cpu=14%
+138 [running] FileSync eff=[1,17,21,62] cfg=[1,17,21,62] cpu=6%
+140 [running] Hermes-DevOps eff=[2-3] cfg=[2-3] cpu=15%
+141 [running] Hermes-ASUTP eff=[5-8] cfg=[5-8] cpu=12%
+145 [running] Open-WebUI eff=[14-15,23-26,28,39,57,63] cfg=[14-15,23-26,28,39,57,63] cpu=17%
+146 [running] Hermes-MEMORY eff=[9,12-13,27] cfg=[9,12-13,27] cpu=1%
+150 [running] Gitea eff=[9,27-29] cfg=[9,27-29] cpu=10%
+151 [running] Monitoring eff=[10,30-32] cfg=[10,30-32] cpu=36%
+152 [running] Vaultwarden eff=[12-13] cfg=[12-13] cpu=14%
+153 [running] system-core eff=[11,15] cfg=[11,15] cpu=32%
+== pct conf cpu keys
+127.conf:cores: 4;127.conf:hookscript: local:snippets/gpu-mode-guard-20261206.sh;128.conf:cores: 24;128.conf:hookscript: local:snippets/gpu-mode-guard-20261206.sh;130.conf:cores: 24;130.conf:hookscript: local:snippets/gpu-mode-guard-20261206.sh;131.conf:cores: 8;131.conf:hookscript: local:snippets/gpu-mode-guard-20261206.sh;132.conf:cores: 4;132.conf:hookscript: local:snippets/gpu-mode-guard-20261206.sh;135.conf:cores: 4;135.conf:cores: 2;135.conf:cores: 4;135.conf:cores: 4;135.conf:cores: 4;135.conf:cores: 4;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;136.conf:cores: 8;137.conf:cores: 10;137.conf:cores: 10;137.conf:cores: 10;137.conf:cores: 10;137.conf:cores: 10;137.conf:cores: 10;137.conf:cores: 10;137.conf:cores: 10;138.conf:cores: 4;140.conf:cores: 2;141.conf:cores: 4;141.conf:cores: 4;142.conf:cores: 4;144.conf:cores: 4;145.conf:cores: 10;146.conf:cores: 4;146.conf:cores: 4;150.conf:cores: 4;150.conf:cores: 4;150.conf:cores: 4;151.conf:cores: 4;151.conf:cores: 4;151.conf:cores: 4;152.conf:cores: 2;153.conf:cores: 2;153.conf:cores: 2;
+== SMT map (cpu:siblings)
+0:0,32 1:1,33 2:2,34 3:3,35 4:4,36 5:5,37 6:6,38 7:7,39 8:8,40 9:9,41 10:10,42 11:11,43 12:12,44 13:13,45 14:14,46 15:15,47 16:16,48 17:17,49 18:18,50 19:19,51 20:20,52 21:21,53 22:22,54 23:23,55 24:24,56 25:25,57 26:26,58 27:27,59 28:28,60 29:29,61 30:30,62 31:31,63 32:0,32 33:1,33 34:2,34 35:3,35 36:4,36 37:5,37 38:6,38 39:7,39 40:8,40 41:9,41 42:10,42 43:11,43 44:12,44 45:13,45 46:14,46 47:15,47 48:16,48 49:17,49 50:18,50 51:19,51 52:20,52 53:21,53 54:22,54 55:23,55 56:24,56 57:25,57 58:26,58 59:27,59 60:28,60 61:29,61 62:30,62 63:31,63 
+== gpus
+0 00000000:01:00.0 numa_node= | NVIDIA GeForce RTX 3080
+1 00000000:81:00.0 numa_node= | NVIDIA GeForce RTX 3080
+2 00000000:82:00.0 numa_node= | NVIDIA GeForce RTX 3090
+3 00000000:c1:00.0 numa_node= | NVIDIA GeForce RTX 3080
+== hookscript
+-rwxr-xr-x 1 root root 1244 Dec  7 18:18 /var/lib/vz/snippets/gpu-mode-guard-20261206.sh
+lines: 37; cpuset/cpu mentions:
+== other writers of cpuset (cron/systemd/snippets)
+== /run/llm-gpu-mode
+-rw-r--r-- 1 root root 5 Dec  8 19:10 /run/llm-gpu-mode
+== CT128 state
+01:12:13
+units: active inactive  api8080=200
+117145 bash -c date +%T; echo "units: $(systemctl is-active strata-restored stra
+0, 1 MiB, 35.47;1, 1 MiB, 36.06;
+ 01:12:13 up 2 days,  8:55,  1 user,  load average: 5.85, 7.49, 9.47
