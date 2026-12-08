@@ -293,4 +293,4 @@ python3 analyze-c2.py c2-probes-R8.jsonl
 - Файлы с префиксами `gp-`, `exp-gp-`, а также `stageQ.py`, `stageq-console-fail1`, `server-gp-*.log`, `adopt-gp.sh` лежат в том же каталоге на CT128 и попали в архив общим шаблоном: это прошлый цикл (`pytorch-research-20261208`), к данному отчёту они не относятся.
 - `CHECKSUMS.sha256` — суммы всех файлов каталога.
 
-Данные коммита: commit SHA (data): [ЗАПОЛНИТЬ]
+Данные коммита: commit SHA (data): 976e8a6290959ad2ce27674b2c1dde365fea6244
