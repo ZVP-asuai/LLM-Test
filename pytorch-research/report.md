@@ -429,7 +429,7 @@ ENV_PROOF: STRATA_GRAPH_PRIO=1 напрямую в /proc environ движка; �
 9. **Новый конфигурационный JSON**: преимущество доказано → новый конфиг = raw/config-gp.json
    (оригинал + ровно одна env-строка `"STRATA_GRAPH_PRIO": "1"`); развёрнут как боевой config-run.json,
    бэкап оригинала: config-run.json.pre-gpab-20261208 (CT128, $R).
-10. **GitHub и контрольный коммит**: ветка `pytorch-research-20261208`, commit SHA: [ЗАПОЛНИТЬ].
+10. **GitHub и контрольный коммит**: ветка `pytorch-research-20261208`, commit SHA (data): 1990b285daad2511ed5108b28b953d3bec4d9dec.
 
 **Предел двух RTX 3080**: decode memory-bound (~760 ГБ/с ПСП на карту против ~936 у 3090), layer-split
 без P2P добавляет host- hops (PCIe 24.3 GB/s) для activation/expert-стриминга; prefill стабилен
