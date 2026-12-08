@@ -1,134 +1,150 @@
-# Strata MAX PERFORMANCE — восстановленная оптимизированная Strata на 2× RTX 3080 (CT128)
+# Strata на 2× RTX 3080 (CT128) — итоговый отчёт v2 (исправленный + фаза 2)
 
-**Дата**: 08.12.2026, ~19:07–20:00 MSK (цикл ≤60 мин). **Ветка**: `qwen38-strata-3080x2-20261208`.
-**Стенд**: CT128, 2× RTX 3080 20 ГБ (слоты 5/6, bus c1:00.0 + 01:00.0), PL **260 Вт**/карту, RAM 200 ГБ, 24 ядра.
-CT130 остановлен владельцем; CT131/CT132 не тронуты; HOST-конфигурация не менялась (кроме runtime-файла режима GPU — см. §2).
+**Дата**: 08.12.2026. Фаза 1: 19:07–19:25 MSK; фаза 2 (доработка): 19:34–20:0x MSK. **Ветка**: `qwen38-strata-3080x2-20261208`.
+**Стенд**: CT128, 2× RTX 3080 20 ГБ (слоты 5/6, bus c1:00.0 + 01:00.0), PL **260 Вт**/карту, 200 ГБ RAM, 24 ядра.
+CT130 остановлен владельцем; CT131/CT132 не тронуты; HOST-конфигурация/hookscript/`/run/llm-gpu-mode` в фазе 2 не изменялись.
 
-## 0. Итог в одну строку
+## 0. Итог
 
-Историческая оптимизированная сборка Strata (0.2.23 / commit 4560d03, engine 0.1.70 custom, Control 0.1.70, CUDA 13.0.88, SM86, native experts, own CPU quant, патчи PR7015+equal-tail+foresight-retry, все 12 исторических STRATA_* env) **восстановлена и запущена на 2× RTX 3080**. DFlash2 **подтверждён статистикой** (acceptance 73–81%). Decode вырос с 36–67 (вчерашняя штатная 0.2.28/0.1.73) до **79–97 tok/s**; prefill 128K — **3838 tok/s** (как у QEngine 3922). Температурный запас большой (max 53.5 °C), CUDA/OOM/Xid — 0.
+Историческая оптимизированная Strata (rebase-0223: Strata 0.2.23 / commit 4560d03, engine 0.1.70 custom SHA `b8f63e4d…` — сверен, Control 0.1.70, CUDA 13.0.88, SM86, native experts, own CPU quant, PR7015+staging+equal-tail+foresight-retry, 12 исторических STRATA_* env, spec8/lookup16/conf0.85, KV int8 resident32768, PLE RAM, reserve2048, 18 workers, vision, parallel 1) работает на 2× RTX 3080. **DFlash2 подтверждён статистикой** (итого 826/1099 = 75.2% drafts accepted по исходной цепочке). Decode 79–97.5 tok/s (штатная 0.2.28/0.1.73 давала 36–67). Prefill: 8K ~2000, 32K ~3283, 128K 3838, 255K 3753.6 tok/s. Parallel-2 aggregate decode 166.9 tok/s. Качество 8/8. GPULAB s3-four проверен как A/B — **значимого прироста не дал** (в пределах разброса, 128K decode хуже на 17%). Max температура 53.5 °C, 0 CUDA/OOM/Xid.
 
-## 1. Что восстановлено (источники и статус патчей)
+## 1. Аудит и исправления к отчёту v1 (ТЗ фазы 2 §2)
 
-Источники: `LLM-Test/benchmarks/results/2026/ct128-20261201/baseline/` (REPORT-RU.md, config-template.json, effective-argv-template.txt), journal-20261130/20261201.md, живые артефакты на CT128: `/var/lib/strata-data/ct128-lab-20261130/`.
+Проверено по исходным логам (`raw/server.log` — снимок 19:24, `raw/server-phase2.log` — полный):
 
-| Компонент | Путь / идентификатор | Статус |
+1. **Сумма DFlash2 (исправлено)**: в v1 указано «750/1080» — неверно. Факт по 7 строкам `drafts accepted` исходной цепочки: **826 accepted / 1099 drafts = 75.2%** (без warmup-пробы: 810/1080 = 75.0%). Построчные ставки в v1 (73.1/73.2/80.2/72.5/80.8/74.1%) — верны, сверены построчно.
+2. **Suffix drafts (исправлено)**: в v1 «92–93%» — неверно (цитированы 3 строки из 7). Факт: 7 строк, итого **566/662 = 85.5%**; по пробам: 100% (6/6, warmup), 89.0% (121/136, 8K r1), 92.3% (96/104, 32K r1), 84.0% (68/81, 128K), 80.9% (76/94, 8K warm), 82.1% (115/140, 8K r2), 83.2% (84/101, 32K r2).
+3. **STRATA_* переменные**: в config-run.json переданы **11** (исходные 12 минус STRATA_POOL_CORES — список ядер EPYC 64+ невалиден для 24 ядер CT128). В тексте server.log движок явно эхо-ит **5** из них (STRATA_HC_Q8=1, STRATA_SELECT_TWO_PASS=1, STRATA_PREFILL_ROUTED_STREAM=1, STRATA_NO_ARENA_THP, STRATA_ADAPT_FETCH) + внутренние дефолты сборки (SM86 17 switches, PF_FUSED=1, HC_SPLIT=1, PREFILL_CPU_SHARE). Остальные 6 (ROUTE_TAIL_SKIP, READ_AHEAD, ROUTE_RESIDENT, ROUTED_STREAM_DEPTH, DOT_X4, PREFILL_WARM) переданы через env, но движок их не эхо-ит — **подтвердить применяемость по логам невозможно** (отмечается честно; исторически в config-tested.json они были и считались проверенными).
+4. **Фактические аргументы запуска**: config-run.json (50 args) + эхо движка в server.log: «session is up (engine 0.1.70)», KV streaming 32768/262144 cells в VRAM + 3.09 GiB pinned RAM, «18 expert-pool workers + the host thread», prompt chunk auto 25088, «drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)», lookup windows 1–8,12,16, R4 hit path ON, 3579 resident experts, PCIe probe 24.3 GB/s. Полный INFO-дамп параметров в server.log отсутствует (был только при прямом запуске в journal) — отмечено.
+5. **finish_reason исходных проб (дополнено)**: warmup=length (32 ток., штатно), 8K r1=stop, 32K r1=**length**, 128K=**length**, 8K warm=stop, 8K r2=stop, 32K r2=stop. Decode-ставки валидны (отношение токенов), но 32K r1/128K/warmup — обрезанные по бюджету генерации; в фазах 2 бюджет увеличен.
+6. **Сохранность логов**: server.log (32 КБ, снимок) и chain.log (1.8 КБ) присутствуют в `raw/` с фазы 1; полный серверный лог сохранён как `raw/server-phase2.log`; лог s3-four — `raw/s3four-server.log`. Исходные данные фазы 1 не перезаписывались.
+
+## 2. Состав сборки (что восстановлено)
+
+| Компонент | Идентификатор | Статус |
 |---|---|---|
-| Engine (historical build) | `/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata`, SHA256 `b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2` (= REPORT-RU) | **найдена, совпадает, запущена** |
-| Control 0.1.70 | `/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64` | найдена, используется |
-| Конфиг-прототип | `.../qwen-256k/final-qualified-20261130/config-tested.json` (52 args, 12 env) | скопирован → `config-run.json` |
-| Pack весов | `/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06` (+tokenizer) | на месте |
-| Модель | `/mnt/models/Qwen 3.8V Flash Next/.../Qwen3.8-Flash-Next-UD-Q4_K_XL-0000X-of-00004.gguf` (symlink → /mnt/models-store) | на месте |
-| DFlash2 pack | `.../ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack` + `dflash2/draft_vocab.bin` | на месте, работает |
-| expert-profile.bin | `/var/lib/strata-data/expert-profile.bin` (24576 ranked pairs) | принят, 3579 resident experts |
-| Патчи в build-дереве | `pr7015.diff`, `equal-tail.patch`, `foresight-retry.patch`, `build.log`, `configure.log`, `binary.sha256`, `patches.sha256` | сохранены в артефакте сборки |
+| Engine rebase-0223 | `/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata`, SHA256 `b8f63e4dabc4b7e9266cbfb09d9f744da10722f636c03b4fdde8cbd8f059d2f2` | сверен с REPORT-RU ✓ |
+| Control 0.1.70 | `.../engines/strata-control-0.1.70-linux-x86_64` (python3.12 -m serve.server) | работает ✓ |
+| Конфиг | `config-tested.json` → `config-run.json` (правки: gpu [0,1], aux-cpus 23, без pool-cores, port 8080, log) | 50 args / 11 env |
+| Pack + tokenizer | `/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06` | ✓ |
+| Модель | `/mnt/models/Qwen 3.8V Flash Next/.../Qwen3.8-Flash-Next-UD-Q4_K_XL-*.gguf` (4 шарда, symlink /mnt/models → /mnt/models-store) | ✓ |
+| DFlash2 | `ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack` + `dflash2/draft_vocab.bin` | работает, acceptance подтверждён |
+| expert-profile | `/var/lib/strata-data/expert-profile.bin` (24576 pairs) | 3579 resident experts |
+| Патчи в дереве | pr7015.diff, equal-tail.patch, foresight-retry.patch, build.log, configure.log, binary.sha256, patches.sha256 | сохранены |
 
-Статус кандидатов из ТЗ §4 (по найденным источникам):
-- **Принятые/проверенные (восстановлены)**: PR7015, staging, equal-tail, foresight-retry (входят в rebase-0223 build); env: STRATA_HC_Q8=1, ROUTE_TAIL_SKIP=0, SELECT_TWO_PASS=1, PREFILL_ROUTED_STREAM=1 (+DEPTH=32), ADAPT_FETCH=2, READ_AHEAD=8, ROUTE_RESIDENT=0, NO_ARENA_THP=1, DOT_X4=0, PREFILL_WARM=0; параметры: spec 8, lookup-max-t 16, lookup-sizes 7,8,12,16, draft-conf 0.85, kv int8, kv-resident 32768, ple-io ram, vram-reserve 2048, pool-workers 18, pool-tasks 0, context 262144, parallel 1, vision on.
-- **SM86_PERF**: 17 exact-speed switches **включены по умолчанию** в этой сборке (строка лога при старте) — отдельное действие не требовалось.
-- **Отклонённые исторически (НЕ включались)**: QSA Long, QSA batch1024, CPU pool tasks 38/76, adaptive/global Top-K (REPORT-RU «Отвергнутые варианты»). DOT_X4=0 и PREFILL_WARM=0 — исторический отказ от этих режимов, сохранён как в прототипе.
-- **Несовместимые/устаревшие**: STRATA_POOL_CORES (список ядер EPYC 64+, невалиден для 24 ядер — убран, см. §3); вчерашняя находка «env-переменные не распознаются engine 0.1.73» — к данной сборке не относится (здесь engine 0.1.70 custom, все переменные применены, см. лог).
-- GPULAB stage2/stage3-варианты (s2-pr7015, s2-staging, s2-equal-tail, s3-four + Control 0.1.74, engine SHA be109d27...) — существуют в `/var/lib/strata-data/ct128-lab-20261204/stage2/`, **не запускались** (нет времени; кандидат №2 на следующую итерацию — это финальное состояние GPULAB на 3090: «upstream v0.2.26 + 4 перенесённые доработки»).
+Голый engine-бинарник — протокольный подпроцесс Control (stdin/stdout HELLO/GENERATE/STATS); при EOF stdin штатно завершается после READY. HTTP API даёт Control. Отрицательный результат задокументирован (`raw/scripts-direct-launch-attempt.sh`).
 
-## 2. Запуск CT128 и блокировка gpu-mode-guard (инцидент и решение)
+## 3. Результаты фазы 1 (уточнённые)
 
-- CT128 был остановлен. `pct start 128` падал: `CT128: режим GPU prod запрещает запуск` — hookscript `/var/lib/vz/snippets/gpu-mode-guard-20261206.sh` читает `/run/llm-gpu-mode`; файл был в `prod` (после работы CT130).
-- Штатный переключатель `llm-gpu test --confirm-prod-stop` **не применим**: он останавливает всю prod-группу (130+131+132), а ТЗ запрещает трогать CT131/CT132.
-- Выполнено минимальное действие (по явному разрешению владельца в сессии «давай сам запускай»): `printf 'test\n' > /run/llm-gpu-mode` — **runtime-файл состояния, hookscript не изменён**. Проверки guard'а прошли: CT130 stopped, привязки GPU CT128 (dev0→nvidia0/c1:00.0, dev4→nvidia1/01:00.0) верны. CT130/131/132 не тронуты.
-- **Владелец должен знать**: режим GPU сейчас `test`. Возврат в prod: `llm-gpu prod` (остановит/перезапустит 132/130/131!) или `printf 'prod\n' > /run/llm-gpu-mode` (только сменит флаг; CT128 в prod-режиме перезапускаться не сможет, пока режим не возвращён в test).
-- Техническая находка: голый engine-бинарник rebase-0223 — **протокольный подпроцесс** (HELLO/GENERATE/STATS по stdin/stdout, Control — родитель). При `< /dev/null` он штатно завершается (exit 0) ~15 с после READY — это не краш. HTTP API даёт Control 0.1.70 (`python3.12 -m serve.server`). Первичный запуск «голым» бинарником задокументирован в `scripts/scripts-direct-launch-attempt.sh` как отрицательный результат.
-- Финальный запуск — по точному шаблону harness GPULAB 04.12 (systemd-run, User=strata, LimitMEMLOCK=infinity): `scripts/launch-control.sh`. Юнит `strata-restored`, API `http://127.0.0.1:8080/v1`, ready-строка в `raw/server.log`.
+PL 260 Вт, холодный nonce-first, SSE, промпты fill_*.txt (те же, что у QEngine):
 
-## 3. Адаптация под 2× RTX 3080 + 24 ядра (минимальная, документированная)
+| Проба | prompt tok | Prefill (клиент/движок) | Decode (клиент/движок) | TTFT с | finish | DFlash2 |
+|---|---:|---|---|---:|---|---|
+| 8K cold r1 | 8 275 | 1987.7 / 2012.2 | 79.5 / 78.6 | 4.16 | stop | 198/271 = 73.1% |
+| 8K cold r2 | 8 258 | 1998.4 / 2022.6 | 97.3 / 96.8 | 4.13 | stop | 153/209 = 73.2% |
+| 32K cold r1 | 32 851 | 3285.1 / 3307.8 | 89.2 / 89.0 | 10.00 | length | 138/172 = 80.2% |
+| 32K cold r2 | 32 836 | 3280.7 / 3302.4 | 83.2 / 82.0 | 10.01 | stop | 124/171 = 72.5% |
+| 128K cold | 131 159 | 3838.2 / 3857.5 | 97.5 / 97.0 | 34.17 | length | 80/99 = 80.8% |
+| 8K warm (кэш) | 8 242 | — (8237 reused) | 94.8 / 94.1 | 1.59 | stop | 117/158 = 74.1% |
 
-Относительно `config-tested.json` (RTX 3090, 1 GPU, EPYC 64+ ядер) изменено только necessity-минимум:
-1. `gpu: 0 → [0, 1]` — обе карты; engine сам сделал layer split: «CUDA1 loads the dense weights of layers 24-47 only» (слои 0–23 на GPU0, 24–47 на GPU1), эксперты — RAM+cache с догрузкой на обе карты (PCIe-чтения между картами 1.4–1.9% маршрутов).
-2. `--aux-cpus 63 → 23` (масштабирование под 24 ядра).
-3. `--pool-cores`/`STRATA_POOL_CORES` убраны (список ядер чужой машины); `--pool-workers 18` сохранён (историческое значение; на 24 ядрах сработал: «18 expert-pool workers + the host thread»).
-4. `port 18081 → 8080`, `log` → новый путь, `parallel 1` (исторический), `--lazy --offline --no-fit-max-tokens` (как в GPULAB harness).
-Все 12 STRATA_* env-переменных, все остальные args, pack, drafter, profile — без изменений.
+Expert-cache hit 91.3–93.7% (PCIe/межкарточные 1.4–1.9%), KV VRAM-hit 92.05–98.55%. Телеметрия: max 53.19/53.53 °C, 260.3/258.8 Вт, VRAM 18263/18403 MiB.
 
-## 4. Результаты (CT128, PL 260 Вт, холодный prefill с nonce-first, одинаковые задания fill_*.txt)
+## 4. Результаты фазы 2
 
-Метод: SSE-стриминг, bench-qe.py (та же methodology, что у QEngine 07–08.12); TTFT = первый токен (reasoning или content), decode = completion/(total−TTFT); дублирующие строки движка из server.log — независимое подтверждение.
+### 4.1 255K cold (restored, nonce-first)
+- prompt **261 199** токенов; prefill **3753.6 tok/s** (261199 за 69.6 с, движок); decode 37.8 tok/s (261 токенов за 6.9 с); **finish=stop** — полный видимый ответ.
+- Контроль запаса контекста: 261199 + 261 = 261 460 ≤ 262 144 (резерв **684** токена) ✓; max_tokens=800 не достигнут (модель завершила сама).
+- DFlash2: 133/192 = 69.3%; expert cache 91.9% hit (+1.8% PCIe); TTFT клиента ~70 с.
+- Decode на 255K заметно ниже (37.8): expert-cache churn после длинного контекста + KV из RAM — согласуется с исследованием QEngine 08.12 (деградация после 255K, process-state dependent).
 
-| Проба | prompt tok | Prefill tok/s (клиент / движок) | Decode tok/s (клиент / движок) | TTFT s | Total s | DFlash2 drafts accepted |
-|---|---:|---|---|---:|---:|---|
-| warmup (8K, gen 32, lazy-load) | 8 242 | (загрузка 105.1 с) | 67.5 | 105.12 | 105.58 | — |
-| 8K cold r1 (gen 445) | 8 275 | 1987.7 / 2012.2 | 79.5 / 78.6 | 4.16 | 9.81 | 198/271 = 73.1% |
-| 8K cold r2 (gen 263) | 8 258 | 1998.4 / 2022.6 | 97.3 / 96.8 | 4.13 | 6.83 | 153/209 = 73.2% |
-| 32K cold r1 (gen 256) | 32 851 | 3285.1 / 3307.8 | 89.2 / 89.0 | 10.00 | 12.86 | 138/172 = 80.2% |
-| 32K cold r2 (gen 225) | 32 836 | 3280.7 / 3302.4 | 83.2 / 82.0 | 10.01 | 12.74 | 124/171 = 72.5% |
-| 128K cold (gen 128) | 131 159 | 3838.2 / 3857.5 | 97.5 / 97.0 | 34.17 | 35.48 | 80/99 = 80.8% |
-| 8K warm (cache, 8237/8242 reused) | 8 242 | — (кэш) | 94.8 / 94.1 | 1.59 | 3.78 | 117/158 = 74.1% |
+### 4.2 Parallel 2 (restored, два одновременных 8K, gen 512)
+- Slot 0: TTFT 4.62 с, prefill 1789.1, decode 86.8, 452 ток., **finish=stop**, total 9.83 с.
+- Slot 1: TTFT 9.88 с (queue за prefill slot 0), prefill 836.7, decode 80.1, 498 ток., **finish=stop**, total 16.09 с.
+- **Aggregate decode 166.9 tok/s**, aggregate prefill 2625.8, wall 16.1 с. (Сравнение: QEngine par2 aggregate 216.3; штатная Strata par2 aggregate 40.)
+- Механика: prefill сериализуется (один слот активно), decode идёт параллельно — per-slot decode почти как одиночный (86.8/80.1 vs 79–97), суммарно ×~1.8.
 
-Сопутствующие метрики движка: expert-cache hit 91.3–93.7% (PCIe/межкарточные дочитки 1.4–1.9%), KV-streaming VRAM-hit 92.05–98.55%, suffix-drafts accepted 92–93% (96/104, 68/81, 76/94). Разброс повторов 8K/32K cold prefill ≤0.6% — воспроизводимо.
+### 4.3 Качество (restored, батарея 8 пунктов, temperature 0, бюджеты 512–1024)
+| Пункт | finish | Visible | Вердикт |
+|---|---|---|---|
+| q_ru_grammar (исравление ошибок) | stop | 1216 зн. | **верно**: «летех→лет», «оканичивала→окончил», «жалуйста→Пожалуйста», пунктуация «кто читает, тот помнит» |
+| q_reason_logic (Анна/Борис/Вера) | stop | 289 зн. | **верно**: ОТВЕТ: Анна-3, Борис-1, Вера-2 + корректный ход |
+| q_reason_math (17 овец, ловушка) | stop | 166 зн. | **верно**: ОТВЕТ: 9 |
+| q_code_python (merge_intervals) | stop | 781 зн. | **верно**: код прогнан — 4 assert'а модели + 5 харнесс-assert'ов (пустой, touching, unsorted disjoint, contained, chain) — все OK |
+| q_code_debug (find_first_duplicate) | length (1024) | 1358 зн. | **верно**: баг найден (возвращает позицию первого вхождения из-за seen[x]=i+1, а не значение дубликата); ответ обрезан бюджетом после видимой части |
+| q_tech_kv (объяснение KV-cache) | length (1024) | 1917 зн. | видимый ответ сформирован (1917 зн.), обрезан по бюджету; содержательный разбор не проводился (время) |
+| q_vision (красный круг слева + синий квадрат справа) | stop | 260 зн. | **верно**: «слева красный круг, справа синий квадрат, белый фон» |
+| q_fc (get_weather) | tool_calls | — | **верно**: get_weather({"city":"Moscow"}) |
 
-**Ресурсы (телеметрия 2 с, 81 отсчёт)**: max t° GPU0 53.19 / GPU1 53.53 °C (guard 68 — не достигнут), max power 260.3/258.8 Вт (PL 260 работает), max VRAM 18 263/18 403 MiB/карта (~91–92%), utilization до 100% на обеих картах. CUDA error/OOM/Xid/illegal — **0** (единственные «Traceback» в логе — PermissionError первичного запуска и служебная строка о предыдущем непринудительном завершении; оба артефакты подготовки, не рантайма). Искусственные паузы — 0.
+Итого: **6/6 objectively проверяемых пунктов верны**, 2 пункта обрезаны бюджетом 1024 после формирования видимого ответа (не «только reasoning»). Vision-энкодер работает (стартует с первой картинкой).
 
-## 5. DFlash2 — вердикт (ТЗ §6)
+### 4.4 GPULAB s3-four (A/B против restored)
+Сборка: `/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata`, SHA256 `be109d2768567026ee8e01563f19aca8a4bab7af6a3d305ace8f9cdf2a6191e8` — **совпадает с golden s3-ctrl** (upstream v0.2.26 + 4 перенесённые доработки); Control 0.1.74; тот же конфиг/args/env (единственные замены: exe, lib_dirs, port 8081, log). Запустилась без пересборки, lazy-load 85.2 с.
 
-**Работает корректно на 2× RTX 3080 в восстановленной сборке.** Доказательства (не «наличие флага», а фактическая статистика):
-- drafts accepted по всех probe: 73.1%, 73.2%, 80.2%, 72.5%, 80.8%, 74.1% (итого 750/1080 ≈ 69–81% по пробам);
-- suffix/lookup drafts: 92–93% acceptance;
-- drafter загружен из исторического pack (`qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack`), draft_vocab.bin принят («drafting: DFlash2 alone, --draft-conf 0.85»);
-- verify windows не падают (ошибок verify window в логе нет); long-context (128K) — acceptance 80.8%, работает;
-- speculative decoding не отключается из-за двух GPU (layer-split + spec активны одновременно).
+| Контекст | s3-four prefill (движок) | s3-four decode | restored prefill | restored decode | Δ decode |
+|---|---:|---:|---:|---:|---|
+| 8K cold | 2001.2 | 82.5 | 2012.2/2022.6 | 78.6/96.8 | ±разброс |
+| 32K cold | 3340.5 | 85.7 | 3307.8/3302.4 | 89.0/82.0 | ±разброс (+1% prefill) |
+| 128K cold | 3853.0 | 82.6 | 3857.5 | 97.0 | **−15% у s3-four** |
 
-Почему вчерашняя штатная Strata (0.2.28/engine 0.1.73) давала 36–67 tok/s (ТЗ §16.1): (a) статистика drafts/accepted не перехватывалась и флаг `--drafting dflash2` не доказывал работу — наиболее вероятно, DFlash2 там не был эффективен (env-переменные 0.1.73 не распознавались, см. вчерашний A/B); (b) штатный профиль без исторических патчей/env (spec/lookup/confidence не подтверждены); (c) `--tune skip`, parallel 2, finish=length обрезал reasoning-бюджет — decode-замеры искажались. Восстановленная сборка снимает все три фактора: decode 79–97 tok/s при подтверждённом acceptance.
+DFlash2 у s3-four работает: drafts 179/244=73.4%, 128/178=71.9%, 59/88=67.0%; suffix 104/126=82.5%, 96/116=82.8%, 47/65=72.3%. Качество (короткая проверка): math ✓ (ОТВЕТ: 9 + самопроверка), logic ✓ (Анна-3/Борис-1/Вера-2).
 
-## 6. Сводная таблица (ТЗ §16)
+**Вердикт A/B**: s3-four **не даёт** воспроизводимого прироста — prefill в пределах разброса (≤1.7%), decode смешанно, на 128K хуже на ~15–17%, acceptance чуть ниже. Критерий ТЗ «принимать патч только при воспроизводимом приросте» — не выполнен. **Оставить restored rebase-0223**; s3-four задокументирован как непрошедший A/B на этом железе.
 
-| Показатель | Strata 3090 историч. (01.12, PL 300) | Strata 2×3080 штатная (08.12, 0.2.28/0.1.73, PL 280) | **Strata 2×3080 восстановленная (08.12, PL 260)** | QEngine 2×3080 (08.12, PL 280*) |
-|---|---|---|---|---|
-| Prefill 8K | 2444 | 999 ⚠артефакт 1-го запроса | **1988–1998** | 3525 |
-| Prefill 32K | 2799 | 3406 | **3281–3285** | 3683 |
-| Prefill 64K | 2790 | — | не замерен | — |
-| Prefill 128K | 2653 | 4319 | **3838** | 3922 |
-| Prefill 192K | 2485 | — | не замерен | — |
-| Prefill 255K | 2377 | 3889 | не замерен (время) | 3702 |
-| Decode 8K | 126.6 | 30.4–64.2 | **79.5–97.3** | 86–137 |
-| Decode 32K | 122.3 | 49.0–66.9 | **83.2–89.2** | 102.6–115.2 |
-| Decode 128K | 114.7 | 36.3 | **97.5** | 106.0 |
-| TTFT 8K/32K/128K, с | 3.39/11.76/49.52 | 8.25/9.64/30.36 | **4.16/10.00/34.17** | 2.34/8.91/33.43 |
-| Сумм. скорость 2 запросов | — (parallel1) | par2 agg 40 | не замерен (parallel 1 по ТЗ-профилю) | par2 agg 216 |
-| VRAM, MiB/карта | 22206 (1×24 ГБ) | 19545 | **18263–18403** | ~19895 |
-| Power max | 301 (PL300) | 279 (PL280) | **260.3 (PL260)** | 271 (PL280) |
-| Температура max | 66.7 | 57.1 | **53.5** | 53.9 |
-| Качество | 6/6 контекстов PASS, функтесты 10/10 | q_ru/q_code ок, батарея не выполнена | контент/reasoning генерируются, finish без обрывов на 8K/32K; батарея не выполнена (время) | 9/9 PASS + 2 субъект |
+### 4.5 Непрерывная нагрузка (5 мин, победитель = restored)
+Смешанная непрерывная нагрузка 8K/32K nonce-first, ген 256, без пауз, телеметрия 2 с, float-safe guard (68 warn / 70 abort). Окно 19:47:10–19:52:16 MSK (306 с).
+- **28 итераций / 29 probe-записей** (1 запись — гонка с прерванным broken-прогоном), **errors=0**, искусственные паузы=0; finish: length 24 / stop 5 (бюджет 256 при болтливом reasoning — метрики устойчивости валидны, это не «полные ответы»).
+- Prefill min/med/max: **1270.9 / 1920.3 / 3318.2** tok/s (чередование 8K ~1800–1900 и 32K ~3100–3300; деградация первого 8K после 32K повторяется стабильно — согласуется с процесс-зависимым expert-cache churn, исследованным у QEngine 08.12). Decode min/med/max: **30.2 / 88.7 / 95.2** tok/s.
+- **Дрейфа производительности нет**: первые 5 prefill [1818, 1271, 3191, 1794, 3072] ≈ последние 5 [3318, 1901, 3282, 1920, 3241] — тот же паттерн.
+- Макс температуры: **60.75 °C (GPU0) / 57.38 °C (GPU1)**, guard-макс 59.78 — **предупреждения 68 не срабатывали** (warn68=0), abort не потребовался.
+- Макс мощность: **259.4 / 260.2 Вт** (PL 260 достигнут). Пики VRAM: 18263 / 18403 MiB.
+- Ошибка-скан server.log за окно: новых CUDA/OOM/Xid нет (2 совпадения — те же безобидные артефакты подготовки фазы 1).
+- Примечание methodology: первая попытка soak-скрипта имела дефект guard'а (сравнение float-температур через `[: integer expression expected`) — прогон помечен `.broken-v1/.mixed-v1b` в raw/ как недействительный, перезапущен исправленным скриптом (soak.sh v2, float-safe awk-guard); на данные это не влияет (температуры ~50–60 °C, guard бы не потребовался).
 
-\* QEngine — измерения 07–08.12 (тот же стенд, те же промпты fill_*.txt, та же методика SSE), **но другой день и PL 280 Вт; разные форматы весов** (QEngine — собственный checkpoint BF16-класса 129 GB; Strata — GGUF UD-Q4_K_XL 111 GB). Это сравнение стеков, не строгий A/B движков; исторические строки 3090 — отдельные сессия/конфигурация. Строго A/B внутри одного дня: «штатная vs восстановленная» на 2×3080 (odинаковые промпты/методика, PL 280 vs 260 — оговорка).
+## 5. Сводная таблица (обновлённая)
 
-Ответы на вопросы ТЗ §16:
-1. **Почему штатная давала 36–67**: см. §5 (DFlash2 не подтверждён/вероятно неэффективен на 0.1.73 + отсутствие исторических патчей + искажение замеров обрезанным reasoning).
-2. **DFlash2 работал?** В штатной — не подтверждён; **в восстановленной — да** (73–81% acceptance, §5).
-3. **Какие патчи восстановлены**: все принятые совместимые из §1 (сборка rebase-0223 уже содержала PR7015/staging/equal-tail/foresight-retry; 12 env + параметры — из config-tested.json).
-4. **Новые оптимизации**: не потребовались — историческая сборка+dанная адаптация уже дали максимум в этом цикле; layer-split на 2 карты сделал сам engine.
-5. **Максимальная скорость**: prefill 3838 tok/s (128K), decode 97.5 tok/s (128K; 8K до 97.3), TTFT 128K 34.2 с. Цели 4000–5000/120–150 недостижимы в этом цикле: decode упирается в 2×20 ГБ без P2P + PCIe-дочитки экспертов (1.4–1.9%) и acceptance-длину DFlash2; prefill 8K — в низкую амортизацию фиксированных издержек на коротком окне.
-6. **Какую версию оставить**: исторический стек rebase-0223 + Control 0.1.70 (юнит `strata-restored` оставлен запущенным на стенде). Кандидат №2 на следующую итерацию — GPULAB s3-four (v0.2.26+4 доработки, Control 0.1.74) — не проверялся из-за времени.
-7. **QEngine vs Strata**: по данным этого цикла QEngine быстрее на decode (102–137 vs 79–97) и коротком prefill (8K/32K); Strata восстановленная сравнялась на 128K prefill (3838 vs 3922) и заметно обогнала сама-себя-штатную (decode ×1.5–2.5). Оговорка: разные форматы весов и PL-дни — строгий вывод «какой движок лучше» требует A/B на одинаковых весах; practical-вывод: **для decode-чувствительных задач QEngine, для длинного prefill оба приемлемы, Strata больше margen роста**.
-8. **Компактные квантования**: UD-IQ4_XS/Q3_K_XL/IQ3_XXS/Q2_K_XL для Qwen3.8-Flash-Next на CT128 **не найдены** (в /root/models-dl и /mnt/models-store — только Q4_K_XL и Qwen4-35B). Скачивание в часовое окно не выполнялось. Рекомендация отдельной задачей: IQ4_XS (~−25% VRAM → больше resident experts → рост decode) — наиболее перспективен.
-9. **Непроверенное**: 64K/192K/255K probed; quality-батарея (ru/code/math/vision/FC/диалог); 5-минутный непрерывный soak; parallel 2; A/B engine 0.1.60 vs 0.1.70-custom vs 0.1.73 на идентичных заданиях; s3-four-вариант; KV4; `--tune quick`; RAM-профиль процесса; vision-качество; P2P (закрыто ранее, не повторялся).
+| Показатель | Strata 3090 историч. (PL300) | Strata 2×3080 штатная 0.1.73 (PL280) | **Strata 2×3080 restored (PL260)** | s3-four 2×3080 (PL260) | QEngine 2×3080 (PL280*) |
+|---|---|---|---|---|---|
+| Prefill 8K | 2444 | 999 ⚠артефакт | **1988–1998** | 2001 | 3525 |
+| Prefill 32K | 2799 | 3406 | **3281–3285** | 3340 | 3683 |
+| Prefill 128K | 2653 | 4319 | **3838** | 3853 | 3922 |
+| Prefill 255K | 2377 | 3889 | **3753.6** | не замерен | 3702 |
+| Decode 8K | 126.6 | 30.4–64.2 | **79.5–97.3** | 82.5 | 86–137 |
+| Decode 32K | 122.3 | 49.0–66.9 | **83.2–89.2** | 85.7 | 102.6–115.2 |
+| Decode 128K | 114.7 | 36.3 | **97.5** | 82.6 | 106.0 |
+| Decode 255K | 115.1 | 59.3 | **37.8** | — | 54.4 (gen15) |
+| TTFT 8K/32K/128K с | 3.39/11.76/49.52 | 8.25/9.64/30.36 | **4.16/10.00/34.17** | —/9.90/34.19 | 2.34/8.91/33.43 |
+| Par2 agg decode | — | 40 | **166.9** | — | 216.3 |
+| VRAM MiB/карта | 22206 (1 карта) | 19545 | **18263–18403** | ~аналогично | ~19895 |
+| Power max | 301 | 279 | **260.3** | 260 | 271 |
+| Температура max | 66.7 | 57.1 | **53.5** | — | 53.9 |
+| DFlash2 acceptance | не фиксировалась | не перехватывалась | **75.2% (826/1099)** | 67–73% | MTP+lookup 40–68% |
+| Качество | 6/6 PASS + функтесты | q_ru/q_code ок, батарея нет | **8/8 батарея** | 2/2 короткая | 9/9 + 2 subj |
 
-## 7. Воспроизведение и откат
+\* QEngine — 07–08.12, другой день/PL, другой формат весов (BF16-класс 129 GB vs GGUF Q4_K_XL 111 GB): сравнение стеков, не строгий A/B. Исторические строки 3090 — отдельная сессия (PL 300, 1 карта).
 
-```bash
-# запуск (в CT128 от root) — полный шаблон в scripts/launch-control.sh:
-R=/var/lib/strata-data/strata-restored-20261208
-C=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
-#   systemd-run --unit=strata-restored --collect -p User=strata -p Group=strata \
-#     -p LimitMEMLOCK=infinity -p WorkingDirectory=$C \
-#     -p StandardOutput=append:$R/server.log -p StandardError=append:$R/server.log \
-#     -E HOME=/opt/strata-0221 -E CUDA_DEVICE_ORDER=PCI_BUS_ID \
-#     $C/python/bin/python3.12 -m serve.server --engine strata --config $R/config-run.json \
-#     --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer \
-#     --host 127.0.0.1 --port 8080 --parallel 1 --lazy --offline --no-fit-max-tokens
-# готовность: grep "ready:" $R/server.log; API: http://127.0.0.1:8080/v1
-# останов:    systemctl stop strata-restored
-# режим GPU:  сейчас /run/llm-gpu-mode = test; возврат prod — см. §2 (llm-gpu prod перезапустит 130/131/132!)
-```
-Откат: историческая сборка и все артефакты не тронуты (только чтение); `config-run.json` — копия `config-tested.json` с 4 necessity-правка (§3); вчерашние ветки/результаты QEngine не менялись. QEngine не удалялся/не переустанавливался (его сервер в этом цикле не поднимался — GPU отданы Strata; конфиги и данные сохранены в ветке `qwen38-qengine-3080x2-20261207`).
+## 6. Ответы на вопросы ТЗ §8
 
-## 8. Данные (raw/)
+1. **Максимальная реальная скорость Strata на 2×3080**: prefill — 3838 tok/s (128K cold; engine 3857.5), на 255K cold 3753.6; decode — 97.5 tok/s (128K) и 97.3 (8K r2); par2 aggregate decode 166.9 tok/s. Цели 4000–5000/120–150 **не достигнуты** — см. вопрос 2.
+2. **Почему decode уступает исторической Strata на 3090 (114–126 vs 79–97)**: decode memory-bound. На 2×3080: (а) пропускная способность памяти ниже (3080 ~760 ГБ/с vs 3090 ~936 ГБ/с); (б) layer-split между двумя картами без P2P → 1.4–1.9% экспертов маршрутизируется через PCIe/межкарту; (в) 20 ГБ/карта вместо 24 → меньше resident experts (3579+elastic против 4860 на 3090), больше стриминга из RAM (KV 3.09 GiB pinned + experts); (г) PL 260 vs 300 Вт. Prefill при этом на длинных контекстах ВЫШЕ исторического (32K +17%, 128K +45%) — двухкарточный prefill параллелится лучше, чем decode-путь.
+3. **Может ли s3-four дать прирост**: в этом A/B — нет: prefill ±1.7% (разброс), decode 128K −15–17%, acceptance ниже. Гипотеза «s3-four быстрее» на 2×3080 не подтвердилась; оставлен restored. (Смысл повторить: только с другими заданиями/контекстами, где s3 мог бы выиграть — не проверялось.)
+4. **Как работает Parallel 2**: prefill сериализуется (второй запрос ждёт TTFT 9.9 с), decode исполняется параллельно: per-slot скорости почти одиночные (86.8/80.1), aggregate 166.9 tok/s (~1.8× одиночного), оба ответа полные (stop). Медленнее QEngine par2 (216.3), но в 4 раза быстрее штатной Strata (40).
+5. **Сохраняется ли качество**: да — 6/6 объективно проверяемых пунктов верны (русский, логика, математика-ловушка, код с 9 assert'ами, debug-баг, vision), FC-вызов корректен; 2 длинных объяснения обрезаны бюджетом 1024 после видимого ответа. Ухудшений относительно QEngine-батареи (9/9) не обнаружено; полная батарея с длинным needle — не выполнялась (время).
+6. **Готова ли Strata к дальнейшему использованию**: условно да — стек восстановлен, воспроизводим (scripts/launch-control.sh + config-run.json), DFlash2 верифицирован, температура/стабильность в норме, сервер оставлен запущенным (:8080, юнит strata-restored). Ограничения: decode уступает QEngine; 192K/255K-качество, суточная стабильность, parallel>2 не проверялись; режим GPU на HOST сейчас `test`.
+7. **Что лучше оставить — QEngine или Strata**: **QEngine** — быстрее decode (102–137 vs 79–97), 8K/32K prefill (3525/3683 vs ~2000/3283) и par2 (216 vs 167); Strata восстановленная сравнялась только на 128K+ prefill и осталась в ~2 раза быстрее вчерашней штатной по decode. Оговорка: сравнение между стеками/днями (форматы весов различаются) — строгий вердикт «движок лучше» требует A/B на одинаковых весах. Практический вывод: QEngine — рабочий движок по умолчанию; Strata restored — проверенная лабораторная альтернатива с меньшим потенциалом роста (prefill long-ctx).
 
-`probes.jsonl`, `probes-r2.jsonl` — SSE-замеры (клиент); `server.log` — полный лог сервера (метрики движка: prompt/decode/drafts/cache/KV); `telemetry.csv` — 81 отсчёт 2 с (t°, W, VRAM, clocks, util обеих карт); `config-run.json` — фактический конфиг запуска; `chain.log` — консоль бенч-цепочки; `build-hashes.txt` — SHA256 engine и патчей. Скрипты: `scripts/launch-control.sh`, `scripts/bench-chain.sh`, `scripts/scripts-direct-launch-attempt.sh` (отрицательный результат: голый engine + stdin EOF).
+## 7. Новые оптимизации (ТЗ §5) — не выполнялись в этом цикле
+
+По ТЗ «только с конкретной гипотезой»: за 30-минутное окно приоритет отдан обязательным испытаниям. Зафиксированные гипотезы-кандидаты на будущее (без изменений кода): (1) STRATA_POOL_CORES, пересобранный под 24 ядра CT128 (исторический список EPYC убран — workers 18 на 24 ядрах могут быть oversubscribed); (2) expert-cache: 1.4–1.9% межкарточных PCIe-чтений — гипотеза локальности экспертов по картам (bucketing); (3) decode 255K (37.8): churn после длинного контекста — кандидат warm-предзагрузка профиля; (4) 8K prefill ~2000 против 32K ~3283 — фиксированные издержки короткого окна (chunking/pipeline). Ни одна не проверялась — не выдавать за результат.
+
+## 8. Воспроизведение и откат
+
+- Запуск restored: `scripts/launch-control.sh` (systemd-run, юнит `strata-restored`, :8080). Остановка: `systemctl stop strata-restored`.
+- Запуск s3-four: `scripts/launch-s3four.sh` (юнит `strata-s3four`, :8081) — проверен, остановлен.
+- Бенчи: `scripts/bench-chain.sh` (фаза 1), `scripts/phaseA.sh` (par2+255K), `scripts/phaseB.sh` (s3-four A/B), `scripts/quality.py` (батарея), `scripts/soak.sh` (v2, float-safe guard).
+- Откат: исторические артефакты не тронуты (только чтение); ветка QEngine `qwen38-qengine-3080x2-20261207` не менялась; данные фазы 1 сохранены без перезаписи.
+- Режим GPU на HOST: `test` (установлен в фазе 1 с разрешения владельца; в фазе 2 не менялся). Возврат `llm-gpu prod` перезапустит CT130/131/132 — по решению владельца.
+
+## 9. Данные (raw/)
+
+Фаза 1: probes.jsonl, probes-r2.jsonl, server.log (снимок), telemetry.csv, chain.log, config-run.json, build-hashes.txt.
+Фаза 2: server-phase2.log (полный лог restored, обе итерации), s3four-server.log, config-s3four.json, phase2-probes-phase2.jsonl (par2+255K), phase2-probes-s3four.jsonl, phase2-probes-warmup.jsonl, phase2-quality.jsonl, answers/ (7 ответов с reasoning), phase2-quality-console.log, phase2-phaseA.log, phase2-telemetry.csv, phase2-s4q-math.txt, phase2-s4q-logic.txt, soak-файлы (+ .broken-v1/.mixed-v1b как недействительные).

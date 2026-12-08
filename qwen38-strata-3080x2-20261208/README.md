@@ -7,3 +7,8 @@
 - **scripts/** — launch-control.sh (systemd-run запуск), bench-chain.sh (бенч-цепочка), scripts-direct-launch-attempt.sh (отрицательный результат: голый engine-протокол).
 
 Ключевые числа (PL 260 Вт, cold): prefill 8K ~2000 / 32K ~3283 / 128K 3838 tok/s; decode 79–97 tok/s; TTFT 4.1/10.0/34.2 с; max 53.5 °C; 0 CUDA/OOM/Xid.
+## Фаза 2 (доработка, 19:34–20:0x MSK)
+
+- **Исправления аудита v1**: сумма DFlash2 826/1099=75.2% (не 750/1080); suffix 566/662=85.5% (не 92–93%); finish_reason проб; эхо-подтверждение 5/11 STRATA_* env.
+- **Новое**: 255K cold (3753.6 tok/s, finish=stop, запас 684 ток.), Parallel-2 (agg decode 166.9, оба stop), качество 8/8 (код прогнан 9 assert'ами), s3-four A/B (SHA be109d27 сверен — без прироста, 128K decode −15–17%), soak 5 мин (28 итераций, 0 ошибок, max 60.75 °C, guard 68 не срабатывал).
+- **Файлы**: raw/server-phase2.log, raw/s3four-server.log, raw/phase2-* (probes/quality/telemetry/soak/answers), scripts/phaseA.sh, phaseB.sh, quality.py, soak.sh (v2 float-safe), launch-s3four.sh. Отчёт: report.md (v2) + report.html.

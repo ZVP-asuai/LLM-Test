@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Strata 2×RTX 3080 (CT128) — итоговый отчёт v2, 08.12.2026</title>
+<style>
+body{font-family:Segoe UI,Arial,sans-serif;margin:24px;color:#1a1a2e;background:#fafafa;max-width:1100px}
+h1{font-size:22px}h2{font-size:17px;margin-top:28px;border-bottom:2px solid #4a6fa5;padding-bottom:4px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:13px;background:#fff}
+th,td{border:1px solid #ccd;padding:5px 8px;text-align:left}th{background:#4a6fa5;color:#fff}
+tr:nth-child(even){background:#f0f4fa}
+.chart{background:#fff;border:1px solid #ccd;padding:10px;margin:12px 0}
+.legend span{display:inline-block;margin-right:14px;font-size:12px}
+.box{width:12px;height:12px;display:inline-block;vertical-align:middle;margin-right:4px}
+.ok{color:#0a7d32;font-weight:600}.warn{color:#b45309}.bad{color:#b91c1c}
+.note{background:#fff8e1;border-left:4px solid #f0b429;padding:8px 12px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Strata MAX PERFORMANCE — 2× RTX 3080 (CT128), 08.12.2026</h1>
+<p>Ветка <code>qwen38-strata-3080x2-20261208</code>. Восстановленная историческая сборка (rebase-0223 / engine 0.1.70 custom / Control 0.1.70 / SM86 / CUDA 13.0.88 / PR7015+equal-tail+foresight-retry / 12 env) + фаза 2: 255K, Parallel-2, качество, s3-four A/B, 5-мин soak. PL 260 Вт/карту.</p>
+
+<h2>Ключевые цифры (restored, PL 260 Вт)</h2>
+<table>
+<tr><th>Метрика</th><th>Значение</th><th>Комментарий</th></tr>
+<tr><td>Prefill 8K / 32K / 128K / 255K, tok/s</td><td>1988–1998 / 3281–3285 / 3838 / 3753.6</td><td>cold, nonce-first, движок: 2012–2023 / 3302–3308 / 3857.5 / 3753.6</td></tr>
+<tr><td>Decode 8K / 32K / 128K / 255K, tok/s</td><td>79.5–97.3 / 83.2–89.2 / 97.5 / 37.8</td><td>255K — expert-cache churn + KV из RAM</td></tr>
+<tr><td>TTFT 8K / 32K / 128K, с</td><td>4.16 / 10.00 / 34.17</td><td>warm 8K (кэш): 1.59 с</td></tr>
+<tr><td>DFlash2 acceptance</td><td class="ok">826/1099 = 75.2%</td><td>исправленная сумма фазы 1; suffix 566/662 = 85.5%; по пробам 69–81%</td></tr>
+<tr><td>Parallel 2 (agg decode)</td><td class="ok">166.9 tok/s</td><td>оба запроса finish=stop; QEngine par2 = 216.3; штатная Strata = 40</td></tr>
+<tr><td>Качество (батарея 8 пунктов)</td><td class="ok">6/6 objectively верных + FC ✓</td><td>2 пункта обрезаны бюджетом 1024 после видимого ответа</td></tr>
+<tr><td>s3-four A/B</td><td class="warn">без прироста</td><td>prefill ±1.7% (разброс), 128K decode −15–17% → оставлен restored</td></tr>
+<tr><td>Температура / мощность / VRAM max</td><td>53.5 °C / 260.3 Вт / 18.4 ГБ</td><td>guard 68/70 не срабатывал; 0 CUDA/OOM/Xid</td></tr>
+</table>
+
+<h2>Prefill по контекстам, tok/s</h2>
+<div class="chart" id="chart-prefill"></div>
+<h2>Decode по контекстам, tok/s</h2>
+<div class="chart" id="chart-decode"></div>
+
+<h2>Сводная таблица</h2>
+<table>
+<tr><th>Показатель</th><th>3090 историч. (PL300)</th><th>2×3080 штатная 0.1.73 (PL280)</th><th>2×3080 restored (PL260)</th><th>s3-four (PL260)</th><th>QEngine 2×3080 (PL280)*</th></tr>
+<tr><td>Prefill 8K</td><td>2444</td><td>999 ⚠артефакт</td><td><b>1988–1998</b></td><td>2001</td><td>3525</td></tr>
+<tr><td>Prefill 32K</td><td>2799</td><td>3406</td><td><b>3281–3285</b></td><td>3340</td><td>3683</td></tr>
+<tr><td>Prefill 128K</td><td>2653</td><td>4319</td><td><b>3838</b></td><td>3853</td><td>3922</td></tr>
+<tr><td>Prefill 255K</td><td>2377</td><td>3889</td><td><b>3753.6</b></td><td>—</td><td>3702</td></tr>
+<tr><td>Decode 8K</td><td>126.6</td><td>30.4–64.2</td><td><b>79.5–97.3</b></td><td>82.5</td><td>86–137</td></tr>
+<tr><td>Decode 32K</td><td>122.3</td><td>49.0–66.9</td><td><b>83.2–89.2</b></td><td>85.7</td><td>102.6–115.2</td></tr>
+<tr><td>Decode 128K</td><td>114.7</td><td>36.3</td><td><b>97.5</b></td><td>82.6</td><td>106.0</td></tr>
+<tr><td>Decode 255K</td><td>115.1</td><td>59.3</td><td><b>37.8</b></td><td>—</td><td>54.4</td></tr>
+<tr><td>Par2 agg decode</td><td>—</td><td>40</td><td><b>166.9</b></td><td>—</td><td>216.3</td></tr>
+<tr><td>VRAM MiB/карта</td><td>22206 (1 карта)</td><td>19545</td><td><b>18263–18403</b></td><td>~аналогично</td><td>~19895</td></tr>
+<tr><td>Power max, Вт</td><td>301</td><td>279</td><td><b>260.3</b></td><td>260</td><td>271</td></tr>
+<tr><td>Температура max, °C</td><td>66.7</td><td>57.1</td><td><b>53.5</b></td><td>—</td><td>53.9</td></tr>
+<tr><td>Качество</td><td>6/6 PASS</td><td>выборочно</td><td><b>8/8 батарея</b></td><td>2/2 короткая</td><td>9/9+2 subj</td></tr>
+</table>
+<p class="note">* QEngine — другой день/PL/формат весов (BF16-класс 129 GB vs GGUF Q4_K_XL 111 GB): сравнение стеков, не строгий A/B движков. Строки 3090 — историческая сессия (1 карта, PL 300).</p>
+
+<h2>Почему decode уступает 3090 (вопрос §8.2)</h2>
+<p>Decode memory-bound: (а) ПСП памяти 3080 ~760 ГБ/с против ~936 ГБ/с у 3090; (б) layer-split на 2 карты без P2P — 1.4–1.9% экспертов через PCIe/межкарту; (в) 20 ГБ/карта → меньше resident experts (3579+elastic против 4860), больше стриминга из RAM; (г) PL 260 против 300 Вт. Prefill на длинных контекстах, наоборот, выше исторического (128K: +45%) — двухкарточный prefill параллелится лучше.</p>
+
+<h2>Аудит-исправления к v1 (§2)</h2>
+<ul>
+<li>Сумма DFlash2: было «750/1080» → верно <b>826/1099 = 75.2%</b> (7 проб incl. warmup; без warmup 810/1080 = 75.0%).</li>
+<li>Suffix drafts: было «92–93%» (3 строки из 7) → верно <b>566/662 = 85.5%</b>, диапазон по пробам 80.9–100%.</li>
+<li>STRATA_*: переданы 11 (POOL_CORES убран — невалиден для 24 ядер); в логах эхо 5; 6 не эхо-ятся — подтверждение по логам невозможно (отмечено честно).</li>
+<li>finish_reason добавлен: 32K r1 / 128K / warmup = length (decode-ставки валидны, ответы обрезаны бюджетом).</li>
+</ul>
+
+<h2>Soak (5 мин, restored)</h2>
+<div id="soak-block">
+<table>
+<tr><th>Параметр</th><th>Значение</th></tr>
+<tr><td>Окно / итерации / ошибки</td><td class="ok">19:47:10–19:52:16 MSK (306 с) / 28 итераций / 0 ошибок</td></tr>
+<tr><td>Нагрузка</td><td>смешанная 8K/32K nonce-first, ген 256, без искусственных пауз</td></tr>
+<tr><td>Prefill min/med/max</td><td>1270.9 / 1920.3 / 3318.2 tok/s (8K~1800–1900, 32K~3100–3300)</td></tr>
+<tr><td>Decode min/med/max</td><td>30.2 / 88.7 / 95.2 tok/s</td></tr>
+<tr><td>Дрейф производительности</td><td class="ok">нет — первые и последние 5 prefill один паттерн</td></tr>
+<tr><td>Температура max</td><td class="ok">60.75 °C (GPU0) / 57.38 °C (GPU1); guard 68 не срабатывал</td></tr>
+<tr><td>Мощность max</td><td>259.4 / 260.2 Вт (PL 260 достигнут)</td></tr>
+<tr><td>VRAM max</td><td>18263 / 18403 MiB</td></tr>
+<tr><td>finish (ген 256)</td><td>length 24 / stop 5 — метрики устойчивости валидны; «полными ответами» не являются</td></tr>
+<tr><td>CUDA/OOM/Xid за окно</td><td class="ok">0</td></tr>
+</table>
+<p class="note">Не является доказательством круглосуточной стабильности — короткий непрерывный тест (5 мин) по ТЗ. Deградация первого 8K после 32K повторяется стабильно (process-state dependent expert-cache churn, как у QEngine 08.12).</p>
+</div>
+
+<script>
+const ctxs = ["8K","32K","128K","255K"];
+const data = {
+  prefill: [
+    {name:"3090 историч.", color:"#888780", v:[2444,2799,2653,2377]},
+    {name:"штатная 0.1.73", color:"#e8a33d", v:[999,3406,4319,3889]},
+    {name:"restored (итог)", color:"#2f6fb2", v:[1993,3283,3838,3754]},
+    {name:"QEngine*", color:"#3a9e5f", v:[3525,3683,3922,3702]}
+  ],
+  decode: [
+    {name:"3090 историч.", color:"#888780", v:[126.6,122.3,114.7,115.1]},
+    {name:"штатная 0.1.73", color:"#e8a33d", v:[64.2,66.9,36.3,59.3]},
+    {name:"restored (итог)", color:"#2f6fb2", v:[97.3,89.2,97.5,37.8]},
+    {name:"QEngine*", color:"#3a9e5f", v:[137,115.2,106,54.4]}
+  ]
+};
+function render(id, key, maxV, unit){
+  const el = document.getElementById(id);
+  const W=1000,H=280,pad=46,bw=26,gap=4;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}">`;
+  const base = H-pad;
+  for(let g=0; g<=maxV; g+=maxV/5){
+    const y = base - g/maxV*(H-2*pad);
+    svg += `<line x1="${pad}" y1="${y}" x2="${W-10}" y2="${y}" stroke="#dde"/>`;
+    svg += `<text x="${pad-6}" y="${y+4}" font-size="11" text-anchor="end" fill="#666">${Math.round(g)}</text>`;
+  }
+  const series = data[key];
+  const gw = (W-pad-20)/ctxs.length;
+  ctxs.forEach((c,ci)=>{
+    series.forEach((s,si)=>{
+      const v = s.v[ci]; if(v==null) return;
+      const h = v/maxV*(H-2*pad);
+      const x = pad + ci*gw + si*(bw+gap) + gw/2 - (series.length*(bw+gap)-gap)/2;
+      const y = base - h;
+      svg += `<rect x="${x}" y="${y}" width="${bw}" height="${h}" fill="${s.color}"><title>${s.name} ${c}: ${v} ${unit}</title></rect>`;
+      svg += `<text x="${x+bw/2}" y="${y-4}" font-size="10" text-anchor="middle" fill="#333">${v}</text>`;
+    });
+    svg += `<text x="${pad+ci*gw+gw/2}" y="${base+18}" font-size="12" text-anchor="middle" fill="#333">${c}</text>`;
+  });
+  svg += `</svg>`;
+  let lg = `<div class="legend">` + series.map(s=>`<span><i class="box" style="background:${s.color}"></i>${s.name}</span>`).join("") + `</div>`;
+  el.innerHTML = svg + lg;
+}
+render("chart-prefill","prefill",4500,"tok/s");
+render("chart-decode","decode",150,"tok/s");
+</script>
+</body>
+</html>

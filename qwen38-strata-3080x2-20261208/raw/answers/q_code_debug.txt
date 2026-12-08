@@ -1,0 +1,103 @@
+=== VISIBLE ===
+Баг в том, что функция **возвращает не дубликат и не позицию второго вхождения**, а **позицию первого вхождения** значения, потому что в `seen[x]` сохраняется `i + 1`.
+
+```python
+seen[x] = i + 1
+```
+
+То есть при обнаружении дубликата:
+
+```python
+if x in seen:
+    return seen[x]
+```
+
+возвращается индекс **первого появления** числа, а не сам дубликат и не индекс текущего дубликата.
+
+---
+
+## Что происходит сейчас
+
+### Пример 1
+
+```python
+find_first_duplicate([1, 2, 3, 2, 4])
+```
+
+Шаги:
+
+| i | x | seen до | seen после |
+|---|---|---------|------------|
+| 0 | 1 | `{}` | `{1: 1}` |
+| 1 | 2 | `{1: 1}` | `{1: 1, 2: 2}` |
+| 2 | 3 | `{1: 1, 2: 2}` | `{1: 1, 2: 2, 3: 3}` |
+| 3 | 2 | `{1: 1, 2: 2, 3: 3}` | дубликат найден |
+
+Когда встречается второй `2`, функция возвращает:
+
+```python
+seen[2]  # 2
+```
+
+То есть возвращается **позиция первого вхождения числа 2**, а не сам дубликат и не позиция второго вхождения.
+
+---
+
+## Что, скорее всего, ожидалось
+
+Если функция называется `find_first_duplicate`, обычно ожидается, что она вернёт **первое значение, которое встречается повторно**.
+
+Для:
+
+```python
+[1, 2, 3, 2, 4]
+```
+
+первый дубликат — это:
+
+```python
+2
+```
+
+Для:
+
+```python
+[1, 1, 2]
+```
+
+первый дубликат — это:
+
+```python
+1
+```
+
+---
+
+## Исправленная версия: вернуть значение дубликата
+
+```python
+def find_first_duplicate(nums):
+    seen = set()
+
+    for
+
+=== REASONING ===
+We need answer in Russian. User asks: find bug in code and fix. Explain cause and give fixed version. Code:
+def find_first_duplicate(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return seen[x]
+        seen[x] = i + 1
+    return None
+
+print(find_first_duplicate([1, 2, 3, 2, 4]))   # ожидалось 2 (значение) или 3 (позиция)?
+print(find_first_duplicate([1, 1, 2]))          # ???
+
+Need infer intended behavior. Function name find_first_duplicate. It returns seen[x] when duplicate found. seen[x] stores i+1 (1-based index of first occurrence). So for [1,2,3,2,4], when x=2 at i=3, seen[2]=2, returns 2. That's first occurrence position (1-based), not value. But comment says expected 2 (value) or 3 (position)? Ambiguous. For [1,1,2], returns seen[1]=1. If expected value duplicate, should return 1 (value) too coincidentally. If expected position of first duplicate occurrence? Could be 2 (1-based second occurrence) or 1 (first occurrence). Need identify bug likely: returns index of first occurrence instead of duplicate value or index of duplicate occurrence. Also seen[x] = i + 1 maybe off-by-one if enumerate starts 0 and want 0-based? Let's analyze.
+
+The code: seen = {} mapping value to first index? It stores i+1. If x in seen return seen[x]. So returns first occurrence's 1-based index. If function intended to find first duplicate value, should return x. If intended to find first duplicate position (index of second occurrence), should return i (or i+1). If intended to find first occurrence index of duplicate, maybe return seen[x] but then why comment? The comment: print(find_first_duplicate([1, 2, 3, 2, 4]))   # ожидалось 2 (значение) или 3 (позиция)? print(find_first_duplicate([1, 1, 2]))          # ???
+
+They ask find bug and fix. Need maybe explain ambiguity and provide fixed version depending on expected. Could propose canonical: return first duplicate value. Then bug: returns stored index
+
+I have thought about this long enough; time to give my answer.

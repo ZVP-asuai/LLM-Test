@@ -1,0 +1,32 @@
+=== VISIBLE ===
+Представь, что ты ведёшь долгую деловую встречу и записываешь всё в общий протокол.
+
+**Обычный кэш процессора** — это твой рабочий стол. На нём лежат только те бумаги, которые нужны прямо сейчас. Если бумага не нужна, её убирают в архив, а на стол кладут новую. Размер стола ограничен, но это не страшно: процессор может быстро подтянуть нужное из памяти, если что-то забыл.
+
+**KV-cache в transformer-модели** — это не просто рабочий стол, а **протокол всего предыдущего разговора**, который модель держит под рукой, чтобы каждый новый ответ учитывать всю историю.
+
+Когда модель читает текст, она для каждого слова сохраняет специальные служебные заметки — **K** и **V**.  
+- **K** помогает понять: «на что нужно обратить внимание?»  
+- **V** помогает понять: «какую информацию взять из этого слова?»
+
+Без KV-cache модели пришлось бы каждый раз заново перечитывать весь предыдущий диалог. С KV-cache она сохраняет уже обработанную историю и использует её при генерации следующего ответа.
+
+Главное отличие:
+
+- **Кэш процессора** маленький, фиксированный и работает автоматически. Он просто ускоряет доступ к данным.
+- **KV-cache** растёт вместе с длиной диалога. Чем больше слов уже было в разговоре, тем больше заметок нужно хранить.
+
+И вот почему при длинном диалоге он может «съесть» всю память GPU:
+
+Каждое новое слово добавляет в KV-cache ещё немного данных. Эти данные хранятся в памяти видеокарты. Если диалог короткий — проблем нет. Но если диалог очень длинный, например десятки тысяч слов, то KV-cache становится огромным. Модель должна помнить ключи и значения для каждого предыдущего слова, на каждом слое модели и для каждой «головы внимания».
+
+Простой пример:
+
+Ты ведёшь переговоры с клиентом.  
+Сначала ты держишь в голове только последние фразы — это как обычный кэш процессора.  
+Но если клиент говорит: «А помните, вы в начале разговора обещали скидку?», тебе нужно вспомнить всю историю переговоров.
+
+=== REASONING ===
+We need answer in Russian. User asks: Explain technical topic to part-time student, no jargon, with one real-life example: difference between KV-cache in transformer models and ordinary CPU cache, and why in long dialogue it can eat all GPU memory. Need likely concise but thorough. Need final only. Need ensure no jargon? Can use terms but explain. One example from life. Need maybe analogy. Let's craft: KV-cache stores intermediate results (keys/values) for previous tokens so model doesn't recompute attention. CPU cache stores recently used data/instructions from RAM to speed CPU, small, automatic, evicts. KV-cache grows with sequence length and layers/heads, stored on GPU, each token adds vectors. Long dialogue: every new message requires attention to all previous tokens; KV-cache for all previous tokens kept; memory = tokens * layers * heads * dimension * precision * 2 (K,V) * batch. Example: notebook/whiteboard? Need one example from life. Maybe meeting notes: CPU cache like desk with current papers; KV-cache like growing transcript of conversation that must be kept to answer. But one example from life maybe use both? User asks with one example from life. Could use "офисный стол" for CPU cache and "журнал переговоров" for KV? But one example? Maybe one extended example: "переговоры в переговорке". CPU cache = стол с текущими документами; KV-cache = стенограмма всех предыдущих реплик, которую нельзя выбросить, потому что каждый новый ответ опирается на всю историю. That's one life example. Need explain difference and memory. Also mention CPU cache is fixed size, L1/L2/L3, stores copies of RAM, not model-specific, evicts. KV-cache is application-level, grows with context, cannot be arbitrarily evicted without losing context (unless sliding window/summarization). GPU memory limited. Long dialogue: 100k tokens, many layers, each token K/V vectors, e.g. 7B model 32 layers, 32 heads, head dim 128, fp16: 2*32*32*128*2 bytes = 524k bytes per token? Let's calculate: 2*32*32*128*2 = 524288 bytes = 0.5 MB per token. 100k tokens = 
+
+I have thought about this long enough; time to give my answer.
