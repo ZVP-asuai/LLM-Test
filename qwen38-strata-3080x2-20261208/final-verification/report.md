@@ -329,7 +329,7 @@ A/B на 8K/32K/128K: prefill ±1.7% (разброс), **128K decode −15–17%
 - Рабочий API :8080: HTTP 200 + функциональный probe RESTORE-warmup (decode 82.6 tok/s) — успешно
 - Перегрев отсутствует (max 65.16 °C, guard 68/70 не срабатывал): подтверждено
 - Посторонних тест-процессов нет: strata-kvq4/strata-par2/strata-s3four — inactive; один strata-host (PID 23274)
-- GitHub: ветка `qwen38-strata-3080x2-20261208`, каталог `final-verification/`, commit SHA: [ЗАПОЛНИТЬ]
+- GitHub: ветка `qwen38-strata-3080x2-20261208`, каталог `final-verification/`, commit SHA (data): 87ac62212a915a09704e5871fa579687d3037af4
 - Продакшн-миграция не выполнялась; новых оптимизационных циклов после отчёта не будет.
 
 ---
