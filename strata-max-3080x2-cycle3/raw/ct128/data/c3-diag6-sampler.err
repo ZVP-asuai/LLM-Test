@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "/root/strata-research-20261208/c3-sampler3.py", line 48, in <module>
+    cc = cpus(); p = pid(); ct = thr(p); cv = kv('/proc/vmstat'); row = []
+                                 ^^^^^^
+  File "/root/strata-research-20261208/c3-sampler3.py", line 34, in thr
+    for t in os.listdir('/proc/%d/task' % p):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/proc/77746/task'

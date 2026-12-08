@@ -1,0 +1,24 @@
+pid 1464807: cgroup=0::/lxc/131/ns/system.slice/qengine-qwen4-akf.service |  1-07:43:21 63.6 39575688 30 | python3 server/app.py --host 127.0.0.1 --port 8085 --devices 0 --host 0.0.0.0 --model /mnt/models-akf --vision
+pid 1472666: cgroup=0::/lxc/131/ns/system.slice/qengine-qwen4-akf.service |  | python3 server/app.py --host 127.0.0.1 --port 8085 --devices 0 --host 0.0.0.0 --model /mnt/models-akf --vision
+pid 1472493: cgroup=0::/lxc/131/ns/system.slice/qengine-qwen4-akf.service |  | python3 server/app.py --host 127.0.0.1 --port 8085 --devices 0 --host 0.0.0.0 --model /mnt/models-akf --vision
+pid 12980: cgroup=0::/qemu.slice/206.scope |  | /usr/bin/kvm -id 206 -name WIN-Test-AI -no-shutdown -chardev socket,id=qmp,path=/var/run/qemu-server/206.qmp,s
+pid 930207: cgroup=0::/qemu.slice/200.scope |    14:45:17 45.1 6360368 14 | /usr/bin/kvm -id 200 -name SQL-LIC -no-shutdown -chardev socket,id=qmp,path=/var/run/qemu-server/200.qmp,serve
+pid 12641: cgroup=0::/qemu.slice/206.scope |  2-07:14:57 72.7 10240168 16 | /usr/bin/kvm -id 206 -name WIN-Test-AI -no-shutdown -chardev socket,id=qmp,path=/var/run/qemu-server/206.qmp,s
+== CT names
+128 running llm-test-128
+131 running Qwen4-35B
+132 running LLM-Smal
+135 running mgw-135
+136 running ct136
+137 running ct137
+138 running FileSync
+140 running Hermes-DevOps
+141 running Hermes-ASUTP
+145 running Open-WebUI
+146 running Hermes-MEMORY
+150 running Gitea
+151 running Monitoring
+152 running Vaultwarden
+== now top CPU (5 s)
+kvm(930207)=44.8%; kvm(12641)=32.7%; lxcfs(2025)=8.5%; prometheus-node(5235)=3.4%; prometheus-node(3315)=3.2%; python3(4120137)=3.0%; MainThread(82758)=2.6%; node_exporter(2403)=2.2%; 
+23:32:28

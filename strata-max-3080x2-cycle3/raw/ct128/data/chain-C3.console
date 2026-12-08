@@ -1,0 +1,90 @@
+=== CHAIN_START C3 23:12:43 variants: OFF73 deadline=23:50:00
+=CFG_DIFF_BASE=
+-- OFF73: < "exe": "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata",
+> "exe": "/var/lib/strata-data/ct128-lab-20261130/engines/strata-engine-0.1.73-official/strata",
+< "/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build",
+> "/var/lib/strata-data/ct128-lab-20261130/engines/strata-engine-0.1.73-official",
+total 36
+drwxr-xr-x  2 root root 4096 Dec  8 00:03 .
+drwx------ 45 root root 4096 Dec  8 20:57 ..
+-rw-r--r--  1 root root  487 Dec  8 19:37 q_code_debug.txt
+-rw-r--r--  1 root root  695 Dec  8 19:37 q_code_python.txt
+-rw-r--r--  1 root root 1268 Dec  8 19:37 q_needle_context.txt
+-rw-r--r--  1 root root  591 Dec  8 19:37 q_reason_logic.txt
+-rw-r--r--  1 root root  288 Dec  8 19:37 q_reason_math.txt
+-rw-r--r--  1 root root  800 Dec  8 19:37 q_ru_grammar.txt
+-rw-r--r--  1 root root  383 Dec  8 19:37 q_tech_kv.txt
+=THREADS_PROD=
+pid=70279
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|fd37dc10005c0011
+      1 strata-host|1
+      1 cuda00001400006|fd37dc10005c0011
+0, 1 MiB, 31.28
+1, 1 MiB, 31.91
+Running as unit: strata-c2.service; invocation ID: c47cfb4df13a4e4abbf60c56d4c395f4
+API_8083=200
+--- C3-OFF73 engine/rc=0
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+[strata] Last time, Strata did not end normally (the window was closed hard, the power went off, or the computer ran out of memory). Your files are fine and this start goes on as usual. If it stops again while loading, close other programs and start again.
+--- C3-OFF73 threads
+pid=76020
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|fd37dc10005c0011
+      1 strata-host|1
+      1 cuda00001400006|fd37dc10005c0011
+=== C3-OFF73_DONE 23:15:18 temp_max=46
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: 93d65564eeb54686ba14b1a2a50c249c
+API_8080=200
+=PROCS=
+=UNITS=
+active
+inactive
+0, 1 MiB, 36.22
+1, 1 MiB, 34.06
+=== CHAIN_DONE C3 23:15:43 ===
