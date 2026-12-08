@@ -1,0 +1,25 @@
+probes=109 levels=[200, 210, 220, 230, 240, 250, 260, 270, 280] baseline=280W
+
+  PL  n  pref8k  pref32k pref255 ttft8k ttft255 decLGmed decShort  rPref  rDec  rTTFT  t1max  t2max  p1avg  p2avg        thr   rc
+ 200  9  3149.0   3608.3  3375.5   2.65   77.39    96.2   155.5  0.916 1.062  1.108    51.5    47.4   180.0   179.5 GPU0:SW_PowerCap+233s,GPU1:SW_PowerCap+233s 0,0,0,0,0,0,0,0,0,0
+ 210  9  3234.7   3697.8  3460.6   2.58   75.49    93.7   154.8  0.939 1.034  1.079    53.0    48.0   197.1   196.8 GPU0:SW_PowerCap+222s,GPU1:SW_PowerCap+220s 0,0,0,0,0,0,0,0,0,0
+ 220  9  3267.5   3747.3  3520.1   2.55   74.21    95.1   155.0  0.952 1.050  1.065    54.2    48.8   206.5   205.1 GPU0:SW_PowerCap+197s,GPU1:SW_PowerCap+197s 0,0,0,0,0,0,0,0,0,0
+ 230  9  3302.9   3800.2  3566.4   2.52   73.25    94.2   154.9  0.964 1.040  1.052    55.1    49.2   216.3   214.0 GPU0:SW_PowerCap+151s,GPU1:SW_PowerCap+158s 0,0,0,0,0,0,0,0,0,0
+ 240  9  3316.8   3823.7  3571.6   2.51   73.15    98.2   157.3  0.968 1.084  1.050    56.5    50.3   223.4   220.1 GPU0:SW_PowerCap+115s,GPU1:SW_PowerCap+120s 0,0,0,0,0,0,0,0,0,0
+ 250  9  3164.3   3851.9  3623.8   2.63   72.09    91.6   158.7  0.961 1.011  1.068    57.1    51.6   230.7   226.2 GPU0:SW_PowerCap+97s,GPU1:SW_PowerCap+90s 0,0,0,0,0,0,0,0,0,0
+ 260  9  3533.8   3643.2  3644.4   2.34   71.68    91.6   154.2  0.979 1.011  1.003    58.3    52.5   235.0   229.0 GPU0:SW_PowerCap+68s,GPU1:SW_PowerCap+58s 0,0,0,0,0,0,0,0,0,0
+ 270  9  3539.8   3787.8  3644.1   2.34   71.69   102.7   156.6  0.993 1.134  1.002    59.4    53.8   241.1   235.9 GPU0:SW_PowerCap+45s,GPU1:SW_PowerCap+36s 0,0,0,0,0,0,0,0,0,0
+ 280  9  3523.1   3858.3  3676.9   2.35   71.05    90.6   155.5      -     -      -    58.4    53.9   247.0   241.0 GPU0:SW_PowerCap+18s,GPU1:SW_PowerCap+21s 0,0,0,0,0,0,0,0,0,0
+
+--- verdict (§6: prefill>=97%, decode>=97% median LG, TTFT<=1.05x, no THERMAL throttle, t<68) ---
+  200W: prefill=FAIL decode=OK ttft=FAIL thermal=OK temp=OK complete=OK => fail  [GPU0:SW_PowerCap+233s,GPU1:SW_PowerCap+233s]
+  210W: prefill=FAIL decode=OK ttft=FAIL thermal=OK temp=OK complete=OK => fail  [GPU0:SW_PowerCap+222s,GPU1:SW_PowerCap+220s]
+  220W: prefill=FAIL decode=OK ttft=FAIL thermal=OK temp=OK complete=OK => fail  [GPU0:SW_PowerCap+197s,GPU1:SW_PowerCap+197s]
+  230W: prefill=FAIL decode=OK ttft=FAIL thermal=OK temp=OK complete=OK => fail  [GPU0:SW_PowerCap+151s,GPU1:SW_PowerCap+158s]
+  240W: prefill=FAIL decode=OK ttft=OK thermal=OK temp=OK complete=OK => fail  [GPU0:SW_PowerCap+115s,GPU1:SW_PowerCap+120s]
+  250W: prefill=FAIL decode=OK ttft=FAIL thermal=OK temp=OK complete=OK => fail  [GPU0:SW_PowerCap+97s,GPU1:SW_PowerCap+90s]
+  260W: prefill=OK decode=OK ttft=OK thermal=OK temp=OK complete=OK => PASS  [GPU0:SW_PowerCap+68s,GPU1:SW_PowerCap+58s]
+  270W: prefill=OK decode=OK ttft=OK thermal=OK temp=OK complete=OK => PASS  [GPU0:SW_PowerCap+45s,GPU1:SW_PowerCap+36s]
+  280W: prefill=OK decode=OK ttft=OK thermal=OK temp=OK complete=OK => PASS  [GPU0:SW_PowerCap+18s,GPU1:SW_PowerCap+21s]
+
+RECOMMEND: lowest passing PL = 260W (of tested [200, 210, 220, 230, 240, 250, 260, 270, 280])

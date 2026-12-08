@@ -1,0 +1,42 @@
+soak window: 2026-12-08 13:19:47 .. 2026-12-08 13:50:24 (30.6 min)
+single probes=46  par2 aggregates=8  finish={'length': 46, 'stop': 16}  bad=0
+
+--- drift single: first-half vs second-half (TTFT s / decode tok/s / prefill tok/s) ---
+  128k n= 8 ttft  34.11-> 34.23 dec   96.0->  92.5 pre  3846.4-> 3833.0
+  192k n= 7 ttft  53.57-> 53.38 dec   87.9->  87.2 pre  3673.1-> 3685.3
+  255k n= 7 ttft  72.83-> 72.46 dec   79.8->  80.8 pre  3587.7-> 3605.7
+   32k n= 8 ttft   8.51->  8.53 dec  107.0-> 102.8 pre  3864.2-> 3856.2
+   64k n= 8 ttft  17.17-> 16.98 dec   98.8-> 103.7 pre  3825.9-> 3867.5
+    8k n= 8 ttft   4.03->  4.91 dec   99.7->  98.6 pre  2070.5-> 1714.4
+
+par2 aggregate: n=8 1st-half agg_decode 298.3 -> 2nd-half 288.9 tok/s (wall 5.5->5.6s)
+
+telemetry in window: n=866 t1max=67.5 t2max=62.5 p1mean=243.4 p2mean=237.7
+last-10min slope: GPU0 +0.21 C/min, GPU1 +0.28 C/min (требование: нет устойчивого роста)
+last-10min tmax: GPU0 67.5 GPU1 62.5
+
+throttle deltas during soak:
+  GPU0 SW_PowerCap: +516.0s  [info(PL)]
+  GPU1 SW_PowerCap: +446.8s  [info(PL)]
+  no thermal throttling (SW_PowerCap delta = штатная работа PL, не дефект)
+
+MemAvailable min 36.8 GiB, SwapFree min 8.00 GiB, loadavg max 6.5
+
+server log error-pattern hits (весь сеанс): 320
+  L6: sampling defaults, thinking (when the request has none): temperature 1.00, top_p 0.95, top_k 20, min_p 0.00, presence_penalty 0.00
+  L7: sampling defaults, non-thinking (when the request has none): temperature 0.70, top_p 0.80, top_k 20, min_p 0.00, presence_penalty 1.50
+  L25: [flash] staged transfers: CUDA module loading (driver default)
+  L68: [qflash] expert cache: 62 decode steps, misses/step mean 1993.18 p50 1735 p90 3802 max 5488 (all cards), cold-group hit rate 34.3% decode (64395/187972) 14.6% p
+  L74: [qflash] expert cache: 50 decode steps, misses/step mean 1736.54 p50 1331 p90 3355 max 4934 (all cards), cold-group hit rate 47.1% decode (77253/164080) 12.0% p
+  L75: [sched] no room for 8279 tokens next to the running sequences
+  L76: [sched] no room for 8279 tokens next to the running sequences
+  L81: [qflash] expert cache: 68 decode steps, misses/step mean 1219.10 p50 971 p90 2276 max 3137 (all cards), cold-group hit rate 60.2% decode (125613/208512) 16.3% p
+  L87: [qflash] expert cache: 68 decode steps, misses/step mean 1024.93 p50 843 p90 1923 max 2885 (all cards), cold-group hit rate 66.6% decode (138817/208512) 61.2% p
+  L93: [qflash] expert cache: 61 decode steps, misses/step mean 1245.93 p50 957 p90 2442 max 3874 (all cards), cold-group hit rate 58.5% decode (107165/183167) 9.8% pr
+
+--- verdict (§7) ---
+  [PASS] finish reasons штатные (stop/length), bad=0
+  [PASS] t < 70C (max 67.5)
+  [FAIL] нет устойчивого роста t° за последние 10 мин (slope +0.21/+0.28 C/min)
+  [PASS] no thermal throttling
+  [PASS] нет вынужденных пауз охлаждения
