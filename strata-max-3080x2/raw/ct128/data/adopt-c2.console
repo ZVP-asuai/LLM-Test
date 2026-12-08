@@ -1,0 +1,62 @@
+=== ADOPT_C2_START 22:36:04
+BACKUP_OK
+CONFIG_WRITTEN
+=DIFF=
+42c42
+<   "23",
+---
+>   "auto",
+API_8080=200
+=PROOF=
+pid=66646
+--aux-cpus auto
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 62,63 (on; 7 threads placed so far)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+strata serve: 1973 MiB of VRAM free with everything loaded
+strata serve: CUDA1: 1835 MiB of VRAM free with everything loaded
+=THREADS=
+      8 strata-stage|c000000000000000
+      4 strata|c000000000000000
+      2 cuda-EvtHandlr|c000000000000000
+      1 strata-watchdog|c000000000000000
+      1 strata-stdin|c000000000000000
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|c000000000000000
+STAGEQ2_RC=0
+{"tag": "C_code", "max_tokens": 1024, "prompt_tokens": 178, "completion_tokens": 760, "ttft_s": 0.88, "first_visible_s": 14.0, "finish_reason": "stop", "visible_chars": 661, "reasoning_chars": 1987, "total_s": 25.83, "code_check": {"tag": "C_code", "code_check
+{"tag": "C_debug", "max_tokens": 4096, "prompt_tokens": 182, "completion_tokens": 2829, "ttft_s": 0.96, "first_visible_s": 43.27, "finish_reason": "stop", "visible_chars": 3774, "reasoning_chars": 6093, "total_s": 69.61, "code_check": {"tag": "C_debug", "code_
+STAGE_Q_DONE
+=PROBES=
+ADOPT2-warmup decode=88.8 ttft=101.9 finish="length"
+ADOPT2-8k-r1 decode=19.7 ttft=4.76 finish="stop"
+ADOPT2-8k-r2 decode=21.3 ttft=4.16 finish="stop"
+ADOPT2-8k-r3 decode=42.4 ttft=4.38 finish="stop"
+ADOPT2-128k-r1 decode=45.8 ttft=34.68 finish="length"
+0, 57.38, 216.21 W, 19547 MiB
+1, 57.28, 227.25 W, 18403 MiB
+=UNITS=
+active
+inactive
+  66646 strata-host
+  68941 strata-vision
+=== ADOPT_C2_DONE 22:43:26 ===
+ROLLBACK: cp /var/lib/strata-data/strata-restored-20261208/config-run.json.pre-c2-20261208 /var/lib/strata-data/strata-restored-20261208/config-run.json; systemctl stop strata-restored; <systemd-run ... --config config-run.json --port 8080 (см. restore_prod в chain-cycle2.sh)>

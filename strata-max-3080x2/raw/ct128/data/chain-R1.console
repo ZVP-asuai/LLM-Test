@@ -1,0 +1,107 @@
+=== CHAIN_START R1 21:53:50 variants: BASE AUX MTP PREF deadline=22:38:00
+=CFG_DIFF_BASE=
+-- BASE: 
+-- AUX: < "23",
+> "auto",
+-- MTP: < "dflash2",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-fallback",
+< "none",
+> "mtp",
+< "--draft-cap",
+< 16,
+< "--draft-conf",
+< 0.85,
+-- PREF: < "auto",
+> "auto:16384",
+total 36
+drwxr-xr-x  2 root root 4096 Dec  8 00:03 .
+drwx------ 45 root root 4096 Dec  8 20:57 ..
+-rw-r--r--  1 root root  487 Dec  8 19:37 q_code_debug.txt
+-rw-r--r--  1 root root  695 Dec  8 19:37 q_code_python.txt
+-rw-r--r--  1 root root 1268 Dec  8 19:37 q_needle_context.txt
+-rw-r--r--  1 root root  591 Dec  8 19:37 q_reason_logic.txt
+-rw-r--r--  1 root root  288 Dec  8 19:37 q_reason_math.txt
+-rw-r--r--  1 root root  800 Dec  8 19:37 q_ru_grammar.txt
+-rw-r--r--  1 root root  383 Dec  8 19:37 q_tech_kv.txt
+=THREADS_PROD=
+pid=30015
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|fd37dc10005c0011
+      1 strata-host|1
+      1 cuda00001400006|fd37dc10005c0011
+0, 1 MiB, 36.50
+1, 1 MiB, 36.09
+Running as unit: strata-c2.service; invocation ID: 17b5f4b3328e4b42a6efc1b6d97b49f9
+chain-cycle2.sh: line 51: [: 36.50: integer expression expected
+chain-cycle2.sh: line 51: [: 36.94: integer expression expected
+chain-cycle2.sh: line 51: [: 36.84: integer expression expected
+API_8083=200
+--- R1-BASE engine/rc=1
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+[strata] Last time, Strata did not end normally (the window was closed hard, the power went off, or the computer ran out of memory). Your files are fine and this start goes on as usual. If it stops again while loading, close other programs and start again.
+--- R1-BASE threads
+cat: '/proc//task/*/comm': No such file or directory
+pid=
+      1 |
+=== R1-BASE_DONE 21:54:18 temp_max=36.94
+Failed to start transient service unit: Unit strata-c2.service was already loaded or has a fragment file.
+API_8083=200
+chain-cycle2.sh: line 51: [: 36.50: integer expression expected
+--- R1-AUX engine/rc=1
+--- R1-AUX threads
+cat: '/proc//task/*/comm': No such file or directory
+pid=
+      1 |
+=== R1-AUX_DONE 21:54:19 temp_max=36.50
+Failed to start transient service unit: Unit strata-c2.service was already loaded or has a fragment file.
+API_8083=200
+chain-cycle2.sh: line 51: [: 36.50: integer expression expected
+--- R1-MTP engine/rc=1
+--- R1-MTP threads
+cat: '/proc//task/*/comm': No such file or directory
+pid=
+      1 |
+=== R1-MTP_DONE 21:54:20 temp_max=36.50
+Failed to start transient service unit: Unit strata-c2.service was already loaded or has a fragment file.
+API_8083=200
+chain-cycle2.sh: line 51: [: 36.50: integer expression expected
+--- R1-PREF engine/rc=1
+--- R1-PREF threads
+cat: '/proc//task/*/comm': No such file or directory
+pid=
+      1 |
+=== R1-PREF_DONE 21:54:21 temp_max=36.50
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: 3df1ce87cc8f4eea876aa43478c545b4
+API_8080=200
+=PROCS=
+=UNITS=
+active
+inactive
+0, 1 MiB, 36.50
+1, 1 MiB, 34.44
+=== CHAIN_DONE R1 21:54:35 ===

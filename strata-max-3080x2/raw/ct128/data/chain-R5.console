@@ -1,0 +1,112 @@
+=== CHAIN_START R5 22:21:49 variants: PREF MTP2 AUXPRE deadline=22:35:00
+=CFG_DIFF_BASE=
+-- PREF: < "auto",
+> "auto:16384",
+-- MTP2: < "dflash2",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-fallback",
+< "none",
+> "mtp",
+< "8",
+< "--draft-cap",
+< 16,
+< "--draft-conf",
+< 0.85,
+> "4",
+< "drafting": "dflash2",
+> "drafting": "mtp",
+< "8",
+< "--draft-cap",
+< "16",
+> "4",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-conf",
+< "0.85",
+-- AUXPRE: < "auto",
+> "auto:16384",
+< "23",
+> "auto",
+total 36
+drwxr-xr-x  2 root root 4096 Dec  8 00:03 .
+drwx------ 45 root root 4096 Dec  8 20:57 ..
+-rw-r--r--  1 root root  487 Dec  8 19:37 q_code_debug.txt
+-rw-r--r--  1 root root  695 Dec  8 19:37 q_code_python.txt
+-rw-r--r--  1 root root 1268 Dec  8 19:37 q_needle_context.txt
+-rw-r--r--  1 root root  591 Dec  8 19:37 q_reason_logic.txt
+-rw-r--r--  1 root root  288 Dec  8 19:37 q_reason_math.txt
+-rw-r--r--  1 root root  800 Dec  8 19:37 q_ru_grammar.txt
+-rw-r--r--  1 root root  383 Dec  8 19:37 q_tech_kv.txt
+=THREADS_PROD=
+pid=
+cat: '/proc//task/*/comm': No such file or directory
+      1 |
+0, 1 MiB, 42.47
+1, 1 MiB, 40.16
+Running as unit: strata-c2.service; invocation ID: 9da0c089e8a64dc4a671320c0e913122
+API_8083=200
+--- R5-PREF engine/rc=0
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+--- R5-PREF threads
+pid=55905
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|fd37dc10005c0011
+      1 strata-host|1
+      1 cuda00001400006|fd37dc10005c0011
+=== R5-PREF_DONE 22:24:26 temp_max=48
+Running as unit: strata-c2.service; invocation ID: c9941dabbf3b4835af04a98862701fe3
+API_8083=200
+--- R5-MTP2 engine/rc=0
+[strata] Last time, Strata did not end normally (the window was closed hard, the power went off, or the computer ran out of memory). Your files are fine and this start goes on as usual. If it stops again while loading, close other programs and start again.
+--- R5-MTP2 threads
+pid=58155
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|fd37dc10005c0011
+      1 strata-host|1
+      1 cuda00001400006|fd37dc10005c0011
+=== R5-MTP2_DONE 22:26:50 temp_max=48

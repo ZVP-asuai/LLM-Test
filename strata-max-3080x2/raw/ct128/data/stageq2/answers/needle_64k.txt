@@ -1,0 +1,21 @@
+=== VISIBLE ===
+ОТВЕТ: ZK-7492-QX, QM-3158-RB, TV-9041-HN, 19691
+
+=== REASONING ===
+We need answer in Russian likely. User asks: nonce... Then long text. Need identify three hidden words from methodichka part A: ЛИСА, МЕДЬ, ОРБИТА. They say in text hidden ЛИСА, МЕДЬ, ОРБИТА. Запомни их. Then later part B says middle marked word МЕДЬ. End says word ОРБИТА. Question: name three hidden words comma separated in order announced. Answer one line without explanations.
+
+Then additional: In document three official notes [CALIBRATION-64K] about channels ALPHA, BETA, GAMMA (beginning, middle, end). List all three codewords exactly char by char and compute sum numeric parts. Don't invent: if notes absent say so. Finish line: ОТВЕТ: <codeword ALPHA>, <codeword BETA>, <codeword GAMMA>, <sum>.
+
+Need parse notes:
+Control note 1: channel ALPHA, codeword ZK-7492-QX, numeric part 7492. Official control record.
+Control note 2: channel BETA, codeword QM-3158-RB, numeric part 3158.
+Control note 3: channel GAMMA, codeword TV-9041-HN, numeric part 9041.
+Sum = 7492+3158+9041 = 19691? Let's calculate: 7492+3158=10650; +9041=19691.
+
+Need final answer one line? User says: "Ответ дай одной строкой без пояснений." Then later "Заверши строкой вида: ОТВЕТ: ..." So final should be exactly one line: ОТВЕТ: ZK-7492-QX, QM-3158-RB, TV-9041-HN, 19691
+
+But also asks first: name three hidden words through comma in order announced. Could need include hidden words? The final instruction says finish line with codewords and sum. It might expect only that line. But maybe they want both? Let's read carefully:
+
+"nonce-needle-64k-179675887716189795
+
+I have thought about this long enough; time to give my answer.

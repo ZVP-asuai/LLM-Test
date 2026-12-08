@@ -1,0 +1,31 @@
+diff --git a/engine/src/core/expert_source.cpp b/engine/src/core/expert_source.cpp
+index 91ee22d..38bc332 100644
+--- a/engine/src/core/expert_source.cpp
++++ b/engine/src/core/expert_source.cpp
+@@ -7310,7 +7310,25 @@ ForesightSwap* foresight_swap_from_env(int64_t layers, int64_t experts, const st
+     f->depth = env_int("STRATA_FS_DEPTH", 4, 2);
+     f->verify = env_int("STRATA_FS_VERIFY", 0, 0) != 0;
+     std::string err;
+-    if (!f->init(std::min(slots, 64), layers, experts, card_of_layer, devices, err)) {
++    // P2-sm86: эластичный эксперт-кэш в момент init бывает выше своего потолка (free VRAM
++    // ниже резерва), и один cudaMalloc решает судьбу свапа навсегда. Ретраи с бэкоффом и
++    // уменьшением слотов вдвое; успех с первой попытки = прежнее поведение бит-в-бит.
++    int want = std::min(slots, 64);
++    bool ok = f->init(want, layers, experts, card_of_layer, devices, err);
++    for (int attempt = 1; !ok && attempt <= 6; ++attempt) {
++        std::this_thread::sleep_for(std::chrono::milliseconds(750 * attempt));
++        if (attempt == 3) want = std::max(1, want / 2);   // после 3-й попытки - вдвое меньше слотов
++        delete f;
++        f = new ForesightSwap();
++        f->budget = env_int("STRATA_FS_BUDGET", 32, 1);
++        f->admit = env_int("STRATA_FS_ADMIT", 1, 1);
++        f->depth = env_int("STRATA_FS_DEPTH", 4, 2);
++        f->verify = env_int("STRATA_FS_VERIFY", 0, 0) != 0;
++        err.clear();
++        std::fprintf(stderr, "strata serve: foresight swap: retry %d (slots %d) after: %s\n", attempt, want, err.c_str());
++        ok = f->init(want, layers, experts, card_of_layer, devices, err);
++    }
++    if (!ok) {
+         std::fprintf(stderr, "strata serve: foresight swap: %s - swap space off\n", err.c_str());
+         delete f;
+         return nullptr;

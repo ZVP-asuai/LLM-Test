@@ -1,0 +1,52 @@
+=== VISIBLE ===
+```python
+def merge_intervals(intervals):
+    if not intervals:
+        return []
+
+    sorted_intervals = sorted(intervals, key=lambda x: (x[0], x[1]))
+    merged = []
+
+    for start, end in sorted_intervals:
+        if not merged or start > merged[-1][1]:
+            merged.append([start, end])
+        else:
+            merged[-1][1] = max(merged[-1][1], end)
+
+    return [tuple(interval) for interval in merged]
+
+
+assert merge_intervals([]) == []
+assert merge_intervals([(1, 3), (2, 4), (5, 6)]) == [(1, 4), (5, 6)]
+assert merge_intervals([(5, 6), (1, 3), (2, 4)]) == [(1, 4), (5, 6)]
+assert merge_intervals([(1, 2), (2, 3), (4, 5)]) == [(1, 3), (4, 5)]
+```
+
+=== REASONING ===
+We need answer user in Russian? User: "Напиши на Python функцию merge_intervals(intervals), принимающую список интервалов [(start, end), ...] и возвращающую список непересекающихся интервалов, покрывающие те же точки, что и исходный (слитая версия). Функция должна: обрабатывать пустой список, отсортированные и неотсортированные входы, интервалы с common границами (склеивать (1,2),(2,3) в (1,3)). Приведи 4 теста-assert, покрывающие эти случаи. Только код."
+
+Need output only code. Need likely include function and asserts. Need consider intervals maybe start > end? Not specified. Could normalize? Maybe assume start <= end. But robust could swap if start > end? "интервалы [(start,end)]" likely start <= end. Need merge overlapping and touching. Sort by start then end. For each interval, if no result or start > current_end? Since touching should merge: if start <= current_end merge. If start > current_end append. Need handle empty. Tests: empty, unsorted, common boundaries, overlapping maybe. 4 asserts. Only code no explanation. Ensure code valid. Could include type hints. Need maybe if intervals contain invalid? Not necessary.
+
+Potential issue: If intervals are open/closed? They say points, common boundaries merge (1,2),(2,3) -> (1,3). So closed intervals or touching. Use <=.
+
+Need final only code. Could include:
+
+def merge_intervals(intervals):
+    if not intervals:
+        return []
+    sorted_intervals = sorted(intervals, key=lambda x: (x[0], x[1]))
+    merged = []
+    for start, end in sorted_intervals:
+        if not merged or start > merged[-1][1]:
+            merged.append([start, end])
+        else:
+            if end > merged[-1][1]:
+                merged[-1][1] = end
+    return [tuple(interval) for interval in merged]
+
+assert merge_intervals([]) == []
+assert merge_intervals([(1,3),(2,4),(5,6)]) == [(1,4),(5,6)]
+assert merge_intervals([(5,6),(1,3),(2,4)]) == [(1,4),(5,6)]
+assert merge
+
+I have thought about this long enough; time to give my answer.

@@ -1,0 +1,146 @@
+=== CHAIN_START R3 22:00:42 variants: AUX MTP PREF deadline=22:38:00
+=CFG_DIFF_BASE=
+-- AUX: < "23",
+> "auto",
+-- MTP: < "dflash2",
+< "--draft-model",
+< "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+< "--draft-fallback",
+< "none",
+> "mtp",
+< "--draft-cap",
+< 16,
+< "--draft-conf",
+< 0.85,
+-- PREF: < "auto",
+> "auto:16384",
+total 36
+drwxr-xr-x  2 root root 4096 Dec  8 00:03 .
+drwx------ 45 root root 4096 Dec  8 20:57 ..
+-rw-r--r--  1 root root  487 Dec  8 19:37 q_code_debug.txt
+-rw-r--r--  1 root root  695 Dec  8 19:37 q_code_python.txt
+-rw-r--r--  1 root root 1268 Dec  8 19:37 q_needle_context.txt
+-rw-r--r--  1 root root  591 Dec  8 19:37 q_reason_logic.txt
+-rw-r--r--  1 root root  288 Dec  8 19:37 q_reason_math.txt
+-rw-r--r--  1 root root  800 Dec  8 19:37 q_ru_grammar.txt
+-rw-r--r--  1 root root  383 Dec  8 19:37 q_tech_kv.txt
+=THREADS_PROD=
+pid=
+cat: '/proc//task/*/comm': No such file or directory
+      1 |
+Failed to stop strata-restored.service: Unit strata-restored.service not loaded.
+0, 1 MiB, 44.19
+1, 1 MiB, 41.28
+Running as unit: strata-c2.service; invocation ID: 6c990597afca46cfbe7b68cdeb2ba532
+API_8083=200
+cut: write error: Broken pipe
+--- R3-AUX engine/rc=0
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+[strata] Last time, Strata did not end normally (the window was closed hard, the power went off, or the computer ran out of memory). Your files are fine and this start goes on as usual. If it stops again while loading, close other programs and start again.
+--- R3-AUX threads
+pid=36220
+      8 strata-stage|c000000000000000
+      4 strata|c000000000000000
+      2 cuda-EvtHandlr|c000000000000000
+      1 strata-watchdog|c000000000000000
+      1 strata-stdin|c000000000000000
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|c000000000000000
+      1 strata-host|1
+      1 cuda00001400006|c000000000000000
+=== R3-AUX_DONE 22:04:28 temp_max=56
+Running as unit: strata-c2.service; invocation ID: 2706522b54dc4f0889f7f8df53223e11
+API_8083=200
+--- R3-MTP engine/rc=0
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+[strata] Last time, Strata did not end normally (the window was closed hard, the power went off, or the computer ran out of memory). Your files are fine and this start goes on as usual. If it stops again while loading, close other programs and start again.
+--- R3-MTP threads
+pid=39883
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|fd37dc10005c0011
+      1 strata-host|1
+      1 cuda00001400006|fd37dc10005c0011
+=== R3-MTP_DONE 22:08:54 temp_max=57
+Running as unit: strata-c2.service; invocation ID: a9a82345ff814134a123199b646e269a
+API_8083=200
+--- R3-PREF engine/rc=0
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+[strata] Last time, Strata did not end normally (the window was closed hard, the power went off, or the computer ran out of memory). Your files are fine and this start goes on as usual. If it stops again while loading, close other programs and start again.
+--- R3-PREF threads
+pid=44299
+      8 strata-stage|1
+      4 strata|fd37dc10005c0011
+      2 cuda-EvtHandlr|fd37dc10005c0011
+      1 strata-watchdog|1
+      1 strata-stdin|1
+      1 strata-pool-9|800000000000
+      1 strata-pool-8|400000000000
+      1 strata-pool-7|100000000000
+      1 strata-pool-6|80000000000
+      1 strata-pool-5|40000000000
+      1 strata-pool-4|400000
+      1 strata-pool-3|100000
+      1 strata-pool-2|80000
+      1 strata-pool-17|2000000000000000
+      1 strata-pool-16|1000000000000000
+      1 strata-pool-15|800000000000000
+      1 strata-pool-14|400000000000000
+      1 strata-pool-1|40000
+      1 strata-pool-13|100000000000000
+      1 strata-pool-12|20000000000000
+      1 strata-pool-11|2000000000000
+      1 strata-pool-10|1000000000000
+      1 strata-pool-0|10
+      1 strata-host|fd37dc10005c0011
+      1 strata-host|1
+      1 cuda00001400006|fd37dc10005c0011
+=== R3-PREF_DONE 22:12:50 temp_max=56
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: 24344e729c6f4895a3c45014b1c04aec
+API_8080=200
+=PROCS=
+=UNITS=
+active
+inactive
+0, 1 MiB, 46.50
+1, 1 MiB, 42.41
+=== CHAIN_DONE R3 22:13:15 ===
