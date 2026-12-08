@@ -171,3 +171,5 @@ ssh proxmox 'bash -s' < c3-host-static.sh   # и c3-host-mem.sh, c3-host-cpu3.sh
 - `CHECKSUMS.sha256`.
 
 Пакет переноса в CT130 не менялся — §15 отчёта цикла 2 (конфиг остался исходным).
+
+Коммит с данными: `12528a80eb62a3bfff1701b1fed4faa9e1dbd704` (ветка `strata-max-3080x2-cycle3-20261208`).
