@@ -1,6 +1,14 @@
 #!/usr/bin/env python3
-# ladder-analyze.py — анализ PL-лестницы (§6): статистика по уровням, критерий 97% vs baseline,
-# throttle-дельты, телеметрия по окнам уровней. Запуск: python3 ladder-analyze.py [dir]
+# ladder-analyze.py v3 (2026-12-08) — анализ PL-лестницы (§6).
+# Исправления по указанию владельца 2026-12-08 (п.5):
+#  1) пер-сайзовая статистика: медиана/min/max/spread + ВСЕ значения пробов — усреднение не скрывает выбросы;
+#  2) флаг неустойчивой ячейки: spread>10% (n>=3) или разница пары >10% (n=2) => UNSTABLE (выброс виден);
+#  3) вердикт PER-SIZE: отношение медиан к baseline (>=0.97); неустойчивые ячейки помечаются отдельно,
+#     провал медианы при UNSTABLE = "noise-suspect" (требует перепроверки, не скрывается и не приравнивается к физике);
+#  4) НЕТ телеметрии = FAIL (раньше: молчаливый OK); зоны t° §4: <65 предпочтительно / 65-68 допустимо /
+#     >=68 WARNING / >=70 FAIL (hard stop);
+#  5) энергометрика J/token (явная формула: (p1avg+p2avg)*duration/tokens) вместо необъяснимого tok/J.
+# Запуск: python3 ladder-analyze.py [dir]
 import json, re, sys
 from collections import defaultdict
 from statistics import median
@@ -58,18 +66,11 @@ levels = sorted({L for L, _ in by})
 SIZES = [("8k", ["8k-r1", "8k-r2", "8k-r3"]), ("32k", ["32k-r1", "32k-r2"]),
          ("64k", ["64k-lg"]), ("128k", ["128k-lg"]), ("255k", ["255k-r1", "255k-lg"])]
 LG = ["64k-lg", "128k-lg", "255k-lg"]
-K8 = ["8k-r1", "8k-r2", "8k-r3"]
-K32 = ["32k-r1", "32k-r2"]
-K255 = ["255k-r1", "255k-lg"]
-SH = K8 + K32 + ["255k-r1"]
-ALLK = K8 + K32 + ["64k-lg", "128k-lg"] + K255
-
-def mean(rs, k):
-    return sum(r[k] for r in rs) / len(rs) if rs else None
+ALLK = ["8k-r1", "8k-r2", "8k-r3", "32k-r1", "32k-r2", "64k-lg", "128k-lg", "255k-r1", "255k-lg"]
 
 base = 280 if 280 in levels else (levels[0] if levels else None)
 print(f"probes={len(recs)} levels={levels} baseline={base}W")
-print()
+print("v3: per-size median/spread/outlier-aware; no-telemetry=FAIL; J/token explicit\n")
 
 # --- телеметрия ---
 tele = []
@@ -126,74 +127,151 @@ def throttle_delta(L):
                 out[f"GPU{g}:{name}"] = d / 1e6
     return out
 
-# --- per-level table ---
-def size_pref(L, kinds):
-    rs = [r for k in kinds for r in by.get((L, k), [])]
-    return mean(rs, "prefill_tok_s")
+# --- per-size статистика ---
+def size_vals(L, kinds, key="prefill_tok_s"):
+    return [r[key] for k in kinds for r in by.get((L, k), [])]
 
-def size_ttft(L, kinds):
-    rs = [r for k in kinds for r in by.get((L, k), [])]
-    return mean(rs, "ttft_s")
+def cell_stats(vals):
+    """Возвращает (med, mn, mx, spread%, stable). stable: spread<=10% (n>=3) или пара<=10% (n=2) или n=1 (n/a)."""
+    if not vals:
+        return None
+    med = median(vals); mn = min(vals); mx = max(vals)
+    spread = (mx - mn) / med * 100 if med else 0.0
+    if len(vals) == 1:
+        stable = None  # n/a: одиночный замер
+    elif len(vals) == 2:
+        stable = spread <= 10.0
+    else:
+        stable = spread <= 10.0
+    return (med, mn, mx, spread, stable)
 
-print(f"{'PL':>4} {'n':>2} {'pref8k':>7} {'pref32k':>8} {'pref255':>7} {'ttft8k':>6} {'ttft255':>7} "
-      f"{'decLGmed':>8} {'decShort':>8} {'rPref':>6} {'rDec':>5} {'rTTFT':>6} {'t1max':>6} {'t2max':>6} "
-      f"{'p1avg':>6} {'p2avg':>6} {'thr':>10} {'rc':>4}")
-rows_out = {}
+def temp_zone(t):
+    if t is None:
+        return "NO-TELEMETRY(FAIL)"
+    if t >= 70:
+        return "FAIL(>=70 hard stop)"
+    if t >= 68:
+        return "WARNING(>=68 §4)"
+    if t >= 65:
+        return "acceptable(65-68)"
+    return "OK(<65 preferred)"
+
+# --- baseline per-size ---
+base_cell = {}
+base_ttft = {}
+base_dec = {}
+if base:
+    for name, kinds in SIZES:
+        base_cell[name] = cell_stats(size_vals(base, kinds))
+        base_ttft[name] = median(size_vals(base, kinds, "ttft_s")) if size_vals(base, kinds, "ttft_s") else None
+    lg_vals = size_vals(base, LG, "decode_tok_s")
+    base_dec = median(lg_vals) if lg_vals else None
+
+print(f"{'PL':>4} | {'size':>4} {'n':>2} {'med':>7} {'min':>7} {'max':>7} {'spr%':>5} {'ratio':>6} {'stable':>6} | verdict")
+level_rows = {}
 for L in levels:
-    n = sum(len(by.get((L, k), [])) for k in ALLK)
-    p8 = size_pref(L, K8); p32 = size_pref(L, K32)
-    p255 = size_pref(L, K255)
-    t8 = size_ttft(L, K8); t255 = size_ttft(L, K255)
-    lg_rs = [r for k in LG for r in by.get((L, k), [])]
-    dec_lg = median([r["decode_tok_s"] for r in lg_rs]) if lg_rs else None
-    sh_rs = [r for k in SH for r in by.get((L, k), [])]
-    dec_sh = mean(sh_rs, "decode_tok_s")
+    cells = {}
+    for name, kinds in SIZES:
+        vals = size_vals(L, kinds)
+        cs = cell_stats(vals)
+        cells[name] = cs
+        if cs is None:
+            print(f"{L:>4} | {name:>4} {'0':>2}        — нет пробов")
+            continue
+        med, mn, mx, spread, stable = cs
+        bmed = base_cell.get(name, (None,))[0] if base != L else None
+        ratio = (med / bmed) if (bmed and base != L) else None
+        if base == L:
+            verdict = "BASELINE"
+        elif ratio is None:
+            verdict = "no-baseline"
+        elif ratio >= 0.97:
+            verdict = "ok(n=1)" if stable is None else ("ok" if stable else "ok-but-UNSTABLE-cell")
+        else:
+            verdict = "FAIL" + ("(noise-suspect: UNSTABLE)" if not stable else "(stable-drop)")
+        spr_s = f"{spread:5.1f}" if len(vals) > 1 else "  n/a"
+        st_s = {True: "STABLE", False: "UNSTABLE", None: "n/a"}[stable]
+        rt_s = f"{ratio:6.3f}" if ratio is not None else "   ---"
+        vals_s = "[" + " ".join(f"{v:.1f}" for v in sorted(vals)) + "]"
+        print(f"{L:>4} | {name:>4} {len(vals):>2} {med:7.1f} {mn:7.1f} {mx:7.1f} {spr_s} {rt_s} {st_s:>6} | {verdict}  {vals_s}")
+    # TTFT per size (8k, 255k)
+    tt = {}
+    for name, kinds in (("8k", ["8k-r1", "8k-r2", "8k-r3"]), ("255k", ["255k-r1", "255k-lg"])):
+        tv = size_vals(L, kinds, "ttft_s")
+        tt[name] = median(tv) if tv else None
+    t_s = []
+    for name in ("8k", "255k"):
+        bt = base_ttft.get(name) if base != L else None
+        r = (tt[name] / bt) if (tt[name] and bt and base != L) else None
+        t_s.append(f"ttft{name}={tt[name]:.2f}s" + (f" r={r:.3f}" if r else ""))
+    # decode LG
+    dvals = size_vals(L, LG, "decode_tok_s")
+    dmed = median(dvals) if dvals else None
+    rdec = (dmed / base_dec) if (dmed and base_dec and base != L) else None
+    d_s = f"decLG={dmed:.1f}" + (f" r={rdec:.3f}" if rdec else "") + (" [" + " ".join(f"{v:.1f}" for v in dvals) + "]" if dvals else "")
+    # temp/power/energy/throttle/rc
     t1, t2, p1, p2, f1, f2 = tele_stats(L)
     thr = throttle_delta(L)
     rcs = phase_rc.get(L, [])
-    # ratios vs baseline
-    rPref = rDec = rTTFT = None
-    if base and base != L:
-        bp8 = size_pref(base, K8); bp32 = size_pref(base, K32)
-        bp255 = size_pref(base, K255)
-        blg = [r for k in LG for r in by.get((base, k), [])]
-        bdec_lg = median([r["decode_tok_s"] for r in blg]) if blg else None
-        bt8 = size_ttft(base, K8); bt255 = size_ttft(base, K255)
-        ratios_p = [x / y for x, y in [(p8, bp8), (p32, bp32), (p255, bp255)] if x and y]
-        rPref = sum(ratios_p) / len(ratios_p) if ratios_p else None
-        rDec = dec_lg / bdec_lg if dec_lg and bdec_lg else None
-        ratios_t = [x / y for x, y in [(t8, bt8), (t255, bt255)] if x and y]  # level/base (>1 = медленнее)
-        rTTFT = sum(ratios_t) / len(ratios_t) if ratios_t else None
-    thr_s = ",".join(f"{k}+{v:.0f}s" for k, v in thr.items()) or "-"
-    fmt = lambda v, w, f2s="%7.1f": (f2s % v) if v is not None else " " * (w - 1) + "-"
-    print(f"{L:>4} {n:>2} {fmt(p8,7)} {fmt(p32,8,'%8.1f')} {fmt(p255,7)} {fmt(t8,6,'%6.2f')} {fmt(t255,7,'%7.2f')} "
-          f"{fmt(dec_lg,8)} {fmt(dec_sh,8)} {fmt(rPref,6,'%6.3f')} {fmt(rDec,5,'%5.3f')} {fmt(rTTFT,6,'%6.3f')} "
-          f"{fmt(t1,6)} {fmt(t2,6)} {fmt(p1,6)} {fmt(p2,6)} {thr_s:>10} {','.join(map(str,rcs)):>4}")
-    rows_out[L] = dict(n=n, p8=p8, p32=p32, p255=p255, t8=t8, t255=t255, dec_lg=dec_lg,
-                       dec_sh=dec_sh, rPref=rPref, rDec=rDec, rTTFT=rTTFT,
-                       t1=t1, t2=t2, p1=p1, p2=p2, thr=thr, rc=rcs)
+    tokens = sum(r.get("completion_tokens", 0) for k in ALLK for r in by.get((L, k), []))
+    dur = (phase_end.get(L, 0) - phase_start.get(L)) if phase_start.get(L) else None
+    jpt = ((p1 + p2) * dur / tokens) if (p1 is not None and dur and tokens) else None
+    thr_thermal = {k: v for k, v in thr.items() if "Thermal" in k}
+    thr_pc = {k: v for k, v in thr.items() if "PowerCap" in k}
+    full = bool(rcs) and all(r == 0 for r in rcs)
+    print(f"      |        {' '.join(t_s)} | {d_s}")
+    print(f"      | temp t1max={t1 if t1 is not None else '—'} ({temp_zone(t1)}) t2max={t2 if t2 is not None else '—'} ({temp_zone(t2)})")
+    print(f"      | power p1={p1 if p1 is not None else '—'} p2={p2 if p2 is not None else '—'} W  J/tok={f'{jpt:.1f}' if jpt else '—'}  tokens={tokens} dur={f'{dur:.0f}s' if dur else '—'}")
+    print(f"      | throttle thermal={thr_thermal or '0'} powercap(info)={ {k: round(v) for k, v in thr_pc.items()} or '0'}  rc={rcs} complete={'OK' if full else 'PARTIAL'}")
+    # вердикт уровня
+    def ratio_of(name):
+        c = cells.get(name)
+        b = base_cell.get(name)
+        if not c or not b or b[0] is None:
+            return None
+        return c[0] / b[0]
+    fails = [name for name, _ in SIZES if base != L and (ratio_of(name) or 1) < 0.97] if base != L else []
+    warns = [name for name, _ in SIZES if cells.get(name) and cells[name][4] is False]
+    ok_t = all((tt[n] / base_ttft[n] <= 1.05) for n in ("8k", "255k") if tt.get(n) and base_ttft.get(n)) if base != L else True
+    ok_dec = (rdec is None) or rdec >= 0.97
+    ok_thr = not thr_thermal
+    ok_temp = (t1 is not None and t1 < 68) and (t2 is not None and t2 < 68)  # нет телеметрии = FAIL
+    noise_suspect = [name for name in fails if cells.get(name) and cells[name][4] is False]
+    if base == L:
+        lvl_v = "BASELINE"
+    elif fails:
+        lvl_v = f"FAIL(strict): sizes {fails}" + (f" [noise-suspect: {noise_suspect} — перепроверка нужна]" if noise_suspect else "")
+    elif warns:
+        lvl_v = f"CONDITIONAL: неустойчивые ячейки {warns} (медианы проходят, но шумные)"
+    else:
+        lvl_v = "PASS(strict per-size)"
+    print(f"      | VERDICT {L}W: ttft={'OK' if ok_t else 'FAIL'} dec={'OK' if ok_dec else 'FAIL'} "
+          f"thermal={'OK' if ok_thr else 'FAIL'} temp={'OK' if ok_temp else 'FAIL(no-tele or >=68)'} complete={'OK' if full else 'PARTIAL'} => {lvl_v}")
+    print()
+    level_rows[L] = dict(cells=cells, tt=tt, dmed=dmed, rdec=rdec, t1=t1, t2=t2, p1=p1, p2=p2,
+                         jpt=jpt, thr=thr, rcs=rcs, full=full, fails=fails, warns=warns,
+                         ok_t=ok_t, ok_dec=ok_dec, ok_thr=ok_thr, ok_temp=ok_temp, lvl_v=lvl_v)
 
-# --- verdict per level (§6 criteria) ---
-print("\n--- verdict (§6: prefill>=97%, decode>=97% median LG, TTFT<=1.05x, no THERMAL throttle, t<68) ---")
-passed = []
+# --- сводка ---
+print("=" * 100)
+print("СВОДКА (strict per-size):")
+clean_pass = []
+conditional = []
+failed = []
 for L in levels:
-    d = rows_out[L]
-    ok_p = d["rPref"] is None or d["rPref"] >= 0.97  # baseline itself: None
-    ok_d = d["rDec"] is None or d["rDec"] >= 0.97
-    ok_t = d["rTTFT"] is None or d["rTTFT"] <= 1.05
-    thr_thermal = {k: v for k, v in d["thr"].items() if "Thermal" in k}
-    ok_thr = not thr_thermal  # SW_PowerCap delta = штатная работа PL, не дефект
-    ok_temp = (d["t1"] is None or d["t1"] < 68) and (d["t2"] is None or d["t2"] < 68)
-    full = bool(d["rc"]) and all(r == 0 for r in d["rc"])
-    ok = ok_p and ok_d and ok_t and ok_thr and ok_temp and full
-    if ok:
-        passed.append(L)
-    pc = {k: v for k, v in d["thr"].items() if "PowerCap" in k}
-    pc_s = ",".join(f"{k}+{v:.0f}s" for k, v in pc.items()) or "no-cap-delta"
-    print(f"  {L}W: prefill={'OK' if ok_p else 'FAIL'} decode={'OK' if ok_d else 'FAIL'} "
-          f"ttft={'OK' if ok_t else 'FAIL'} thermal={'OK' if ok_thr else 'FAIL'} "
-          f"temp={'OK' if ok_temp else 'FAIL'} complete={'OK' if full else 'PARTIAL'} => {'PASS' if ok else 'fail'}  [{pc_s}]")
-if passed:
-    print(f"\nRECOMMEND: lowest passing PL = {min(passed)}W (of tested {levels})")
-else:
-    print("\nRECOMMEND: no level passes all criteria — see report")
+    d = level_rows[L]
+    if base == L:
+        print(f"  {L}W: BASELINE (эталон)")
+        continue
+    if not d["fails"] and not d["warns"] and d["ok_t"] and d["ok_dec"] and d["ok_thr"] and d["ok_temp"] and d["full"]:
+        clean_pass.append(L); tag = "PASS(strict)"
+    elif not d["fails"] and d["warns"]:
+        conditional.append(L); tag = f"CONDITIONAL (noisy cells: {d['warns']})"
+    else:
+        failed.append(L); tag = f"FAIL ({d['lvl_v']})"
+    print(f"  {L}W: {tag} | J/tok={d['jpt']:.1f}" if d["jpt"] else f"  {L}W: {tag}")
+if clean_pass:
+    print(f"\nRECOMMEND(strict): lowest clean-passing PL = {min(clean_pass)}W")
+print("Примечание: 'noise-suspect' ячейки (UNSTABLE + ratio<0.97) НЕ являются доказательством физической")
+print("деградации — требуется перепроверка повторами. Итоговая рекомендация production взвешивает также")
+print("непрерывную тепловую стабильность (soak §7) — см. report.md.")

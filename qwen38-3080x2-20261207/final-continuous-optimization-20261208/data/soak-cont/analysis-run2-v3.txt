@@ -1,0 +1,41 @@
+soak window: 2026-12-08 13:53:47 .. 2026-12-08 14:35:07 (41.3 min)
+single probes=60  par2 aggregates=10  finish={'length': 60, 'stop': 20}  bad=0
+
+--- drift single: first-half vs second-half (TTFT s / decode tok/s / prefill tok/s) ---
+  128k n=10 ttft  34.48-> 34.27 dec   94.7->  97.6 pre  3805.3-> 3828.6
+  192k n=10 ttft  53.37-> 53.49 dec   89.0->  86.0 pre  3686.1-> 3677.8
+  255k n=10 ttft  72.69-> 72.54 dec   81.2->  79.6 pre  3594.2-> 3601.4
+   32k n=10 ttft   8.54->  8.54 dec  104.4-> 103.1 pre  3852.3-> 3853.1
+   64k n=10 ttft  17.20-> 17.01 dec  100.9->  98.0 pre  3818.3-> 3861.6
+    8k n=10 ttft   4.08->  4.72 dec  101.1->  96.8 pre  2070.0-> 1763.5
+
+par2 aggregate: n=10 1st-half agg_decode 287.7 -> 2nd-half 295.0 tok/s (wall 5.6->5.7s)
+
+паузы: макс. промежуток между итерациями 84s (включает длительность самого пробa;
+       конструктивно soak-cont.sh не имеет sleep/cooldown; порог подозрения 240s)
+
+telemetry in window: n=1168 t1max=69.1 t2max=65.4 p1mean=244.5 p2mean=239.5
+last-10min slope: GPU0 -0.03 C/min, GPU1 -0.02 C/min (требование: нет устойчивого роста)
+last-10min tmax: GPU0 68.7 GPU1 64.5
+зоны t°: GPU0 WARNING(>=68 §4: продолжить, снизить PL после забега) | GPU1 acceptable(65-68 §4)
+
+throttle deltas during soak:
+  no thermal throttling (SW_PowerCap delta = штатная работа PL, не дефект)
+
+MemAvailable min 37.6 GiB, SwapFree min 8.00 GiB, loadavg max 8.3
+
+серверный лог (/root/qe-lab/results/stage12/qe-server60.log): скан [весь сеанс (offset не записан — старый забег; строки без временных меток)]
+реальных ошибок (CUDA/OOM/Xid/Traceback/CUBLAS/segfault): 0
+
+--- verdict (§7, v3) ---
+  [PASS] finish reasons штатные (stop/length), bad=0
+  [PASS] телеметрия в окне: n=1168
+  [PASS] t < 70C (max 69.1)
+  [PASS] нет устойчивого роста t° за последние 10 мин (slope -0.03/-0.02 C/min)
+  [PASS] no thermal throttling
+  [PASS] нет искусственных пауз (макс. gap 84s <= 240s; конструкция без sleep)
+  [PASS] серверный лог: 0 реальных CUDA/OOM/Xid/Traceback ошибок (весь сеанс (offset не записан — старый забег; строки без временных меток))
+  [WARNING §4] max t° 69.1 >= 68: зона предупреждения — продолжить забег можно,
+               но для production снизить PL / улучшить обдув (решение владельца; пауз охлаждения нет)
+
+ИТОГ: PASS

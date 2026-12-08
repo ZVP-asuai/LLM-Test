@@ -1,0 +1,39 @@
+# Сравнение качества ответов: PL 280 Вт (эталон, final-opt-20261208) vs PL 260 Вт (оптимум)
+# Identical battery s10-battery.py, 11 tasks, same prompts. Дата сравнения: 2026-12-08.
+
+IDENTICAL  01_ru_grammar.reasoning.txt (9748 bytes)
+IDENTICAL  01_ru_grammar.txt (1550 bytes)
+IDENTICAL  02_reason_math.reasoning.txt (307 bytes)
+IDENTICAL  02_reason_math.txt (287 bytes)
+IDENTICAL  03_reason_logic.reasoning.txt (816 bytes)
+IDENTICAL  03_reason_logic.txt (609 bytes)
+IDENTICAL  04_code_merge.reasoning.txt (2327 bytes)
+IDENTICAL  04_code_merge.txt (864 bytes)
+IDENTICAL  05_code_debug.reasoning.txt (14717 bytes)
+IDENTICAL  05_code_debug.txt (2346 bytes)
+IDENTICAL  06_tech_kv.reasoning.txt (8789 bytes)
+IDENTICAL  06_tech_kv.txt (1634 bytes)
+IDENTICAL  07_needle_short.reasoning.txt (1539 bytes)
+IDENTICAL  07_needle_short.txt (24 bytes)
+IDENTICAL  08_needle_long.reasoning.txt (3020 bytes)
+IDENTICAL  08_needle_long.txt (44 bytes)
+IDENTICAL  09_vision.reasoning.txt (1464 bytes)
+IDENTICAL  09_vision.txt (502 bytes)
+IDENTICAL  10_tool_call.reasoning.txt (250 bytes)
+IDENTICAL  10_tool_call.txt (0 bytes)
+IDENTICAL  11_dialog_t1.reasoning.txt (355 bytes)
+IDENTICAL  11_dialog_t1.txt (164 bytes)
+IDENTICAL  11_dialog_t2.reasoning.txt (270 bytes)
+IDENTICAL  11_dialog_t2.txt (1 bytes)
+IDENTICAL  11_dialog_t3.reasoning.txt (232 bytes)
+IDENTICAL  11_dialog_t3.txt (12 bytes)
+IDENTICAL  04_code_merge.py (864 bytes)
+IDENTICAL  05_code_debug.py (491 bytes)
+
+# vision_test.png (входное изображение):
+ad1ac5292bdf6ae00d54289443bea588 *final-opt-20261208/data/quality-vision-final/vision_test.png
+ad1ac5292bdf6ae00d54289443bea588 *final-continuous-optimization-20261208/data/quality-pl260/vision_test.png
+
+# summary.json вердикты:
+280W: "pass": 9 "fail": 0 "error": 0 subjective="subjective": 2
+260W: "pass": 9 "fail": 0 "error": 0 subjective="subjective": 2

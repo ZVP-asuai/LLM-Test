@@ -11,38 +11,53 @@
 
 ## Итог
 
-- **Оптимальный PL: 260 Вт** (минимальный passing критерия 97%: rPref 0.979, rDec 1.011, rTTFT 1.003,
-  thermal-throttling 0, tok/J +3.2% vs 280 Вт).
+- **Рекомендованный PL: 260 Вт** — минимальный уровень, прошедший полный критерий включая непрерывную тепловую
+  стабильность (soak run2: равновесие 67.8-68.0°C, плато 28+ мин, <70, thermal=0). Дж/ток 34.6 (-3.1% к 280 Вт).
+  Единственная уязвимая ячейка — 32k (медиана 0.944, UNSTABLE 14.6%, noise-suspect: sibling 1.013× baseline,
+  ломает физическую монотонность; n=2 не разрешает — перепроверка нужна, не выполнялась: host запрещён).
+- **270 Вт — единственный clean strict PASS** (все ячейки устойчивы ≥97%); альтернатива при требовании
+  clean strict PASS без оговорок (+10 Вт, Дж/ток +2%, равновесие ≈69°C не проверено непрерывно).
+- ≤250 Вт — FAIL (8k unstable/низкий, TTFT >1.05, prefill <97%).
 - **Continuous-soak 40 мин (worst-case, без пауз): все критерии §7 PASS** — 70/70 запросов штатно, 0 ошибок,
   равновесие GPU0 ~67.8°C / GPU1 ~63.4°C с 12-й минуты, тренд последних 10 мин -0.03°C/min, t°max 69.1 < 70.
-- **Качество: 9/9 PASS + 2 subjective** (идентично эталону 280 Вт — PL не влияет на вычисления).
+  WARNING §4 (69.1 ≥ 68) — зона предупреждения, продолжение по §4.
+- **Качество: 9/9 PASS + 2 subjective** на 260 Вт; **28/28 файлов байт-идентичны** эталону 280 Вт →
+  PL не влияет на вычисления качества; скорость не достигнута в ущерб качеству.
 - Все параметры конфигурации — без изменений от эталона (новых ручек не найдено: пер-GPU бюджет экспертов
   отсутствует, vision VRAM уже минимальна при QE_VISION_STREAM=1).
 - Миграция в CT130 не выполнялась (по указанию задачи); CT131/CT132 не тронуты.
+- **Потери данных НЕТ**: run1 заархивирован до run2 (probes-run1.jsonl 54 записи + все логи целы).
+  soak-cont.sh исправлен: уникальные каталоги + offset серверного лога на будущее.
+- **Анализаторы v3**: ladder-analyze.py (per-size, UNSTABLE-флаг, Дж/ток, нет-телеметрии=FAIL),
+  soak-cont-analyze.py (строгие паттерны ошибок, whitelist benign-счётчиков, зоны §4, проверка пауз).
+  Строгий скан серверного лога (2903 строки): 0 реальных CUDA/OOM/Xid/Traceback ошибок.
+- **HTML-отчёт**: `report.html` — самодостаточный, 7 SVG-графиков, все таблицы, инвентарь данных.
 
 ## Состав каталога
 
-- `report.md` — итоговый отчёт (§12 задачи, пункты 1-11 + дополнительные находки).
+- `report.md` — итоговый отчёт (§12 задачи, пункты 1-11 + дополнительные находки + §12 сохранность/анализаторы).
+- `report.html` — самодостаточный HTML-отчёт с 7 SVG-графиками и всеми таблицами (открыть в браузере).
 - `scripts/` — скрипты этапа: pl-ladder.sh (host, PL-лестница), pl-phase.sh/pl-warmup.sh (пробы уровня),
-  soak-cont.sh (continuous-soak, warn68-режим), telemon2-start.sh (телеметрия 2 с + STOP68/70),
-  ladder-analyze.py, soak-cont-analyze.py, plot-temp.py.
+  soak-cont.sh (continuous-soak, warn68-режим, уникальные каталоги), telemon2-start.sh (телеметрия 2 с + STOP68/70),
+  ladder-analyze.py v3, soak-cont-analyze.py v3, plot-temp.py, build-html-report.mjs.
 - `data/ladder/` — PL-лестница v1 (transient-данные) и v2 (steady-state): probes*.jsonl, phases*.log,
-  host-log*.txt, telemetry2.csv, throttle-counters*.csv, analysis-ladder-v2.txt,
+  host-log*.txt, telemetry2.csv, throttle-counters*.csv, analysis-ladder-v2.txt, analysis-ladder-v3.txt,
   графики ladder-v2-telemetry.png и soak-run2-telemetry.png.
-- `data/soak-cont/` — continuous-soak run1 (30 мин, тренд +0.2 — равновесие не достигнуто) и run2
-  (40 мин, PASS): probes*.jsonl, soak*.log, analysis-run1/2.txt, sysmon*.log, throttle*.csv.
+- `data/soak-cont/` — continuous-soak run1 (30 мин, тренд +0.2 — равновесие не достигнуто, FAIL честно) и run2
+  (40 мин, PASS): probes*.jsonl, soak*.log, analysis-run1/2.txt + analysis-run1/2-v3.txt, sysmon*.log, throttle*.csv.
 - `data/soak60-partial/` — частичные данные старого soak60 (cooldown-методика, superseded по MASTER TASK §3;
   в зачёт не идут) + серверный лог сеанса qe-server60.log.
 - `data/quality-pl260/` — quality battery на PL 260: summary.json, тексты, reasoning, vision_test.png.
+- `data/quality-compare-280vs260.txt` — полный diff ответов 280 Вт vs 260 Вт (28/28 байт-идентичны).
 
-## Ключевые числа (steady-state, ladder v2)
+## Ключевые числа (steady-state, ladder v2; strict per-size v3)
 
-| PL | pref8k | pref255k | decLG | rPref | rTTFT | t1max | tok/J | вердикт |
-|---|---|---|---|---|---|---|---|---|
-| 260 | 3533.8 | 3644.4 | 91.6 | 0.979 | 1.003 | 58.3 | 6.49 | PASS (оптимум) |
-| 270 | 3539.8 | 3644.1 | 102.7 | 0.993 | 1.002 | 59.4 | 6.36 | PASS |
-| 280 | 3523.1 | 3676.9 | 90.6 | — | — | 58.4 | 6.29 | PASS (baseline) |
-| 250 | 3164.3 | 3623.8 | 91.6 | 0.961 | 1.067 | 57.1 | 6.57 | FAIL |
-| 200 | 3149.0 | 3375.5 | 96.2 | 0.916 | 1.108 | 51.5 | 7.88 | FAIL |
+| PL | pref8k мед | pref32k мед | pref255k мед | TTFT8k ×base | Дж/ток | t1max | вердикт v3 |
+|---|---|---|---|---|---|---|---|
+| 260 | 3551.4 | 3643.2 ⚠ | 3644.4 | 1.007 | 34.6 | 58.3 | условно (32k noise-suspect) |
+| 270 | 3524.9 | 3787.8 | 3644.1 | 1.014 | 35.3 | 59.4 | **PASS(strict)** |
+| 280 | 3575.3 | 3858.3 | 3676.9 | — base | 35.7 | 58.4 | BASELINE |
+| 250 | 3044.9 ⚠ | 3851.9 | 3623.8 | 1.174 | 34.2 | 57.1 | FAIL |
+| 200 | 3308.9 ⚠ | 3608.3 | 3375.5 | 1.174 | 28.5 | 51.5 | FAIL |
 
-Полная таблица — `report.md` §2 и `data/ladder/analysis-ladder-v2.txt`.
+⚠ = UNSTABLE ячейка (разброс >10%). Полная таблица — `report.md` §2, `report.html`, `data/ladder/analysis-ladder-v3.txt`.

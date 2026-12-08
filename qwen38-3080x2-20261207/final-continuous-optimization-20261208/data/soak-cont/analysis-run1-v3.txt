@@ -1,0 +1,41 @@
+soak window: 2026-12-08 13:19:47 .. 2026-12-08 13:50:24 (30.6 min)
+single probes=46  par2 aggregates=8  finish={'length': 46, 'stop': 16}  bad=0
+
+--- drift single: first-half vs second-half (TTFT s / decode tok/s / prefill tok/s) ---
+  128k n= 8 ttft  34.11-> 34.23 dec   96.0->  92.5 pre  3846.4-> 3833.0
+  192k n= 7 ttft  53.57-> 53.38 dec   87.9->  87.2 pre  3673.1-> 3685.3
+  255k n= 7 ttft  72.83-> 72.46 dec   79.8->  80.8 pre  3587.7-> 3605.7
+   32k n= 8 ttft   8.51->  8.53 dec  107.0-> 102.8 pre  3864.2-> 3856.2
+   64k n= 8 ttft  17.17-> 16.98 dec   98.8-> 103.7 pre  3825.9-> 3867.5
+    8k n= 8 ttft   4.03->  4.91 dec   99.7->  98.6 pre  2070.5-> 1714.4
+
+par2 aggregate: n=8 1st-half agg_decode 298.3 -> 2nd-half 288.9 tok/s (wall 5.5->5.6s)
+
+паузы: макс. промежуток между итерациями 84s (включает длительность самого пробa;
+       конструктивно soak-cont.sh не имеет sleep/cooldown; порог подозрения 240s)
+
+telemetry in window: n=866 t1max=67.5 t2max=62.5 p1mean=243.4 p2mean=237.7
+last-10min slope: GPU0 +0.21 C/min, GPU1 +0.28 C/min (требование: нет устойчивого роста)
+last-10min tmax: GPU0 67.5 GPU1 62.5
+зоны t°: GPU0 acceptable(65-68 §4) | GPU1 OK(<65 preferred §4)
+
+throttle deltas during soak:
+  GPU0 SW_PowerCap: +516.0s  [info(PL)]
+  GPU1 SW_PowerCap: +446.8s  [info(PL)]
+  no thermal throttling (SW_PowerCap delta = штатная работа PL, не дефект)
+
+MemAvailable min 36.8 GiB, SwapFree min 8.00 GiB, loadavg max 6.5
+
+серверный лог (/root/qe-lab/results/stage12/qe-server60.log): скан [весь сеанс (offset не записан — старый забег; строки без временных меток)]
+реальных ошибок (CUDA/OOM/Xid/Traceback/CUBLAS/segfault): 0
+
+--- verdict (§7, v3) ---
+  [PASS] finish reasons штатные (stop/length), bad=0
+  [PASS] телеметрия в окне: n=866
+  [PASS] t < 70C (max 67.5)
+  [FAIL] нет устойчивого роста t° за последние 10 мин (slope +0.21/+0.28 C/min)
+  [PASS] no thermal throttling
+  [PASS] нет искусственных пауз (макс. gap 84s <= 240s; конструкция без sleep)
+  [PASS] серверный лог: 0 реальных CUDA/OOM/Xid/Traceback ошибок (весь сеанс (offset не записан — старый забег; строки без временных меток))
+
+ИТОГ: FAIL

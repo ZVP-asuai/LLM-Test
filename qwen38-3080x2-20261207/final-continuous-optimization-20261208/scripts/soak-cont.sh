@@ -4,13 +4,20 @@
 # Сервер уже запущен. STOP68 -> rc=9 (нужно снизить PL — действие владельца), STOP70 -> rc=10, probe fail -> rc=1.
 set -u
 DUR=${1:-1800}
-D=/root/qe-lab/results/soak-cont-20261208
+# Уникальный каталог забега (указание владельца 2026-12-08, п.2: предыдущие прогоны НЕ перезаписывать).
+# Использование: soak-cont.sh [DURATION_S] [RUN_TAG]; RUN_TAG по умолчанию = timestamp.
+# Анализ: python3 /root/qe-lab/soak-cont-analyze.py "$D" "" <путь_к_телеметрии_csv>
+TAG=${2:-$(date +%Y%m%d-%H%M%S)}
+D=/root/qe-lab/results/soak-cont-$TAG
 SD=/root/qe-lab/results/pl-ladder-20261208
 P=/root/qe-lab/prompts/soak-cont
 J=$D/probes.jsonl
 LOG=$D/soak.log
 mkdir -p "$P" "$D"
 : > "$J"
+# Временные границы скана ошибок (п.3): offset серверного лога на старте забега
+SERVERLOG=/root/qe-lab/results/stage12/qe-server60.log
+{ echo "$SERVERLOG"; wc -l < "$SERVERLOG"; } > "$D/serverlog-offset.txt"
 
 INSTR='
 

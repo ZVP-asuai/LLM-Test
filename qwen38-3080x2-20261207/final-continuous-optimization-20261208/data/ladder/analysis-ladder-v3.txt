@@ -1,0 +1,119 @@
+probes=109 levels=[200, 210, 220, 230, 240, 250, 260, 270, 280] baseline=280W
+v3: per-size median/spread/outlier-aware; no-telemetry=FAIL; J/token explicit
+
+  PL | size  n     med     min     max  spr%  ratio stable | verdict
+ 200 |   8k  3  3308.9  2783.7  3354.5  17.3  0.925 UNSTABLE | FAIL(noise-suspect: UNSTABLE)  [2783.7 3308.9 3354.5]
+ 200 |  32k  2  3608.3  3574.1  3642.6   1.9  0.935 STABLE | FAIL(stable-drop)  [3574.1 3642.6]
+ 200 |  64k  1  3522.2  3522.2  3522.2   n/a  0.920    n/a | FAIL(noise-suspect: UNSTABLE)  [3522.2]
+ 200 | 128k  1  3542.7  3542.7  3542.7   n/a  0.921    n/a | FAIL(noise-suspect: UNSTABLE)  [3542.7]
+ 200 | 255k  2  3375.5  3355.0  3396.0   1.2  0.918 STABLE | FAIL(stable-drop)  [3355.0 3396.0]
+      |        ttft8k=2.50s r=1.081 ttft255k=77.39s r=1.089 | decLG=96.2 r=1.062 [96.2 103.9 78.3]
+      | temp t1max=51.5 (OK(<65 preferred)) t2max=47.44 (OK(<65 preferred))
+      | power p1=179.96006622516558 p2=179.5405298013245 W  J/tok=28.5  tokens=3618 dur=287s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 233, 'GPU1:SW_PowerCap': 233}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 200W: ttft=FAIL dec=OK thermal=OK temp=OK complete=OK => FAIL(strict): sizes ['8k', '32k', '64k', '128k', '255k'] [noise-suspect: ['8k'] — перепроверка нужна]
+
+ 210 |   8k  3  3419.3  2860.8  3424.1  16.5  0.956 UNSTABLE | FAIL(noise-suspect: UNSTABLE)  [2860.8 3419.3 3424.1]
+ 210 |  32k  2  3697.8  3666.2  3729.3   1.7  0.958 STABLE | FAIL(stable-drop)  [3666.2 3729.3]
+ 210 |  64k  1  3615.2  3615.2  3615.2   n/a  0.944    n/a | FAIL(noise-suspect: UNSTABLE)  [3615.2]
+ 210 | 128k  1  3640.8  3640.8  3640.8   n/a  0.947    n/a | FAIL(noise-suspect: UNSTABLE)  [3640.8]
+ 210 | 255k  2  3460.6  3438.6  3482.7   1.3  0.941 STABLE | FAIL(stable-drop)  [3438.6 3482.7]
+      |        ttft8k=2.42s r=1.046 ttft255k=75.49s r=1.062 | decLG=93.7 r=1.034 [93.7 98.6 74.8]
+      | temp t1max=53.0 (OK(<65 preferred)) t2max=48.03 (OK(<65 preferred))
+      | power p1=197.14362416107383 p2=196.81885906040267 W  J/tok=30.6  tokens=3618 dur=281s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 222, 'GPU1:SW_PowerCap': 220}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 210W: ttft=FAIL dec=OK thermal=OK temp=OK complete=OK => FAIL(strict): sizes ['8k', '32k', '64k', '128k', '255k'] [noise-suspect: ['8k'] — перепроверка нужна]
+
+ 220 |   8k  3  3460.3  2879.7  3462.6  16.8  0.968 UNSTABLE | FAIL(noise-suspect: UNSTABLE)  [2879.7 3460.3 3462.6]
+ 220 |  32k  2  3747.3  3719.4  3775.2   1.5  0.971 STABLE | ok  [3719.4 3775.2]
+ 220 |  64k  1  3654.2  3654.2  3654.2   n/a  0.955    n/a | FAIL(noise-suspect: UNSTABLE)  [3654.2]
+ 220 | 128k  1  3695.0  3695.0  3695.0   n/a  0.961    n/a | FAIL(noise-suspect: UNSTABLE)  [3695.0]
+ 220 | 255k  2  3520.1  3507.3  3532.8   0.7  0.957 STABLE | FAIL(stable-drop)  [3507.3 3532.8]
+      |        ttft8k=2.39s r=1.033 ttft255k=74.21s r=1.045 | decLG=95.1 r=1.050 [95.1 101.2 80.6]
+      | temp t1max=54.25 (OK(<65 preferred)) t2max=48.78 (OK(<65 preferred))
+      | power p1=206.53748299319727 p2=205.08870748299321 W  J/tok=31.5  tokens=3618 dur=277s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 197, 'GPU1:SW_PowerCap': 197}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 220W: ttft=OK dec=OK thermal=OK temp=OK complete=OK => FAIL(strict): sizes ['8k', '64k', '128k', '255k'] [noise-suspect: ['8k'] — перепроверка нужна]
+
+ 230 |   8k  3  3488.0  2920.0  3500.8  16.7  0.976 UNSTABLE | ok-but-UNSTABLE-cell  [2920.0 3488.0 3500.8]
+ 230 |  32k  2  3800.2  3765.5  3834.9   1.8  0.985 STABLE | ok  [3765.5 3834.9]
+ 230 |  64k  1  3707.4  3707.4  3707.4   n/a  0.969    n/a | FAIL(noise-suspect: UNSTABLE)  [3707.4]
+ 230 | 128k  1  3740.7  3740.7  3740.7   n/a  0.973    n/a | ok(n=1)  [3740.7]
+ 230 | 255k  2  3566.4  3548.8  3584.0   1.0  0.970 STABLE | FAIL(stable-drop)  [3548.8 3584.0]
+      |        ttft8k=2.37s r=1.025 ttft255k=73.25s r=1.031 | decLG=94.2 r=1.040 [107.0 94.2 80.2]
+      | temp t1max=55.06 (OK(<65 preferred)) t2max=49.19 (OK(<65 preferred))
+      | power p1=216.25910958904112 p2=213.99582191780823 W  J/tok=32.6  tokens=3618 dur=274s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 151, 'GPU1:SW_PowerCap': 158}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 230W: ttft=OK dec=OK thermal=OK temp=OK complete=OK => FAIL(strict): sizes ['64k', '255k']
+
+ 240 |   8k  3  3515.6  2916.6  3518.2  17.1  0.983 UNSTABLE | ok-but-UNSTABLE-cell  [2916.6 3515.6 3518.2]
+ 240 |  32k  2  3823.7  3787.4  3860.0   1.9  0.991 STABLE | ok  [3787.4 3860.0]
+ 240 |  64k  1  3736.7  3736.7  3736.7   n/a  0.976    n/a | ok(n=1)  [3736.7]
+ 240 | 128k  1  3769.4  3769.4  3769.4   n/a  0.980    n/a | ok(n=1)  [3769.4]
+ 240 | 255k  2  3571.6  3530.6  3612.5   2.3  0.971 STABLE | ok  [3530.6 3612.5]
+      |        ttft8k=2.35s r=1.017 ttft255k=73.15s r=1.030 | decLG=98.2 r=1.084 [98.2 100.9 76.2]
+      | temp t1max=56.53 (OK(<65 preferred)) t2max=50.34 (OK(<65 preferred))
+      | power p1=223.44890410958905 p2=220.12239726027397 W  J/tok=33.7  tokens=3617 dur=275s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 115, 'GPU1:SW_PowerCap': 120}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 240W: ttft=OK dec=OK thermal=OK temp=OK complete=OK => CONDITIONAL: неустойчивые ячейки ['8k'] (медианы проходят, но шумные)
+
+ 250 |   8k  3  3044.9  2907.5  3540.5  20.8  0.852 UNSTABLE | FAIL(noise-suspect: UNSTABLE)  [2907.5 3044.9 3540.5]
+ 250 |  32k  2  3851.9  3817.2  3886.7   1.8  0.998 STABLE | ok  [3817.2 3886.7]
+ 250 |  64k  1  3769.1  3769.1  3769.1   n/a  0.985    n/a | ok(n=1)  [3769.1]
+ 250 | 128k  1  3801.0  3801.0  3801.0   n/a  0.988    n/a | ok(n=1)  [3801.0]
+ 250 | 255k  2  3623.8  3606.7  3641.0   0.9  0.986 STABLE | ok  [3606.7 3641.0]
+      |        ttft8k=2.72s r=1.174 ttft255k=72.09s r=1.015 | decLG=91.6 r=1.011 [100.9 91.6 82.5]
+      | temp t1max=57.06 (OK(<65 preferred)) t2max=51.59 (OK(<65 preferred))
+      | power p1=230.74652777777777 p2=226.22770833333334 W  J/tok=34.2  tokens=3618 dur=271s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 97, 'GPU1:SW_PowerCap': 90}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 250W: ttft=FAIL dec=OK thermal=OK temp=OK complete=OK => FAIL(strict): sizes ['8k'] [noise-suspect: ['8k'] — перепроверка нужна]
+
+ 260 |   8k  3  3551.4  3497.1  3552.9   1.6  0.993 STABLE | ok  [3497.1 3551.4 3552.9]
+ 260 |  32k  2  3643.2  3377.9  3908.6  14.6  0.944 UNSTABLE | FAIL(noise-suspect: UNSTABLE)  [3377.9 3908.6]
+ 260 |  64k  1  3895.8  3895.8  3895.8   n/a  1.018    n/a | ok(n=1)  [3895.8]
+ 260 | 128k  1  3747.0  3747.0  3747.0   n/a  0.974    n/a | ok(n=1)  [3747.0]
+ 260 | 255k  2  3644.4  3626.2  3662.7   1.0  0.991 STABLE | ok  [3626.2 3662.7]
+      |        ttft8k=2.33s r=1.007 ttft255k=71.68s r=1.009 | decLG=91.6 r=1.011 [101.1 91.6 79.8]
+      | temp t1max=58.28 (OK(<65 preferred)) t2max=52.5 (OK(<65 preferred))
+      | power p1=234.960979020979 p2=228.99937062937062 W  J/tok=34.6  tokens=3617 dur=270s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 68, 'GPU1:SW_PowerCap': 58}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 260W: ttft=OK dec=OK thermal=OK temp=OK complete=OK => FAIL(strict): sizes ['32k'] [noise-suspect: ['32k'] — перепроверка нужна]
+
+ 270 |   8k  3  3524.9  3523.2  3571.2   1.4  0.986 STABLE | ok  [3523.2 3524.9 3571.2]
+ 270 |  32k  2  3787.8  3724.8  3850.8   3.3  0.982 STABLE | ok  [3724.8 3850.8]
+ 270 |  64k  1  3905.7  3905.7  3905.7   n/a  1.020    n/a | ok(n=1)  [3905.7]
+ 270 | 128k  1  3791.4  3791.4  3791.4   n/a  0.986    n/a | ok(n=1)  [3791.4]
+ 270 | 255k  2  3644.1  3608.3  3679.8   2.0  0.991 STABLE | ok  [3608.3 3679.8]
+      |        ttft8k=2.35s r=1.014 ttft255k=71.69s r=1.009 | decLG=102.7 r=1.134 [102.7 104.9 75.6]
+      | temp t1max=59.41 (OK(<65 preferred)) t2max=53.78 (OK(<65 preferred))
+      | power p1=241.12853146853146 p2=235.88986013986013 W  J/tok=35.3  tokens=3618 dur=268s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 45, 'GPU1:SW_PowerCap': 36}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 270W: ttft=OK dec=OK thermal=OK temp=OK complete=OK => PASS(strict per-size)
+
+ 280 |   8k  3  3575.3  3405.2  3588.7   5.1    --- STABLE | BASELINE  [3405.2 3575.3 3588.7]
+ 280 |  32k  2  3858.3  3833.3  3883.3   1.3    --- STABLE | BASELINE  [3833.3 3883.3]
+ 280 |  64k  1  3827.7  3827.7  3827.7   n/a    ---    n/a | BASELINE  [3827.7]
+ 280 | 128k  1  3845.5  3845.5  3845.5   n/a    ---    n/a | BASELINE  [3845.5]
+ 280 | 255k  2  3676.9  3645.9  3708.0   1.7    --- STABLE | BASELINE  [3645.9 3708.0]
+      |        ttft8k=2.31s ttft255k=71.05s | decLG=90.6 [90.6 95.8 85.4]
+      | temp t1max=58.41 (OK(<65 preferred)) t2max=53.88 (OK(<65 preferred))
+      | power p1=247.02687943262413 p2=241.0236170212766 W  J/tok=35.7  tokens=3618 dur=265s
+      | throttle thermal=0 powercap(info)={'GPU0:SW_PowerCap': 18, 'GPU1:SW_PowerCap': 21}  rc=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0] complete=OK
+      | VERDICT 280W: ttft=OK dec=OK thermal=OK temp=OK complete=OK => BASELINE
+
+====================================================================================================
+СВОДКА (strict per-size):
+  200W: FAIL (FAIL(strict): sizes ['8k', '32k', '64k', '128k', '255k'] [noise-suspect: ['8k'] — перепроверка нужна]) | J/tok=28.5
+  210W: FAIL (FAIL(strict): sizes ['8k', '32k', '64k', '128k', '255k'] [noise-suspect: ['8k'] — перепроверка нужна]) | J/tok=30.6
+  220W: FAIL (FAIL(strict): sizes ['8k', '64k', '128k', '255k'] [noise-suspect: ['8k'] — перепроверка нужна]) | J/tok=31.5
+  230W: FAIL (FAIL(strict): sizes ['64k', '255k']) | J/tok=32.6
+  240W: CONDITIONAL (noisy cells: ['8k']) | J/tok=33.7
+  250W: FAIL (FAIL(strict): sizes ['8k'] [noise-suspect: ['8k'] — перепроверка нужна]) | J/tok=34.2
+  260W: FAIL (FAIL(strict): sizes ['32k'] [noise-suspect: ['32k'] — перепроверка нужна]) | J/tok=34.6
+  270W: PASS(strict) | J/tok=35.3
+  280W: BASELINE (эталон)
+
+RECOMMEND(strict): lowest clean-passing PL = 270W
+Примечание: 'noise-suspect' ячейки (UNSTABLE + ratio<0.97) НЕ являются доказательством физической
+деградации — требуется перепроверка повторами. Итоговая рекомендация production взвешивает также
+непрерывную тепловую стабильность (soak §7) — см. report.md.
