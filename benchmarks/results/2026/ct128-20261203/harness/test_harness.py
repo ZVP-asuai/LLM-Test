@@ -7,7 +7,9 @@
 
     python3 -I test_harness.py [-v]
 """
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import subprocess
@@ -52,6 +54,7 @@ rf = load('run_facts')
 gc = load('golden_compare')
 gr = load('golden_report')
 rd = load('run_dual')
+rs = load('run_stability')
 U = list(rm.UUID.values())          # [3090, слот 5, слот 6]
 
 
@@ -3120,6 +3123,181 @@ class DualRunner(unittest.TestCase):
         self.assertIn('dual-3090: no model API in 0 s', str(caught.exception))      # юнит исчез — не ждать 300 с
         self.assertIn('Result=exit-code', info['unit_result'])
         self.assertEqual(len(tries), 3)
+
+
+class Stability(unittest.TestCase):
+    """run_stability.py (длительный прогон, этап 5): аргументы, ротация фикстур, план циклов и бюджет времени,
+    запись прогресса при ошибке, половины прогона, вердикт, сводка."""
+
+    @staticmethod
+    def row(case, rep, decode, scenario='soak', valid=True, **extra):
+        """Строка запроса вида Session.build — без стенда, с теми полями, что читает request_stats()."""
+        row = dict(case=case, rep=rep, scenario=scenario, valid=valid, invalid_reasons=[] if valid else ['quality'],
+                   quality_pass=valid, answer_restored=True,
+                   usage={'prompt_tokens': 32786, 'completion_tokens': 1000, 'prompt_tokens_details': {'cached_tokens': 0}},
+                   timings={'prompt_per_second': 2500.0, 'predicted_per_second': decode, 'prompt_ms': 12000.0,
+                            'draft_n': 100, 'draft_n_accepted': 90},
+                   ttft=12.5, visible_s=14.0, total_s=20.0, reasoning_chars=500, reasoning_tokens=300,
+                   reuse={'cached_tokens': 0, 'cache_n': 0, 'engine_reused': 0}, cooldown={'reached': True},
+                   engine={'hit_rate': {'pct': 70.0}},
+                   whole={'energy_j': {U[0]: 6000.0}, 'ram_min_mib': 90000, 'coverage_pct': 100.0,
+                          'cpu_mean_pct': {'pool': 80.0},
+                          'gpu': {U[0]: {'core_max_c': 61.0, 'power_max_w': 299.0, 'vram_max_mib': 23000}}})
+        row.update(extra)
+        return row
+
+    class Ctx:
+        """Сеанс без стенда: запрос длится step секунд виртуальных часов; на fail_at-м запросе — защитная остановка."""
+
+        def __init__(self, directory, clock, step=10.0, fail_at=None):
+            self.directory, self.clock, self.step, self.calls, self.fail_at = directory, clock, step, [], fail_at
+            self.monitor = types.SimpleNamespace(latest={U[0]: {'core_c': '55.0'}})
+            self.uuids, self.pool, self.cooldowns = [U[0]], [0, 1], 0
+
+        def cooldown(self):
+            self.cooldowns += 1
+            return {'reached': True}
+
+        def one(self, scenario, case, rep, messages, *rest, **kw):
+            self.calls.append((scenario, case, rep))
+            self.clock.t += self.step
+            if len(self.calls) == self.fail_at:
+                raise RuntimeError('guard: 68.0 C')
+            return {'answer_sha256': 'sha' + str(rep)}, ''
+
+    def scenario(self, directory, clock, step, opts, fail_at=None):
+        stats = {'gpu': {U[0]: {'core_max_c': 60.0, 'power_mean_w': 250.0, 'throttle': {'0x0': 40}}}, 'coverage_pct': 100.0}
+        ctx = self.Ctx(Path(directory), clock, step, fail_at)
+        with Patched(rm, T0=900.0, variant_exists=lambda c, n: 1 <= n <= 8,
+                     load_task=lambda c, n: (f'p{c}{n}', {'a': 1}, n), window_stats=lambda *a: dict(stats)):
+            if fail_at:
+                with self.assertRaises(RuntimeError):
+                    rs.scenario_soak(ctx, opts, now=lambda: clock.t)
+            else:
+                notes = rs.scenario_soak(ctx, opts, now=lambda: clock.t)
+        return ctx, (json.loads((Path(directory) / 'soak-notes.json').read_text(encoding='utf-8')))
+
+    def test_args(self):
+        positional, opts = rs.parse_args(['v.json', '/out', '3090', '/var'])
+        self.assertEqual((positional, opts['minutes'], opts['cool'], opts['cases'], opts['cold_cache']),
+                         (['v.json', '/out', '3090', '/var'], 30.0, 'none', rg.CASES, 'warm'))
+        _, opts = rs.parse_args(['v.json', '/out', 'pair', '/var', '--minutes=45', '--cool=50', '--cases=32k,128k', '--pl=5:310,6:310'])
+        self.assertEqual((opts['minutes'], opts['cool'], opts['cases'], opts['pl']), (45.0, '50', ('32k', '128k'), {5: 310.0, 6: 310.0}))
+        for argv in (['v.json', '/out', '3090'], ['v.json', '/out', '3090', '/var', '--cool=60'],
+                     ['v.json', '/out', '3090', '/var', '--minutes=0'], ['v.json', '/out', '3090', '/var', '--minutes=241'],
+                     ['v.json', '/out', '3090', '/var', '--cases=64k,x'], ['v.json', '/out', '3090', '/var', '--cold-cache=hot'],
+                     ['v.json', '/out', '3090', '/var', '--hours=1']):
+            with self.subTest(argv=argv), self.assertRaises(SystemExit), contextlib.redirect_stdout(io.StringIO()):
+                rs.parse_args(argv)
+
+    def test_rotation(self):
+        numbers = {'32k': [1, 2, 3], '64k': [5, 6]}
+        self.assertEqual([rs.rotation(numbers, c) for c in (0, 1, 6)],
+                         [{'32k': 1, '64k': 5}, {'32k': 2, '64k': 6}, {'32k': 1, '64k': 5}])
+        self.assertEqual(rs.cycle_gpu({'gpu': {U[0]: {'core_max_c': 61.0, 'power_mean_w': 290.0, 'vram_max_mib': 23000}},
+                                       'coverage_pct': 99.0}), {U[0]: {'core_max_c': 61.0, 'power_mean_w': 290.0}})
+        self.assertEqual(rs.cycle_gpu(None), {})
+
+    def test_scenario_budget_and_continuous_load(self):
+        """Бюджет 100 с, запрос 30 с: цикл обрывается на границе бюджета, повтор — только после первой фикстуры цикла;
+        пауз на охлаждение нет — в строках cooldown.policy = continuous."""
+        clock, allc = types.SimpleNamespace(t=1000.0), ('32k', '64k', '128k', '253k')
+        with tempfile.TemporaryDirectory() as d:
+            ctx, notes = self.scenario(d, clock, 30.0, {'cases': allc, 'minutes': 100 / 60, 'cool': 'none'})
+            plan = rg.read_rows(Path(d) / 'plan.jsonl')
+        self.assertEqual(ctx.calls, [('soak', '32k', 1), ('repeat', '32k', 2), ('soak', '64k', 3), ('soak', '128k', 4)])
+        self.assertEqual([(p['cycle'], p['case'], p['variant'], p['scenario']) for p in plan],
+                         [(0, c, 1, s) for c, s in (('32k', 'soak'), ('32k', 'repeat'), ('64k', 'soak'), ('128k', 'soak'))])
+        self.assertEqual((ctx.cooldowns, notes['stopped'], notes['requests'], notes['cooldown_policy']), (0, 'budget', 4, 'continuous'))
+        self.assertEqual((len(notes['cycles']), notes['cycles'][0]['requests'], notes['cycles'][0]['t_start'], notes['cycles'][0]['t_end'],
+                          notes['cycles'][0]['gpu'][U[0]]['power_mean_w'], notes['whole']['gpu'][U[0]]['core_max_c']),
+                         (1, 4, 100.0, 220.0, 250.0, 60.0))
+        self.assertEqual(notes['fixtures'], {c: list(range(1, 9)) for c in allc})
+
+    def test_scenario_rotation_and_standard_cooldown(self):
+        """Одно окно, цикл 20 с, бюджет 180 с: девять циклов, фикстуры идут по кругу 1–8 и снова 1; с --cool=50 перед
+        каждой парой «запрос + повтор» — обычное охлаждение (одна пауза на группу, как в сценарии prefix)."""
+        clock = types.SimpleNamespace(t=1000.0)
+        with tempfile.TemporaryDirectory() as d:
+            ctx, notes = self.scenario(d, clock, 10.0, {'cases': ('32k',), 'minutes': 3, 'cool': '50'})
+            plan = rg.read_rows(Path(d) / 'plan.jsonl')
+        self.assertEqual(len(ctx.calls), 18)
+        self.assertEqual([p['variant'] for p in plan if p['scenario'] == 'soak'], [1, 2, 3, 4, 5, 6, 7, 8, 1])
+        self.assertEqual([c['cycle'] for c in notes['cycles']], list(range(9)))
+        self.assertEqual((ctx.cooldowns, notes['cooldown_policy'], notes['stopped']), (9, 'standard', 'budget'))
+
+    def test_scenario_keeps_progress_on_error(self):
+        """Отказ на третьем запросе (первый запрос второго цикла): завершённый цикл и счётчик запросов записаны,
+        незавершённый цикл в notes не попадает."""
+        clock = types.SimpleNamespace(t=1000.0)
+        with tempfile.TemporaryDirectory() as d:
+            ctx, notes = self.scenario(d, clock, 10.0, {'cases': ('32k',), 'minutes': 5, 'cool': 'none'}, fail_at=3)
+            self.assertEqual(len(rg.read_rows(Path(d) / 'plan.jsonl')), 3)             # третья строка записана до отказа
+        self.assertEqual((len(ctx.calls), notes['stopped'], notes['requests'], len(notes['cycles']), notes['cycles'][0]['requests']),
+                         (3, 'error', 2, 1, 2))
+
+    def test_halves_and_verdict(self):
+        clean = {'error': None, 'guard': None, 'interrupted': None, 'telemetry_errors': 0, 'replays_delta': {U[0]: 0}, 'suspicious': []}
+        slow = [self.row('32k', i, 120.0 if i <= 4 else 100.0) for i in range(1, 9)] + [self.row('64k', i, 110.0) for i in range(1, 7)]
+        trend = rs.halves(slow)
+        self.assertEqual([(h['case'], h['first_n'], h['second_n'], h['decode_tok_s_change_pct'], h['ttft_s_change_pct']) for h in trend],
+                         [('32k', 4, 4, -16.67, 0.0), ('64k', 3, 3, 0.0, 0.0)])
+        cells = rs.soak_cells(slow, [])
+        self.assertEqual(rs.verdict(clean, cells, trend), ('FAIL', ['32k: decode_tok_s second half -16.7 %']))
+        good = [self.row('32k', i, 120.0) for i in range(1, 9)]
+        cells = rs.soak_cells(good, [{'case': '32k', 'rep': i, 'scenario': 'soak', 'variant': (i - 1) % 8 + 1} for i in range(1, 9)])
+        self.assertEqual((cells[0]['requests'], cells[0]['valid'], cells[0]['fixtures'], cells[0]['decode_tok_s']['p50'],
+                          cells[0]['core_max_c'], cells[0]['invalid']), (8, 8, list(range(1, 9)), 120.0, 61.0, []))
+        self.assertEqual(rs.verdict(clean, cells, rs.halves(good)), ('PASS', []))
+        self.assertEqual(rs.verdict(dict(clean, guard='CORE 68.1 C'), cells), ('GUARD_STOP', ['guard: CORE 68.1 C']))
+        state, reasons = rs.verdict(dict(clean, error='guard: x', telemetry_errors=2, replays_delta={U[0]: 1},
+                                        suspicious=['CUDA error']), [])
+        self.assertEqual((state, reasons), ('FAIL', ['session error: guard: x', 'telemetry errors: 2',
+                                                    f'GPU replay counters changed: {U[0]}: 1', 'suspicious engine log: CUDA error']))
+        bad = [self.row('32k', 1, 120.0), self.row('32k', 2, 120.0, valid=False)]
+        self.assertEqual(rs.verdict(clean, rs.soak_cells(bad, [])), ('FAIL', ['32k r2: quality']))
+        repeats = [self.row('32k', i, 125.0, scenario='repeat', answer_restored=i == 1) for i in (1, 2)]
+        cell = rs.repeat_cell(repeats)
+        self.assertEqual((cell['requests'], cell['answer_restored'], cell['cache_misses'], cell['decode_tok_s']['p50']), (2, 1, 2, 125.0))
+        self.assertIsNone(rs.repeat_cell(good))
+        self.assertEqual(rs.verdict(clean, [], (), cell),
+                         ('FAIL', ['repeat from the conversation cache: restored 1 of 2, cache misses 2, invalid 0']))
+        missed = [dict(self.row('32k', i, 125.0, scenario='repeat'), reuse={'cached_tokens': 30000, 'engine_reused': 30000}) for i in (1, 2)]
+        self.assertEqual(rs.verdict(clean, [], (), rs.repeat_cell(missed)), ('PASS', []))
+
+    def test_summarize(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            directory = out / '3090-stability' / '3090'
+            directory.mkdir(parents=True)
+            rows = [self.row('32k', i, 120.0) for i in range(1, 7)]
+            rows += [dict(self.row('32k', i, 125.0, scenario='repeat'), reuse={'cached_tokens': 32000, 'engine_reused': 32000})
+                     for i in range(1, 4)]
+            (directory / 'measure.jsonl').write_text(''.join(json.dumps(r) + '\n' for r in rows), encoding='utf-8')
+            (directory / 'plan.jsonl').write_text(''.join(json.dumps({'case': '32k', 'rep': i, 'variant': i, 'scenario': 'soak'}) + '\n'
+                                                           for i in range(1, 7)), encoding='utf-8')
+            (directory / 'session.json').write_text(json.dumps({'part': 'stability', 'complete': True, 'guard': None, 'error': None,
+                                                                'telemetry_errors': 0, 'replays_delta': {U[0]: 0}}), encoding='utf-8')
+            (directory / 'soak-notes.json').write_text(json.dumps({
+                'stopped': 'budget', 'cycles': [{'cycle': 0, 't_start': 10.0, 't_end': 70.0, 'requests': 2,
+                                                 'gpu': {U[0]: {'core_max_c': 61.5, 'power_mean_w': 290.0}}}],
+                'whole': {'gpu': {U[0]: {'core_max_c': 61.5, 'power_mean_w': 285.0, 'power_max_w': 301.0, 'vram_max_mib': 23000,
+                                         'sm_clock_min_mhz': 1695, 'sm_clock_max_mhz': 1815, 'throttle': {'0x0': 700},
+                                         'mem_max_c': 78.0, 'fan_max_pct': 60.0}}}}), encoding='utf-8')
+            summary = {'mode': '3090'}
+            with contextlib.redirect_stdout(io.StringIO()) as captured:
+                rs.summarize(out, '3090', {'minutes': 30, 'cool': 'none'}, summary)
+            saved = json.loads((out / 'stability-summary.json').read_text(encoding='utf-8'))
+        self.assertEqual((saved['verdict'], saved['cells'][0]['requests'], saved['cells'][0]['fixtures'], saved['repeat']['answer_restored'],
+                          saved['repeat']['cached_tokens']['p50'], saved['cycles'][0]['seconds'], saved['cycles'][0]['core_max_c'],
+                          saved['stalls_over_s'], saved['wait_outside_prefill_s']['p50'], saved['output_tokens'], saved['useful_tok_s'],
+                          saved['session']['part'], saved['whole']['gpu'][U[0]]['mem_max_c']),
+                         ({'state': 'PASS', 'reasons': []}, 6, [1, 2, 3, 4, 5, 6], 3, 32000, 60.0, {U[0][-12:]: 61.5}, [], 0.5, 9000, 50.0,
+                          'stability', 78.0))
+        text = captured.getvalue()
+        self.assertIn('Вердикт: PASS', text)
+        self.assertIn('непрерывная нагрузка', text)
+        self.assertIn('78.0 °C', text)
 
 
 class VariantTables(unittest.TestCase):
