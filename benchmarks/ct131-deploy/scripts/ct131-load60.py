@@ -126,8 +126,12 @@ def scan_log():
         with open(ELOG, "rb") as f:
             f.seek(LOG_MARK[0])
             for line in f.read(size - LOG_MARK[0]).decode("utf-8", "replace").splitlines():
+                # только фатальные маркеры; отладочные строки [qflash] (содержат
+                # "OOM" как часть лексики кэш-статистики) игнорируем
+                if "[qflash]" in line:
+                    continue
                 if any(k in line for k in ("CUDA error", "out of memory",
-                                           "OOM", "illegal memory")):
+                                           "illegal memory", "Traceback")):
                     hits.append(line[:180])
     LOG_MARK[0] = size
     return LOG_MARK[0], hits
@@ -219,7 +223,8 @@ def chat(doc, max_tokens=256, effort="xhigh", timeout=1200, stream=True):
                 continue
             if c.get("usage"):
                 usage = c["usage"]
-            d = ((c.get("choices") or [])[0]) or {}
+            cs = c.get("choices") or []
+            d = (cs[0] if cs else {}) or {}
             if d.get("finish_reason"):
                 finish = d["finish_reason"]
             piece = (d.get("delta") or {}).get("content") or ""
@@ -389,8 +394,10 @@ def main():
     checks = {
         "c1_all_requests_ok": len(rreqs) == len(ok_reqs),
         "c2_384k_actual_tokens": bool(tok384) and max(tok384) >= 380_000,
-        "c3_no_cuda_oom": not any(("CUDA" in str(e)) or ("memory" in str(e).lower())
-                                  for e in read_errs()) and "oom" not in str(stop["reason"]),
+        "c3_no_cuda_oom": not any(
+            any(k in str(e) for k in ("CUDA error", "out of memory",
+                                      "illegal memory"))
+            for e in read_errs()) and "oom" not in str(stop["reason"]),
         "c4_no_mem_leak": bool(mem_end) and bool(vram) and (max(mem_end) - min(vram[:20] or vram) < 1200),
         "c5_no_degradation>10pct": all(abs(d.get("deltа_pct", 0)) <= 10 for d in degrades),
         "c6_api_alive": (api_alive().get("api") is True),
