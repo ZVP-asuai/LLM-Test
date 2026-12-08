@@ -1,0 +1,95 @@
+=== VISIBLE ===
+Коротко: **обычный кэш процессора** — это быстрый «ящик стола» для данных, а **KV-cache** — это «стопка карточек с пометками», которую модель ведёт специально, чтобы не перечитывать весь предыдущий текст заново.
+
+### Обычный кэш процессора
+Процессор работает с памятью. Чтобы не каждый раз ходить в медленную оперативную память, у него есть маленький быстрый кэш: туда кладутся часто нужные данные. Если данные там есть — процессор берёт их быстро. Если нет — идёт в основную память.
+
+Это аппаратная штука, она маленькая и работает автоматически.
+
+### KV-cache в transformer-модели
+Когда модель генерирует текст, она читает текст по кусочкам — по «токенам», примерно как по словам или частям слов. Чтобы понять новое слово, ей нужно сравнивать его с предыдущими словами.
+
+Для каждого предыдущего слова модель сохраняет специальные служебные заметки — **K** и **V**, то есть «ключ» и «значение». Это и есть KV-cache.
+
+Без KV-cache модели пришлось бы для каждого нового слова заново пересчитывать все предыдущие слова. С KV-cache она просто берёт уже сохранённые заметки.
+
+### Главное отличие
+- **Кэш процессора** ускоряет доступ к данным из памяти.
+- **KV-cache** ускоряет работу самой модели, сохраняя промежуточные результаты для предыдущих слов.
+
+То есть это не один и тот же тип кэша. Первый — про железо и память, второй — про внутреннюю работу текстовой модели.
+
+### Почему при длинном диалоге KV-cache может съесть всю память GPU
+Память видеокарты нужна не только для KV-cache, но и для самой модели, для текущих вычислений, для нескольких диалогов сразу и т.д.
+
+А KV-cache растёт вместе с длиной диалога:
+
+- каждое новое слово добавляет новые заметки;
+- заметки нужны для каждого этапа обработки внутри модели;
+- если диалог длинный, заметок становится очень много.
+
+Например, если модель держит в памяти 100 000 слов, а внутри у неё много слоёв обработки, KV-cache может занять десятки гигабайт. И тогда видеопамяти просто не хватает.
+
+### Пример из жизни
+Представь, что ты ведёшь очень длинную переписку.
+
+**Обычный кэш процессора** — это быстрый ящик стола: ты кладёшь туда нужные бумаги, чтобы не ходить каждый раз в архив.
+
+**KV-cache** — это стопка карточек, которую ты ведёшь по каждому уже написанному сообщению, чтобы не перечитывать всю переписку заново. Пока переписка короткая — карточек мало. Но если диалог на сотни страниц, карточек становится так много, что весь стол заканчивается.
+
+=== REASONING ===
+We need answer in Russian. User asks: Explain technical topic to part-time student, no jargon, with one life example: difference between KV-cache in transformer models and ordinary CPU cache, and why in long dialogue it can eat all GPU memory. Need likely concise but thorough. Need final only. Need ensure no jargon? Can use terms but explain. One example from life. Need maybe mention KV-cache stores keys and values from previous tokens to avoid recomputing attention; CPU cache stores recently used data/instructions from RAM for CPU speed. Difference: purpose, location, content, size, eviction. Long dialogue: KV-cache grows linearly with sequence length, layers, heads, hidden size, batch; each token stores vectors for every layer; GPU memory limited; can fill. Example: conversation like notebook? Need one example from life. Maybe "reading a book and keeping notes"? Need one example. Could use "официант с блокнотом"? Let's craft accessible.
+
+Need maybe include formula simple: memory ≈ 2 * layers * hidden_size * sequence_length * bytes * batch. But no jargon? Could include as optional. Need explain KV: K and V are "ключ" and "значение" in attention; but avoid jargon? Maybe say "служебные заметки". Need one life example: "как если бы вы решали задачу и держали черновик с уже посчитанными частями". But CPU cache also similar. Need distinguish.
+
+Let's design final:
+- Start: KV-cache — это не кэш процессора.
+- CPU cache: small fast memory near CPU, stores copies of data from RAM that CPU may need soon; if miss, fetch from RAM; evicts old data; transparent.
+- KV-cache in transformer: during text generation, model reads tokens one by one. For each previous token it stores two sets of numbers (K and V) that are used to compare current word with previous words. Without cache, for every new word model would recompute these numbers for all previous words again. KV-cache saves computation, not just memory access. It is part of model's working state, not hardware cache.
+- Difference: CPU cache speeds access to arbitrary data; KV-cache stores model-specific intermediate results for attention. CPU cache is hardware, small, automatic; KV-cache is software/model, can be large, managed by inference engine.
+- Long dialogue: every new message adds tokens; for each token and each layer/head store K and V. Memory grows with length. If context 100k tokens, many layers, batch, can be gigabytes. GPU also needs weights, activations, other data. So KV-cache can consume all memory.
+- Life example: one example: "как если бы вы вели переписку и держали перед собой не только текст, но и карточки с уже сделанными пометками к каждому слову; чем длиннее переписка, тем больше карточек на столе. Обычный кэш процессора — это скорее быстрый ящик стола, куда вы кладете нужные бумаги, а KV-cache — это стопка карточек, которую вы специально ведете, чтобы не перечитывать всё заново." Need one example maybe enough. Could be more concrete: "офисный стол". Need maybe mention eviction? CPU cache can throw away; KV-cache can be truncated/evicted but if keep full context grows.
+
+Need ensure "без жаргона" maybe avoid "attention", "layers", "heads" or explain. Could say "внутри модели есть много уровней обработки". But technical topic maybe okay. Need maybe include simple numeric example: 1 token stores maybe hundreds/thousands numbers per layer; 100k tokens huge. But one example from life. Could include "например, диалог на 100 000 слов". Need maybe mention batch? Student part-time. Let's produce structured answer with headings.
+
+Need be careful: KV-cache stores keys and values for all previous tokens in self-attention. In decoder-only generation, query for new token uses cached K/V. It doesn't store all activations, only K/V. CPU cache stores cache lines from memory, not model-specific. KV-cache can be paged/quantized/offloaded. Why eat GPU memory: because GPU memory holds model weights and KV-cache; context length multiplies. Maybe mention "при длинном диалоге" because each turn adds tokens; if model keeps entire history, cache grows. If memory full, cannot allocate new tokens, error OOM.
+
+Need maybe answer in Russian. Let's craft final with one life example. Ensure no jargon? Use "ключи и значения" but explain. Maybe "KV" means Key-Value. Need maybe "transformer" explain as "современная модель для текста".
+
+Potential final:
+
+"Представь, что ты пишешь письмо и чтобы не перечитывать всё заново, держишь рядом карточки: для каждого уже написанного слова — короткая пометка, как его учитывать дальше. Это KV-cache. Обычный кэш процессора — это быстрый ящик стола: туда кладутся любые часто нужные бумаги из шкафа, чтобы не ходить к шкафу."
+
+Then differences:
+1. Что хранит: CPU cache copies of data from RAM; KV-cache intermediate model notes (K/V) for previous words.
+2. Зачем: CPU cache reduces memory access time; KV-cache avoids recomputing attention for previous tokens.
+3. Где и кто управляет: CPU cache hardware automatic; KV-cache software in GPU memory, can be controlled (truncate, offload).
+4. Размер: CPU cache small KB/MB; KV-cache can be GB.
+
+Long dialogue: each new word adds notes for every processing level; memory grows linearly. Example: 100k tokens, 32 levels, 4096 numbers per token per K and V, 2 bytes -> ~? 2*32*4096*100000*2 = 52.4 GB? Actually 2*32*4096*100000*2 = 52,428,800,000 bytes ~48.8 GiB. If 8-bit half. Could mention "десятки гигабайт". But maybe too technical. Need one example from life maybe enough. Could include numeric as illustration not life example. User asked with one example from life. We can include one life example and maybe numeric. Need not overdo.
+
+Need maybe mention "batch" if multiple users: if several dialogues simultaneously, multiply. But maybe not necessary.
+
+Let's ensure no jargon: "attention" maybe "внимание". "self-attention" maybe avoid. "layer" maybe "слой" but explain "этап обработки". "head" maybe avoid. "token" maybe "кусок слова/слово". Need define token: "условный кусочек текста". Good.
+
+Final should be clear.
+
+Double-check: KV-cache vs CPU cache: CPU cache is hierarchical, stores cache lines, coherence, prefetch. KV-cache is not a cache in hardware sense; it's a cache of intermediate activations. It can be evicted but not same. It is stored in GPU VRAM, not CPU cache. It is used by model inference. It can be reused across turns? In dialogue, if keep history, KV-cache persists; if new session, reset. Some systems cache across requests. Long dialogue: context window. If model has 128k context, KV-cache for max context can be huge. Need mention "при длинном диалоге" because each turn adds tokens and model must remember previous tokens to generate coherent response. If no KV-cache, recompute all previous tokens each new token, slow. With KV-cache, store previous K/V. But memory grows.
+
+Need maybe mention "обычный кэш процессора" can also be evicted and doesn't grow unbounded; KV-cache can be bounded by context window but still large. CPU cache size fixed; KV-cache size depends on sequence length and model config.
+
+Let's craft final in Russian with maybe bullet points.
+
+Need maybe include one life example exactly: "стол с карточками". Could be one example used for both? Let's make one coherent example: "Рабочий стол и ящик". But user asked one example from life. Could use one example: "офисный стол". It can illustrate both: fast drawer vs stack of notes. Is that one example? Yes.
+
+Potential final:
+
+"Простой пример: ты ведешь долгую переписку. Обычный кэш процессора — это быстрый ящик стола: туда кладешь нужные бумаги, чтобы не идти в архив. KV-cache — это стопка карточек, которую ты специально ведешь по каждому уже написанному сообщению, чтобы не перечитывать всю переписку заново."
+
+Then explanation.
+
+Need maybe mention "GPU memory" as "видеопамять". Good.
+
+Let's produce final with headings: "Коротко", "Чем отличается", "Почему съедает память", "Пример". Ensure no jargon. Maybe include formula in parentheses but not necessary. Could include "2 × число этапов × размер заметки × число слов". That's okay.
+
+Need final answer only.

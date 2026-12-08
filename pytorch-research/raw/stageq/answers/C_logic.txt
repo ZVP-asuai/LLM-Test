@@ -1,0 +1,23 @@
+=== VISIBLE ===
+Так как Вера заняла место строго между Анной и Борисом, а мест всего три, Вера может быть только на 2-м месте, а Анна и Борис — на 1-м и 3-м.
+
+Анна не первое место, значит Анна — 3-я.  
+Борис не третье место, значит Борис — 1-й.  
+Тогда Вера — 2-я.
+
+ОТВЕТ: Анна-3, Борис-1, Вера-2.
+
+=== REASONING ===
+We need answer in Russian. Need solve logic puzzle. Need provide reasoning and final format. Let's analyze carefully.
+
+Three friends Anna, Boris, Vera took places 1,2,3 no ties. Conditions:
+- Anna not first.
+- Boris not third.
+- Vera's place number strictly between Anna's and Boris's numbers.
+
+We need assign distinct places 1,2,3.
+
+Let A,B,V in {1,2,3} distinct.
+A !=1. B !=3. V between A and B: min(A,B) < V < max(A,B). Since only 1,2,3, V must be 2 and A,B are 1 and 3 in some order. But A !=1 => A=3. B !=3 => B=1. Then V=2. Check: Vera between 3 and1 yes. Answer: Anna-3, Boris-1, Vera-2.
+
+Need give ход рассуждений and final exactly maybe line. Ensure format: ОТВЕТ: Анна-3, Борис-1, Вера-2. Could include reasoning. Final in Russian.
