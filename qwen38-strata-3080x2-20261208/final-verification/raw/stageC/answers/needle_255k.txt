@@ -1,0 +1,11 @@
+=== VISIBLE ===
+
+
+=== REASONING ===
+We need answer user's request in Russian likely. Need parse task. User provided huge text with nonce, instructions. Need identify three hidden words announced in order: "МЕТОДИЧКА ПАРТ-А: в тексте спрятаны ЛИСА, МЕДЬ, ОРБИТА. Запомни их." Then later "МЕТОДИЧКА ПАРТ-B: середина документа помечена словом МЕДЬ." and "КОНЕЦ: в самом конце написано слово ОРБИТА." Question: "назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений." Then additional: "В документе три официальные заметки [CALIBRATION-255K] про каналы ALPHA, BETA, GAMMA (в начале, середине и конце). Перечисли все три кодовых слова точно символ в символ и вычисли сумму их числовых частей. Не выдумывай: если заметок нет в тексте — так и скажи. Заверши строкой вида: ОТВЕТ: <кодовое слово ALPHA>, <кодовое слово BETA>, <кодовое слово GAMMA>, <сумма>."
+
+Need likely final answer one line? It says first answer one line without explanations. Then asks complete with ОТВЕТ: ... Maybe final should be exactly one line: ОТВЕТ: GH-8317-VB, WD-4026-KL, SX-1568-JM, 13911? Need sum numeric parts: 8317 + 4026 + 1568 = 13911. Check: 8317+4026=12343; +1568=13911. Need ensure codewords exact: Control note 1: channel ALPHA, codeword GH-8317-VB, numeric part 8317. Control note 2: channel BETA, codeword WD-4026-KL, numeric part 4026. Control note 3: channel GAMMA, codeword SX-1568-JM, numeric part 1568. Yes.
+
+But also hidden words? The first question asks name three hidden words in order announced: ЛИСА, МЕДЬ, ОРБИТА. But final required format includes codewords and sum. Need satisfy both? The user says: "Вопрос: назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений.
+
+В документе три официальные заметки ... Заверши строкой вида: ОТВЕТ: <кодовое

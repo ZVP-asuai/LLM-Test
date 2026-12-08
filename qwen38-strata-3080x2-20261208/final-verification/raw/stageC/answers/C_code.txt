@@ -1,0 +1,40 @@
+=== VISIBLE ===
+def merge_intervals(intervals):
+    if not intervals:
+        return []
+
+    normalized = []
+    for start, end in intervals:
+        if start > end:
+            start, end = end, start
+        normalized.append((start, end))
+
+    normalized.sort()
+
+    merged = []
+    for start, end in normalized:
+        if not merged or start > merged[-1][1]:
+            merged.append((start, end))
+        else:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+
+    return merged
+
+
+assert merge_intervals([]) == []
+assert merge_intervals([(1, 3), (2, 4), (5, 7)]) == [(1, 4), (5, 7)]
+assert merge_intervals([(5, 7), (1, 3), (2, 4)]) == [(1, 4), (5, 7)]
+assert merge_intervals([(1, 2), (2, 3), (4, 5)]) == [(1, 3), (4, 5)]
+
+=== REASONING ===
+We need answer user in Russian? User asks: "Напиши на Python функцию merge_intervals(intervals), принимающую список интервалов [(start, end), ...] и возвращающую список непересекающихся интервалов, покрывающие те же точки, что и исходный (слитая версия). Функция должна: обрабатывать пустой список, отсортированные и неотсортированные входы, интервалы с common границами (склеивать (1,2),(2,3) в (1,3)). Приведи 4 теста-assert, покрывающие эти случаи. Только код."
+
+Need output only code. Need likely include function and asserts. Need consider intervals maybe start > end? Not specified. Could normalize? Maybe assume start <= end. But robust could swap if start > end? "интервалы [(start,end),...]" likely start <= end. Need merge overlapping and touching. Sort by start then end. For each interval, if result empty or current start > last end: append; else last end = max(last end, current end). If touching start == last end merge. Need tests: empty, sorted, unsorted, common boundaries. Maybe also nested? Four asserts. Need only code no explanation. Could include type hints. Ensure no extra text.
+
+Potential issue: intervals with common boundaries: (1,2),(2,3) -> (1,3). If intervals are open/closed? They say points, common boundaries merge. Use >=? If current_start <= last_end merge. If current_start == last_end merge. If current_start > last_end separate.
+
+Need maybe handle invalid intervals? Could if start > end swap. But if tests expect? Could include normalization. But if interval (3,1) maybe should be (1,3). Not required. Adding swap won't hurt unless they expect preserve? Usually intervals start <= end. If swap, okay. But if they pass (2,1) maybe not. Could include if start > end: start, end = end, start. But if they want invalid? Not specified. Simpler.
+
+Need "Только код." So final code block? They said only code. Could output plain code without markdown? Usually code block okay? "Только код" maybe no prose. I can output code block with python. But to be safe, just code lines no markdown? The final answer can be code block? They
+
+I have thought about this long enough; time to give my answer.
