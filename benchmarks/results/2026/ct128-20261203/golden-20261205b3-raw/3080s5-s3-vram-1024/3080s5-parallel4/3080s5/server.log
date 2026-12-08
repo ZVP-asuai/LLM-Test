@@ -1,0 +1,839 @@
+the vision encoder starts with the first picture (elastic) ...
+model unloaded; the first request loads it ...
+[strata] running on GPU GPU-b7699725-1a85-e056-dfc3-74c6495187b6 (as nvidia-smi numbers it); the engine's log calls it GPU 0 / CUDA0
+[strata] Drafting: DFlash2, one guess window per request slot (spare rows only)
+[strata] drafting: draft vocabulary: draft_vocab.bin (set by you)
+[strata] images: the image encoder starts with the first picture and stops after 120 s without one
+ready: http://127.0.0.1:18205/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 262144 tokens, images on)
+       open http://127.0.0.1:18205/ in a browser to chat; close this window to stop the model
+[strata] loading the model again (it was unloaded) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] loading the experts into RAM (tens of GB) and locking part of them for the GPU.
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] still starting (29 s) - please wait ...
+[strata] still starting (49 s) - please wait ...
+[strata] still starting (69 s) - please wait ...
+[strata] experts loaded: 71.73 GiB at 11.92 GiB/s (69 s so far)
+[strata] filling the GPU's expert cache (2470 experts, 7.20 GiB of VRAM) ...
+[strata] almost ready ...
+[strata] the engine is running again
+[strata] done: 3 tokens in 0 s (23.6 tok/s) (stop, cancel=False), expert cache 12.6% hit (+12.1% of the routed experts over PCIe)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 14,592 of 32,786 tokens, 6 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 10 s so far
+[strata] reading the prompt: 29,184 of 32,786 tokens, 11 s so far
+[strata] reading the prompt: 32,781 of 32,786 tokens, 15 s so far
+[strata] reading the prompt: 32,785 of 32,786 tokens, 20 s so far
+[strata] reading the prompt: 32,785 of 32,786 tokens, 20 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 21 s so far
+[strata] thinking: 7 of budget 1536 (max 2048) tokens, 1.2 tok/s, 21 s
+[strata] thinking: 49 of budget 1536 (max 2048) tokens, 7.1 tok/s, 22 s
+[strata] thinking: 95 of budget 1536 (max 2048) tokens, 12.0 tok/s, 23 s
+[strata] thinking: 104 of budget 1536 (max 2048) tokens, 10.3 tok/s, 25 s
+[strata] reading the prompt: 14,592 of 32,786 tokens, 30 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 30 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 31 s so far
+[strata] thinking: 105 of budget 1536 (max 2048) tokens, 6.6 tok/s, 31 s
+[strata] thinking: 177 of budget 1536 (max 2048) tokens, 10.4 tok/s, 32 s
+[strata] thinking: 251 of budget 1536 (max 2048) tokens, 13.9 tok/s, 33 s
+[strata] reading the prompt: 32,781 of 32,786 tokens, 37 s so far
+[strata] thinking: 297 of budget 1536 (max 2048) tokens, 13.1 tok/s, 38 s
+[strata] reading the prompt: 32,785 of 32,786 tokens, 40 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 43 s so far
+[strata] thinking: 6 of budget 1536 (max 2048) tokens, 1.0 tok/s, 44 s
+[strata] thinking: 301 of budget 1536 (max 2048) tokens, 10.5 tok/s, 44 s
+[strata] thinking: 31 of budget 1536 (max 2048) tokens, 4.3 tok/s, 45 s
+[strata] thinking: 333 of budget 1536 (max 2048) tokens, 11.3 tok/s, 45 s
+[strata] thinking: 59 of budget 1536 (max 2048) tokens, 7.2 tok/s, 46 s
+[strata] thinking: 365 of budget 1536 (max 2048) tokens, 11.9 tok/s, 46 s
+[strata] reading the prompt: 14,592 of 32,786 tokens, 50 s so far
+[strata] reading the prompt: 29,184 of 32,786 tokens, 52 s so far
+[strata] thinking: 74 of budget 1536 (max 2048) tokens, 5.1 tok/s, 52 s
+[strata] thinking: 389 of budget 1536 (max 2048) tokens, 10.5 tok/s, 52 s
+[strata] thinking: 98 of budget 1536 (max 2048) tokens, 6.3 tok/s, 53 s
+[strata] thinking: 429 of budget 1536 (max 2048) tokens, 11.3 tok/s, 53 s
+[strata] thinking: 130 of budget 1536 (max 2048) tokens, 7.8 tok/s, 54 s
+[strata] thinking: 466 of budget 1536 (max 2048) tokens, 11.9 tok/s, 54 s
+[strata] reading the prompt: 32,781 of 32,786 tokens, 58 s so far
+[strata] thinking: 152 of budget 1536 (max 2048) tokens, 7.1 tok/s, 59 s
+[strata] thinking: 493 of budget 1536 (max 2048) tokens, 11.3 tok/s, 59 s
+[strata] reading the prompt: 14,592 of 32,786 tokens, 65 s so far
+[strata] thinking: 155 of budget 1536 (max 2048) tokens, 5.6 tok/s, 65 s
+[strata] thinking: 4 of budget 1536 (max 2048) tokens, 0.6 tok/s, 65 s
+[strata] thinking: 496 of budget 1536 (max 2048) tokens, 9.9 tok/s, 65 s
+[strata] thinking: 177 of budget 1536 (max 2048) tokens, 6.2 tok/s, 66 s
+[strata] thinking: 19 of budget 1536 (max 2048) tokens, 2.5 tok/s, 66 s
+[strata] thinking: 520 of budget 1536 (max 2048) tokens, 10.2 tok/s, 66 s
+[strata] thinking: 203 of budget 1536 (max 2048) tokens, 6.9 tok/s, 67 s
+[strata] thinking: 37 of budget 1536 (max 2048) tokens, 4.3 tok/s, 67 s
+[strata] thinking: 547 of budget 1536 (max 2048) tokens, 10.5 tok/s, 67 s
+[strata] reading the prompt: 29,184 of 32,786 tokens, 73 s so far
+[strata] thinking: 218 of budget 1536 (max 2048) tokens, 6.1 tok/s, 73 s
+[strata] thinking: 47 of budget 1536 (max 2048) tokens, 3.2 tok/s, 73 s
+[strata] thinking: 562 of budget 1536 (max 2048) tokens, 9.6 tok/s, 73 s
+[strata] thinking: 62 of budget 1536 (max 2048) tokens, 3.9 tok/s, 74 s
+[strata] thinking: 589 of budget 1536 (max 2048) tokens, 9.9 tok/s, 74 s
+[strata] thinking: 244 of budget 1536 (max 2048) tokens, 6.6 tok/s, 74 s
+[strata] thinking: 270 of budget 1536 (max 2048) tokens, 7.1 tok/s, 75 s
+[strata] thinking: 77 of budget 1536 (max 2048) tokens, 4.6 tok/s, 75 s
+[strata] thinking: 616 of budget 1536 (max 2048) tokens, 10.2 tok/s, 75 s
+[strata] reading the prompt: 32,781 of 32,786 tokens, 80 s so far
+[strata] thinking: 291 of budget 1536 (max 2048) tokens, 6.8 tok/s, 80 s
+[strata] thinking: 90 of budget 1536 (max 2048) tokens, 4.1 tok/s, 80 s
+[strata] thinking: 633 of budget 1536 (max 2048) tokens, 9.7 tok/s, 80 s
+[strata] thinking: 10 of budget 1536 (max 2048) tokens, 15.0 tok/s, 81 s
+[strata] thinking: 308 of budget 1536 (max 2048) tokens, 7.0 tok/s, 81 s
+[strata] thinking: 106 of budget 1536 (max 2048) tokens, 4.7 tok/s, 81 s
+[strata] thinking: 651 of budget 1536 (max 2048) tokens, 9.8 tok/s, 81 s
+[strata] thinking: 27 of budget 1536 (max 2048) tokens, 15.8 tok/s, 82 s
+[strata] thinking: 328 of budget 1536 (max 2048) tokens, 7.3 tok/s, 82 s
+[strata] thinking: 671 of budget 1536 (max 2048) tokens, 10.0 tok/s, 82 s
+[strata] thinking: 126 of budget 1536 (max 2048) tokens, 5.3 tok/s, 82 s
+[strata] thinking: 49 of budget 1536 (max 2048) tokens, 17.6 tok/s, 83 s
+[strata] thinking: 693 of budget 1536 (max 2048) tokens, 10.1 tok/s, 83 s
+[strata] thinking: 148 of budget 1536 (max 2048) tokens, 6.0 tok/s, 83 s
+[strata] thinking: 350 of budget 1536 (max 2048) tokens, 7.6 tok/s, 83 s
+[strata] thinking: 68 of budget 1536 (max 2048) tokens, 17.6 tok/s, 84 s
+[strata] thinking: 373 of budget 1536 (max 2048) tokens, 7.9 tok/s, 84 s
+[strata] thinking: 172 of budget 1536 (max 2048) tokens, 6.6 tok/s, 84 s
+[strata] thinking: 717 of budget 1536 (max 2048) tokens, 10.3 tok/s, 84 s
+[strata] thinking: 89 of budget 1536 (max 2048) tokens, 18.1 tok/s, 85 s
+[strata] thinking: 392 of budget 1536 (max 2048) tokens, 8.2 tok/s, 85 s
+[strata] thinking: 196 of budget 1536 (max 2048) tokens, 7.3 tok/s, 85 s
+[strata] thinking: 741 of budget 1536 (max 2048) tokens, 10.5 tok/s, 85 s
+[strata] thinking: 404 of budget 1536 (max 2048) tokens, 8.1 tok/s, 88 s
+[strata] thinking: 208 of budget 1536 (max 2048) tokens, 7.2 tok/s, 88 s
+[strata] thinking: 111 of budget 1536 (max 2048) tokens, 14.7 tok/s, 88 s
+[strata] thinking: 753 of budget 1536 (max 2048) tokens, 10.4 tok/s, 88 s
+[strata] thinking: 428 of budget 1536 (max 2048) tokens, 8.4 tok/s, 89 s
+[strata] thinking: 232 of budget 1536 (max 2048) tokens, 7.7 tok/s, 89 s
+[strata] thinking: 135 of budget 1536 (max 2048) tokens, 15.8 tok/s, 89 s
+[strata] thinking: 777 of budget 1536 (max 2048) tokens, 10.6 tok/s, 89 s
+[strata] thinking: 454 of budget 1536 (max 2048) tokens, 8.7 tok/s, 90 s
+[strata] thinking: 258 of budget 1536 (max 2048) tokens, 8.3 tok/s, 90 s
+[strata] thinking: 803 of budget 1536 (max 2048) tokens, 10.8 tok/s, 90 s
+[strata] thinking: 161 of budget 1536 (max 2048) tokens, 16.8 tok/s, 90 s
+[strata] thinking: 480 of budget 1536 (max 2048) tokens, 9.0 tok/s, 91 s
+[strata] thinking: 284 of budget 1536 (max 2048) tokens, 8.9 tok/s, 91 s
+[strata] thinking: 828 of budget 1536 (max 2048) tokens, 11.0 tok/s, 91 s
+[strata] thinking: 187 of budget 1536 (max 2048) tokens, 17.7 tok/s, 91 s
+[strata] thinking: 312 of budget 1536 (max 2048) tokens, 9.4 tok/s, 92 s
+[strata] thinking: 215 of budget 1536 (max 2048) tokens, 18.4 tok/s, 92 s
+[strata] thinking: 853 of budget 1536 (max 2048) tokens, 11.1 tok/s, 92 s
+[strata] thinking: 508 of budget 1536 (max 2048) tokens, 9.4 tok/s, 92 s
+[strata] thinking: 534 of budget 1536 (max 2048) tokens, 9.7 tok/s, 93 s
+[strata] thinking: 338 of budget 1536 (max 2048) tokens, 9.9 tok/s, 93 s
+[strata] thinking: 239 of budget 1536 (max 2048) tokens, 18.8 tok/s, 93 s
+[strata] thinking: 871 of budget 1536 (max 2048) tokens, 11.2 tok/s, 93 s
+[strata] thinking: 362 of budget 1536 (max 2048) tokens, 10.3 tok/s, 94 s
+[strata] thinking: 559 of budget 1536 (max 2048) tokens, 9.9 tok/s, 94 s
+[strata] thinking: 265 of budget 1536 (max 2048) tokens, 19.2 tok/s, 94 s
+[strata] thinking: 892 of budget 1536 (max 2048) tokens, 11.3 tok/s, 94 s
+[strata] thinking: 388 of budget 1536 (max 2048) tokens, 10.7 tok/s, 95 s
+[strata] thinking: 584 of budget 1536 (max 2048) tokens, 10.2 tok/s, 95 s
+[strata] thinking: 915 of budget 1536 (max 2048) tokens, 11.5 tok/s, 95 s
+[strata] thinking: 291 of budget 1536 (max 2048) tokens, 19.6 tok/s, 95 s
+[strata] thinking: 409 of budget 1536 (max 2048) tokens, 10.9 tok/s, 96 s
+[strata] thinking: 609 of budget 1536 (max 2048) tokens, 10.4 tok/s, 96 s
+[strata] thinking: 317 of budget 1536 (max 2048) tokens, 19.9 tok/s, 96 s
+[strata] thinking: 941 of budget 1536 (max 2048) tokens, 11.6 tok/s, 96 s
+[strata] thinking: 633 of budget 1536 (max 2048) tokens, 10.6 tok/s, 97 s
+[strata] thinking: 341 of budget 1536 (max 2048) tokens, 20.1 tok/s, 97 s
+[strata] thinking: 433 of budget 1536 (max 2048) tokens, 11.3 tok/s, 97 s
+[strata] thinking: 965 of budget 1536 (max 2048) tokens, 11.8 tok/s, 97 s
+[strata] thinking: 365 of budget 1536 (max 2048) tokens, 20.3 tok/s, 98 s
+[strata] thinking: 991 of budget 1536 (max 2048) tokens, 11.9 tok/s, 98 s
+[strata] thinking: 659 of budget 1536 (max 2048) tokens, 10.9 tok/s, 98 s
+[strata] thinking: 459 of budget 1536 (max 2048) tokens, 11.6 tok/s, 98 s
+[strata] thinking: 685 of budget 1536 (max 2048) tokens, 11.1 tok/s, 99 s
+[strata] thinking: 1017 of budget 1536 (max 2048) tokens, 12.1 tok/s, 99 s
+[strata] thinking: 485 of budget 1536 (max 2048) tokens, 12.0 tok/s, 99 s
+[strata] thinking: 391 of budget 1536 (max 2048) tokens, 20.5 tok/s, 99 s
+[strata] thinking: 711 of budget 1536 (max 2048) tokens, 11.4 tok/s, 100 s
+[strata] thinking: 1043 of budget 1536 (max 2048) tokens, 12.3 tok/s, 100 s
+[strata] thinking: 417 of budget 1536 (max 2048) tokens, 20.8 tok/s, 100 s
+[strata] thinking: 511 of budget 1536 (max 2048) tokens, 12.3 tok/s, 100 s
+[strata] thinking: 537 of budget 1536 (max 2048) tokens, 12.6 tok/s, 101 s
+[strata] thinking: 737 of budget 1536 (max 2048) tokens, 11.6 tok/s, 101 s
+[strata] thinking: 443 of budget 1536 (max 2048) tokens, 21.0 tok/s, 101 s
+[strata] thinking: 1069 of budget 1536 (max 2048) tokens, 12.4 tok/s, 101 s
+[strata] thinking: 761 of budget 1536 (max 2048) tokens, 11.8 tok/s, 102 s
+[strata] thinking: 1095 of budget 1536 (max 2048) tokens, 12.6 tok/s, 102 s
+[strata] thinking: 562 of budget 1536 (max 2048) tokens, 12.9 tok/s, 102 s
+[strata] thinking: 468 of budget 1536 (max 2048) tokens, 21.1 tok/s, 102 s
+[strata] thinking: 780 of budget 1536 (max 2048) tokens, 11.9 tok/s, 103 s
+[strata] thinking: 586 of budget 1536 (max 2048) tokens, 13.1 tok/s, 103 s
+[strata] thinking: 492 of budget 1536 (max 2048) tokens, 21.2 tok/s, 103 s
+[strata] thinking: 1119 of budget 1536 (max 2048) tokens, 12.7 tok/s, 103 s
+[strata] thinking: 610 of budget 1536 (max 2048) tokens, 13.4 tok/s, 104 s
+[strata] thinking: 516 of budget 1536 (max 2048) tokens, 21.3 tok/s, 104 s
+[strata] thinking: 798 of budget 1536 (max 2048) tokens, 12.0 tok/s, 104 s
+[strata] thinking: 1143 of budget 1536 (max 2048) tokens, 12.8 tok/s, 104 s
+[strata] thinking: 819 of budget 1536 (max 2048) tokens, 12.1 tok/s, 105 s
+[strata] thinking: 1167 of budget 1536 (max 2048) tokens, 12.9 tok/s, 105 s
+[strata] thinking: 540 of budget 1536 (max 2048) tokens, 21.4 tok/s, 105 s
+[strata] thinking: 634 of budget 1536 (max 2048) tokens, 13.6 tok/s, 105 s
+[strata] thinking: 1191 of budget 1536 (max 2048) tokens, 13.1 tok/s, 106 s
+[strata] thinking: 838 of budget 1536 (max 2048) tokens, 12.2 tok/s, 106 s
+[strata] thinking: 564 of budget 1536 (max 2048) tokens, 21.5 tok/s, 106 s
+[strata] thinking: 658 of budget 1536 (max 2048) tokens, 13.8 tok/s, 106 s
+[strata] thinking: 682 of budget 1536 (max 2048) tokens, 14.0 tok/s, 107 s
+[strata] answering: 860 of max 2048 tokens, 12.3 tok/s, 107 s
+[strata] thinking: 588 of budget 1536 (max 2048) tokens, 21.6 tok/s, 107 s
+[strata] thinking: 1215 of budget 1536 (max 2048) tokens, 13.2 tok/s, 107 s
+[strata] thinking: 612 of budget 1536 (max 2048) tokens, 21.6 tok/s, 108 s
+[strata] thinking: 1235 of budget 1536 (max 2048) tokens, 13.2 tok/s, 108 s
+[strata] thinking: 706 of budget 1536 (max 2048) tokens, 14.2 tok/s, 108 s
+[strata] answering: 882 of max 2048 tokens, 12.5 tok/s, 108 s
+[strata] answering: 905 of max 2048 tokens, 12.6 tok/s, 109 s
+[strata] thinking: 730 of budget 1536 (max 2048) tokens, 14.4 tok/s, 109 s
+[strata] answering: 1255 of max 2048 tokens, 13.3 tok/s, 109 s
+[strata] thinking: 635 of budget 1536 (max 2048) tokens, 21.6 tok/s, 109 s
+[strata] answering: 928 of max 2048 tokens, 12.7 tok/s, 110 s
+[strata] answering: 1279 of max 2048 tokens, 13.4 tok/s, 110 s
+[strata] thinking: 752 of budget 1536 (max 2048) tokens, 14.5 tok/s, 110 s
+[strata] thinking: 659 of budget 1536 (max 2048) tokens, 21.7 tok/s, 110 s
+[strata] answering: 949 of max 2048 tokens, 12.8 tok/s, 111 s
+[strata] thinking: 770 of budget 1536 (max 2048) tokens, 14.6 tok/s, 111 s
+[strata] answering: 1300 of max 2048 tokens, 13.5 tok/s, 111 s
+[strata] thinking: 681 of budget 1536 (max 2048) tokens, 21.7 tok/s, 111 s
+[strata] answering: 971 of max 2048 tokens, 12.9 tok/s, 112 s
+[strata] thinking: 703 of budget 1536 (max 2048) tokens, 21.7 tok/s, 112 s
+[strata] answering: 1321 of max 2048 tokens, 13.6 tok/s, 112 s
+[strata] thinking: 792 of budget 1536 (max 2048) tokens, 14.7 tok/s, 112 s
+[strata] answering: 994 of max 2048 tokens, 13.1 tok/s, 113 s
+[strata] thinking: 816 of budget 1536 (max 2048) tokens, 14.8 tok/s, 113 s
+[strata] thinking: 727 of budget 1536 (max 2048) tokens, 21.7 tok/s, 113 s
+[strata] answering: 1344 of max 2048 tokens, 13.6 tok/s, 113 s
+[strata] answering: 1017 of max 2048 tokens, 13.2 tok/s, 115 s
+[strata] thinking: 751 of budget 1536 (max 2048) tokens, 21.8 tok/s, 114 s
+[strata] answering: 1367 of max 2048 tokens, 13.7 tok/s, 115 s
+[strata] thinking: 840 of budget 1536 (max 2048) tokens, 15.0 tok/s, 115 s
+[strata] answering: 1390 of max 2048 tokens, 13.8 tok/s, 116 s
+[strata] answering: 1040 of max 2048 tokens, 13.3 tok/s, 116 s
+[strata] thinking: 864 of budget 1536 (max 2048) tokens, 15.2 tok/s, 116 s
+[strata] thinking: 775 of budget 1536 (max 2048) tokens, 21.8 tok/s, 116 s
+[strata] answering: 1063 of max 2048 tokens, 13.4 tok/s, 117 s
+[strata] answering: 1414 of max 2048 tokens, 13.9 tok/s, 117 s
+[strata] thinking: 799 of budget 1536 (max 2048) tokens, 21.8 tok/s, 117 s
+[strata] thinking: 884 of budget 1536 (max 2048) tokens, 15.2 tok/s, 117 s
+[strata] answering: 1435 of max 2048 tokens, 14.0 tok/s, 118 s
+[strata] answering: 1085 of max 2048 tokens, 13.5 tok/s, 118 s
+[strata] thinking: 903 of budget 1536 (max 2048) tokens, 15.3 tok/s, 118 s
+[strata] thinking: 821 of budget 1536 (max 2048) tokens, 21.8 tok/s, 118 s
+[strata] done: 1091 tokens in 118 s (13.6 tok/s) (stop, cancel=False), expert cache 43.5% hit (+6.0% of the routed experts over PCIe)
+[strata] thinking: 931 of budget 1536 (max 2048) tokens, 15.5 tok/s, 119 s
+[strata] thinking: 842 of budget 1536 (max 2048) tokens, 21.8 tok/s, 119 s
+[strata] answering: 1462 of max 2048 tokens, 14.1 tok/s, 119 s
+[strata] done: 1480 tokens in 119 s (14.2 tok/s) (stop, cancel=False), expert cache 33.9% hit (+7.7% of the routed experts over PCIe)
+[strata] thinking: 857 of budget 1536 (max 2048) tokens, 21.6 tok/s, 120 s
+[strata] thinking: 968 of budget 1536 (max 2048) tokens, 15.8 tok/s, 120 s
+[strata] answering: 878 of max 2048 tokens, 21.6 tok/s, 121 s
+[strata] thinking: 1020 of budget 1536 (max 2048) tokens, 16.4 tok/s, 121 s
+[strata] answering: 925 of max 2048 tokens, 22.1 tok/s, 122 s
+[strata] thinking: 1062 of budget 1536 (max 2048) tokens, 16.8 tok/s, 122 s
+[strata] answering: 975 of max 2048 tokens, 22.8 tok/s, 123 s
+[strata] thinking: 1096 of budget 1536 (max 2048) tokens, 17.0 tok/s, 123 s
+[strata] answering: 1025 of max 2048 tokens, 23.4 tok/s, 124 s
+[strata] thinking: 1139 of budget 1536 (max 2048) tokens, 17.4 tok/s, 124 s
+[strata] answering: 1075 of max 2048 tokens, 23.9 tok/s, 125 s
+[strata] answering: 1190 of max 2048 tokens, 17.9 tok/s, 125 s
+[strata] done: 1103 tokens in 125 s (24.3 tok/s) (stop, cancel=False), expert cache 43.0% hit (+6.5% of the routed experts over PCIe)
+[strata] answering: 1226 of max 2048 tokens, 18.1 tok/s, 126 s
+[strata] answering: 1317 of max 2048 tokens, 19.2 tok/s, 127 s
+[strata] done: 1372 tokens in 128 s (20.0 tok/s) (stop, cancel=False), expert cache 67.2% hit (+5.0% of the routed experts over PCIe)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 14,592 of 32,786 tokens, 6 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 10 s so far
+[strata] reading the prompt: 29,184 of 32,786 tokens, 11 s so far
+[strata] reading the prompt: 32,781 of 32,786 tokens, 15 s so far
+[strata] reading the prompt: 32,785 of 32,786 tokens, 20 s so far
+[strata] reading the prompt: 32,785 of 32,786 tokens, 20 s so far
+[strata] reading the prompt: 14,592 of 32,786 tokens, 21 s so far
+[strata] thinking: 7 of budget 1536 (max 2048) tokens, 1.1 tok/s, 21 s
+[strata] thinking: 58 of budget 1536 (max 2048) tokens, 8.0 tok/s, 22 s
+[strata] thinking: 106 of budget 1536 (max 2048) tokens, 12.8 tok/s, 23 s
+[strata] reading the prompt: 29,184 of 32,786 tokens, 30 s so far
+[strata] thinking: 151 of budget 1536 (max 2048) tokens, 10.3 tok/s, 30 s
+[strata] reading the prompt: 29,184 of 32,786 tokens, 30 s so far
+[strata] reading the prompt: 29,184 of 32,786 tokens, 30 s so far
+[strata] thinking: 208 of budget 1536 (max 2048) tokens, 13.3 tok/s, 31 s
+[strata] thinking: 272 of budget 1536 (max 2048) tokens, 16.2 tok/s, 32 s
+[strata] reading the prompt: 32,781 of 32,786 tokens, 36 s so far
+[strata] thinking: 328 of budget 1536 (max 2048) tokens, 15.1 tok/s, 37 s
+[strata] reading the prompt: 32,785 of 32,786 tokens, 40 s so far
+[strata] reading the prompt: 14,592 of 32,795 tokens, 43 s so far
+[strata] thinking: 6 of budget 1536 (max 2048) tokens, 0.9 tok/s, 43 s
+[strata] thinking: 332 of budget 1536 (max 2048) tokens, 12.0 tok/s, 43 s
+[strata] thinking: 37 of budget 1536 (max 2048) tokens, 5.0 tok/s, 44 s
+[strata] thinking: 365 of budget 1536 (max 2048) tokens, 12.7 tok/s, 44 s
+[strata] thinking: 65 of budget 1536 (max 2048) tokens, 7.6 tok/s, 45 s
+[strata] thinking: 402 of budget 1536 (max 2048) tokens, 13.5 tok/s, 45 s
+[strata] reading the prompt: 14,592 of 32,795 tokens, 50 s so far
+[strata] reading the prompt: 29,184 of 32,795 tokens, 51 s so far
+[strata] thinking: 79 of budget 1536 (max 2048) tokens, 5.3 tok/s, 51 s
+[strata] thinking: 423 of budget 1536 (max 2048) tokens, 11.7 tok/s, 51 s
+[strata] thinking: 104 of budget 1536 (max 2048) tokens, 6.6 tok/s, 52 s
+[strata] thinking: 463 of budget 1536 (max 2048) tokens, 12.5 tok/s, 52 s
+[strata] thinking: 140 of budget 1536 (max 2048) tokens, 8.3 tok/s, 53 s
+[strata] thinking: 503 of budget 1536 (max 2048) tokens, 13.2 tok/s, 53 s
+[strata] reading the prompt: 32,790 of 32,795 tokens, 57 s so far
+[strata] thinking: 535 of budget 1536 (max 2048) tokens, 12.3 tok/s, 58 s
+[strata] thinking: 168 of budget 1536 (max 2048) tokens, 7.6 tok/s, 58 s
+[strata] reading the prompt: 14,592 of 32,786 tokens, 64 s so far
+[strata] thinking: 4 of budget 1536 (max 2048) tokens, 0.6 tok/s, 64 s
+[strata] thinking: 171 of budget 1536 (max 2048) tokens, 6.1 tok/s, 64 s
+[strata] thinking: 538 of budget 1536 (max 2048) tokens, 10.9 tok/s, 64 s
+[strata] thinking: 22 of budget 1536 (max 2048) tokens, 3.0 tok/s, 65 s
+[strata] thinking: 197 of budget 1536 (max 2048) tokens, 6.8 tok/s, 65 s
+[strata] thinking: 563 of budget 1536 (max 2048) tokens, 11.2 tok/s, 65 s
+[strata] thinking: 39 of budget 1536 (max 2048) tokens, 4.6 tok/s, 66 s
+[strata] thinking: 224 of budget 1536 (max 2048) tokens, 7.4 tok/s, 66 s
+[strata] thinking: 589 of budget 1536 (max 2048) tokens, 11.5 tok/s, 66 s
+[strata] reading the prompt: 29,184 of 32,786 tokens, 73 s so far
+[strata] thinking: 49 of budget 1536 (max 2048) tokens, 3.3 tok/s, 73 s
+[strata] thinking: 238 of budget 1536 (max 2048) tokens, 6.5 tok/s, 73 s
+[strata] thinking: 604 of budget 1536 (max 2048) tokens, 10.5 tok/s, 73 s
+[strata] thinking: 64 of budget 1536 (max 2048) tokens, 4.1 tok/s, 74 s
+[strata] thinking: 264 of budget 1536 (max 2048) tokens, 7.1 tok/s, 74 s
+[strata] thinking: 630 of budget 1536 (max 2048) tokens, 10.7 tok/s, 74 s
+[strata] thinking: 79 of budget 1536 (max 2048) tokens, 4.7 tok/s, 75 s
+[strata] thinking: 291 of budget 1536 (max 2048) tokens, 7.6 tok/s, 75 s
+[strata] thinking: 657 of budget 1536 (max 2048) tokens, 11.0 tok/s, 75 s
+[strata] reading the prompt: 32,781 of 32,786 tokens, 79 s so far
+[strata] thinking: 678 of budget 1536 (max 2048) tokens, 10.5 tok/s, 79 s
+[strata] thinking: 91 of budget 1536 (max 2048) tokens, 4.2 tok/s, 79 s
+[strata] thinking: 311 of budget 1536 (max 2048) tokens, 7.2 tok/s, 79 s
+[strata] thinking: 10 of budget 1536 (max 2048) tokens, 16.8 tok/s, 80 s
+[strata] thinking: 330 of budget 1536 (max 2048) tokens, 7.5 tok/s, 81 s
+[strata] thinking: 110 of budget 1536 (max 2048) tokens, 4.9 tok/s, 81 s
+[strata] thinking: 698 of budget 1536 (max 2048) tokens, 10.7 tok/s, 81 s
+[strata] thinking: 29 of budget 1536 (max 2048) tokens, 17.9 tok/s, 81 s
+[strata] thinking: 720 of budget 1536 (max 2048) tokens, 10.8 tok/s, 82 s
+[strata] thinking: 352 of budget 1536 (max 2048) tokens, 7.8 tok/s, 82 s
+[strata] thinking: 132 of budget 1536 (max 2048) tokens, 5.6 tok/s, 82 s
+[strata] thinking: 51 of budget 1536 (max 2048) tokens, 19.4 tok/s, 82 s
+[strata] thinking: 744 of budget 1536 (max 2048) tokens, 10.9 tok/s, 83 s
+[strata] thinking: 155 of budget 1536 (max 2048) tokens, 6.1 tok/s, 83 s
+[strata] thinking: 375 of budget 1536 (max 2048) tokens, 8.0 tok/s, 83 s
+[strata] thinking: 64 of budget 1536 (max 2048) tokens, 15.6 tok/s, 83 s
+[strata] thinking: 395 of budget 1536 (max 2048) tokens, 8.2 tok/s, 84 s
+[strata] thinking: 767 of budget 1536 (max 2048) tokens, 11.0 tok/s, 84 s
+[strata] thinking: 178 of budget 1536 (max 2048) tokens, 6.7 tok/s, 84 s
+[strata] thinking: 85 of budget 1536 (max 2048) tokens, 16.5 tok/s, 84 s
+[strata] thinking: 106 of budget 1536 (max 2048) tokens, 17.2 tok/s, 85 s
+[strata] thinking: 419 of budget 1536 (max 2048) tokens, 8.5 tok/s, 85 s
+[strata] thinking: 785 of budget 1536 (max 2048) tokens, 11.1 tok/s, 86 s
+[strata] thinking: 202 of budget 1536 (max 2048) tokens, 7.3 tok/s, 85 s
+[strata] thinking: 132 of budget 1536 (max 2048) tokens, 18.2 tok/s, 87 s
+[strata] thinking: 445 of budget 1536 (max 2048) tokens, 8.9 tok/s, 87 s
+[strata] thinking: 804 of budget 1536 (max 2048) tokens, 11.2 tok/s, 87 s
+[strata] thinking: 227 of budget 1536 (max 2048) tokens, 7.9 tok/s, 87 s
+[strata] thinking: 156 of budget 1536 (max 2048) tokens, 18.9 tok/s, 88 s
+[strata] thinking: 469 of budget 1536 (max 2048) tokens, 9.2 tok/s, 88 s
+[strata] answering: 826 of max 2048 tokens, 11.4 tok/s, 88 s
+[strata] thinking: 250 of budget 1536 (max 2048) tokens, 8.4 tok/s, 88 s
+[strata] thinking: 180 of budget 1536 (max 2048) tokens, 19.5 tok/s, 89 s
+[strata] thinking: 273 of budget 1536 (max 2048) tokens, 8.9 tok/s, 89 s
+[strata] answering: 849 of max 2048 tokens, 11.5 tok/s, 89 s
+[strata] thinking: 493 of budget 1536 (max 2048) tokens, 9.4 tok/s, 89 s
+[strata] thinking: 206 of budget 1536 (max 2048) tokens, 20.0 tok/s, 90 s
+[strata] thinking: 299 of budget 1536 (max 2048) tokens, 9.4 tok/s, 90 s
+[strata] thinking: 519 of budget 1536 (max 2048) tokens, 9.7 tok/s, 90 s
+[strata] answering: 874 of max 2048 tokens, 11.7 tok/s, 90 s
+[strata] answering: 899 of max 2048 tokens, 11.9 tok/s, 91 s
+[strata] thinking: 544 of budget 1536 (max 2048) tokens, 10.0 tok/s, 91 s
+[strata] thinking: 324 of budget 1536 (max 2048) tokens, 9.9 tok/s, 91 s
+[strata] thinking: 231 of budget 1536 (max 2048) tokens, 20.3 tok/s, 91 s
+[strata] thinking: 254 of budget 1536 (max 2048) tokens, 20.5 tok/s, 92 s
+[strata] answering: 923 of max 2048 tokens, 12.0 tok/s, 92 s
+[strata] thinking: 567 of budget 1536 (max 2048) tokens, 10.2 tok/s, 92 s
+[strata] thinking: 347 of budget 1536 (max 2048) tokens, 10.3 tok/s, 92 s
+[strata] thinking: 278 of budget 1536 (max 2048) tokens, 20.8 tok/s, 93 s
+[strata] answering: 946 of max 2048 tokens, 12.2 tok/s, 93 s
+[strata] thinking: 591 of budget 1536 (max 2048) tokens, 10.5 tok/s, 93 s
+[strata] thinking: 368 of budget 1536 (max 2048) tokens, 10.6 tok/s, 93 s
+[strata] thinking: 304 of budget 1536 (max 2048) tokens, 21.0 tok/s, 94 s
+[strata] thinking: 617 of budget 1536 (max 2048) tokens, 10.7 tok/s, 94 s
+[strata] answering: 971 of max 2048 tokens, 12.3 tok/s, 94 s
+[strata] thinking: 394 of budget 1536 (max 2048) tokens, 11.0 tok/s, 94 s
+[strata] thinking: 330 of budget 1536 (max 2048) tokens, 21.2 tok/s, 95 s
+[strata] thinking: 643 of budget 1536 (max 2048) tokens, 11.0 tok/s, 95 s
+[strata] answering: 996 of max 2048 tokens, 12.5 tok/s, 95 s
+[strata] thinking: 420 of budget 1536 (max 2048) tokens, 11.4 tok/s, 95 s
+[strata] thinking: 446 of budget 1536 (max 2048) tokens, 11.7 tok/s, 96 s
+[strata] answering: 1021 of max 2048 tokens, 12.6 tok/s, 96 s
+[strata] thinking: 669 of budget 1536 (max 2048) tokens, 11.2 tok/s, 96 s
+[strata] thinking: 356 of budget 1536 (max 2048) tokens, 21.4 tok/s, 96 s
+[strata] done: 1043 tokens in 97 s (12.8 tok/s) (stop, cancel=False), expert cache 2.3% hit (+10.0% of the routed experts over PCIe)
+[strata] thinking: 378 of budget 1536 (max 2048) tokens, 21.3 tok/s, 97 s
+[strata] thinking: 693 of budget 1536 (max 2048) tokens, 11.4 tok/s, 97 s
+[strata] thinking: 470 of budget 1536 (max 2048) tokens, 12.0 tok/s, 97 s
+[strata] thinking: 420 of budget 1536 (max 2048) tokens, 22.4 tok/s, 98 s
+[strata] thinking: 497 of budget 1536 (max 2048) tokens, 12.4 tok/s, 98 s
+[strata] thinking: 735 of budget 1536 (max 2048) tokens, 11.9 tok/s, 98 s
+[strata] thinking: 458 of budget 1536 (max 2048) tokens, 23.2 tok/s, 99 s
+[strata] thinking: 523 of budget 1536 (max 2048) tokens, 12.7 tok/s, 99 s
+[strata] thinking: 769 of budget 1536 (max 2048) tokens, 12.3 tok/s, 99 s
+[strata] thinking: 499 of budget 1536 (max 2048) tokens, 23.9 tok/s, 100 s
+[strata] thinking: 799 of budget 1536 (max 2048) tokens, 12.5 tok/s, 100 s
+[strata] thinking: 551 of budget 1536 (max 2048) tokens, 13.0 tok/s, 100 s
+[strata] thinking: 538 of budget 1536 (max 2048) tokens, 24.6 tok/s, 101 s
+[strata] thinking: 577 of budget 1536 (max 2048) tokens, 13.3 tok/s, 101 s
+[strata] thinking: 827 of budget 1536 (max 2048) tokens, 12.8 tok/s, 101 s
+[strata] thinking: 577 of budget 1536 (max 2048) tokens, 25.2 tok/s, 102 s
+[strata] thinking: 853 of budget 1536 (max 2048) tokens, 13.0 tok/s, 102 s
+[strata] thinking: 603 of budget 1536 (max 2048) tokens, 13.6 tok/s, 102 s
+[strata] thinking: 618 of budget 1536 (max 2048) tokens, 25.8 tok/s, 103 s
+[strata] thinking: 895 of budget 1536 (max 2048) tokens, 13.4 tok/s, 103 s
+[strata] thinking: 631 of budget 1536 (max 2048) tokens, 13.9 tok/s, 103 s
+[strata] thinking: 660 of budget 1536 (max 2048) tokens, 26.4 tok/s, 104 s
+[strata] thinking: 659 of budget 1536 (max 2048) tokens, 14.2 tok/s, 104 s
+[strata] thinking: 937 of budget 1536 (max 2048) tokens, 13.8 tok/s, 104 s
+[strata] thinking: 690 of budget 1536 (max 2048) tokens, 26.5 tok/s, 105 s
+[strata] thinking: 976 of budget 1536 (max 2048) tokens, 14.1 tok/s, 105 s
+[strata] thinking: 683 of budget 1536 (max 2048) tokens, 14.4 tok/s, 105 s
+[strata] thinking: 728 of budget 1536 (max 2048) tokens, 26.9 tok/s, 106 s
+[strata] thinking: 1015 of budget 1536 (max 2048) tokens, 14.5 tok/s, 106 s
+[strata] thinking: 709 of budget 1536 (max 2048) tokens, 14.6 tok/s, 106 s
+[strata] thinking: 767 of budget 1536 (max 2048) tokens, 27.4 tok/s, 107 s
+[strata] thinking: 734 of budget 1536 (max 2048) tokens, 14.8 tok/s, 107 s
+[strata] thinking: 1054 of budget 1536 (max 2048) tokens, 14.8 tok/s, 107 s
+[strata] thinking: 806 of budget 1536 (max 2048) tokens, 27.7 tok/s, 108 s
+[strata] thinking: 1089 of budget 1536 (max 2048) tokens, 15.1 tok/s, 108 s
+[strata] thinking: 759 of budget 1536 (max 2048) tokens, 15.0 tok/s, 108 s
+[strata] thinking: 845 of budget 1536 (max 2048) tokens, 28.1 tok/s, 109 s
+[strata] thinking: 785 of budget 1536 (max 2048) tokens, 15.3 tok/s, 109 s
+[strata] thinking: 1125 of budget 1536 (max 2048) tokens, 15.4 tok/s, 109 s
+[strata] thinking: 887 of budget 1536 (max 2048) tokens, 28.5 tok/s, 110 s
+[strata] thinking: 1166 of budget 1536 (max 2048) tokens, 15.7 tok/s, 110 s
+[strata] thinking: 813 of budget 1536 (max 2048) tokens, 15.5 tok/s, 110 s
+[strata] thinking: 922 of budget 1536 (max 2048) tokens, 28.7 tok/s, 111 s
+[strata] thinking: 1203 of budget 1536 (max 2048) tokens, 16.0 tok/s, 111 s
+[strata] thinking: 841 of budget 1536 (max 2048) tokens, 15.7 tok/s, 111 s
+[strata] thinking: 865 of budget 1536 (max 2048) tokens, 15.9 tok/s, 112 s
+[strata] answering: 944 of max 2048 tokens, 28.5 tok/s, 112 s
+[strata] answering: 1236 of max 2048 tokens, 16.2 tok/s, 112 s
+[strata] thinking: 889 of budget 1536 (max 2048) tokens, 16.0 tok/s, 114 s
+[strata] answering: 1270 of max 2048 tokens, 16.5 tok/s, 114 s
+[strata] answering: 980 of max 2048 tokens, 28.6 tok/s, 114 s
+[strata] answering: 1306 of max 2048 tokens, 16.7 tok/s, 115 s
+[strata] answering: 1016 of max 2048 tokens, 28.8 tok/s, 115 s
+[strata] thinking: 912 of budget 1536 (max 2048) tokens, 16.1 tok/s, 115 s
+[strata] answering: 1052 of max 2048 tokens, 29.0 tok/s, 116 s
+[strata] answering: 1342 of max 2048 tokens, 16.9 tok/s, 116 s
+[strata] thinking: 932 of budget 1536 (max 2048) tokens, 16.1 tok/s, 116 s
+[strata] answering: 1088 of max 2048 tokens, 29.1 tok/s, 117 s
+[strata] answering: 1378 of max 2048 tokens, 17.1 tok/s, 117 s
+[strata] thinking: 951 of budget 1536 (max 2048) tokens, 16.2 tok/s, 117 s
+[strata] answering: 1127 of max 2048 tokens, 29.3 tok/s, 118 s
+[strata] answering: 973 of max 2048 tokens, 16.3 tok/s, 118 s
+[strata] answering: 1417 of max 2048 tokens, 17.4 tok/s, 118 s
+[strata] answering: 1165 of max 2048 tokens, 29.5 tok/s, 119 s
+[strata] answering: 1455 of max 2048 tokens, 17.6 tok/s, 119 s
+[strata] answering: 999 of max 2048 tokens, 16.4 tok/s, 119 s
+[strata] done: 1166 tokens in 119 s (29.5 tok/s) (stop, cancel=False), expert cache 4.6% hit (+10.0% of the routed experts over PCIe)
+[strata] done: 1461 tokens in 119 s (17.8 tok/s) (stop, cancel=False), expert cache 2.8% hit (+10.0% of the routed experts over PCIe)
+[strata] answering: 1024 of max 2048 tokens, 16.5 tok/s, 120 s
+[strata] answering: 1123 of max 2048 tokens, 17.8 tok/s, 121 s
+[strata] done: 1208 tokens in 122 s (19.2 tok/s) (stop, cancel=False), expert cache 63.3% hit (+5.5% of the routed experts over PCIe)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 14,592 of 65,554 tokens, 6 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 10 s so far
+[strata] reading the prompt: 29,184 of 65,554 tokens, 11 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 17 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 20 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 20 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 20 s so far
+[strata] reading the prompt: 58,368 of 65,554 tokens, 23 s so far
+[strata] reading the prompt: 65,549 of 65,554 tokens, 27 s so far
+[strata] thinking: 3 of budget 1536 (max 2048) tokens, 4.8 tok/s, 28 s
+[strata] reading the prompt: 65,553 of 65,554 tokens, 30 s so far
+[strata] reading the prompt: 65,553 of 65,554 tokens, 30 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 34 s so far
+[strata] thinking: 7 of budget 1536 (max 2048) tokens, 1.0 tok/s, 35 s
+[strata] thinking: 58 of budget 1536 (max 2048) tokens, 7.2 tok/s, 36 s
+[strata] thinking: 113 of budget 1536 (max 2048) tokens, 12.4 tok/s, 37 s
+[strata] reading the prompt: 14,592 of 65,554 tokens, 40 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 40 s so far
+[strata] reading the prompt: 29,184 of 65,554 tokens, 43 s so far
+[strata] thinking: 156 of budget 1536 (max 2048) tokens, 10.1 tok/s, 43 s
+[strata] thinking: 234 of budget 1536 (max 2048) tokens, 14.1 tok/s, 44 s
+[strata] thinking: 306 of budget 1536 (max 2048) tokens, 17.3 tok/s, 45 s
+[strata] reading the prompt: 29,184 of 65,554 tokens, 50 s so far
+[strata] reading the prompt: 29,184 of 65,554 tokens, 50 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 52 s so far
+[strata] thinking: 356 of budget 1536 (max 2048) tokens, 14.8 tok/s, 52 s
+[strata] thinking: 403 of budget 1536 (max 2048) tokens, 16.0 tok/s, 53 s
+[strata] thinking: 480 of budget 1536 (max 2048) tokens, 18.3 tok/s, 54 s
+[strata] reading the prompt: 43,776 of 65,554 tokens, 60 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 60 s so far
+[strata] reading the prompt: 58,368 of 65,554 tokens, 60 s so far
+[strata] thinking: 544 of budget 1536 (max 2048) tokens, 16.4 tok/s, 61 s
+[strata] thinking: 607 of budget 1536 (max 2048) tokens, 17.8 tok/s, 62 s
+[strata] thinking: 672 of budget 1536 (max 2048) tokens, 19.1 tok/s, 63 s
+[strata] reading the prompt: 65,549 of 65,554 tokens, 67 s so far
+[strata] thinking: 737 of budget 1536 (max 2048) tokens, 18.0 tok/s, 68 s
+[strata] reading the prompt: 65,553 of 65,554 tokens, 70 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 75 s so far
+[strata] thinking: 6 of budget 1536 (max 2048) tokens, 0.9 tok/s, 75 s
+[strata] thinking: 741 of budget 1536 (max 2048) tokens, 15.7 tok/s, 75 s
+[strata] thinking: 34 of budget 1536 (max 2048) tokens, 4.3 tok/s, 76 s
+[strata] thinking: 780 of budget 1536 (max 2048) tokens, 16.2 tok/s, 76 s
+[strata] thinking: 805 of budget 1536 (max 2048) tokens, 16.3 tok/s, 77 s
+[strata] thinking: 64 of budget 1536 (max 2048) tokens, 7.1 tok/s, 77 s
+[strata] reading the prompt: 14,592 of 65,554 tokens, 80 s so far
+[strata] reading the prompt: 29,184 of 65,554 tokens, 83 s so far
+[strata] thinking: 83 of budget 1536 (max 2048) tokens, 5.4 tok/s, 83 s
+[strata] thinking: 821 of budget 1536 (max 2048) tokens, 14.7 tok/s, 83 s
+[strata] thinking: 118 of budget 1536 (max 2048) tokens, 7.1 tok/s, 84 s
+[strata] thinking: 855 of budget 1536 (max 2048) tokens, 15.0 tok/s, 84 s
+[strata] thinking: 154 of budget 1536 (max 2048) tokens, 8.7 tok/s, 85 s
+[strata] thinking: 893 of budget 1536 (max 2048) tokens, 15.4 tok/s, 86 s
+[strata] reading the prompt: 29,184 of 65,554 tokens, 90 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 92 s so far
+[strata] thinking: 178 of budget 1536 (max 2048) tokens, 7.3 tok/s, 92 s
+[strata] thinking: 917 of budget 1536 (max 2048) tokens, 14.2 tok/s, 92 s
+[strata] thinking: 214 of budget 1536 (max 2048) tokens, 8.5 tok/s, 93 s
+[strata] thinking: 951 of budget 1536 (max 2048) tokens, 14.5 tok/s, 93 s
+[strata] thinking: 250 of budget 1536 (max 2048) tokens, 9.5 tok/s, 94 s
+[strata] thinking: 987 of budget 1536 (max 2048) tokens, 14.8 tok/s, 94 s
+[strata] reading the prompt: 43,776 of 65,554 tokens, 100 s so far
+[strata] reading the prompt: 58,368 of 65,554 tokens, 101 s so far
+[strata] thinking: 278 of budget 1536 (max 2048) tokens, 8.4 tok/s, 101 s
+[strata] thinking: 1019 of budget 1536 (max 2048) tokens, 13.9 tok/s, 101 s
+[strata] thinking: 314 of budget 1536 (max 2048) tokens, 9.2 tok/s, 102 s
+[strata] thinking: 1059 of budget 1536 (max 2048) tokens, 14.2 tok/s, 102 s
+[strata] thinking: 354 of budget 1536 (max 2048) tokens, 10.0 tok/s, 103 s
+[strata] thinking: 1092 of budget 1536 (max 2048) tokens, 14.4 tok/s, 103 s
+[strata] reading the prompt: 65,549 of 65,554 tokens, 108 s so far
+[strata] thinking: 381 of budget 1536 (max 2048) tokens, 9.3 tok/s, 109 s
+[strata] thinking: 1116 of budget 1536 (max 2048) tokens, 13.7 tok/s, 109 s
+[strata] thinking: 2 of budget 1536 (max 2048) tokens, 3.3 tok/s, 109 s
+[strata] reading the prompt: 14,592 of 65,554 tokens, 115 s so far
+[strata] thinking: 383 of budget 1536 (max 2048) tokens, 8.1 tok/s, 115 s
+[strata] thinking: 1119 of budget 1536 (max 2048) tokens, 12.8 tok/s, 115 s
+[strata] thinking: 5 of budget 1536 (max 2048) tokens, 0.7 tok/s, 115 s
+[strata] thinking: 395 of budget 1536 (max 2048) tokens, 8.1 tok/s, 116 s
+[strata] thinking: 1142 of budget 1536 (max 2048) tokens, 12.9 tok/s, 116 s
+[strata] thinking: 29 of budget 1536 (max 2048) tokens, 3.6 tok/s, 116 s
+[strata] thinking: 413 of budget 1536 (max 2048) tokens, 8.3 tok/s, 117 s
+[strata] thinking: 55 of budget 1536 (max 2048) tokens, 6.1 tok/s, 117 s
+[strata] thinking: 1169 of budget 1536 (max 2048) tokens, 13.0 tok/s, 117 s
+[strata] reading the prompt: 29,184 of 65,554 tokens, 124 s so far
+[strata] thinking: 425 of budget 1536 (max 2048) tokens, 7.6 tok/s, 124 s
+[strata] thinking: 1181 of budget 1536 (max 2048) tokens, 12.3 tok/s, 124 s
+[strata] thinking: 64 of budget 1536 (max 2048) tokens, 4.1 tok/s, 124 s
+[strata] thinking: 443 of budget 1536 (max 2048) tokens, 7.8 tok/s, 125 s
+[strata] thinking: 1201 of budget 1536 (max 2048) tokens, 12.4 tok/s, 125 s
+[strata] thinking: 84 of budget 1536 (max 2048) tokens, 5.1 tok/s, 125 s
+[strata] thinking: 463 of budget 1536 (max 2048) tokens, 8.0 tok/s, 126 s
+[strata] thinking: 1224 of budget 1536 (max 2048) tokens, 12.5 tok/s, 126 s
+[strata] thinking: 106 of budget 1536 (max 2048) tokens, 6.0 tok/s, 126 s
+[strata] reading the prompt: 43,776 of 65,554 tokens, 132 s so far
+[strata] thinking: 479 of budget 1536 (max 2048) tokens, 7.4 tok/s, 133 s
+[strata] thinking: 129 of budget 1536 (max 2048) tokens, 5.3 tok/s, 133 s
+[strata] thinking: 1239 of budget 1536 (max 2048) tokens, 11.8 tok/s, 133 s
+[strata] thinking: 497 of budget 1536 (max 2048) tokens, 7.6 tok/s, 134 s
+[strata] thinking: 155 of budget 1536 (max 2048) tokens, 6.1 tok/s, 134 s
+[strata] thinking: 1264 of budget 1536 (max 2048) tokens, 11.9 tok/s, 134 s
+[strata] thinking: 515 of budget 1536 (max 2048) tokens, 7.7 tok/s, 135 s
+[strata] thinking: 1289 of budget 1536 (max 2048) tokens, 12.0 tok/s, 135 s
+[strata] thinking: 182 of budget 1536 (max 2048) tokens, 6.9 tok/s, 135 s
+[strata] reading the prompt: 58,368 of 65,554 tokens, 141 s so far
+[strata] thinking: 531 of budget 1536 (max 2048) tokens, 7.2 tok/s, 142 s
+[strata] thinking: 205 of budget 1536 (max 2048) tokens, 6.2 tok/s, 142 s
+[strata] thinking: 1313 of budget 1536 (max 2048) tokens, 11.5 tok/s, 142 s
+[strata] thinking: 1338 of budget 1536 (max 2048) tokens, 11.6 tok/s, 143 s
+[strata] thinking: 549 of budget 1536 (max 2048) tokens, 7.3 tok/s, 143 s
+[strata] thinking: 232 of budget 1536 (max 2048) tokens, 6.8 tok/s, 143 s
+[strata] thinking: 566 of budget 1536 (max 2048) tokens, 7.5 tok/s, 144 s
+[strata] thinking: 1365 of budget 1536 (max 2048) tokens, 11.8 tok/s, 144 s
+[strata] thinking: 256 of budget 1536 (max 2048) tokens, 7.3 tok/s, 144 s
+[strata] reading the prompt: 65,549 of 65,554 tokens, 149 s so far
+[strata] thinking: 584 of budget 1536 (max 2048) tokens, 7.1 tok/s, 150 s
+[strata] thinking: 281 of budget 1536 (max 2048) tokens, 6.8 tok/s, 150 s
+[strata] thinking: 1390 of budget 1536 (max 2048) tokens, 11.4 tok/s, 150 s
+[strata] thinking: 8 of budget 1536 (max 2048) tokens, 12.9 tok/s, 150 s
+[strata] thinking: 604 of budget 1536 (max 2048) tokens, 7.3 tok/s, 151 s
+[strata] thinking: 1410 of budget 1536 (max 2048) tokens, 11.4 tok/s, 151 s
+[strata] thinking: 300 of budget 1536 (max 2048) tokens, 7.1 tok/s, 151 s
+[strata] thinking: 27 of budget 1536 (max 2048) tokens, 15.9 tok/s, 151 s
+[strata] thinking: 626 of budget 1536 (max 2048) tokens, 7.5 tok/s, 152 s
+[strata] thinking: 322 of budget 1536 (max 2048) tokens, 7.4 tok/s, 152 s
+[strata] thinking: 1432 of budget 1536 (max 2048) tokens, 11.5 tok/s, 152 s
+[strata] thinking: 49 of budget 1536 (max 2048) tokens, 17.8 tok/s, 152 s
+[strata] thinking: 650 of budget 1536 (max 2048) tokens, 7.6 tok/s, 153 s
+[strata] thinking: 346 of budget 1536 (max 2048) tokens, 7.8 tok/s, 153 s
+[strata] thinking: 1456 of budget 1536 (max 2048) tokens, 11.6 tok/s, 153 s
+[strata] thinking: 69 of budget 1536 (max 2048) tokens, 18.0 tok/s, 153 s
+[strata] thinking: 672 of budget 1536 (max 2048) tokens, 7.8 tok/s, 154 s
+[strata] thinking: 1478 of budget 1536 (max 2048) tokens, 11.7 tok/s, 154 s
+[strata] thinking: 366 of budget 1536 (max 2048) tokens, 8.0 tok/s, 154 s
+[strata] thinking: 88 of budget 1536 (max 2048) tokens, 18.2 tok/s, 154 s
+[strata] thinking: 696 of budget 1536 (max 2048) tokens, 8.0 tok/s, 155 s
+[strata] thinking: 1502 of budget 1536 (max 2048) tokens, 11.8 tok/s, 155 s
+[strata] thinking: 390 of budget 1536 (max 2048) tokens, 8.3 tok/s, 155 s
+[strata] thinking: 108 of budget 1536 (max 2048) tokens, 18.3 tok/s, 155 s
+[strata] thinking: 720 of budget 1536 (max 2048) tokens, 8.2 tok/s, 156 s
+[strata] thinking: 1526 of budget 1536 (max 2048) tokens, 11.9 tok/s, 156 s
+[strata] thinking: 409 of budget 1536 (max 2048) tokens, 8.6 tok/s, 156 s
+[strata] thinking: 131 of budget 1536 (max 2048) tokens, 19.0 tok/s, 156 s
+[strata] thinking budget reached (1536 tokens): wrapping up the thinking
+[strata] the engine reported an error: verify: window size out of range
+[strata] done: 1554 tokens in 157 s (12.0 tok/s) (error, cancel=False), expert cache 6.5% hit (+10.0% of the routed experts over PCIe)
+[strata] thinking: 423 of budget 1536 (max 2048) tokens, 7.3 tok/s, 167 s
+[strata] thinking: 734 of budget 1536 (max 2048) tokens, 7.4 tok/s, 167 s
+[strata] thinking: 137 of budget 1536 (max 2048) tokens, 8.0 tok/s, 167 s
+[strata] the engine stopped unexpectedly (process exited; status unavailable): verify: window size out of range. The usual cause is running out of RAM: Linux then ends the biggest program (check: sudo dmesg | grep -i -E 'killed process|out of memory'); Windows slows down instead. Close other programs or use a smaller model (Q2_0 / IQ2_XS). The next request starts the engine again. Its log: /ct128-lab-20261203/runs/golden-20261205b3/3080s5-s3-vram-1024/3080s5-parallel4/3080s5/engine.log
+[strata] done: 423 tokens in 173 s (6.5 tok/s) (error, cancel=False), expert cache 6.2% hit (+10.0% of the routed experts over PCIe)
+[strata] the engine stopped unexpectedly (process exited; status unavailable): verify: window size out of range. The usual cause is running out of RAM: Linux then ends the biggest program (check: sudo dmesg | grep -i -E 'killed process|out of memory'); Windows slows down instead. Close other programs or use a smaller model (Q2_0 / IQ2_XS). The next request starts the engine again. Its log: /ct128-lab-20261203/runs/golden-20261205b3/3080s5-s3-vram-1024/3080s5-parallel4/3080s5/engine.log
+[strata] done: 137 tokens in 173 s (5.8 tok/s) (error, cancel=False), expert cache 7.4% hit (+10.0% of the routed experts over PCIe)
+[strata] the engine stopped unexpectedly (process exited; status unavailable): verify: window size out of range. The usual cause is running out of RAM: Linux then ends the biggest program (check: sudo dmesg | grep -i -E 'killed process|out of memory'); Windows slows down instead. Close other programs or use a smaller model (Q2_0 / IQ2_XS). The next request starts the engine again. Its log: /ct128-lab-20261203/runs/golden-20261205b3/3080s5-s3-vram-1024/3080s5-parallel4/3080s5/engine.log
+[strata] done: 734 tokens in 173 s (7.0 tok/s) (error, cancel=False), expert cache 6.0% hit (+10.0% of the routed experts over PCIe)
+[strata] the engine had stopped (exit code None); starting it again (a minute or two) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] loading the experts into RAM (tens of GB) and locking part of them for the GPU.
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] still starting (29 s) - please wait ...
+[strata] still starting (49 s) - please wait ...
+[strata] still starting (69 s) - please wait ...
+[strata] experts loaded: 71.73 GiB at 7.37 GiB/s (69 s so far)
+[strata] filling the GPU's expert cache (2470 experts, 7.20 GiB of VRAM) ...
+[strata] almost ready ...
+[strata] the engine is running again
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 14,592 of 65,554 tokens, 6 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 10 s so far
+[strata] reading the prompt: 29,184 of 65,554 tokens, 11 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 17 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 20 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 20 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 20 s so far
+[strata] reading the prompt: 58,368 of 65,554 tokens, 23 s so far
+[strata] reading the prompt: 65,549 of 65,554 tokens, 27 s so far
+[strata] reading the prompt: 65,553 of 65,554 tokens, 30 s so far
+[strata] reading the prompt: 65,553 of 65,554 tokens, 30 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 34 s so far
+[strata] thinking: 7 of budget 1536 (max 2048) tokens, 1.1 tok/s, 34 s
+[strata] thinking: 55 of budget 1536 (max 2048) tokens, 7.4 tok/s, 35 s
+[strata] thinking: 97 of budget 1536 (max 2048) tokens, 11.4 tok/s, 36 s
+[strata] reading the prompt: 14,592 of 65,554 tokens, 40 s so far
+[strata] reading the prompt: 14,592 of 65,554 tokens, 40 s so far
+[strata] reading the prompt: 29,184 of 65,554 tokens, 42 s so far
+[strata] thinking: 136 of budget 1536 (max 2048) tokens, 9.2 tok/s, 42 s
+[strata] thinking: 211 of budget 1536 (max 2048) tokens, 13.3 tok/s, 43 s
+[strata] thinking: 271 of budget 1536 (max 2048) tokens, 16.0 tok/s, 44 s
+[strata] reading the prompt: 29,184 of 65,554 tokens, 50 s so far
+[strata] reading the prompt: 29,184 of 65,554 tokens, 50 s so far
+[strata] reading the prompt: 43,776 of 65,554 tokens, 51 s so far
+[strata] thinking: 324 of budget 1536 (max 2048) tokens, 13.8 tok/s, 51 s
+[strata] thinking: 393 of budget 1536 (max 2048) tokens, 16.0 tok/s, 52 s
+[strata] thinking: 468 of budget 1536 (max 2048) tokens, 18.2 tok/s, 53 s
+[strata] reading the prompt: 58,368 of 65,554 tokens, 60 s so far
+[strata] thinking: 525 of budget 1536 (max 2048) tokens, 16.2 tok/s, 60 s
+[strata] reading the prompt: 58,368 of 65,554 tokens, 60 s so far
+[strata] reading the prompt: 58,368 of 65,554 tokens, 60 s so far
+[strata] thinking: 593 of budget 1536 (max 2048) tokens, 17.8 tok/s, 61 s
+[strata] thinking: 669 of budget 1536 (max 2048) tokens, 19.4 tok/s, 62 s
+[strata] reading the prompt: 65,549 of 65,554 tokens, 67 s so far
+[strata] thinking: 705 of budget 1536 (max 2048) tokens, 17.6 tok/s, 67 s
+[strata] reading the prompt: 65,553 of 65,554 tokens, 71 s so far
+[strata] thinking: 706 of budget 1536 (max 2048) tokens, 13.9 tok/s, 78 s
+[strata] thinking: 5 of budget 1536 (max 2048) tokens, 0.4 tok/s, 78 s
+[strata] reading the prompt: 14,592 of 65,563 tokens, 80 s so far
+[strata] reading the prompt: 14,592 of 65,563 tokens, 80 s so far
+[strata] thinking: 6 of budget 1536 (max 2048) tokens, 0.4 tok/s, 82 s
+[strata] thinking: 707 of budget 1536 (max 2048) tokens, 12.9 tok/s, 82 s
+[strata] thinking: 9 of budget 1536 (max 2048) tokens, 0.5 tok/s, 83 s
+[strata] thinking: 708 of budget 1536 (max 2048) tokens, 12.6 tok/s, 83 s
+[strata] thinking: 23 of budget 1536 (max 2048) tokens, 1.3 tok/s, 85 s
+[strata] thinking: 718 of budget 1536 (max 2048) tokens, 12.5 tok/s, 85 s
+[strata] reading the prompt: 14,592 of 65,563 tokens, 90 s so far
+[strata] thinking: 26 of budget 1536 (max 2048) tokens, 1.1 tok/s, 90 s
+[strata] thinking: 720 of budget 1536 (max 2048) tokens, 11.4 tok/s, 90 s
+[strata] reading the prompt: 29,184 of 65,563 tokens, 90 s so far
+[strata] thinking: 58 of budget 1536 (max 2048) tokens, 2.4 tok/s, 92 s
+[strata] answering: 755 of max 2048 tokens, 11.8 tok/s, 92 s
+[strata] thinking: 83 of budget 1536 (max 2048) tokens, 3.2 tok/s, 93 s
+[strata] answering: 793 of max 2048 tokens, 12.2 tok/s, 93 s
+[strata] reading the prompt: 43,776 of 65,563 tokens, 99 s so far
+[strata] thinking: 98 of budget 1536 (max 2048) tokens, 3.0 tok/s, 99 s
+[strata] answering: 820 of max 2048 tokens, 11.4 tok/s, 99 s
+[strata] answering: 855 of max 2048 tokens, 11.7 tok/s, 100 s
+[strata] thinking: 127 of budget 1536 (max 2048) tokens, 3.8 tok/s, 100 s
+[strata] reading the prompt: 43,776 of 65,563 tokens, 100 s so far
+[strata] answering: 890 of max 2048 tokens, 12.1 tok/s, 101 s
+[strata] thinking: 160 of budget 1536 (max 2048) tokens, 4.7 tok/s, 101 s
+[strata] reading the prompt: 58,368 of 65,563 tokens, 108 s so far
+[strata] thinking: 194 of budget 1536 (max 2048) tokens, 4.7 tok/s, 108 s
+[strata] answering: 924 of max 2048 tokens, 11.4 tok/s, 108 s
+[strata] done: 956 tokens in 109 s (11.7 tok/s) (stop, cancel=False), expert cache 35.0% hit (+7.7% of the routed experts over PCIe)
+[strata] thinking: 226 of budget 1536 (max 2048) tokens, 5.3 tok/s, 109 s
+[strata] thinking: 302 of budget 1536 (max 2048) tokens, 7.0 tok/s, 110 s
+[strata] reading the prompt: 58,368 of 65,563 tokens, 110 s so far
+[strata] reading the prompt: 65,558 of 65,563 tokens, 115 s so far
+[strata] thinking: 361 of budget 1536 (max 2048) tokens, 7.4 tok/s, 116 s
+[strata] reading the prompt: 14,592 of 65,554 tokens, 122 s so far
+[strata] thinking: 365 of budget 1536 (max 2048) tokens, 6.6 tok/s, 122 s
+[strata] thinking: 6 of budget 1536 (max 2048) tokens, 0.9 tok/s, 122 s
+[strata] thinking: 34 of budget 1536 (max 2048) tokens, 4.4 tok/s, 123 s
+[strata] thinking: 401 of budget 1536 (max 2048) tokens, 7.1 tok/s, 123 s
+[strata] thinking: 64 of budget 1536 (max 2048) tokens, 7.2 tok/s, 124 s
+[strata] thinking: 435 of budget 1536 (max 2048) tokens, 7.6 tok/s, 124 s
+[strata] reading the prompt: 29,184 of 65,554 tokens, 130 s so far
+[strata] thinking: 455 of budget 1536 (max 2048) tokens, 7.2 tok/s, 131 s
+[strata] thinking: 75 of budget 1536 (max 2048) tokens, 5.0 tok/s, 131 s
+[strata] thinking: 106 of budget 1536 (max 2048) tokens, 6.6 tok/s, 132 s
+[strata] thinking: 495 of budget 1536 (max 2048) tokens, 7.7 tok/s, 132 s
+[strata] thinking: 143 of budget 1536 (max 2048) tokens, 8.3 tok/s, 133 s
+[strata] thinking: 535 of budget 1536 (max 2048) tokens, 8.1 tok/s, 133 s
+[strata] reading the prompt: 43,776 of 65,554 tokens, 139 s so far
+[strata] thinking: 168 of budget 1536 (max 2048) tokens, 7.0 tok/s, 139 s
+[strata] thinking: 563 of budget 1536 (max 2048) tokens, 7.8 tok/s, 139 s
+[strata] thinking: 201 of budget 1536 (max 2048) tokens, 8.1 tok/s, 140 s
+[strata] thinking: 599 of budget 1536 (max 2048) tokens, 8.2 tok/s, 140 s
+[strata] thinking: 235 of budget 1536 (max 2048) tokens, 9.1 tok/s, 141 s
+[strata] thinking: 634 of budget 1536 (max 2048) tokens, 8.5 tok/s, 141 s
+[strata] reading the prompt: 58,368 of 65,554 tokens, 148 s so far
+[strata] thinking: 264 of budget 1536 (max 2048) tokens, 8.1 tok/s, 148 s
+[strata] thinking: 661 of budget 1536 (max 2048) tokens, 8.1 tok/s, 148 s
+[strata] thinking: 303 of budget 1536 (max 2048) tokens, 9.0 tok/s, 149 s
+[strata] thinking: 685 of budget 1536 (max 2048) tokens, 8.3 tok/s, 149 s
+[strata] thinking: 341 of budget 1536 (max 2048) tokens, 9.8 tok/s, 150 s
+[strata] thinking: 708 of budget 1536 (max 2048) tokens, 8.5 tok/s, 150 s
+[strata] reading the prompt: 65,549 of 65,554 tokens, 155 s so far
+[strata] thinking: 371 of budget 1536 (max 2048) tokens, 9.2 tok/s, 156 s
+[strata] thinking: 737 of budget 1536 (max 2048) tokens, 8.3 tok/s, 156 s
+[strata] thinking: 6 of budget 1536 (max 2048) tokens, 9.7 tok/s, 156 s
+[strata] thinking: 398 of budget 1536 (max 2048) tokens, 9.6 tok/s, 157 s
+[strata] thinking: 760 of budget 1536 (max 2048) tokens, 8.4 tok/s, 157 s
+[strata] thinking: 25 of budget 1536 (max 2048) tokens, 14.9 tok/s, 157 s
+[strata] thinking: 793 of budget 1536 (max 2048) tokens, 8.7 tok/s, 158 s
+[strata] thinking: 431 of budget 1536 (max 2048) tokens, 10.1 tok/s, 158 s
+[strata] thinking: 47 of budget 1536 (max 2048) tokens, 17.3 tok/s, 158 s
+[strata] thinking: 462 of budget 1536 (max 2048) tokens, 10.6 tok/s, 159 s
+[strata] thinking: 826 of budget 1536 (max 2048) tokens, 9.0 tok/s, 159 s
+[strata] thinking: 65 of budget 1536 (max 2048) tokens, 17.3 tok/s, 159 s
+[strata] thinking: 496 of budget 1536 (max 2048) tokens, 11.1 tok/s, 160 s
+[strata] thinking: 862 of budget 1536 (max 2048) tokens, 9.3 tok/s, 160 s
+[strata] thinking: 87 of budget 1536 (max 2048) tokens, 18.2 tok/s, 160 s
+[strata] thinking: 532 of budget 1536 (max 2048) tokens, 11.7 tok/s, 161 s
+[strata] thinking: 893 of budget 1536 (max 2048) tokens, 9.5 tok/s, 161 s
+[strata] thinking: 108 of budget 1536 (max 2048) tokens, 18.5 tok/s, 161 s
+[strata] thinking: 568 of budget 1536 (max 2048) tokens, 12.2 tok/s, 162 s
+[strata] answering: 921 of max 2048 tokens, 9.7 tok/s, 162 s
+[strata] thinking: 133 of budget 1536 (max 2048) tokens, 19.4 tok/s, 162 s
+[strata] thinking: 604 of budget 1536 (max 2048) tokens, 12.7 tok/s, 163 s
+[strata] answering: 953 of max 2048 tokens, 9.9 tok/s, 163 s
+[strata] thinking: 156 of budget 1536 (max 2048) tokens, 19.7 tok/s, 163 s
+[strata] thinking: 640 of budget 1536 (max 2048) tokens, 13.1 tok/s, 164 s
+[strata] answering: 989 of max 2048 tokens, 10.2 tok/s, 164 s
+[strata] thinking: 180 of budget 1536 (max 2048) tokens, 20.0 tok/s, 165 s
+[strata] answering: 1025 of max 2048 tokens, 10.4 tok/s, 165 s
+[strata] thinking: 673 of budget 1536 (max 2048) tokens, 13.5 tok/s, 165 s
+[strata] thinking: 204 of budget 1536 (max 2048) tokens, 20.3 tok/s, 166 s
+[strata] thinking: 689 of budget 1536 (max 2048) tokens, 13.6 tok/s, 166 s
+[strata] answering: 1061 of max 2048 tokens, 10.7 tok/s, 166 s
+[strata] thinking: 228 of budget 1536 (max 2048) tokens, 20.6 tok/s, 167 s
+[strata] thinking: 712 of budget 1536 (max 2048) tokens, 13.7 tok/s, 167 s
+[strata] answering: 1100 of max 2048 tokens, 10.9 tok/s, 167 s
+[strata] thinking: 252 of budget 1536 (max 2048) tokens, 20.9 tok/s, 168 s
+[strata] answering: 740 of max 2048 tokens, 14.0 tok/s, 168 s
+[strata] answering: 1136 of max 2048 tokens, 11.2 tok/s, 168 s
+[strata] thinking: 276 of budget 1536 (max 2048) tokens, 21.0 tok/s, 169 s
+[strata] done: 1151 tokens in 169 s (11.3 tok/s) (stop, cancel=False), expert cache 26.8% hit (+8.3% of the routed experts over PCIe)
+[strata] answering: 773 of max 2048 tokens, 14.3 tok/s, 169 s
+[strata] thinking: 310 of budget 1536 (max 2048) tokens, 21.9 tok/s, 170 s
+[strata] answering: 817 of max 2048 tokens, 14.8 tok/s, 171 s
+[strata] thinking: 353 of budget 1536 (max 2048) tokens, 23.2 tok/s, 171 s
+[strata] answering: 861 of max 2048 tokens, 15.3 tok/s, 172 s
+[strata] thinking: 405 of budget 1536 (max 2048) tokens, 25.0 tok/s, 172 s
+[strata] answering: 889 of max 2048 tokens, 15.6 tok/s, 173 s
+[strata] thinking: 434 of budget 1536 (max 2048) tokens, 25.1 tok/s, 173 s
+[strata] answering: 909 of max 2048 tokens, 15.6 tok/s, 174 s
+[strata] thinking: 455 of budget 1536 (max 2048) tokens, 24.8 tok/s, 174 s
+[strata] answering: 934 of max 2048 tokens, 15.7 tok/s, 175 s
+[strata] thinking: 477 of budget 1536 (max 2048) tokens, 24.5 tok/s, 175 s
+[strata] thinking: 512 of budget 1536 (max 2048) tokens, 24.8 tok/s, 176 s
+[strata] done: 974 tokens in 176 s (16.2 tok/s) (stop, cancel=False), expert cache 26.8% hit (+8.3% of the routed experts over PCIe)
+[strata] thinking: 523 of budget 1536 (max 2048) tokens, 22.1 tok/s, 179 s
+[strata] thinking: 602 of budget 1536 (max 2048) tokens, 24.4 tok/s, 180 s
+[strata] the engine reported an error: verify: window size out of range
+[strata] done: 655 tokens in 181 s (25.2 tok/s) (error, cancel=False), expert cache 27.1% hit (+8.5% of the routed experts over PCIe)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] the engine stopped unexpectedly (process exited; status unavailable): verify: window size out of range. The usual cause is running out of RAM: Linux then ends the biggest program (check: sudo dmesg | grep -i -E 'killed process|out of memory'); Windows slows down instead. Close other programs or use a smaller model (Q2_0 / IQ2_XS). The next request starts the engine again. Its log: /ct128-lab-20261203/runs/golden-20261205b3/3080s5-s3-vram-1024/3080s5-parallel4/3080s5/engine.log
+[strata] done: 0 tokens in 10 s (no speed) (error, cancel=False)
+[strata] the engine stopped while this request waited; it was not sent. The usual cause is running out of RAM: Linux then ends the biggest program (check: sudo dmesg | grep -i -E 'killed process|out of memory'); Windows slows down instead. Close other programs or use a smaller model (Q2_0 / IQ2_XS). The next request starts the engine again. Its log: /ct128-lab-20261203/runs/golden-20261205b3/3080s5-s3-vram-1024/3080s5-parallel4/3080s5/engine.log
+[strata] done: 0 tokens in 10 s (no speed) (error, cancel=False)
+[strata] the engine stopped while this request waited; it was not sent. The usual cause is running out of RAM: Linux then ends the biggest program (check: sudo dmesg | grep -i -E 'killed process|out of memory'); Windows slows down instead. Close other programs or use a smaller model (Q2_0 / IQ2_XS). The next request starts the engine again. Its log: /ct128-lab-20261203/runs/golden-20261205b3/3080s5-s3-vram-1024/3080s5-parallel4/3080s5/engine.log
+[strata] done: 0 tokens in 10 s (no speed) (error, cancel=False)
+[strata] the engine stopped while this request waited; it was not sent. The usual cause is running out of RAM: Linux then ends the biggest program (check: sudo dmesg | grep -i -E 'killed process|out of memory'); Windows slows down instead. Close other programs or use a smaller model (Q2_0 / IQ2_XS). The next request starts the engine again. Its log: /ct128-lab-20261203/runs/golden-20261205b3/3080s5-s3-vram-1024/3080s5-parallel4/3080s5/engine.log
+[strata] done: 0 tokens in 10 s (no speed) (error, cancel=False)
+[strata] the engine had stopped (exit code None); starting it again (a minute or two) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] loading the experts into RAM (tens of GB) and locking part of them for the GPU.
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] still starting (30 s) - please wait ...
+[strata] still starting (50 s) - please wait ...
+[strata] experts loaded: 71.73 GiB at 12.17 GiB/s (67 s so far)
+[strata] filling the GPU's expert cache (2470 experts, 7.20 GiB of VRAM) ...
+[strata] almost ready ...
+[strata] the engine is running again
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] thinking limited to 1536 of max_tokens 2048 so the answer has room ("answer_room": false in the config turns this off)
+[strata] reading the prompt: 14,592 of 131,099 tokens, 6 s so far
+[strata] reading the prompt: 14,592 of 131,099 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 131,099 tokens, 10 s so far
+[strata] reading the prompt: 14,592 of 131,099 tokens, 10 s so far
+[strata] reading the prompt: 29,184 of 131,099 tokens, 11 s so far
+[strata] reading the prompt: 43,776 of 131,099 tokens, 17 s so far
+[strata] reading the prompt: 43,776 of 131,099 tokens, 20 s so far
+[strata] reading the prompt: 43,776 of 131,099 tokens, 20 s so far
+[strata] reading the prompt: 43,776 of 131,099 tokens, 20 s so far
+[strata] reading the prompt: 58,368 of 131,099 tokens, 23 s so far
+[strata] reading the prompt: 72,960 of 131,099 tokens, 30 s so far
+[strata] reading the prompt: 72,960 of 131,099 tokens, 30 s so far
+[strata] reading the prompt: 72,960 of 131,099 tokens, 30 s so far
+[strata] reading the prompt: 72,960 of 131,099 tokens, 30 s so far
+[strata] reading the prompt: 87,552 of 131,099 tokens, 36 s so far
+[strata] reading the prompt: 87,552 of 131,099 tokens, 40 s so far
+[strata] reading the prompt: 87,552 of 131,099 tokens, 40 s so far
+[strata] reading the prompt: 87,552 of 131,099 tokens, 40 s so far
+[strata] reading the prompt: 102,144 of 131,099 tokens, 42 s so far
+[strata] reading the prompt: 116,736 of 131,099 tokens, 49 s so far
+[strata] reading the prompt: 116,736 of 131,099 tokens, 50 s so far
+[strata] reading the prompt: 116,736 of 131,099 tokens, 50 s so far
+[strata] reading the prompt: 116,736 of 131,099 tokens, 50 s so far
+[strata] reading the prompt: 131,094 of 131,099 tokens, 57 s so far
+[strata] reading the prompt: 131,098 of 131,099 tokens, 60 s so far
+[strata] reading the prompt: 131,098 of 131,099 tokens, 60 s so far
+                                                                                                                                          

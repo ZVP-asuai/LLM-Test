@@ -1,0 +1,750 @@
+[strata] 2026-12-05 17:14:12 engine started: /var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --aux-cpus 63 --vram-reserve-mib 1024 --pool-cores 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 --pool-workers 18 --spec 8 --lookup-max-t 16 --lookup-sizes 7,8,12,16 --pool-tasks 0 --draft dflash2 --draft-model /var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --draft-conf 0.85 --batch 4 --conversation-cache-min-tokens 1024
+strata: sm_86 (Ampere): 17 exact speed switches on by default (STRATA_SM86_PERF=0 turns them off; a switch you set is kept): ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM HC_UPMIX Q80_ROWS1 EXP_MODE PREFILL_CPU_SHARE_NT VERIFY_DEVICE_HITS
+strata generate: NVIDIA: --prefill auto may take chunks up to 32768 (STRATA_NV_CHUNK=0 keeps 8192, =16 keeps 16384)
+strata generate: memory guard: limit 200.0 GiB (source: meminfo), current 0.8 GiB, reclaimable cache credited 0.0 GiB; available 199.2 GiB (MemAvailable 199.2 GiB), floor 2560 MiB
+strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+strata generate: PCIe probe: 25.6 GB/s host->device (best of 25.6 25.6 25.6 25.6) -> pcie_frac 0.55 (default 0.55)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 experts (largest blob 3.99 MB), token embedding Q8_0 in mapped host memory (644 MiB, 0.7 s)
+strata generate: 216 MiB of weights loaded from /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 in 0.1 s (495 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.63 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 499 native projection matrices, 3619.14 MiB of weights, in 0.6 s
+strata generate: PLE table locked in RAM (--ple-io ram) in 2.4 s
+strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots
+strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM
+strata generate: PLE on, table 320001536 rows of /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+strata generate: --batch 4: the slots' K/V takes 3.09 GiB of pinned RAM each; 168.5 GiB are available, of which the engine still loads 87.7 GiB
+strata generate: --batch: 4 slot sessions on CUDA0 (0.95 GiB each); 10.48 GiB free
+strata generate: --batch 4: the slot sessions take 3.79 GiB of VRAM on CUDA0 that the expert cache would otherwise hold
+strata generate: STRATA_BATCH_DF2: 4 slot drafters on CUDA0 (85 MiB of private K/V ring and buffers each, sharing the solo drafter's pack); 9.66 GiB free there
+strata generate: experimental native Q8_0 head, 675430400 bytes, in 0.1 s
+strata generate: GPU 0: NVIDIA GeForce RTX 3080, compute capability 8.6
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 36727 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 71.73 GiB at 11.92 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 57 (automatic), participating threads: 19
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 (18 workers, your --pool-cores list, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 63 (on; 5 threads placed so far)
+strata generate: expert cache auto: 8.88 GiB free, 1024 MiB reserved (+443 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 2467 slots
+strata generate: expert cache 2470 slots, 7.20 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 2470 of 2470 slots from the profile in 0.3 s (23598 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 18 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.74)
+strata generate: token graph hit path: 2470 resident experts, decided on the device
+strata: prompt kernels: chunks of 1024 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the staged fused entry.
+strata serve: prompt chunk auto: 14592 tokens, a 512-slot ring
+strata serve: the prompt path borrows 2203 CUDA0 cache slots (6.42 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 8 tokens, 107.9 MiB of device buffers
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata dflash2: selector codebooks: Q4_0 rows (about 174 MiB less than bf16)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 3 ms); windows up to 16 tokens; no MTP layer is loaded (--draft-fallback none)
+strata serve: STRATA_BATCH_DF2: 4 slot drafters ready (batch windows carry each slot's token and its spare-row drafts)
+strata verify: batch windows of up to 4 sequences (layers [0, 48)), one-row windows keep their rows
+strata verify: batch rows in one launch: attention on (STRATA_BATCH_ATTN_ROWS), GDN on (STRATA_BATCH_GDN_GROUPS); the KV streams (--kv-resident), so attention keeps one launch per row
+strata serve: conversation cache: SSD tier in /var/lib/strata-data/conversation-spill/102865-b8eeb5978aef09f7, up to 20434 MiB
+strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 25.6 GB/s link (was 0.55)
+strata serve: STRATA_ADAPT_FETCH is off (--batch)
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: 1001 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 1725 MiB were free; 724 MiB were taken since (priced: 443 MiB of draft head and buffers + 256 MiB for the rest), 281 MiB of it for the rest
+strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8,12,16 (a lookup window past 8 rows: the drafter takes its rows as context first, the last row as its round)
+strata verify: capturing the 8-token window (1001 MiB of VRAM free)
+strata verify: captured the 8-token window (upload no error, sync no error) in 48.0 ms
+strata verify: capturing the 2-token window (987 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error) in 16.6 ms
+strata verify: capturing the 6-token window (973 MiB of VRAM free)
+strata verify: captured the 6-token window (upload no error, sync no error) in 18.3 ms
+strata verify: capturing the 1-token window (957 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 16.1 ms
+strata serve: prompt 17 tokens = 0 reused + 17 read in 293 ms (58.0 tok/s), 3 generated in 127 ms (23.6 tok/s), drafts accepted 1 of 7, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 12.6% (479 hits / 3799 lookups); 521 more read by the GPU over PCIe or from another GPU (12.1% of all 4320 routed)
+strata serve: KV streaming: 92.31% of 1092 block reads hit VRAM, 0.3 MiB read from RAM
+strata serve: conversation cache: skip parking (19 tokens, below the 1024 minimum; parked=0)
+strata: STRATA_PREFILL_ROUTED_STREAM=1: a streamed prompt chunk drops the experts no token routes to before they are copied (at most 32 copies queued ahead of the link)
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+qsa select: two-pass scores on (STRATA_SELECT_TWO_PASS=1): calls whose last query has 4096+ blocks score every block in single-pass TF32 and again in 3xTF32 where the bound reaches the cut-off (the same cells as the 3xTF32 scorer)
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8710646 blocks again in 3xTF32 (55.9 per query, max 162), 826 queries flagged (618 16-query tiles in full), 0 selecting every cell; candidates 2803 per query (max 5120)
+strata prefill: two-pass QSA select: 180 calls, 43164 queries (334321368 blocks) in single-pass TF32, 2566768 blocks again in 3xTF32 (60.2 per query, max 165), 534 queries flagged (271 16-query tiles in full), 0 selecting every cell; candidates 1966 per query (max 4904)
+strata verify: capturing the 4-token window (849 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 16.5 ms
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 14950 ms (2193.0 tok/s), 1 generated in 24 ms (41.5 tok/s), drafts accepted 0 of 0, 2 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 26.1% (115 hits / 440 lookups); 40 more read by the GPU over PCIe or from another GPU (8.3% of all 480 routed)
+strata serve: KV streaming: 67.12% of 30816 block reads hit VRAM, 40.8 MiB read from RAM
+strata batch: slot 0 takes 32787 tokens (copied in 80.5 ms)
+strata serve: prompt 32787 tokens = 32786 reused + 1 read in 0 ms (2854.7 tok/s), 1 generated in 24 ms (42.5 tok/s), drafts accepted 0 of 0, 2 checkpoints
+strata serve: decode expert cache hit rate: 33.9% (150 hits / 443 lookups); 37 more read by the GPU over PCIe or from another GPU (7.7% of all 480 routed)
+strata serve: KV streaming: 71.35% of 36972 block reads hit VRAM, 42.7 MiB read from RAM
+strata verify: captured the batch window over slots 0,0,0,0
+strata serve: conversation cache: parked 32787 tokens in 230.7 ms; parked=1 bytes=820425792 evictions=0 snapshot_bytes=820425792 reused_kv_bytes=0
+strata verify: captured the batch window over slots 0
+strata verify: captured the batch window over slots 0,0,0,0,0,0,0,0
+strata verify: captured the batch window over slots 0,0
+strata verify: captured the batch window over slots 0,0,0
+strata verify: captured the batch window over slots 0,0,0,0,0,0
+strata verify: captured the batch window over slots 0,0,0,0,0
+strata verify: captured the batch window over slots 0,0,0,0,0,0,0
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8754973 blocks again in 3xTF32 (56.1 per query, max 164), 717 queries flagged (554 16-query tiles in full), 0 selecting every cell; candidates 2807 per query (max 5120)
+strata prefill: two-pass QSA select: 180 calls, 43164 queries (334321368 blocks) in single-pass TF32, 2579170 blocks again in 3xTF32 (60.5 per query, max 146), 534 queries flagged (278 16-query tiles in full), 0 selecting every cell; candidates 1982 per query (max 4947)
+strata batch: the prompt was read in 3 parts, the slots decoding 7258 ms between them
+strata batch: slot 1 takes 32786 tokens (copied in 110.5 ms)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 22241 ms (1474.1 tok/s), 1 generated in 21 ms (48.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 43.5% (196 hits / 451 lookups); 29 more read by the GPU over PCIe or from another GPU (6.0% of all 480 routed)
+strata serve: KV streaming: 67.19% of 30816 block reads hit VRAM, 40.7 MiB read from RAM
+strata verify: captured the batch window over slots 1,1,1,1,0,0,0,0
+strata serve: conversation cache: parked 32786 tokens in 413.7 ms; parked=2 bytes=1522657040 evictions=0 snapshot_bytes=702231248 reused_kv_bytes=0
+strata verify: captured the batch window over slots 1,1,0,0,0,0
+strata verify: captured the batch window over slots 1,1,1,0,0,0,0
+strata verify: captured the batch window over slots 1,0,0,0
+strata verify: captured the batch window over slots 1,1,1,0
+strata verify: captured the batch window over slots 1,1,1,1,0,0
+strata verify: captured the batch window over slots 1,1,1,1,0
+strata verify: captured the batch window over slots 1,0,0,0,0
+strata verify: captured the batch window over slots 1,1,1,0,0
+strata verify: captured the batch window over slots 1,0,0
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8759929 blocks again in 3xTF32 (56.1 per query, max 157), 601 queries flagged (474 16-query tiles in full), 0 selecting every cell; candidates 2808 per query (max 5120)
+strata verify: captured the batch window over slots 1,1,1,1,0,0,0
+strata verify: captured the batch window over slots 1,1,1,0,0,0
+strata prefill: two-pass QSA select: 180 calls, 43164 queries (334321368 blocks) in single-pass TF32, 2585780 blocks again in 3xTF32 (60.5 per query, max 169), 414 queries flagged (222 16-query tiles in full), 0 selecting every cell; candidates 1980 per query (max 4994)
+strata batch: the prompt was read in 3 parts, the slots decoding 5582 ms between them
+strata batch: slot 2 takes 32786 tokens (copied in 110.7 ms)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 20801 ms (1576.1 tok/s), 1 generated in 21 ms (48.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 43.7% (197 hits / 451 lookups); 29 more read by the GPU over PCIe or from another GPU (6.0% of all 480 routed)
+strata serve: KV streaming: 67.31% of 30816 block reads hit VRAM, 40.6 MiB read from RAM
+strata verify: captured the batch window over slots 1,1,1,2,2,0,0,0
+strata serve: 413 MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below 512 MiB the driver can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode speed is normal, nothing needs to be done. If it drops: add --vram-reserve-mib 1152 to the config's args, or lower --max-context.
+strata serve: conversation cache: parked 32786 tokens in 677.5 ms; parked=3 bytes=2224888288 evictions=0 snapshot_bytes=702231248 reused_kv_bytes=0
+strata verify: captured the batch window over slots 1,1,2,2,0,0,0
+strata verify: captured the batch window over slots 1,1,1,2,0,0,0
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8736932 blocks again in 3xTF32 (56.0 per query, max 156), 653 queries flagged (511 16-query tiles in full), 0 selecting every cell; candidates 2794 per query (max 5120)
+strata verify: captured the batch window over slots 1,1,2,0,0,0
+strata verify: captured the batch window over slots 1,1,1,2,0
+strata prefill: two-pass QSA select: 180 calls, 43164 queries (334321368 blocks) in single-pass TF32, 2592438 blocks again in 3xTF32 (60.6 per query, max 161), 412 queries flagged (229 16-query tiles in full), 0 selecting every cell; candidates 1962 per query (max 4966)
+strata batch: the prompt was read in 3 parts, the slots decoding 5652 ms between them
+strata batch: slot 3 takes 32786 tokens (copied in 109.0 ms)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 21217 ms (1545.3 tok/s), 1 generated in 21 ms (48.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 43.0% (193 hits / 449 lookups); 31 more read by the GPU over PCIe or from another GPU (6.5% of all 480 routed)
+strata serve: KV streaming: 66.94% of 30816 block reads hit VRAM, 41.0 MiB read from RAM
+strata verify: captured the batch window over slots 1,1,2,2,3,3,0,0
+strata verify: captured the batch window over slots 1,1,2,3,3,0,0
+strata verify: captured the batch window over slots 1,2,2,3,3,0,0
+strata verify: captured the batch window over slots 1,1,2,2,3,0,0
+strata verify: captured the batch window over slots 1,2,2,3,0,0
+strata verify: captured the batch window over slots 1,1,2,2,3,3,0
+strata verify: captured the batch window over slots 1,1,2,2,3,0
+strata verify: captured the batch window over slots 1,2,2,3,3,0
+strata verify: captured the batch window over slots 1,1,2,3,3,0
+strata verify: captured the batch window over slots 2,2,3,3,0
+strata verify: captured the batch window over slots 2,2,2,3,3,0,0,0
+strata verify: captured the batch window over slots 2,2,2,3,0,0,0
+strata verify: captured the batch window over slots 2,2,2,3,3,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 38 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 2 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,2,2,2
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2
+strata batch: 687 windows, avg 7.12 rows, 93.25 ms/window = run 82.97 (CUDA0 GPU-reach wait 24.99 + CPU experts 51.29) + commit 2.41 + emit 6.75 + adapt wait 1.13; per stage (ms/window): CUDA0 wait 24.99 + pool 51.29; per layer-window: CPU experts 27.45, VRAM hits 31.51, PCIe 6.10; routed entries per window: VRAM 1512.3 (42.8%), PCIe 314.5 (8.9%), CPU 1705.1 (48.3%); adaptive tier: 129 rounds, 12384 experts swapped in; 44.3 rows/s over 110451 ms of wall time (admissions included)
+strata batch: DFlash2 slots: 126 rows deferred (no spare window row), 126 catch-ups replayed 0 rows in 0.0 ms (0.00 ms each)
+strata batch: MTP proposals accepted 2687 of 2207 (121.7%)
+strata serve: 3 MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below 512 MiB the driver can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode speed is normal, nothing needs to be done. If it drops: add --vram-reserve-mib 1536 to the config's args, or lower --max-context.
+strata serve: conversation cache: parked 32786 tokens in 430.8 ms; parked=4 bytes=2927119536 evictions=0 snapshot_bytes=702231248 reused_kv_bytes=0
+strata batch: slot 2 gave back 34010 tokens of this conversation (all it holds) in 199.6 ms
+strata serve: DFlash2: 2046 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata verify: capturing the 3-token window (3 MiB of VRAM free)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the 3-token window (upload no error, sync no error) in 18.3 ms
+strata verify: capturing the 7-token window (3 MiB of VRAM free)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the 7-token window (upload no error, sync no error) in 20.9 ms
+strata verify: capturing the 5-token window (3 MiB of VRAM free)
+strata verify: captured the 5-token window (upload no error, sync no error) in 14.4 ms
+strata serve: prompt 34011 tokens = 34010 reused + 1 read in 631 ms (1.6 tok/s), 147 generated in 1535 ms (95.7 tok/s), drafts accepted 109 of 122, 2 checkpoints
+strata serve: decode expert cache hit rate: 67.2% (49065 hits / 72967 lookups); 3833 more read by the GPU over PCIe or from another GPU (5.0% of all 76800 routed)
+strata serve: KV streaming: 96.38% of 985932 block reads hit VRAM, 143.8 MiB read from RAM
+strata serve: suffix drafts: 5 windows, 12 of 19 drafts accepted
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=3
+strata serve: conversation cache: dropped superseded snapshot 32786 tokens (extended by 34157)
+strata serve: conversation cache: parked 34157 tokens in 113.3 ms; parked=4 bytes=3064812936 evictions=0 snapshot_bytes=839924648 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8757042 blocks again in 3xTF32 (56.2 per query, max 188), 820 queries flagged (612 16-query tiles in full), 0 selecting every cell; candidates 2796 per query (max 5120)
+strata prefill: two-pass QSA select: 180 calls, 43164 queries (334321368 blocks) in single-pass TF32, 2588192 blocks again in 3xTF32 (60.8 per query, max 168), 574 queries flagged (305 16-query tiles in full), 0 selecting every cell; candidates 1949 per query (max 4883)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 15033 ms (2180.9 tok/s), 1 generated in 27 ms (36.4 tok/s), drafts accepted 0 of 0, 2 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 2.8% (12 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 67.38% of 30816 block reads hit VRAM, 40.5 MiB read from RAM
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=3
+strata serve: conversation cache: dropped superseded snapshot 32786 tokens (extended by 33876)
+strata serve: conversation cache: parked 33876 tokens from slot 1 in 217.7 ms; parked=4 bytes=3198476284 evictions=0 snapshot_bytes=835894596 reused_kv_bytes=0
+strata batch: slot 1 takes 32787 tokens (copied in 289.0 ms)
+strata serve: prompt 32787 tokens = 32786 reused + 1 read in 0 ms (3186.0 tok/s), 1 generated in 26 ms (38.3 tok/s), drafts accepted 0 of 0, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 2.3% (10 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 71.59% of 36972 block reads hit VRAM, 42.3 MiB read from RAM
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1,1
+strata serve: conversation cache: parked 32787 tokens in 325.8 ms; parked=5 bytes=4018902076 evictions=0 snapshot_bytes=820425792 reused_kv_bytes=0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1,1,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1,1,1,1
+strata verify: captured the batch window over slots 1,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1,1,1,1,1
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8713844 blocks again in 3xTF32 (55.9 per query, max 149), 761 queries flagged (575 16-query tiles in full), 0 selecting every cell; candidates 2781 per query (max 5120)
+strata prefill: two-pass QSA select: 180 calls, 43164 queries (334321368 blocks) in single-pass TF32, 2575911 blocks again in 3xTF32 (60.5 per query, max 156), 571 queries flagged (318 16-query tiles in full), 0 selecting every cell; candidates 1959 per query (max 4974)
+strata batch: the prompt was read in 3 parts, the slots decoding 5686 ms between them
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=4
+strata serve: conversation cache: dropped superseded snapshot 32787 tokens (extended by 34265)
+strata serve: conversation cache: parked 34265 tokens from slot 0 in 287.3 ms; parked=5 bytes=4039935828 evictions=0 snapshot_bytes=841459544 reused_kv_bytes=0
+strata batch: slot 0 takes 32786 tokens (copied in 375.1 ms)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 20844 ms (1572.9 tok/s), 1 generated in 28 ms (35.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 2.8% (12 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 66.75% of 30816 block reads hit VRAM, 41.3 MiB read from RAM
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 0,0,0,0,1,1,1,1
+strata serve: conversation cache: parked 32786 tokens in 351.7 ms; parked=6 bytes=4742167076 evictions=0 snapshot_bytes=702231248 reused_kv_bytes=0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 0,0,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 0,0,0,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 0,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 0,0,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 0,0,1
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8340975 blocks again in 3xTF32 (55.6 per query, max 150), 6755 queries flagged (3670 16-query tiles in full), 0 selecting every cell; candidates 2786 per query (max 5120)
+strata prefill: two-pass QSA select: 180 calls, 43272 queries (335206548 blocks) in single-pass TF32, 2466308 blocks again in 3xTF32 (60.3 per query, max 161), 2393 queries flagged (1227 16-query tiles in full), 0 selecting every cell; candidates 1987 per query (max 5120)
+strata batch: the prompt was read in 3 parts, the slots decoding 5696 ms between them
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=5
+strata serve: conversation cache: dropped superseded snapshot 32786 tokens (extended by 33888)
+strata serve: conversation cache: parked 33888 tokens from slot 3 in 286.1 ms; parked=6 bytes=4876000968 evictions=0 snapshot_bytes=836065140 reused_kv_bytes=0
+strata batch: slot 3 takes 32795 tokens (copied in 345.4 ms)
+strata serve: prompt 32795 tokens = 0 reused + 32795 read in 21048 ms (1558.1 tok/s), 1 generated in 25 ms (39.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 4.6% (20 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 68.08% of 30804 block reads hit VRAM, 39.6 MiB read from RAM
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,3,0,0,0,1,1,1
+strata serve: conversation cache: parked 32795 tokens in 350.8 ms; parked=7 bytes=5578345916 evictions=0 snapshot_bytes=702344948 reused_kv_bytes=0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,3,0,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,3,0,0,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,0,0,0,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,3,0,0,0,1,1
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8760932 blocks again in 3xTF32 (56.2 per query, max 183), 663 queries flagged (516 16-query tiles in full), 0 selecting every cell; candidates 2802 per query (max 5120)
+strata prefill: two-pass QSA select: 180 calls, 43164 queries (334321368 blocks) in single-pass TF32, 2559573 blocks again in 3xTF32 (59.9 per query, max 160), 420 queries flagged (233 16-query tiles in full), 0 selecting every cell; candidates 1953 per query (max 5017)
+strata batch: the prompt was read in 3 parts, the slots decoding 5596 ms between them
+strata batch: slot 2 takes 32786 tokens (copied in 36.1 ms)
+strata serve: prompt 32786 tokens = 0 reused + 32786 read in 20891 ms (1569.4 tok/s), 1 generated in 25 ms (40.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: checkpoint pool: this request took 2 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 4.6% (20 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 67.42% of 30816 block reads hit VRAM, 40.4 MiB read from RAM
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,0,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,0,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,0,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,0,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,0,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,0,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,3,3,0,0,0,0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 34 kept (a larger --vram-reserve-mib keeps more)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 34 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,3,3,3,3,3,3,3
+strata batch: 656 windows, avg 7.13 rows, 86.69 ms/window = run 79.53 (CUDA0 GPU-reach wait 25.17 + CPU experts 49.85) + commit 1.61 + emit 4.41 + adapt wait 1.14; per stage (ms/window): CUDA0 wait 25.17 + pool 49.85; per layer-window: CPU experts 27.13, VRAM hits 31.31, PCIe 6.02; routed entries per window: VRAM 1503.0 (42.7%), PCIe 311.6 (8.8%), CPU 1707.1 (48.5%); adaptive tier: 119 rounds, 11424 experts swapped in; 45.1 rows/s over 103702 ms of wall time (admissions included)
+strata batch: DFlash2 slots: 234 rows deferred (no spare window row), 234 catch-ups replayed 0 rows in 0.0 ms (0.00 ms each)
+strata batch: MTP proposals accepted 2729 of 1947 (140.2%)
+strata serve: conversation cache: parked 32786 tokens in 364.3 ms; parked=8 bytes=6280577164 evictions=0 snapshot_bytes=702231248 reused_kv_bytes=0
+strata batch: slot 3 gave back 33805 tokens of this conversation (all it holds) in 188.0 ms
+strata serve: DFlash2: 2046 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 33806 tokens = 33805 reused + 1 read in 553 ms (1.8 tok/s), 197 generated in 2080 ms (94.7 tok/s), drafts accepted 147 of 175, 2 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 63.3% (64612 hits / 102031 lookups); 5969 more read by the GPU over PCIe or from another GPU (5.5% of all 108000 routed)
+strata serve: KV streaming: 97.00% of 1386432 block reads hit VRAM, 167.6 MiB read from RAM
+strata serve: suffix drafts: 4 windows, 9 of 20 drafts accepted
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=7
+strata serve: conversation cache: dropped superseded snapshot 32795 tokens (extended by 34002)
+strata serve: conversation cache: parked 34002 tokens in 120.5 ms; parked=8 bytes=6415939832 evictions=0 snapshot_bytes=837707616 reused_kv_bytes=0
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8359715 blocks again in 3xTF32 (56.2 per query, max 184), 8054 queries flagged (4158 16-query tiles in full), 0 selecting every cell; candidates 2909 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 10494699 blocks again in 3xTF32 (62.9 per query, max 189), 8194 queries flagged (3857 16-query tiles in full), 0 selecting every cell; candidates 2148 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10949289 blocks again in 3xTF32 (67.3 per query, max 197), 12422 queries flagged (4276 16-query tiles in full), 0 selecting every cell; candidates 2202 per query (max 5120)
+strata prefill: two-pass QSA select: 348 calls, 86172 queries (1334750424 blocks) in single-pass TF32, 5576320 blocks again in 3xTF32 (69.2 per query, max 196), 5585 queries flagged (2309 16-query tiles in full), 0 selecting every cell; candidates 2187 per query (max 5120)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 27500 ms (2383.8 tok/s), 1 generated in 27 ms (36.9 tok/s), drafts accepted 0 of 0, 4 checkpoints
+strata serve: checkpoint pool: this request took 6 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 6.0% (26 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 65.35% of 30816 block reads hit VRAM, 43.0 MiB read from RAM
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=7
+strata serve: conversation cache: dropped superseded snapshot 32787 tokens (extended by 33828)
+strata serve: conversation cache: parked 33828 tokens from slot 1 in 226.3 ms; parked=8 bytes=6430726460 evictions=0 snapshot_bytes=835212420 reused_kv_bytes=0
+strata batch: slot 1 takes 65555 tokens (copied in 500.1 ms)
+strata serve: prompt 65555 tokens = 65554 reused + 1 read in 0 ms (2079.8 tok/s), 1 generated in 28 ms (36.3 tok/s), drafts accepted 0 of 0, 4 checkpoints
+strata serve: checkpoint pool: this request took 1 checkpoint ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 6.5% (28 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 69.64% of 36972 block reads hit VRAM, 45.2 MiB read from RAM
+strata verify: captured the batch window over slots 1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 34 kept (a larger --vram-reserve-mib keeps more)
+strata serve: conversation cache: parked 65555 tokens in 878.0 ms; parked=9 bytes=7953518124 evictions=0 snapshot_bytes=1522791664 reused_kv_bytes=0
+strata verify: captured the batch window over slots 1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 1,1,1,1,1,1,1
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8377241 blocks again in 3xTF32 (56.3 per query, max 165), 7871 queries flagged (4120 16-query tiles in full), 0 selecting every cell; candidates 2883 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 10550255 blocks again in 3xTF32 (62.9 per query, max 167), 7298 queries flagged (3449 16-query tiles in full), 0 selecting every cell; candidates 2125 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10882750 blocks again in 3xTF32 (66.9 per query, max 200), 12504 queries flagged (4202 16-query tiles in full), 0 selecting every cell; candidates 2224 per query (max 5120)
+strata prefill: two-pass QSA select: 348 calls, 86172 queries (1334750424 blocks) in single-pass TF32, 5523245 blocks again in 3xTF32 (68.9 per query, max 172), 5953 queries flagged (2464 16-query tiles in full), 0 selecting every cell; candidates 2204 per query (max 5120)
+strata batch: the prompt was read in 5 parts, the slots decoding 11619 ms between them
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=8
+strata serve: conversation cache: dropped superseded snapshot 32786 tokens (extended by 33951)
+strata serve: conversation cache: parked 33951 tokens from slot 2 in 286.2 ms; parked=9 bytes=8088255436 evictions=0 snapshot_bytes=836968560 reused_kv_bytes=0
+strata batch: slot 2 takes 65554 tokens (copied in 459.0 ms)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 39613 ms (1654.9 tok/s), 1 generated in 25 ms (39.5 tok/s), drafts accepted 0 of 0, 3 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 6.0% (26 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 65.06% of 30816 block reads hit VRAM, 43.4 MiB read from RAM
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,1,1,1,1
+strata serve: conversation cache: parked 65554 tokens in 801.3 ms; parked=10 bytes=9492721484 evictions=0 snapshot_bytes=1404466048 reused_kv_bytes=0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,1,1,1
+strata verify: captured the batch window over slots 2,2,2,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 35 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,1,1
+strata verify: captured the batch window over slots 2,2,2,2,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 36 kept (a larger --vram-reserve-mib keeps more)
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8472422 blocks again in 3xTF32 (57.0 per query, max 159), 7982 queries flagged (4029 16-query tiles in full), 0 selecting every cell; candidates 2876 per query (max 5120)
+strata verify: captured the batch window over slots 2,1,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,1,1
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 10649729 blocks again in 3xTF32 (63.4 per query, max 184), 7230 queries flagged (3409 16-query tiles in full), 0 selecting every cell; candidates 2120 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 11046581 blocks again in 3xTF32 (67.4 per query, max 185), 11304 queries flagged (3809 16-query tiles in full), 0 selecting every cell; candidates 2222 per query (max 5120)
+strata prefill: two-pass QSA select: 348 calls, 86172 queries (1334750424 blocks) in single-pass TF32, 5583770 blocks again in 3xTF32 (68.9 per query, max 156), 5166 queries flagged (2177 16-query tiles in full), 0 selecting every cell; candidates 2190 per query (max 5120)
+strata batch: the prompt was read in 5 parts, the slots decoding 11679 ms between them
+strata serve: conversation cache: dropped 1 superseded copy of this conversation; parked=9
+strata serve: conversation cache: dropped superseded snapshot 32786 tokens (extended by 34246)
+strata serve: conversation cache: parked 34246 tokens from slot 0 in 283.7 ms; parked=10 bytes=9631665544 evictions=0 snapshot_bytes=841175308 reused_kv_bytes=0
+strata batch: slot 0 takes 65554 tokens (copied in 471.1 ms)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 39837 ms (1645.6 tok/s), 1 generated in 28 ms (36.2 tok/s), drafts accepted 0 of 0, 3 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 6.2% (27 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 65.28% of 30816 block reads hit VRAM, 43.1 MiB read from RAM
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,0,0,0,1,1,1
+strata serve: conversation cache: parked 65554 tokens in 853.7 ms; parked=11 bytes=11036131592 evictions=0 snapshot_bytes=1404466048 reused_kv_bytes=0
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,0,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,0,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,0,0,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,0,0,0,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,0,1,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,0,0,0,1
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8422947 blocks again in 3xTF32 (56.6 per query, max 166), 7813 queries flagged (4011 16-query tiles in full), 0 selecting every cell; candidates 2876 per query (max 5120)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,0,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,0,1
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 10498329 blocks again in 3xTF32 (62.7 per query, max 171), 7736 queries flagged (3559 16-query tiles in full), 0 selecting every cell; candidates 2110 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10949426 blocks again in 3xTF32 (67.3 per query, max 168), 12302 queries flagged (4227 16-query tiles in full), 0 selecting every cell; candidates 2158 per query (max 5120)
+strata prefill: two-pass QSA select: 348 calls, 86172 queries (1334750424 blocks) in single-pass TF32, 5575637 blocks again in 3xTF32 (68.8 per query, max 177), 5096 queries flagged (2162 16-query tiles in full), 0 selecting every cell; candidates 2135 per query (max 5120)
+strata batch: the prompt was read in 5 parts, the slots decoding 11750 ms between them
+strata batch: slot 3 takes 65554 tokens (copied in 161.2 ms)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 40432 ms (1621.3 tok/s), 1 generated in 25 ms (39.5 tok/s), drafts accepted 0 of 0, 3 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 7.4% (32 hits / 432 lookups); 48 more read by the GPU over PCIe or from another GPU (10.0% of all 480 routed)
+strata serve: KV streaming: 65.42% of 30816 block reads hit VRAM, 42.9 MiB read from RAM
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,0,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,1,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,0,0,1
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,0,0,0
+strata serve: conversation cache: parked 65554 tokens in 839.5 ms; parked=12 bytes=12440597640 evictions=0 snapshot_bytes=1404466048 reused_kv_bytes=0
+strata batch: slot 1 gave back 67089 tokens of this conversation (all it holds) in 88.2 ms
+strata serve: DFlash2: 2028 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: verify: window size out of range
+[strata] 2026-12-05 17:22:20 native ERR verify: window size out of range
+[strata] 2026-12-05 17:22:40 engine started: /var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --aux-cpus 63 --vram-reserve-mib 1024 --pool-cores 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 --pool-workers 18 --spec 8 --lookup-max-t 16 --lookup-sizes 7,8,12,16 --pool-tasks 0 --draft dflash2 --draft-model /var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --draft-conf 0.85 --batch 4 --conversation-cache-min-tokens 1024
+strata: sm_86 (Ampere): 17 exact speed switches on by default (STRATA_SM86_PERF=0 turns them off; a switch you set is kept): ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM HC_UPMIX Q80_ROWS1 EXP_MODE PREFILL_CPU_SHARE_NT VERIFY_DEVICE_HITS
+strata generate: NVIDIA: --prefill auto may take chunks up to 32768 (STRATA_NV_CHUNK=0 keeps 8192, =16 keeps 16384)
+strata generate: memory guard: limit 200.0 GiB (source: meminfo), current 0.8 GiB, reclaimable cache credited 0.0 GiB; available 199.2 GiB (MemAvailable 199.2 GiB), floor 2560 MiB
+strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+strata generate: PCIe probe: 25.7 GB/s host->device (best of 25.6 25.7 25.7 25.7) -> pcie_frac 0.55 (default 0.55)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 experts (largest blob 3.99 MB), token embedding Q8_0 in mapped host memory (644 MiB, 0.7 s)
+strata generate: 216 MiB of weights loaded from /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 in 0.1 s (495 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.63 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 499 native projection matrices, 3619.14 MiB of weights, in 0.6 s
+strata generate: PLE table locked in RAM (--ple-io ram) in 2.4 s
+strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots
+strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM
+strata generate: PLE on, table 320001536 rows of /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+strata generate: --batch 4: the slots' K/V takes 3.09 GiB of pinned RAM each; 168.5 GiB are available, of which the engine still loads 87.7 GiB
+strata generate: --batch: 4 slot sessions on CUDA0 (0.95 GiB each); 10.48 GiB free
+strata generate: --batch 4: the slot sessions take 3.79 GiB of VRAM on CUDA0 that the expert cache would otherwise hold
+strata generate: STRATA_BATCH_DF2: 4 slot drafters on CUDA0 (85 MiB of private K/V ring and buffers each, sharing the solo drafter's pack); 9.66 GiB free there
+strata generate: experimental native Q8_0 head, 675430400 bytes, in 0.1 s
+strata generate: GPU 0: NVIDIA GeForce RTX 3080, compute capability 8.6
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 36727 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 71.73 GiB at 7.37 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 57 (automatic), participating threads: 19
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 (18 workers, your --pool-cores list, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 63 (on; 5 threads placed so far)
+strata generate: expert cache auto: 8.88 GiB free, 1024 MiB reserved (+443 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 2467 slots
+strata generate: expert cache 2470 slots, 7.20 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 2470 of 2470 slots from the profile in 0.3 s (23761 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 18 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.74)
+strata generate: token graph hit path: 2470 resident experts, decided on the device
+strata: prompt kernels: chunks of 1024 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the staged fused entry.
+strata serve: prompt chunk auto: 14592 tokens, a 512-slot ring
+strata serve: the prompt path borrows 2203 CUDA0 cache slots (6.42 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 8 tokens, 107.9 MiB of device buffers
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata dflash2: selector codebooks: Q4_0 rows (about 174 MiB less than bf16)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 4 ms); windows up to 16 tokens; no MTP layer is loaded (--draft-fallback none)
+strata serve: STRATA_BATCH_DF2: 4 slot drafters ready (batch windows carry each slot's token and its spare-row drafts)
+strata verify: batch windows of up to 4 sequences (layers [0, 48)), one-row windows keep their rows
+strata verify: batch rows in one launch: attention on (STRATA_BATCH_ATTN_ROWS), GDN on (STRATA_BATCH_GDN_GROUPS); the KV streams (--kv-resident), so attention keeps one launch per row
+strata serve: conversation cache: SSD tier in /var/lib/strata-data/conversation-spill/105240-7c4983a74609381e, up to 20434 MiB
+strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 25.7 GB/s link (was 0.55)
+strata serve: STRATA_ADAPT_FETCH is off (--batch)
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: 1001 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 1725 MiB were free; 724 MiB were taken since (priced: 443 MiB of draft head and buffers + 256 MiB for the rest), 281 MiB of it for the rest
+strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8,12,16 (a lookup window past 8 rows: the drafter takes its rows as context first, the last row as its round)
+strata: STRATA_PREFILL_ROUTED_STREAM=1: a streamed prompt chunk drops the experts no token routes to before they are copied (at most 32 copies queued ahead of the link)
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+qsa select: two-pass scores on (STRATA_SELECT_TWO_PASS=1): calls whose last query has 4096+ blocks score every block in single-pass TF32 and again in 3xTF32 where the bound reaches the cut-off (the same cells as the 3xTF32 scorer)
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8382029 blocks again in 3xTF32 (56.5 per query, max 167), 8407 queries flagged (4297 16-query tiles in full), 0 selecting every cell; candidates 2883 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 10510252 blocks again in 3xTF32 (62.9 per query, max 174), 8046 queries flagged (3758 16-query tiles in full), 0 selecting every cell; candidates 2089 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10846700 blocks again in 3xTF32 (66.8 per query, max 191), 12700 queries flagged (4357 16-query tiles in full), 0 selecting every cell; candidates 2162 per query (max 5120)
+strata prefill: two-pass QSA select: 348 calls, 86172 queries (1334750424 blocks) in single-pass TF32, 5563702 blocks again in 3xTF32 (68.9 per query, max 194), 5425 queries flagged (2260 16-query tiles in full), 0 selecting every cell; candidates 2163 per query (max 5120)
+strata verify: capturing the 4-token window (907 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 19.4 ms
+strata verify: capturing the 1-token window (893 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 16.0 ms
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 27330 ms (2398.6 tok/s), 1 generated in 40 ms (24.7 tok/s), drafts accepted 0 of 0, 4 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 26.4% (116 hits / 439 lookups); 41 more read by the GPU over PCIe or from another GPU (8.5% of all 480 routed)
+strata serve: KV streaming: 65.07% of 30816 block reads hit VRAM, 43.4 MiB read from RAM
+strata batch: slot 0 takes 65555 tokens (copied in 277.7 ms)
+strata serve: prompt 65555 tokens = 65554 reused + 1 read in 0 ms (2433.8 tok/s), 1 generated in 23 ms (43.7 tok/s), drafts accepted 0 of 0, 4 checkpoints
+strata serve: decode expert cache hit rate: 35.0% (155 hits / 443 lookups); 37 more read by the GPU over PCIe or from another GPU (7.7% of all 480 routed)
+strata serve: KV streaming: 69.41% of 36972 block reads hit VRAM, 45.6 MiB read from RAM
+strata verify: captured the batch window over slots 0,0,0,0
+strata serve: conversation cache: parked 65555 tokens in 544.5 ms; parked=1 bytes=1522791664 evictions=0 snapshot_bytes=1522791664 reused_kv_bytes=0
+strata verify: captured the batch window over slots 0
+strata verify: captured the batch window over slots 0,0,0,0,0,0,0,0
+strata verify: captured the batch window over slots 0,0
+strata verify: captured the batch window over slots 0,0,0
+strata verify: captured the batch window over slots 0,0,0,0,0
+strata verify: captured the batch window over slots 0,0,0,0,0,0,0
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8372731 blocks again in 3xTF32 (56.3 per query, max 161), 8011 queries flagged (4105 16-query tiles in full), 0 selecting every cell; candidates 2857 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 10574505 blocks again in 3xTF32 (63.2 per query, max 168), 7791 queries flagged (3585 16-query tiles in full), 0 selecting every cell; candidates 2118 per query (max 5120)
+strata verify: captured the batch window over slots 0,0,0,0,0,0
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10895172 blocks again in 3xTF32 (67.0 per query, max 183), 12423 queries flagged (4117 16-query tiles in full), 0 selecting every cell; candidates 2189 per query (max 5120)
+strata prefill: two-pass QSA select: 348 calls, 86172 queries (1334750424 blocks) in single-pass TF32, 5533037 blocks again in 3xTF32 (69.0 per query, max 162), 6001 queries flagged (2447 16-query tiles in full), 0 selecting every cell; candidates 2173 per query (max 5120)
+strata batch: the prompt was read in 5 parts, the slots decoding 11575 ms between them
+strata batch: slot 1 takes 65554 tokens (copied in 272.0 ms)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 39162 ms (1673.9 tok/s), 1 generated in 23 ms (44.1 tok/s), drafts accepted 0 of 0, 3 checkpoints
+strata serve: checkpoint pool: this request took 4 checkpoints ready from the pool and allocated 0 fresh
+strata serve: decode expert cache hit rate: 26.8% (118 hits / 440 lookups); 40 more read by the GPU over PCIe or from another GPU (8.3% of all 480 routed)
+strata serve: KV streaming: 65.28% of 30816 block reads hit VRAM, 43.1 MiB read from RAM
+strata verify: captured the batch window over slots 1,1,1,1,0,0
+strata serve: conversation cache: parked 65554 tokens in 5699.8 ms; parked=2 bytes=2927257712 evictions=0 snapshot_bytes=1404466048 reused_kv_bytes=0
+strata verify: captured the batch window over slots 1,1,0
+strata verify: captured the batch window over slots 1,1,1,0,0,0,0
+strata verify: captured the batch window over slots 1,1,1,0
+strata verify: captured the batch window over slots 1,0,0,0,0
+strata verify: captured the batch window over slots 1,1,1,0,0
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8311849 blocks again in 3xTF32 (56.6 per query, max 162), 9870 queries flagged (4829 16-query tiles in full), 0 selecting every cell; candidates 2844 per query (max 5120)
+strata verify: captured the batch window over slots 1,1,1,1,0,0,0,0
+strata verify: captured the batch window over slots 1,1,0,0,0,0
+strata verify: captured the batch window over slots 1,1,1,1,0,0,0
+strata verify: captured the batch window over slots 1,1,0,0,0
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 9817941 blocks again in 3xTF32 (62.1 per query, max 183), 16885 queries flagged (7588 16-query tiles in full), 0 selecting every cell; candidates 2042 per query (max 5120)
+strata verify: captured the batch window over slots 1,0,0,0
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10062320 blocks again in 3xTF32 (67.3 per query, max 168), 25624 queries flagged (7909 16-query tiles in full), 0 selecting every cell; candidates 2189 per query (max 5120)
+strata verify: captured the batch window over slots 1,1,1,1,1,1,1,1
+strata verify: captured the batch window over slots 1,1,1
+strata verify: captured the batch window over slots 1,1,1,1
+strata prefill: two-pass QSA select: 348 calls, 86280 queries (1336520340 blocks) in single-pass TF32, 4989861 blocks again in 3xTF32 (68.9 per query, max 169), 13850 queries flagged (3893 16-query tiles in full), 0 selecting every cell; candidates 2130 per query (max 5120)
+strata batch: the prompt was read in 5 parts, the slots decoding 13005 ms between them
+strata batch: slot 2 takes 65563 tokens (copied in 321.7 ms)
+strata serve: prompt 65563 tokens = 0 reused + 65563 read in 48131 ms (1362.2 tok/s), 1 generated in 25 ms (40.6 tok/s), drafts accepted 0 of 0, 3 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 26.8% (118 hits / 440 lookups); 40 more read by the GPU over PCIe or from another GPU (8.3% of all 480 routed)
+strata serve: KV streaming: 65.90% of 30804 block reads hit VRAM, 42.3 MiB read from RAM
+strata verify: captured the batch window over slots 2,2,2,2,1,1,1,1
+strata serve: 425 MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below 512 MiB the driver can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode speed is normal, nothing needs to be done. If it drops: add --vram-reserve-mib 1152 to the config's args, or lower --max-context.
+strata serve: conversation cache: parked 65563 tokens in 827.1 ms; parked=3 bytes=4331837460 evictions=0 snapshot_bytes=1404579748 reused_kv_bytes=0
+strata verify: captured the batch window over slots 2,2,1,1,1,1
+strata verify: captured the batch window over slots 2,2,2,1,1,1,1
+strata verify: captured the batch window over slots 2,1,1,1,1
+strata verify: captured the batch window over slots 2,1,1,1
+strata verify: captured the batch window over slots 2,2,2,2,1
+strata verify: captured the batch window over slots 2,2,1
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8386795 blocks again in 3xTF32 (56.2 per query, max 167), 7535 queries flagged (3953 16-query tiles in full), 0 selecting every cell; candidates 2867 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 10528296 blocks again in 3xTF32 (62.9 per query, max 164), 7658 queries flagged (3624 16-query tiles in full), 0 selecting every cell; candidates 2119 per query (max 5120)
+strata verify: captured the batch window over slots 2,2,1,1,1
+strata verify: captured the batch window over slots 2,2,2,2,1,1
+strata verify: captured the batch window over slots 2,2,2,2,1,1,1
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10938924 blocks again in 3xTF32 (66.9 per query, max 199), 11704 queries flagged (3911 16-query tiles in full), 0 selecting every cell; candidates 2187 per query (max 5120)
+strata verify: captured the batch window over slots 2,1,1
+strata verify: captured the batch window over slots 2,2,2,1
+strata prefill: two-pass QSA select: 348 calls, 86172 queries (1334750424 blocks) in single-pass TF32, 5567529 blocks again in 3xTF32 (68.7 per query, max 209), 5089 queries flagged (2175 16-query tiles in full), 0 selecting every cell; candidates 2165 per query (max 5120)
+strata batch: the prompt was read in 5 parts, the slots decoding 11628 ms between them
+strata batch: slot 3 takes 65554 tokens (copied in 286.6 ms)
+strata serve: prompt 65554 tokens = 0 reused + 65554 read in 39569 ms (1656.7 tok/s), 1 generated in 23 ms (44.2 tok/s), drafts accepted 0 of 0, 3 checkpoints
+strata serve: checkpoint pool: this request took 3 checkpoints ready from the pool and allocated 1 fresh
+strata serve: decode expert cache hit rate: 27.1% (119 hits / 439 lookups); 41 more read by the GPU over PCIe or from another GPU (8.5% of all 480 routed)
+strata serve: KV streaming: 65.06% of 30816 block reads hit VRAM, 43.4 MiB read from RAM
+strata verify: captured the batch window over slots 2,2,2,3,3,1
+strata verify: captured the batch window over slots 2,2,2,3,3,1,1,1
+strata verify: captured the batch window over slots 2,2,2,3,1,1,1
+strata verify: captured the batch window over slots 2,3,3,1,1,1
+strata verify: captured the batch window over slots 2,2,2,3,3,1,1
+strata verify: captured the batch window over slots 2,2,3,3,1,1,1
+strata verify: captured the batch window over slots 2,2,2,2,3,3
+strata verify: captured the batch window over slots 2,2,2,2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 42 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 42 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 42 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 42 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 42 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,2,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 42 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 2 older batch slot layouts, 41 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 2,2,2,3,3,3
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 41 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the batch window over slots 3,3,3,3,3,3,3,3
+strata batch: 557 windows, avg 6.46 rows, 102.07 ms/window = run 94.77 (CUDA0 GPU-reach wait 25.40 + CPU experts 58.04) + commit 1.15 + emit 3.78 + adapt wait 2.38; per stage (ms/window): CUDA0 wait 25.40 + pool 58.04; per layer-window: CPU experts 30.80, VRAM hits 15.83, PCIe 6.93; routed entries per window: VRAM 759.9 (23.2%), PCIe 363.5 (11.1%), CPU 2147.0 (65.7%); adaptive tier: 53 rounds, 5088 experts swapped in; 24.2 rows/s over 148611 ms of wall time (admissions included)
+strata batch: DFlash2 slots: 80 rows deferred (no spare window row), 80 catch-ups replayed 0 rows in 0.0 ms (0.00 ms each)
+strata batch: MTP proposals accepted 2506 of 1092 (229.5%)
+strata serve: 5 MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below 512 MiB the driver can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode speed is normal, nothing needs to be done. If it drops: add --vram-reserve-mib 1536 to the config's args, or lower --max-context.
+strata serve: conversation cache: parked 65554 tokens in 1603.9 ms; parked=4 bytes=5736303508 evictions=0 snapshot_bytes=1404466048 reused_kv_bytes=0
+strata batch: slot 3 gave back 66075 tokens of this conversation (all it holds) in 387.8 ms
+strata serve: DFlash2: 2046 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata verify: capturing the 3-token window (5 MiB of VRAM free)
+strata verify: captured the 3-token window (upload no error, sync no error) in 14.0 ms
+strata verify: capturing the 2-token window (1 MiB of VRAM free)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 40 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the 2-token window (upload no error, sync no error) in 22.8 ms
+strata verify: capturing the 8-token window (1 MiB of VRAM free)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 39 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the 8-token window (upload no error, sync no error) in 16.9 ms
+strata verify: capturing the 7-token window (1 MiB of VRAM free)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 38 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the 7-token window (upload no error, sync no error) in 17.5 ms
+strata verify: capturing the 5-token window (1 MiB of VRAM free)
+strata verify: no VRAM for a new window graph: freed the graphs of 1 older batch slot layouts, 37 kept (a larger --vram-reserve-mib keeps more)
+strata verify: captured the 5-token window (upload no error, sync no error) in 16.6 ms
+strata verify: capturing the 6-token window (1 MiB of VRAM free)
+strata verify: captured the 6-token window (upload no error, sync no error) in 10.7 ms
+[strata] 2026-12-05 17:26:54 native ERR verify: window size out of range
+[strata] 2026-12-05 17:27:14 engine started: /var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --aux-cpus 63 --vram-reserve-mib 1024 --pool-cores 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 --pool-workers 18 --spec 8 --lookup-max-t 16 --lookup-sizes 7,8,12,16 --pool-tasks 0 --draft dflash2 --draft-model /var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --draft-conf 0.85 --batch 4 --conversation-cache-min-tokens 1024
+strata: sm_86 (Ampere): 17 exact speed switches on by default (STRATA_SM86_PERF=0 turns them off; a switch you set is kept): ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM HC_UPMIX Q80_ROWS1 EXP_MODE PREFILL_CPU_SHARE_NT VERIFY_DEVICE_HITS
+strata generate: NVIDIA: --prefill auto may take chunks up to 32768 (STRATA_NV_CHUNK=0 keeps 8192, =16 keeps 16384)
+strata generate: memory guard: limit 200.0 GiB (source: meminfo), current 0.7 GiB, reclaimable cache credited 0.0 GiB; available 199.3 GiB (MemAvailable 199.3 GiB), floor 2560 MiB
+strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+strata generate: PCIe probe: 25.5 GB/s host->device (best of 25.3 25.4 25.5 25.5) -> pcie_frac 0.55 (default 0.55)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 experts (largest blob 3.99 MB), token embedding Q8_0 in mapped host memory (644 MiB, 0.7 s)
+strata generate: 216 MiB of weights loaded from /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 in 0.1 s (495 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.63 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 499 native projection matrices, 3619.14 MiB of weights, in 1.3 s
+strata generate: PLE table locked in RAM (--ple-io ram) in 2.4 s
+strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots
+strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 3.09 GiB of pinned RAM
+strata generate: PLE on, table 320001536 rows of /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+strata generate: --batch 4: the slots' K/V takes 3.09 GiB of pinned RAM each; 168.6 GiB are available, of which the engine still loads 87.7 GiB
+strata generate: --batch: 4 slot sessions on CUDA0 (0.95 GiB each); 10.48 GiB free
+strata generate: --batch 4: the slot sessions take 3.79 GiB of VRAM on CUDA0 that the expert cache would otherwise hold
+strata generate: STRATA_BATCH_DF2: 4 slot drafters on CUDA0 (85 MiB of private K/V ring and buffers each, sharing the solo drafter's pack); 9.66 GiB free there
+strata generate: experimental native Q8_0 head, 675430400 bytes, in 0.1 s
+strata generate: GPU 0: NVIDIA GeForce RTX 3080, compute capability 8.6
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 36727 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 71.73 GiB at 12.17 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 57 (automatic), participating threads: 19
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,49,53,56,58,59,60,61,62 (18 workers, your --pool-cores list, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 63 (on; 5 threads placed so far)
+strata generate: expert cache auto: 8.88 GiB free, 1024 MiB reserved (+443 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 2467 slots
+strata generate: expert cache 2470 slots, 7.20 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 2470 of 2470 slots from the profile in 0.3 s (22932 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 18 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.74)
+strata generate: token graph hit path: 2470 resident experts, decided on the device
+strata: prompt kernels: chunks of 1024 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the staged fused entry.
+strata serve: prompt chunk auto: 14592 tokens, a 512-slot ring
+strata serve: the prompt path borrows 2203 CUDA0 cache slots (6.42 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 8 tokens, 107.9 MiB of device buffers
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata dflash2: selector codebooks: Q4_0 rows (about 174 MiB less than bf16)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 5 ms); windows up to 16 tokens; no MTP layer is loaded (--draft-fallback none)
+strata serve: STRATA_BATCH_DF2: 4 slot drafters ready (batch windows carry each slot's token and its spare-row drafts)
+strata verify: batch windows of up to 4 sequences (layers [0, 48)), one-row windows keep their rows
+strata verify: batch rows in one launch: attention on (STRATA_BATCH_ATTN_ROWS), GDN on (STRATA_BATCH_GDN_GROUPS); the KV streams (--kv-resident), so attention keeps one launch per row
+strata serve: conversation cache: SSD tier in /var/lib/strata-data/conversation-spill/106523-89d287436ff204ed, up to 20434 MiB
+strata serve: PCIe share: start 0.15 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 25.5 GB/s link (was 0.55)
+strata serve: STRATA_ADAPT_FETCH is off (--batch)
+strata serve: adaptive overlap: off: not with STRATA_ADAPT_LAG / STRATA_ADAPT_NOWAIT
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: 1001 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 1725 MiB were free; 724 MiB were taken since (priced: 443 MiB of draft head and buffers + 256 MiB for the rest), 281 MiB of it for the rest
+strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8,12,16 (a lookup window past 8 rows: the drafter takes its rows as context first, the last row as its round)
+strata: STRATA_PREFILL_ROUTED_STREAM=1: a streamed prompt chunk drops the experts no token routes to before they are copied (at most 32 copies queued ahead of the link)
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+qsa select: two-pass scores on (STRATA_SELECT_TWO_PASS=1): calls whose last query has 4096+ blocks score every block in single-pass TF32 and again in 3xTF32 where the bound reaches the cut-off (the same cells as the 3xTF32 scorer)
+strata prefill: two-pass QSA select: 612 calls, 156672 queries (887351040 blocks) in single-pass TF32, 8181410 blocks again in 3xTF32 (56.5 per query, max 167), 11930 queries flagged (5623 16-query tiles in full), 0 selecting every cell; candidates 2960 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (1596904704 blocks) in single-pass TF32, 9695710 blocks again in 3xTF32 (63.7 per query, max 181), 23009 queries flagged (9484 16-query tiles in full), 0 selecting every cell; candidates 2268 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2235684096 blocks) in single-pass TF32, 10072976 blocks again in 3xTF32 (68.3 per query, max 177), 27592 queries flagged (9679 16-query tiles in full), 0 selecting every cell; candidates 2256 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (2874463488 blocks) in single-pass TF32, 9951220 blocks again in 3xTF32 (70.2 per query, max 182), 33252 queries flagged (10026 16-query tiles in full), 0 selecting every cell; candidates 2142 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (3513242880 blocks) in single-pass TF32, 10012876 blocks again in 3xTF32 (72.1 per query, max 174), 36278 queries flagged (9277 16-query tiles in full), 0 selecting every cell; candidates 2130 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (4152022272 blocks) in single-pass TF32, 10040949 blocks again in 3xTF32 (74.9 per query, max 180), 41023 queries flagged (9186 16-query tiles in full), 0 selecting every cell; candidates 2092 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 175104 queries (4790801664 blocks) in single-pass TF32, 9995822 blocks again in 3xTF32 (76.9 per query, max 174), 45178 queries flagged (9016 16-query tiles in full), 0 selecting every cell; candidates 2089 per query (max 5120)
+strata prefill: two-pass QSA select: 684 calls, 172296 queries (5337471636 blocks) in single-pass TF32, 9764041 blocks again in 3xTF32 (77.2 per query, max 200), 45767 queries flagged (9005 16-query tiles in full), 0 selecting every cell; candidates 2073 per query (max 5120)
+strata verify: capturing the 4-token window (907 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error) in 18.7 ms
+strata verify: capturing the 1-token window (893 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error) in 16.5 ms
+strata serve: prompt 131099 tokens = 0 reused + 131099 read in 57721 ms (2271.3 tok/s), 1 generated in 42 ms (24.0 tok/s), drafts accepted 0 of 0, 6 checkpoints
+strata serve: checkpoint pool: this request took 5 checkpoints ready from the pool and allocated 3 fresh
+strata serve: decode expert cache hit rate: 27.0% (120 hits / 444 lookups); 36 more read by the GPU over PCIe or from another GPU (7.5% of all 480 routed)
+strata serve: KV streaming: 64.66% of 30804 block reads hit VRAM, 43.9 MiB read from RAM
+strata batch: slot 0 takes 131100 tokens (copied in 407.3 ms)
+strata serve: prompt 131100 tokens = 131099 reused + 1 read in 1 ms (1097.4 tok/s), 1 generated in 24 ms (41.8 tok/s), drafts accepted 0 of 0, 6 checkpoints
+strata serve: decode expert cache hit rate: 33.6% (152 hits / 452 lookups); 28 more read by the GPU over PCIe or from another GPU (5.8% of all 480 routed)
+strata serve: KV streaming: 68.87% of 36960 block reads hit VRAM, 46.4 MiB read from RAM
+strata verify: captured the batch window over slots 0,0,0,0
+strata serve: conversation cache: parked 131100 tokens in 922.6 ms; parked=1 bytes=2691808584 evictions=0 snapshot_bytes=2691808584 reused_kv_bytes=0
+                                                                                                                                                                                    
