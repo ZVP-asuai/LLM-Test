@@ -1,0 +1,19 @@
+821330c3ba55f2d7
+total 36
+drwxr-xr-x 2 root root  4096 Dec  9 23:13 .
+drwxr-xr-x 9 root root  4096 Dec  9 23:11 ..
+-rwxr-xr-x 1 root root 14344 Dec  9 23:10 ct128-cleanup.sh
+-rwxr-xr-x 1 root root  7830 Dec  9 23:13 final-lib.py
+-rwxr-xr-x 1 root root  2753 Dec  9 18:58 final-ready.py
+=== LAB_CLOCK restore 23:13:23 состояние: activating NRestarts=7
+состояние: active, ожидание 128 с, NRestarts=8, вступил в строй: Wed 2026-12-09 23:15:30 MSK
+0, 18049 MiB, 35.56, 104.52 W
+1, 17953 MiB, 35.91, 102.00 W
+КОНТРОЛЬ ПОСЛЕ ВОССТАНОВЛЕНИЯ: loaded=True max_context=262144; ответ='391' => СОВПАЛО (391)
+Dec 09 23:13:07.673157 llm-test-128 systemd[1]: strata-final.service: Failed with result 'exit-code'.
+Dec 09 23:13:07.673449 llm-test-128 systemd[1]: Failed to start strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 23:13:18.025959 llm-test-128 systemd[1]: strata-final.service: Control process exited, code=exited, status=1/FAILURE
+Dec 09 23:13:18.028042 llm-test-128 systemd[1]: strata-final.service: Failed with result 'exit-code'.
+Dec 09 23:13:18.028359 llm-test-128 systemd[1]: Failed to start strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 23:15:30.702153 llm-test-128 systemd[1]: Started strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+=== LAB_CLOCK restore end 23:15:33

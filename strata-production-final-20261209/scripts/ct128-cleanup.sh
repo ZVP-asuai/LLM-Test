@@ -25,7 +25,8 @@ TS=$(date '+%Y%m%d-%H%M%S'); OUT=$F/ct130/state/ct128-cleanup-$TS
 echo "=== ct128-cleanup $(date '+%F %T') host=$(hostname) dry=$DRY with-qengine=$QE with-models-dl=$MD"
 [ "$(hostname)" = llm-test-128 ] || { echo "ОТКАЗ: это не CT128"; exit 2; }
 for p in "$F/config-final.json" "$E/strata" "$R/expert-profile.bin" "$R/packs/unsloth-ud-q4_k_xl-ablm06/dense.bin" \
-         "$R/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.bin" /etc/systemd/system/strata-final.service "$F/bin/final-ready.py"; do
+         "$R/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.bin" /etc/systemd/system/strata-final.service "$F/bin/final-ready.py" \
+         "$F/bin/final-lib.py"; do
   [ -e "$p" ] || { echo "ОТКАЗ: нет $p — окончательная конфигурация не на месте"; exit 2; }
 done
 bad=0
@@ -40,6 +41,7 @@ f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23  /var/lib/strat
 cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.bin
 c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/dense.bin
 5967e5cacd8f05614df9607067d5f08116021b6d9fc98d7249e43a9fc01432fb  /etc/systemd/system/strata-final.service
+821330c3ba55f2d764c8df607bda8c63967616b9813fe20fe818f433f2e2b321  /var/lib/strata-data/final-20261209/bin/final-lib.py
 SUMS
 [ "$bad" = 0 ] || exit 2
 echo "окончательная конфигурация на месте, суммы сошлись"
@@ -47,7 +49,7 @@ DF0=$(df -m / | tail -n 1 | awk '{print $3" занято, "$4" свободно 
 
 # --- защита: 0 — удалять можно, 1 — защищено
 PROT_SUB="/mnt /proc /sys /dev /run /boot /bin /sbin /lib /lib64 /usr /opt/nvidia /opt/nvidia-host $F/terminal $F/engine $F/home $F/logs $F/prompts $R/packs/unsloth-ud-q4_k_xl-ablm06 $R/ct128-lab-20261201/mtp-qwen38/rt-q4_0"
-PROT_ONE="/ /mnt /opt /root /tmp /var /var/lib /var/tmp /usr /etc /home /srv /media /boot $R $F $R/packs $R/expert-profile.bin $R/ct128-lab-20261201 $F/config-final.json $F/config-ct130.json $F/README.txt $F/bin $F/bin/final-ready.py $F/bin/ct128-cleanup.sh"
+PROT_ONE="/ /mnt /opt /root /tmp /var /var/lib /var/tmp /usr /etc /home /srv /media /boot $R $F $R/packs $R/expert-profile.bin $R/ct128-lab-20261201 $F/config-final.json $F/config-ct130.json $F/README.txt $F/bin $F/bin/final-ready.py $F/bin/final-lib.py $F/bin/ct128-cleanup.sh"
 safe() {
   local p="$1" q
   case "$p" in ""|"/"|*..*|*" "*) return 1;; esac
@@ -74,7 +76,7 @@ add() {  # класс, путь
   printf '%s\t%s\t%s\n' "$cls" "${sz:-?}" "$p" >> "$LIST"
   printf '%-14s %8s МиБ  %s\n' "$cls" "${sz:-?}" "$p" >> "$OUT/list.txt"
 }
-KEEPF="final-ready.py ct128-cleanup.sh"
+KEEPF="final-ready.py final-lib.py ct128-cleanup.sh"   # final-lib.py подгружается сценарием готовности (final-ready.py, строка 9)
 for p in "$R"/*; do [ -e "$p" ] || continue; case "${p##*/}" in final-20261209|packs|expert-profile.bin|ct128-lab-20261201) ;; *) add DELETE "$p";; esac; done
 for p in "$R"/ct128-lab-20261201/*; do [ -e "$p" ] || continue; case "${p##*/}" in mtp-qwen38) ;; *) add DELETE "$p";; esac; done
 for p in "$R"/ct128-lab-20261201/mtp-qwen38/*; do [ -e "$p" ] || continue; case "${p##*/}" in rt-q4_0) ;; *) add DELETE "$p";; esac; done
