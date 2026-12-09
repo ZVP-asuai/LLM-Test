@@ -1,0 +1,181 @@
+== inventory 2 (read-only) 18:32:35
+--- ct128-autonomous-lab (newest first):
+total     total 1000
+drwxr-x--- root 4096 2026-12-09 18:30 .
+-rw-r--r-- root 743904 2026-12-09 18:30 monitor.jsonl
+-rw------- root 3188 2026-12-09 18:30 TECH-STATUS.json
+drwxr-xr-x strata 16384 2026-12-08 21:05 ..
+-rw-r--r-- root 1853 2026-12-01 15:20 STATE.json
+-rw-r--r-- root 699 2026-12-01 15:20 NEXT.md
+-rw-r--r-- root 9714 2026-12-01 15:20 PLAN.md
+-rw-r--r-- root 12729 2026-12-01 15:20 JOURNAL.md
+-rw-r--r-- root 103033 2026-12-01 15:20 RESULTS.jsonl
+-rw-r--r-- root 4919 2026-12-01 14:30 UPSTREAM-REVIEW-20261201-1430.md
+-rw-r--r-- root 3084 2026-12-01 13:40 UPSTREAM-REVIEW-20261201-1236.md
+-rw-r--r-- root 11035 2026-12-01 12:49 HYPOTHESES.md
+-rw-r--r-- root 3686 2026-12-01 12:38 REJECTED.md
+--- files modified there in the last 60 min:
+/var/lib/strata-data/ct128-autonomous-lab/monitor.jsonl
+/var/lib/strata-data/ct128-autonomous-lab/TECH-STATUS.json
+--- processes (top by cpu):
+    PID    PPID USER     ELAPSED %CPU %MEM COMMAND
+ 168545       1 strata   4122994080 0.0  0.1 /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --config
+      1       0 root     4123069472 0.0  0.0 /sbin/init
+     53       1 root     4123069472 0.0  0.0 /usr/lib/systemd/systemd-journald
+ 172201       1 root     4122986112 0.0  0.0 /usr/local/bin/node /root/.npm/_npx/4b4c857f6efdfb61/node_modules/.bin/desktop-commander remote
+ 172226  172201 root     4122986112 0.0  0.0 /usr/local/bin/node /root/.npm/_npx/4b4c857f6efdfb61/node_modules/@wonderwhy-er/desktop-commander/dist/index.js
+    276       1 message+ 4123069472 0.0  0.0 @dbus-daemon --system --address=systemd: --nofork --nopidfile --systemd-activation --syslog-only
+    274       1 root     4123069472 0.0  0.0 /usr/lib/systemd/systemd-logind
+    266       1 systemd+ 4123069472 0.0  0.0 /usr/lib/systemd/systemd-resolved
+    275       1 root     4123069472 0.0  0.0 /usr/sbin/cron -f -P
+    271       1 systemd+ 4123069472 0.0  0.0 /usr/lib/systemd/systemd-networkd
+    280       1 nobody   4123069472 0.0  0.0 /usr/local/bin/node_exporter --web.listen-address=192.168.1.128:9100
+    279       1 root     4123069472 0.0  0.0 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+    309       1 syslog   4123069472 0.0  0.0 /usr/sbin/rsyslogd -n -iNONE
+    291       1 root     4123069472 0.0  0.0 /sbin/agetty -o -p -- \u --noclear --keep-baud - 115200,38400,9600 linux
+    292       1 root     4123069472 0.0  0.0 /sbin/agetty -o -p -- \u --noclear - linux
+--- process count by user:
+      1 messagebus       1 nobody      16 root       1 strata       1 syslog       1 systemd-network       1 systemd-resolve 
+--- timers:
+Wed 2026-12-09 18:40:00 MSK     7min Wed 2026-12-09 18:30:00 MSK 2min 34s ago sysstat-collect.timer          sysstat-collect.service
+Wed 2026-12-09 19:00:00 MSK    27min Wed 2026-12-09 18:30:00 MSK 2min 34s ago ct128-autonomous-monitor.timer ct128-autonomous-monitor.service
+Wed 2026-12-09 19:25:56 MSK    53min Tue 2026-12-08 19:25:56 MSK      23h ago systemd-tmpfiles-clean.timer   systemd-tmpfiles-clean.service
+Wed 2026-12-09 23:14:06 MSK 4h 41min Wed 2026-12-09 07:45:38 MSK      10h ago apt-daily.timer                apt-daily.service
+Thu 2026-12-10 00:00:00 MSK 5h 27min Wed 2026-12-09 00:00:00 MSK      18h ago dpkg-db-backup.timer           dpkg-db-backup.service
+Thu 2026-12-10 00:00:00 MSK 5h 27min Wed 2026-12-09 00:00:00 MSK      18h ago logrotate.timer                logrotate.service
+Thu 2026-12-10 00:07:00 MSK 5h 34min Wed 2026-12-09 00:07:02 MSK      18h ago sysstat-summary.timer          sysstat-summary.service
+Thu 2026-12-10 06:26:41 MSK      11h Wed 2026-12-09 06:58:02 MSK      11h ago apt-daily-upgrade.timer        apt-daily-upgrade.service
+Thu 2026-12-10 07:53:47 MSK      13h Wed 2026-12-09 11:35:19 MSK       6h ago man-db.timer                   man-db.service
+Thu 2026-12-10 10:28:52 MSK      15h Wed 2026-12-09 13:29:59 MSK  5h 2min ago motd-news.timer                motd-news.service
+Sun 2026-12-13 03:10:01 MSK   3 days Sun 2026-12-06 11:20:01 MSK            - e2scrub_all.timer              e2scrub_all.service
+-                                  - -                                      - fstrim.timer                   fstrim.service
+--- cron:
+e2scrub_all sysstat 
+no crontab for root
+no crontab for strata
+--- strata@.service:
+# /etc/systemd/system/strata@.service
+[Unit]
+Description=Strata engine preset %i (CT130, 0.2.10/0.1.56 /opt/strata-0210)
+Documentation=file:///opt/strata-0210/.local/state/strata/launch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# strata launch daemonizes the runtime host and exits; oneshot+RemainAfterExit
+# keeps the unit "active (exited)" while the engine runs in this unit cgroup.
+Type=oneshot
+RemainAfterExit=yes
+User=strata
+Group=strata
+# 0.2.10 installation: engine registry lives in HOME, so HOME must point at
+# /opt/strata-0210 (passwd still says /opt/strata from the 0.2.8 era).
+Environment=HOME=/opt/strata-0210
+# GPU pin by UUID (RTX 3090 passed into CT130); index-free, survives reordering.
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+Environment=CUDA_VISIBLE_DEVICES=GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2
+Environment=STRATA_ALLOWED_HOSTS=192.168.1.128,127.0.0.1
+# STRATA_API_KEY lives here (root:600), read by systemd before privilege drop.
+EnvironmentFile=/etc/strata/strata.env
+LimitMEMLOCK=infinity
+TimeoutStartSec=600
+TimeoutStopSec=180
+# Prod port is 8080 (CLI overrides the bench preset port 8190).
+ExecStart=/opt/strata-0210/.local/bin/strata launch --preset %i --port 8080 --api-key-env STRATA_API_KEY --no-tui --yes
+ExecStop=/opt/strata-0210/.local/bin/strata launch --stop --preset %i
+# Hardening: engine writes only into its state + shared model mounts.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/mnt/models/strata-data /opt/strata-0210/.local /opt/strata-0210/.config /opt/strata-0210/.cache /opt/strata/.local/share/strata/install
+SupplementaryGroups=render
+
+[Install]
+WantedBy=multi-user.target
+--- all systemd units with strata/llama/ninfer:
+  proc-slabinfo.mount                                                        loaded    active   mounted   /proc/slabinfo
+  ct128-autonomous-monitor.service                                           loaded    inactive dead      CT128 autonomous lab read-only diagnostic
+  getty-static.service                                                       loaded    inactive dead      getty on tty2-tty6 if dbus and logind are no
+  strata-restored.service                                                    loaded    active   running   /var/lib/strata-data/ct128-lab-20261130/engi
+--- engines dir sizes:
+870M	/var/lib/strata-data/ct128-lab-20261130/engines/llama-b12828
+983M	/var/lib/strata-data/ct128-lab-20261130/engines/ninfer-0.21.0
+340M	/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
+340M	/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64
+878M	/var/lib/strata-data/ct128-lab-20261130/engines/strata-engine-0.1.69-linux-x86_64-cuda-cuda13
+931M	/var/lib/strata-data/ct128-lab-20261130/engines/strata-engine-0.1.73-official
+615M	/var/lib/strata-data/ct128-lab-20261130/engines/strata-inkling-0.1.71-linux-x86_64-cuda-cuda13
+--- engine 0.1.73-official:
+    total 952584
+4096 Dec 8 22:01 .
+4096 Dec 9 00:17 ..
+162 Jan 1 1970 BUILD.json
+2189 Jan 1 1970 engine-component.json
+541607888 Jan 1 1970 libcublasLt.so.13
+54177976 Jan 1 1970 libcublas.so.13
+704288 Jan 1 1970 libcudart.so.13
+4096 Dec 8 22:00 licenses
+244327392 Jan 1 1970 strata strata 244327392 Jan  1  1970 strata
+69432256 Jan 1 1970 strata-split-2-sm120
+63914072 Jan 1 1970 strata-split-2-sm86
+1231968 Jan 1 1970 strata-vision
+87 Jan 1 1970 SYSTEM-LIBS.txt
+--- control 0.1.77:
+    total 1068
+4096 Dec 9 00:17 .
+4096 Dec 9 00:17 ..
+4096 Dec 9 00:17 bench
+4096 Dec 9 00:17 bin
+2986 Jan 1 1970 BUNDLE.json
+41 Jan 1 1970 COMMIT
+4096 Dec 9 00:17 data
+4096 Dec 9 00:17 docs
+79 Jan 1 1970 .gitignore
+4096 Dec 9 00:17 metal
+4096 Dec 9 00:17 python
+2971 Jan 1 1970 README.txt
+4096 Dec 9 00:17 ref
+97 Jan 1 1970 requirements-monitor.txt
+1367 Jan 1 1970 requirements.txt
+4096 Dec 9 00:17 serve
+999837 Jan 1 1970 setup.py
+4096 Dec 9 00:17 strata_cli
+4096 Dec 9 00:17 strata_control
+--- /opt/strata-0228:
+
+components terminal 
+ls: cannot access '/opt/strata-0228/.local/share/strata/components/engine': No such file or directory /opt/strata-0228/.local/share/strata/terminal: 0.1.75.2 current 
+--- /opt/strata-0221 terminal:
+/opt/strata-0221/.local/share/strata/components: engine shapes  /opt/strata-0221/.local/share/strata/terminal: 0.1.67 current 
+--- /opt/strata-latest:
+total   
+drwxr-xr-x .  
+drwxr-xr-x ..  
+--- disk usage of top-level /var/lib/strata-data entries (KiB, top 12):
+55383552	/var/lib/strata-data/ct128-lab-20261130
+13269096	/var/lib/strata-data/ct128-lab-20261201
+4884752	/var/lib/strata-data/ct128-lab-20261204
+1460796	/var/lib/strata-data/packs
+941680	/var/lib/strata-data/strata-research-20261208
+871420	/var/lib/strata-data/ab-20261124
+842384	/var/lib/strata-data/dflash2
+621524	/var/lib/strata-data/strata-q4-lite-0.1.75.1-cuda13.tar.gz
+331740	/var/lib/strata-data/ct128-tuned-lab
+76132	/var/lib/strata-data/qwen-routetrace-CKENEM
+2232	/var/lib/strata-data/longctx-integrate-heldout-base-yQV89a
+1876	/var/lib/strata-data/longctx-cpu49-qual001-heldout-candidate-LxH3BJ
+--- disk usage /opt (top 12):
+6945720	/opt/strata-latest
+2969752	/opt/strata-0210
+2585488	/opt/strata-0221
+1528232	/opt/strata
+1512476	/opt/strata-ab-0212
+1371028	/opt/strata-0228
+1348188	/opt/strata-ab-0215
+1243828	/opt/nvidia
+1218596	/opt/seppia-050
+1210388	/opt/strata-ab-0216
+693080	/opt/llamacpp
+663272	/opt/strata-ab-0167p
+INV2_DONE 18:32:40

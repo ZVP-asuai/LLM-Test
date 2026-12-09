@@ -1,0 +1,101 @@
+                        the last one repeats
+  --port PORT
+  --ready-file READY_FILE
+                        write a JSON instance record once the API is bound and
+                        model state is known
+  --shutdown-timeout SHUTDOWN_TIMEOUT
+                        opt-in graceful drain deadline in seconds (0..300)
+                        before owned requests are cancelled
+  --parallel PARALLEL   request this many simultaneous engine slots without
+                        changing the saved config
+                        use their tools (also "mcp_servers" in the config)
+  --lazy                start the API unloaded (the engine and the vision
+                        encoder start with the first request)
+  --api-monitor         the API request monitor at /api-monitor: keeps the
+                        last 100 requests' prompts and answers in memory (also
+                        "api_monitor": true in the config; off by default)
+  --strict-model        reject requests whose 'model' is not the loaded model
+                        or an alias (also "strict_model": true in the config
+                        or $STRATA_STRICT_MODEL=1)
+  --idle-unload SECONDS
+                        unload the model after this many seconds without
+                        requests, so other programs (games, other model
+                        servers) can use the VRAM; the next request loads it
+=== engine_args:
+def engine_args(cfg: dict, exe: str | None = None, *, announce: bool = True) -> list[str]:
+    """The engine's arguments: the config's, and with several GPUs the layer split across them ("layer_split" in the
+    config: "auto" by default, or the first layer of each later GPU's share, e.g. "18" or "16,32"; see
+    layer_split_value). `exe` is the engine program that will start: the drafter's flags follow what that program takes
+    (strata_control/drafting.py engine_form). `announce=False` builds the arguments without the "[strata] drafting" lines
+    and without leaving a note for the next engine start (the retry arguments of mtp_retry_args)."""
+    if qwen4_kind.is_strata_build(cfg) and not cfg.get(qwen4_kind.SPLIT_MARK):        # a .strata build runs on the standalone strata-q4-lite: its own, short flag list (an unknown flag is exit 2)
+        return qwen4_kind.strata_engine_args(cfg, exe, announce=announce)
+    if qwen4_kind.is_qwen4(cfg) and not cfg.get(qwen4_kind.SPLIT_MARK):    # Qwen4-35B-A3B runs on the Strata engine program: the generic start, then its sidecar / Loop / picture flags (serve/qwen4_kind.py)
+        return qwen4_kind.extra_args(cfg, engine_args(qwen4_kind.split_config(cfg), exe, announce=announce), exe, announce=announce)
+    if hy4_kind.is_hy4(cfg):                     # the Hy4-Flash engine takes none of the Flash-Next flags below (serve/hy4_kind.py)
+        return hy4_kind.engine_args(cfg, exe, announce=announce)
+    if inkling_kind.is_inkling(cfg):             # the Inkling-2-Mini engine takes its own flags (serve/inkling_kind.py)
+        return inkling_kind.engine_args(cfg, exe, announce=announce)
+    if ling32_kind.is_ling32(cfg):               # the Ling-3.2-Air engine takes its own flags (serve/ling32_kind.py)
+        return ling32_kind.engine_args(cfg, exe, announce=announce)
+    args = list(cfg["args"])
+    # "user_args" (strata_control/user_args.py): the options the person set by hand, over the generated ones at every start,
+    # so a setup run or the app rewriting "args" cannot undo them (#3216 #3215 #3270)
+    # #6203: the options of "args" that differ from "args_written" were put there by hand and count the same (docs/TERMINAL_LAUNCH.md): drafting.apply below
+    # reads "user_args" to know which of --spec / --draft-conf the person chose, so it gets the captured list, not only the stored one.
+    mine = user_args.capture(cfg)
+    if mine:
+        args = user_args.merge(args, mine)
+    if cfg.get("arch") == "hy4-flash":
+        if cfg.get("parallel", 1) != 1 or cfg.get("vision") or len(gpu_list(cfg)) > 1:
+            raise ValueError("hy4-flash supports one GPU, one inference slot and text only.")
+        return args
+    # "drafting": auto | mtp | dflash2 | off (strata_control/drafting.py; the Models screen and `strata launch --drafting` write it): which drafter
+    # guesses ahead. ONE drafter per run: DFlash2 alone (no --mtp, --draft-fallback none) or the MTP alone (no DFlash2 option). Auto is DFlash2 where the engine
+    # has it, on one card and on a layer split over several cards. A choice that cannot be applied (no drafter file yet, several requests at once) starts the other one if it is on this computer,
+    # else none, and says why in the engine's /metrics ("drafting_note"). The start never downloads.
+    shaped = {**cfg, "args": args, **({"user_args": mine} if mine else {})}
+    backend, archs = drafting.hardware_for(cfg.get("backend"))   # #5109: the config's engine family, not an idle card of another vendor
+    parallel_n = cfg.get("parallel")
+    binary = engine_binary(exe, cfg) if exe else None
+    decision = drafting.apply(shaped, klass=drafting.card_class(archs) if archs else drafting_card_class(), data_dir=drafting.data_dir_of(args), backend=backend, archs=archs,
+                              vram_mib=drafting_vram_mib(cfg, backend, archs),
+                              slots=parallel_n if isinstance(parallel_n, int) and not isinstance(parallel_n, bool) else 0,
+                              engine=binary,
+                              stages=len(gpu_list(cfg)) if layer_split_of(cfg) else 1)
+    args = shaped["args"]
+    if announce:
+        drafting.remember_note(decision.note)
+        if decision.note:
+            print(f"[strata] {drafting.line(decision.drafter, decision.note)}", flush=True)
+            hint = drafting.fetch_hint(decision, model_name=cfg.get("model_name"), backend=backend, archs=archs, data_dir=drafting.data_dir_of(args), args=args,
+                                       vram_mib=drafting_vram_mib(cfg, backend, archs))
+            if hint:
+                print(f"[strata] {hint}", flush=True)
+        elif decision.flags and drafting.slot_drafts_run(args, parallel_n, layer_split_of(cfg)):
+            print(f"[strata] {drafting.SLOT_DRAFTS_LINE}", flush=True)
+        elif decision.flags:
+            print(f"[strata] drafting: DFlash2 alone ({' '.join(decision.flags[:2])}, --draft-conf {args[args.index('--draft-conf') + 1] if '--draft-conf' in args else '-'})", flush=True)
+        if decision.vocab:                                   # log only (a support log shows which draft vocabulary was used and why)
+            print(f"[strata] drafting: {decision.vocab}", flush=True)
+    # A card that is short of VRAM for this start (a single request on a small card, or "parallel" 2 or more, every request slot a session of its own) gets work moved off
+    # the GPU, never a smaller context and never fewer requests (owner, 2026-11-02): a smaller KV window on CUDA, a smaller prompt chunk and reserve on Arc, and the
+    # engine sizes the rest; one plain note says it is slower (strata_control/vram_fit.py fit_start).  The person's own values are kept.  Nothing changes without one
+    # card's memory, or on a layer split.
+    try:
+        args, fit_parallel, fit_note = vram_fit.fit_start(cfg, args, drafting_vram_mib(cfg, backend, archs), backend)
+    except Exception:                                        # noqa: BLE001 - an estimate that fails decides nothing; the engine still refuses what does not fit
+        fit_parallel, fit_note = None, ""
+    if fit_note and announce:                                # (announce=False builds the arguments without any line)
+        print(f"[strata] {fit_note}", flush=True)
+    if announce:                                             # #5715: Qwen3.6 with a context its card cannot hold: said before the start, nothing changed
+        too_big = own_path_context_warning(cfg, args, drafting_vram_mib(cfg, backend, archs))
+        if too_big:
+            print(f"[strata] {too_big}", flush=True)
+    if fit_parallel is not None:
+        cfg = {**cfg, "parallel": fit_parallel}
+    # "mtp": false (the Models settings, `strata launch --mtp off`, or by hand): no draft layer, whatever the args say.  A setup run
+    # that writes --mtp back into the args cannot undo it, because this is applied at every start. (A DFlash2 start keeps its own --mtp DIR, which only names
+    # the vocabulary for an engine that takes it that way.)
+    if draft_layer.is_off(cfg) and not decision.flags:
+19:00:37

@@ -1,0 +1,25 @@
+[Unit]
+Description=Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)
+Documentation=file:///var/lib/strata-data/final-20261209/README.txt
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=strata
+Group=strata
+WorkingDirectory=/var/lib/strata-data/final-20261209/terminal/0.1.78
+Environment=HOME=/var/lib/strata-data/final-20261209/home
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+ExecStart=/var/lib/strata-data/final-20261209/terminal/0.1.78/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/final-20261209/config-final.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 127.0.0.1 --port 8080 --parallel 1 --offline --no-fit-max-tokens
+ExecStartPost=/usr/bin/python3 /var/lib/strata-data/final-20261209/bin/final-ready.py --port 8080 --unit strata-final --gpus 0,1 --min-vram-mib 15000 --timeout 800
+TimeoutStartSec=900
+TimeoutStopSec=120
+Restart=on-failure
+RestartSec=10
+LimitMEMLOCK=infinity
+StandardOutput=append:/var/lib/strata-data/final-20261209/logs/server.log
+StandardError=append:/var/lib/strata-data/final-20261209/logs/server.log
+
+[Install]
+WantedBy=multi-user.target

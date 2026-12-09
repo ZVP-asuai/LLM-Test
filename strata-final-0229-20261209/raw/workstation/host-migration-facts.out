@@ -1,0 +1,40 @@
+== host facts for migration (read-only) 19:08:36
+--- /run/llm-gpu-mode: test
+-rw-r--r-- 1 root root 5 Dec  8 19:10 /run/llm-gpu-mode
+--- who sets it:
+/etc/systemd/system/llm-gpu-restore.service
+/usr/local/sbin/llm-gpu
+/usr/local/sbin/llm-gpu-next
+/usr/local/sbin/llm-gpu.bak-20261109-u
+/usr/local/sbin/llm-gpu.bak-20261106-slugunit
+--- backups of CT130/CT128:
+--- snippets:
+total 32
+drwxr-xr-x 2 root root 4096 Dec  7 18:18 .
+drwxr-xr-x 9 root root 4096 Nov 20 17:03 ..
+-rwxr-xr-x 1 root root 1950 Nov 24 20:45 ct128-gpu-guard.sh
+-rwxr-xr-x 1 root root 1103 Nov  5 22:45 ct128-gpu-guard.sh.bak-20261124
+-rwxr-xr-x 1 root root 1167 Nov 24 15:41 ct128-gpu-guard.sh.bak-20261124b
+-rwxr-xr-x 1 root root 1244 Dec  7 18:18 gpu-mode-guard-20261206.sh
+-rwxr-xr-x 1 root root 1237 Dec  6 11:19 gpu-mode-guard-20261206.sh.bak-20261206T111915
+-rwxr-xr-x 1 root root 1231 Dec  6 11:19 gpu-mode-guard-20261206.sh.bak-20261207T1830
+--- storages:
+--- NVME-AI volumes for 128/130/131/132:
+NVME-AI:vm-127-disk-0             raw     rootdir    51539607552 127
+NVME-AI:vm-128-disk-0             raw     rootdir   268435456000 128
+NVME-AI:vm-130-disk-0             raw     rootdir    64424509440 130
+NVME-AI:vm-130-pre-order-20261106 raw     rootdir    64424509440 130
+NVME-AI:vm-131-disk-0             raw     rootdir    34359738368 131
+NVME-AI:vm-132-disk-0             raw     rootdir    53687091200 132
+NVME-AI:vm-132-pre-order-20261106 raw     rootdir    53687091200 132
+--- /mnt/ai-models/models/Qwen 3.8V Flash Next:
+total 24
+drwxr-xr-x  4 root root 4096 Dec  7 18:28 .
+drwxr-xr-x 14 root root 4096 Dec  7 14:26 ..
+-rw-r--r--  1 root root 2422 Nov  6 21:39 Opisanie.md
+-rw-r--r--  1 root root 2424 Nov  6 17:34 Opisanie.md.bak-20261106-phaseC
+drwxr-xr-x  2 root root 4096 Dec  7 21:35 QEngine-v1.3.4.1
+drwxr-xr-x  2 root root 4096 Nov  6 23:05 Qwen 3.8V Flash (Q4) U
+--- df models store:
+/dev/mapper/nvme--ai-ai--models  984G  907G   34G  97% /mnt/ai-models
+HOST2_DONE 19:08:38

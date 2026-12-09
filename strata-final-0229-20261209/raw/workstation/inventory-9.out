@@ -1,0 +1,139 @@
+2542 /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/drafting.py
+6:The choice is the person's, and it is saved in the model's run config as ``"drafting"``: ``auto`` (the default), ``mtp``, ``dflash2`` or ``off``.
+7:``strata launch --drafting ...`` writes it, the app's Models screen writes it, and ``serve/server.py`` applies it at every start (like ``"mtp": false``,
+9:``--draft dflash2``) starts with the one chosen.
+11:  dflash2  ``--draft dflash2 --draft-model <pack> --draft-fallback none --mtp-draft-vocab <file> --spec 6 --draft-conf 0.35`` (``--spec 8`` on Strix Halo and on Blackwell cc 12.0 with >= 48 GB, whose conf is
+12:           block drafter (incoai/Qwen3.8-Flash-Next-DFlash2, Q4_0 pack) for Qwen3.8-Flash-Next, Gyro and Unsloth's quantizations, with the window and confidence that measured best
+13:           (RESULTS-DRAFT.md section 4); a ``--spec`` or ``--draft-conf`` the person set by hand (``user_args``) stays
+15:  off      no draft layer and no DFlash2 (the same as ``"mtp": false``: the engine still looks ahead in the text with ``--spec``)
+17:  manual   leave the supplied engine arguments unchanged (for model-specific packs such as Qwen4)
+23:A run config may also name its own DFlash2 pack instead of the pinned incoai/Flash-Next ones: ``"draft_model": "<path>"`` beside ``"drafting"``, or a
+24:``"dflash2": {"pack": "<path>", "family": "<name>", "tap": "block-input"}`` block (custom_pack / custom_family / custom_tap). Naming the pack is the person's
+25:assertion that this drafter is the one for this model, so the model-family gate (supported_model) does not apply to that config and the pack's own bytes are
+26:what is checked (custom_pack_ok: there is no pin to compare a file made on this computer with). ``tap`` names which tensor of each target layer the pack
+27:reads: ``output`` (the default, the pinned packs' completed layer output) or ``block-input`` (the next layer's input after its hyper-connection mix and
+28:norm, just before attention: the RadixArk/Qwen4-DFlash2 checkpoint and SGLang's DFLASH taps), passed on as the engine's ``--draft-tap``. The pinned
+29:Flash-Next flow is unchanged: a config without those keys reads, packs, fetches and starts exactly as before.
+46:MODES = ("auto", "mtp", "dflash2", "off")
+48:LABELS = {"auto": "Auto (recommended)", "mtp": "MTP", "dflash2": "DFlash2", "off": "Off"}
+49:DRAFTERS = ("mtp", "dflash2", "off")
+57:#: `dflash2_selq4` is DFlash2 alone with the converted pack (the selector's codebooks as Q4_0 rows, 175 MiB less: the engine's drafter line 800 -> 625 MiB, section 16):
+60:DRAFTER_MIB = {"dflash2": 890, "dflash2_selq4": 715, "mtp": 1082, "off": 0}
+74:def card_class(archs: Any) -> str:
+85:# The DFlash2 code (src/core/dflash2.cpp, src/kernels/cuda/dflash2.cu) is compiled into the engines of DFLASH2_BACKENDS (CMakeLists.txt, STRATA_HAVE_DFLASH2);
+93:#: The numbers are measured: l620, RTX PRO 5000, Qwen3.8-Flash-Next IQ3_S, DFlash2 `--spec 6 --draft-conf 0.35` against MTP (phaseA-tests/blackwell/RESULTS-DRAFT.md section 4).
+106:class Support:
+128:def sycl_arch_of_name(name: str) -> str:
+139:def sycl_arch_of_pci(driver: str, devid: str) -> str:
+155:def sycl_archs_present() -> list[str]:
+169:def detect_hardware() -> tuple[str | None, list[str]]:
+199:def hardware_for(engine_backend: str | None) -> tuple[str | None, list[str]]:
+212:def hardware_support(backend: str | None, archs: Any = None, model_name: str | None = None) -> Support:
+225:        if entry is not None and entry.drafter == "dflash2":
+229:    if (make, arch) in _SLOWER and any(k[0] == make and k[1] == set_of(model_name) and v.drafter == "dflash2" for k, v in CLASS_DEFAULTS.items()):
+238:# incoai/Qwen3.8-Flash-Next-DFlash2 (Apache-2.0), pinned to one revision. The safetensors file is 1.2 GB; tools/dflash2_pack.py --q4_0 turns it, on the
+239:# person's own computer, into the engine's runtime file (a Q4_0 pack, 522,458,112 bytes; the repository publishes only the bf16 file and we host nothing).
+240:# The sizes and hashes are the repository's own for that revision: a download is refused if either differs. The pack itself is checked too: the same
+241:# bytes come out on x86 Windows, x86 Linux and aarch64 Linux (numpy 2.3.3 and 2.5.3), so its size and SHA-256 are pinned and a pack that differs is deleted.
+242:# A Q8 pack (760,353,792 bytes) made by an earlier Strata keeps working and is never fetched again; Q4_0 and Q8 ran the same speed (-0.3%, RESULTS-DRAFT.md).
+253:def base_url(endpoint: str | None = None, *, repo: str = REPO, revision: str = REVISION) -> str:
+264:PACK_GB = 0.52               # what stays on disk (the source file is removed after packing)
+265:PACK_NAME = "qwen3.8-flash-next-dflash2.q4_0.pack"
+266:PACK_BYTES = 522458112       # the Q4_0 pack tools/dflash2_pack.py --q4_0 makes from the pinned safetensors file, and its SHA-256
+270:# Kept under its own filenames in <data_dir>/dflash2/ so Qwen3.8-Flash-Next and Qwen4-35B-A3B coexist in one data folder.
+276:def qwen4_base_url(endpoint: str | None = None) -> str:
+287:QWEN4_PACK_NAME = "qwen4-35b-a3b-dflash2.q4_0.pack"
+290:QWEN4_CONVERTED_NAME = "qwen4-35b-a3b-dflash2.q4_0-selq4.pack"
+295:QWEN4_DRAFTER_MIB = {"dflash2": 580, "dflash2_selq4": 405}
+297:_MARK_QWEN4_GEOM = b"512-wide GEMM tiles"          # engine/src/core/dflash2.cpp Qwen4 DF2P geometry check
+298:_MARK_DRAFT_TAP = b"--draft-tap"                   # engine/src/program/generate.cpp block-input tap support
+299:_MARK_Q4LITE_DF2 = b"dflash2=1"                    # strata-q4-lite --features CUDA capability marker
+300:# The same pack with the selector's two codebooks as Q4_0 rows (174 MiB less in graphics memory, ~88 expert slots; draft ms, acceptance and the committed text equal: RESULTS-DF2MEM.md
+302:# as Q4_0, and tools/dflash2_pack.py --q4_0-selector / --convert-selector writes exactly those bytes (selector_predecessor sha256 55f70049...ffd28, selector_successor
+303:# 3b596669...a72d2 over the tensor bytes; checked equal to the GGUF's). We host nothing: setup / Load converts the verified Q4_0 pack above on this computer
+304:# (drafting_fetch.convert_selector, no network, a second or two); the engine reads either pack and says "selector codebooks: Q4_0 rows" when it loads the converted one.
+305:CONVERTED_NAME = "qwen3.8-flash-next-dflash2.q4_0-selq4.pack"
+309:_MARK_SELQ4 = b"selector codebooks: Q4_0 rows"      # text of an engine that reads such a pack (src/core/dflash2.cpp)
+311:# outputs and packed as the Q4_0 + Q4_0-selector pack (the same format and size as CONVERTED_NAME, so no engine change). +11.4% accepted drafts on UD-Q4_K_XL and UD-IQ4_XS-v31;
+312:# on Metal +4.5% / +3.4% output tokens per second against the stock pack at 0.5, greedy identity 120 of 120 per set, WITH --draft-conf 0.7 (at 0.5 it is a wash, and the
+313:# stock pack is 5% worse at 0.7: the setting belongs to the pack). It is a file Strata hosts (the repository publishes only the bf16 file).
+314:# Apache-2.0, modified by Strata: data/dflash2-tuned/ (LICENSE, NOTICE.md) ships with Strata and is copied beside the file when it is fetched.
+315:TUNED_NAME = "qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack"
+319:# The same tuned weights for an engine that reads only the bf16 selector codebooks (the SYCL 0.2.11 engine refuses the Q4_0-selector pack above): the Q4_0 pack of tools/dflash2_pack.py
+320:# --q4_0 (the tool reproduces the stock Arc pack cda40d62... exactly from the stock weights). Its own name, size and SHA-256; the feed lists it for ["sycl"] only.
+321:TUNED_BF16_NAME = "qwen3.8-flash-next-dflash2.strata1.q4_0-bf16sel.pack"
+326:#: `drafters` entry (packaging/feed_tool.py pack-drafter, build-feed --drafters), so the app gets the feed's signature, offline handling and updates the same way as engine packages.
+333:TUNED_LICENCE_FOLDER = "data/dflash2-tuned"        # LICENSE (Apache-2.0) and NOTICE.md, shipped in data/ with the draft vocabularies
+335:LEGACY_PACK_NAME = "qwen3.8-flash-next-dflash2.q8.pack"      # what Strata 0.2.9 test builds packed: still used when it is the one on disk
+336:VRAM_GB = DRAFTER_GB["dflash2"]   # graphics memory with the MTP layer not loaded and the bf16-selector pack: 890 MiB (RESULTS-DF2MEM.md); vram_gb() has the true figure for this computer
+337:FOLDER = "dflash2"           # under the model data folder, next to ``mtp``
+338:SPEC_WINDOW = 6              # --spec with DFlash2: the widest window of drafted words per round (measured best on Blackwell; the engine caps it per card)
+339:WIDE_WINDOW = 8              # --spec on the two card classes whose engine cap (include/strata/core/draft_cap.hpp dflash2_auto_cap) is 8: Strix Halo and Blackwell cc 12.0 with >= 48 GB (window_for). The eng
+340:MTP_WINDOW = 4               # the MTP's usual --spec: the window it runs when DFlash2 falls back to it, unless the config names another
+341:DRAFT_CONF = 0.35            # --draft-conf with DFlash2: the window ends where the chance that every draft so far holds falls below this (the card holds most experts)
+343:# --draft-conf by how many expert slots the card holds once the drafter is on.  THE UNIT IS THE ENGINE'S SLOT (the "expert cache N slots" line of its log, one slot
+353:CONF_STEPS = ((12000, 0.35), (7500, 0.5), (3000, 0.7), (0, 0.8))      # (engine slots at least, --draft-conf)
+354:EXPERT_CACHE_SLOTS_PER_N = 1.3   # an explicit --expert-cache N holds about this many engine slots per N on the IQ3_S pack (1.28 at N = 1,000 .. 1.31 at N = 12,000)
+360:# DFlash2 --spec 6 against MTP --spec 2, 3 interleaved rounds x 2 reps, six request kinds (phaseA-tests/round0215/RESULTS-MAC-OUT.md): conf 0.35 / 0.5 / 0.6 = +10.0 / +14.3 / +12.4% over all
+372:class TunedPack:
+373:    """One tuned file: ``key`` is what SetDefault.pack names (``selq4`` = Q4_0 selector codebooks, the CUDA / HIP / Metal engines; ``bf16sel`` = bf16 selector codebooks, the SYCL engine)."""
+382:def tuned_pack(variant: str | None = None) -> TunedPack:
+390:class SetDefault:
+391:    """What Auto does for one model set on one engine family. ``drafter``: ``dflash2`` or ``mtp``. ``tuned``: DFlash2 starts with Strata's tuned pack (TUNED_NAME) where the pack is here and
+392:    ``where`` holds. ``tuned_conf``: the ``--draft-conf`` that goes with the tuned pack, or None = the backend's OWN conf stays (CONF_STEPS / BACKEND_CONF: only the pack changes). ``where``:
+394:    "arc_a" Intel Arc A-series (the class the A750 stands for). ``pack``: which tuned file (tuned_pack): ``selq4`` or, for the SYCL engine, ``bf16sel``."""
+399:    pack: str = "selq4"
+400:    big_blackwell_conf: float | None = None     # the ``--draft-conf`` on the large-VRAM Blackwell class (big_blackwell: cc 12.0, >= 48 GB) with the tuned pack, for the sets measured there; None = the backe
+404:#: METAL (M5 Max, RESULTS-MAC-OUT.md / RESULTS-MAC-INT.md / RESULTS-DF2WS.md): DFlash2 --spec 6 over MTP --spec 2 is +12.7% on UD-Q4_K_XL and +9.2% on UD-IQ4_XS-v31 (5 interleaved pairs);
+405:#: the tuned pack at conf 0.7 adds +4.5% / +3.4% over the stock pack at 0.5 (6 pairs per set, greedy identity 120/120). IQ3_S stays on the MTP until the owner says otherwise; to switch it:
+406:#: ("metal", "iq3_s"): SetDefault("dflash2") (the stock pack at conf 0.5; the Mac setup then fetches the drafter for it too).
+407:#: CUDA / HIP (owner 11-06 ~10:00; RESULTS-DFVAL.md, tuned pack at the box's CURRENT conf against the stock pack, 3 interleaved rounds, 24 requests an arm and round; DFlash2 is already their
+408:#: Auto drafter, so only the pack changes and the conf stays what CONF_STEPS / the card class give): ONLY the cells that were measured are enabled:
+411:#: SYCL / Intel Arc (owner 11-06 ~11:30 "Yes for Arc"; DF-VAL, A750 8 GB on p1006, SYCL 0.2.11, IQ3_XXS, 3 rounds, against the stock pack at Arc's 0.6 = 18.8 tok/s): the bf16-selector tuned pack
+412:#: at 0.6 x1.054 (3/3 rounds), at 0.5 x1.063; MTP x0.995; the stock pack against itself x1.011. The SYCL engine refuses the selq4 pack, so Arc has its OWN file (``pack`` "bf16sel", TUNED_BF16_*)
+413:#: and keeps BACKEND_CONF["sycl"] = 0.6. ONLY IQ3_XXS, the measured set; every other Arc set stays on the stock pack until it is measured.
+417:    ("metal", "unsloth-ud-q4_k_xl"): SetDefault("dflash2", True, 0.7),
+418:    ("metal", "unsloth-ud-iq4_xs-v31"): SetDefault("dflash2", True, 0.7),
+419:    ("metal", "iq3_s"): SetDefault("mtp"),
+420:    ("cuda", "iq3_s"): SetDefault("dflash2", True, None, "resident", big_blackwell_conf=0.55),
+421:    ("cuda", "unsloth-ud-iq4_xs-v31"): SetDefault("dflash2", True, None, "resident"),
+422:    ("hip", "iq3_s"): SetDefault("dflash2", True, None, "gfx1151"),
+423:    ("hip", "unsloth-ud-q4_k_xl"): SetDefault("dflash2", True, None, "gfx1151"),
+424:    ("hip", "unsloth-ud-iq4_xs"): SetDefault("dflash2", True, None, "gfx1151"),
+425:    ("hip", "unsloth-ud-iq4_xs-v31"): SetDefault("dflash2", True, None, "gfx1151"),
+426:    ("sycl", "iq3_xxs"): SetDefault("dflash2", True, None, "arc_a", "bf16sel"),
+432:#:   UD-IQ4_XS-v31 -> Auto is DFlash2 with the tuned selq4 pack at the class's CURRENT conf (0.8, unchanged): with RTX2's file-tier fix (unbuffered reads) DFlash2 beats the MTP by about 6.5% (t8, 3 starts:
+433:#:   agent +14.2%, code +12.9%, chat +7.3%, tool +2.1%, json -3.5%); DF-VAL, forced-fast: tuned at 0.8 x1.037 against the stock pack. THIS ENTRY DEPENDS ON RTX2's FILE-TIER FIX BEING IN THE SAME RELEASE.
+434:#: Other sets on that class: unchanged (the general rule). Anything chosen by name (a saved "drafting", `--drafting`, the app's dropdown) wins over both.
+436:    ("cuda", "iq3_s", "streaming"): SetDefault("mtp", where="streaming"),
+437:    ("cuda", "unsloth-ud-iq4_xs-v31", "streaming"): SetDefault("dflash2", True, None, "streaming"),
+443:#: by name (the Drafting step, the app's dropdown, `--drafting dflash2`, a saved "drafting": "dflash2") still starts DFlash2, and every other card and platform is unchanged.
+447:def set_of(model_name: str | None) -> str:
+453:def default_for(backend: str | None, model_name: str | None) -> SetDefault | None:
+458:def tuned_entry(backend: str | None, model_name: str | None) -> SetDefault | None:
+459:    """The table entry when this set on this engine family uses the tuned pack at all (whether THIS card qualifies is tuned_applies)."""
+461:    return entry if entry is not None and entry.drafter == "dflash2" and entry.tuned else None
+464:def tuned_variant(backend: str | None, model_name: str | None) -> str | None:
+467:    return entry.pack if entry is not None else None
+470:def tuned_conf_for(backend: str | None, model_name: str | None) -> float | None:
+471:    """The ``--draft-conf`` the tuned pack runs at for this set (Metal 0.7), or None: no tuned entry, or the entry keeps the backend's own conf."""
+476:def first_arch(archs: Any) -> str:
+481:def streaming_class(backend: str | None, archs: Any = None, *, args: list[Any] | None = None, vram_mib: float | None = None) -> bool:
+=== who calls drafting.apply for qwen3.8:
+cut: write error: Broken pipe
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/server.py:363:from strata_control import drafting  # noqa: E402
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/server.py:4039:    # #6203: the options of "args" that differ from "args_written" were put there by hand and count the same (docs/TERMINAL_LA
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/server.py:4056:    decision = drafting.apply(shaped, klass=drafting.card_class(archs) if archs else drafting_card_class(), data_dir=drafting.
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/app_policy.py:22:from strata_control import drafting, speed_switches
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/arg_layers.py:7:   written to the config's ``"user_args"`` as well as to ``"args"``, because the drafter policy (``drafting.apply``)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/doctor.py:174:        from strata_control import drafting
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/doctor.py:188:        from strata_control import drafting
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/pictures.py:542:    from strata_control import drafting_fetch                    # here: it pulls in the network code
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/qwen4_family.py:781:    from strata_control import drafting, engine_component as ec, shape_engine
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/split_engine.py:289:    cfg["drafting"] = "dflash2" if dflash2_pack else "mtp"   # (drafting.apply leaves a split run config with --
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/split_engine.py:620:        from strata_control import drafting
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/test_drafting_q4_lite.py:7:from strata_control import drafting
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/test_drafting_q4_lite.py:36:        choice = drafting.apply(cfg, backend="cuda")
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/test_drafting_q4_lite.py:46:    choice = drafting.apply(cfg, backend="cuda", data_dir=tmp_path)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/test_drafting_q4_lite.py:55:    assert drafting.apply(cfg, backend="cuda").drafter == "dflash2"
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/strata_control/test_drafting_q4_lite.py:62:    assert drafting.apply(cfg, backend="cuda").drafter == mode

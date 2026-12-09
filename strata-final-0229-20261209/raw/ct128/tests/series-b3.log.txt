@@ -1,0 +1,15 @@
+SERIES tag=b3 plan=['MTPR']
+  vram=[1, 1] prod=inactive
+  vram after prod stop=[1, 1]
+INSTANCE b3-1-MTPR launched 19:34:53 rc=0 Running as unit: strata-final-lab.service; invocation ID: 9eb728a85ca84760a446e7260d2d6348
+cold     short   ttft=None prompt=None gen=None finish=None dec_api=None err=Remote end closed connection without response
+long1    code    ttft=None prompt=None gen=None finish=None dec_api=None err=<urlopen error [Errno 111] Connection refused>
+long2    guide   ttft=None prompt=None gen=None finish=None dec_api=None err=<urlopen error [Errno 111] Connection refused>
+long3    reason  ttft=None prompt=None gen=None finish=None dec_api=None err=<urlopen error [Errno 111] Connection refused>
+8k_new   8k      ttft=None prompt=None gen=None finish=None dec_api=None err=<urlopen error [Errno 111] Connection refused>
+quality  q_arith ttft=None prompt=None gen=None finish=None dec_api=None err=<urlopen error [Errno 111] Connection refused>
+quality  q_seq   ttft=None prompt=None gen=None finish=None dec_api=None err=<urlopen error [Errno 111] Connection refused>
+quality  q_code  ttft=None prompt=None gen=None finish=None dec_api=None err=<urlopen error [Errno 111] Connection refused>
+INSTANCE_END b3-1-MTPR ok=False startup_bad=['MTP layer not loaded (draft head +0 MiB)', 'no workers line'] stop=0.0s max={"temp": 35.03, "vram": [5881, 5699], "power": [123.03, 119.17], "rss_mib": 45252.796875, "cg_mib": 20734.96875} fail=
+ABORT: экземпляр b3-1-MTPR не отработал (fail= startup_bad=['MTP layer not loaded (draft head +0 MiB)', 'no workers line'] n_ok=0) — серия прекращена
+SERIES_END 19:35:30 prod=inactive

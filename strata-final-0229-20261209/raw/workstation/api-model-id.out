@@ -1,0 +1,9 @@
+=== /v1/models
+{"object": "list", "data": [{"id": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "object": "model", "created": 1796835362, "owned_by": "strata", "status": {"value": "loaded"}, "max_model_len": 262144, "context_length": 262144, "max_context_length": 262144, "limit": {"context": 262144, "output": 262136}, "meta": {"n_ctx": 262144, "llamaswap": {"max_output_tokens": 262136}}, "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}}]}
+
+=== chat with a foreign model id (qwen-main)
+{"id": "chatcmpl-b8957752de024f588ad27904", "object": "chat.completion", "created": 1796836119, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "choices": [{"index": 0, "message": {"role": "assistant", "content": "OK", "reasoning_content": "We need to respond to user: \"Reply with the single word OK.\" Need final only OK. Ensure single word.\n"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 59, "completion_tokens": 29, "total_tokens": 88, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 26}}, "timings": {"cache_n": 0, "prompt_n": 59, "prompt_ms": 2912.6, "prompt_per_token_ms": 49.366, "prompt_per_second": 20.3, "predicted_n": 29, "predicted_ms": 392.4, "predicted_per_token_ms": 13.531, "predicted_per_second": 73.9, "draft_n": 27, "draft_n_accepted": 19}}
+
+=== chat with an empty model id
+{"id": "chatcmpl-084a4c8955a54a86ba1bfa46", "object": "chat.completion", "created": 1796836123, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "choices": [{"index": 0, "message": {"role": "assistant", "content": "OK", "reasoning_content": "We need to respond to user: \"Reply with the single word OK.\" Need final only OK. Ensure single word.\n"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 59, "completion_tokens": 29, "total_tokens": 88, "prompt_tokens_details": {"cached_token
+

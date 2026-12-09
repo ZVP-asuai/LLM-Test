@@ -1,0 +1,55 @@
+NOW 2026-12-09 19:56:00  lab_start=2026-12-09 18:59:36 deadline=1796835576
+--- units
+strata-final.service loaded activating start-post
+enabled
+--- stage3.log tail
+Dec 09 19:54:11 llm-test-128 systemd[1]: Stopping strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)...
+Dec 09 19:54:32 llm-test-128 systemd[1]: strata-final.service: Deactivated successfully.
+Dec 09 19:54:32 llm-test-128 systemd[1]: Stopped strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 19:54:32 llm-test-128 systemd[1]: strata-final.service: Consumed 2h 45min 56.263s CPU time, 115.8G memory peak, 0B memory swap peak.
+--- server.log tail:
+[strata] thinking: 460 of max 1000 tokens, 98.4 tok/s, 5 s
+[strata] thinking: 536 of max 1000 tokens, 94.1 tok/s, 6 s
+[strata] thinking: 636 of max 1000 tokens, 94.6 tok/s, 7 s
+[strata] thinking: 707 of max 1000 tokens, 91.3 tok/s, 8 s
+[strata] thinking: 793 of max 1000 tokens, 90.5 tok/s, 9 s
+[strata] thinking: 875 of max 1000 tokens, 89.5 tok/s, 10 s
+[strata] thinking: 974 of max 1000 tokens, 90.2 tok/s, 11 s
+[strata] done: 1000 tokens in 12 s (89.6 tok/s) (length, cancel=False), expert cache 91.4% hit (+0.3% of the routed experts over PCIe)
+[strata] the reply reached max tokens while still thinking, so it has no answer: a thinking budget (reasoning_budget_tokens, in the request or in strata-<model>.json for every request) leaves room to answer
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped
+--- engine.log tail:
+strata diag-pool (running): calls 982000 batches 982192 phases 982192 experts 4189895 entries 5399916 workers 12 host_works 1 numa_slices 0 run_ms 205204.788 wp_before_ms 110.933 phase_ms 204370.247 wp_after_ms 214.711 q
+strata diag-pool (running): calls 984000 batches 984192 phases 984192 experts 4196104 entries 5407406 workers 12 host_works 1 numa_slices 0 run_ms 205502.170 wp_before_ms 111.149 phase_ms 204665.997 wp_after_ms 215.130 q
+strata serve: prompt 126 tokens = 0 reused + 126 read in 400 ms (315.4 tok/s), 1000 generated in 11164 ms (89.6 tok/s), drafts accepted 603 of 1208, 1 checkpoints
+strata serve: decode expert cache hit rate: 91.4% (701712 hits / 768022 lookups); 2378 more read by the GPU over PCIe or from another GPU (0.3% of all 770400 routed)
+strata serve: KV streaming: 99.89% of 1584792 block reads hit VRAM, 6.8 MiB read from RAM
+strata serve: suffix drafts: 21 windows, 71 of 83 drafts accepted
+STAGE3_END 19:54:32
+--- chain3.log tail
+CHAIN 19:35:58 start, lab time limit at 19:59:36
+CHAIN 19:35:58 decide rc=1 MTPR | DFlash2 85.45 vs MTP 93.97 tok/s (-9.1%), quality 6/6 vs 6/6 -> MTP is faster
+CHAIN 19:35:58 unit written rc=0 1 tstop-lines
+CHAIN 19:54:32 stage3 rc=0 START rc=0 ms=97108 19:37:40;NEEDLE final prompt_tokens=245004 ttft_s=65.234 prefill=123.9 completion=1200 finish=length codes=3/3 sum=False gen_ge_500=True verdict=FAIL err=None;STOP rc=0 ms=21465 19:54:32;
+--- endstate.out
+Created symlink /etc/systemd/system/multi-user.target.wants/strata-final.service → /etc/systemd/system/strata-final.service.
+--- stage3.done
+{
+ "criteria": {
+  "needle_256k_by_task": true,
+  "soak_15min": true,
+  "temp_le_70": true,
+  "clean_stop": true
+ },
+ "informational": {
+  "needle_strict_with_sum": false,
+  "soak_verdict": "PASS"
+ },
+ "unit_result_after_stop": "success",
+ "exec_main_status": "0"
+}--- needle2.log
+--- gpu
+0, 17843 MiB, 38.38, 126.73 W
+1, 17753 MiB, 34.66, 119.07 W

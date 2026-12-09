@@ -1,0 +1,46 @@
+SERIES tag=p plan=['PREV']
+  vram=[1, 1] prod=inactive
+  vram after prod stop=[1, 1]
+INSTANCE p-1-PREV launched 19:25:55 rc=0 Running as unit: strata-final-lab.service; invocation ID: a728384b82b549fd8fdb0743aa1c770c
+cold     short   ttft=104.621 prompt=178 gen=384 finish=length dec_api=87.85 err=None
+long1    code    ttft=0.628 prompt=207 gen=885 finish=stop dec_api=91.26 err=None
+long2    guide   ttft=0.779 prompt=127 gen=1000 finish=length dec_api=75.34 err=None
+long3    reason  ttft=0.75 prompt=169 gen=1000 finish=length dec_api=96.37 err=None
+8k_new   8k      ttft=5.946 prompt=8271 gen=301 finish=stop dec_api=74.1 err=None
+quality  q_arith ttft=0.906 prompt=67 gen=55 finish=stop dec_api=86.97 err=None
+quality  q_seq   ttft=0.402 prompt=81 gen=123 finish=stop dec_api=85.74 err=None
+quality  q_code  ttft=0.43 prompt=76 gen=128 finish=stop dec_api=113.5 err=None
+Traceback (most recent call last):
+  File "/var/lib/strata-data/final-20261209/bin/final-run.py", line 322, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/var/lib/strata-data/final-20261209/bin/final-run.py", line 308, in main
+    results.append(instance(lab, 1, i - 1, i, a.tag))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/final-20261209/bin/final-run.py", line 234, in instance
+    head = re.search(r"\(\+(\d+) MiB for the draft head", etext)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/__init__.py", line 177, in search
+    return _compile(pattern, flags).search(string)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/__init__.py", line 307, in _compile
+    p = _compiler.compile(pattern, flags)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/_compiler.py", line 745, in compile
+    p = _parser.parse(p, flags)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/_parser.py", line 979, in parse
+    p = _parse_sub(source, state, flags & SRE_FLAG_VERBOSE, 0)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/_parser.py", line 460, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/_parser.py", line 862, in _parse
+    p = _parse_sub(source, state, sub_verbose, nested + 1)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/_parser.py", line 460, in _parse_sub
+    itemsappend(_parse(source, state, verbose, nested + 1,
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/re/_parser.py", line 687, in _parse
+    raise source.error("nothing to repeat",
+re.error: nothing to repeat at position 1

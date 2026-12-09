@@ -1,0 +1,131 @@
+== container GPU mapping (read-only) 19:03:15
+--- pct config 128 (gpu/dev/mp/hook lines):
+cores: 24
+dev0: path=/dev/nvidia0,mode=0666
+dev1: path=/dev/nvidiactl,mode=0666
+dev2: path=/dev/nvidia-uvm,mode=0666
+dev3: path=/dev/nvidia-uvm-tools,mode=0666
+dev4: path=/dev/nvidia1,mode=0666
+features: nesting=1
+hookscript: local:snippets/gpu-mode-guard-20261206.sh
+memory: 204800
+mp0: /mnt/ai-models/models,mp=/mnt/models-store,backup=0,ro=1
+mp1: /opt/nvidia-libs/620.70.06,mp=/opt/nvidia-host,ro=1
+mp2: /mnt/pve/hdd2/LocalLLM,mp=/mnt/local-llm,backup=0,ro=1
+mp3: /mnt/ai-models/models/qengine-int6,mp=/mnt/models-rw,backup=0
+onboot: 0
+rootfs: NVME-AI:vm-128-disk-0,size=250G
+unprivileged: 1
+lxc.prlimit.memlock: unlimited
+lxc.cgroup2.cpuset.cpus: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+--- pct config 131 (gpu/dev/mp/hook lines):
+cores: 8
+dev0: path=/dev/nvidia3,mode=0666
+dev1: path=/dev/nvidiactl,mode=0666
+dev2: path=/dev/nvidia-uvm,mode=0666
+dev3: path=/dev/nvidia-uvm-tools,mode=0666
+features: nesting=1
+hookscript: local:snippets/gpu-mode-guard-20261206.sh
+memory: 49152
+mp0: /mnt/ai-models/models/Qwen4-35B-A3B,mp=/mnt/models,backup=0,ro=1
+mp1: /opt/nvidia-libs/620.70.06,mp=/opt/nvidia-host,ro=1
+mp2: /mnt/ai-models/models/qengine-akf,mp=/mnt/models-akf,backup=0
+onboot: 1
+rootfs: NVME-AI:vm-131-disk-0,size=32G
+unprivileged: 1
+--- pct config 132 (gpu/dev/mp/hook lines):
+cores: 4
+dev0: path=/dev/nvidia2,mode=0666
+dev1: path=/dev/nvidiactl
+dev2: path=/dev/nvidia-uvm
+dev3: path=/dev/nvidia-uvm-tools
+features: nesting=1
+hookscript: local:snippets/gpu-mode-guard-20261206.sh
+memory: 32768
+mp0: /mnt/ai-models/models,mp=/mnt/models-vision,backup=0
+mp1: /opt/nvidia-libs/620.70.06,mp=/opt/nvidia-host,ro=1
+mp2: /mnt/pve/hdd2/LocalLLM,mp=/mnt/local-llm,backup=0,ro=1
+onboot: 1
+rootfs: NVME-AI:vm-132-disk-0,size=50G
+startup: order=2
+unprivileged: 1
+--- pct config 127 (gpu/dev/mp/hook lines):
+cores: 4
+dev0: path=/dev/nvidia2
+dev1: path=/dev/nvidiactl
+dev2: path=/dev/nvidia-uvm
+dev3: path=/dev/nvidia-uvm-tools
+features: nesting=1
+hookscript: local:snippets/gpu-mode-guard-20261206.sh
+memory: 16384
+mp1: /opt/nvidia-libs/620.70.06,mp=/opt/nvidia-host,ro=1
+mp2: /mnt/ai-models/models,mp=/mnt/models,ro=1,backup=0
+onboot: 0
+rootfs: NVME-AI:vm-127-disk-0,size=48G
+unprivileged: 1
+--- hookscript CT130:
+#!/bin/bash
+set -eu
+[ "${2:-}" = pre-start ] || [ "${1:-}" = pre-start ] || exit 0
+ct=$1
+[ "$ct" != pre-start ] || ct=$2
+mode=$(cat /run/llm-gpu-mode 2>/dev/null || echo prod)
+case "$ct:$mode" in
+  127:test) opposite=(130 131 132);;
+  128:test) opposite=(130);;
+  130:prod|131:prod|132:prod) opposite=(127 128);;
+  *) echo "CT$ct: режим GPU $mode запрещает запуск" >&2; exit 1;;
+esac
+for other in "${opposite[@]}"; do
+  state=$(pct status "$other")
+  if [ "$state" != "status: stopped" ]; then
+    echo "CT$ct: сначала остановите CT$other ($state)" >&2
+    exit 1
+  fi
+done
+case "$ct" in
+  130) expected=(dev0:c1:00.0 dev4:01:00.0);;
+  131) expected=(dev0:82:00.0);;
+  132) expected=(dev0:81:00.0);;
+  127) expected=(dev0:81:00.0);;
+  128) expected=(dev0:c1:00.0 dev4:01:00.0);;
+esac
+for binding in "${expected[@]}"; do
+  device=${binding%%:*}
+  bus=${binding#*:}
+  minor=$(sed -n 's/^Device Minor:[[:space:]]*//p' "/proc/driver/nvidia/gpus/0000:$bus/information")
+  node=/dev/nvidia$minor
+  [[ "$minor" =~ ^[0-9]+$ ]] && [ -c "$node" ] &&
+    grep -Eq "^$device: path=$node(,|$)" "/etc/pve/lxc/$ct.conf" || {
+      echo "CT$ct: $device не соответствует GPU $bus" >&2
+      exit 1
+    }
+done
+--- /dev/nvidia* on host:
+crw-rw-rw- 1 root root 195,   0 Dec  6 16:16 /dev/nvidia0
+crw-rw-rw- 1 root root 195,   1 Dec  6 16:16 /dev/nvidia1
+crw-rw-rw- 1 root root 195,   2 Dec  6 16:16 /dev/nvidia2
+crw-rw-rw- 1 root root 195,   3 Dec  6 16:16 /dev/nvidia3
+crw-rw-rw- 1 root root 195, 255 Dec  6 16:16 /dev/nvidiactl
+crw-rw-rw- 1 root root 195, 254 Dec  6 16:16 /dev/nvidia-modeset
+crw-rw-rw- 1 root root 510,   0 Dec  6 16:16 /dev/nvidia-uvm
+crw-rw-rw- 1 root root 510,   1 Dec  6 16:16 /dev/nvidia-uvm-tools
+
+/dev/nvidia-caps:
+total 0
+drwxr-xr-x  2 root root     80 Dec  6 16:17 .
+drwxr-xr-x 25 root root   6360 Dec  9 18:16 ..
+cr--------  1 root root 236, 1 Dec  6 16:17 nvidia-cap1
+cr--r--r--  1 root root 236, 2 Dec  6 16:17 nvidia-cap2
+--- nvidia-smi compute apps:
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2, 3512367, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 3526 MiB
+GPU-af8d5c12-56b0-619b-6a48-f7e2d33057c9, 10033, /opt/speech/bin/whisper-tts, 216 MiB
+GPU-af8d5c12-56b0-619b-6a48-f7e2d33057c9, 10030, /opt/jina-embed/venv/bin/hermes-embed, 3874 MiB
+GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 1464807, python3, 23964 MiB
+GPU-b7699725-1a85-e056-dfc3-74c6495187b6, 3512367, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 4598 MiB
+--- pvesm list NVME-AI (ct130/ct128 disks):
+NVME-AI:vm-128-disk-0             raw     rootdir   268435456000 128
+NVME-AI:vm-130-disk-0             raw     rootdir    64424509440 130
+NVME-AI:vm-130-pre-order-20261106 raw     rootdir    64424509440 130
+CT_GPU_DONE 19:03:22

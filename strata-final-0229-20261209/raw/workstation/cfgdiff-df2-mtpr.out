@@ -1,0 +1,16 @@
+A=ct128/final-20261209/config-df2.json
+B=ct128/final-20261209/config-mtpr.json
+key user_args:
+   A=["--spec","8","--draft-cap","16","--lookup-max-t","16","--lookup-sizes","7,8,12,16","--draft-model","/var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack","--draft-conf","0.85","--pool-tasks","0"]
+   B=["--spec","4","--pool-tasks","0"]
+arg --draft: A=[dflash2]  B=[mtp]
+arg --draft-model: A=[/var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack]  B=(нет)
+arg --draft-fallback: A=[none]  B=(нет)
+arg --mtp-draft-vocab: A=[/var/lib/strata-data/final-20261209/dflash2/draft_vocab.bin]  B=(нет)
+arg --spec: A=[8]  B=[4]
+arg --draft-cap: A=[16]  B=(нет)
+arg --draft-conf: A=[0.85]  B=(нет)
+arg --lookup-max-t: A=[16]  B=(нет)
+arg --lookup-sizes: A=[7,8,12,16]  B=(нет)
+arg --mtp: B=[/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0]  (в A нет)
+n_args A=54 B=42 identical_groups=20/29

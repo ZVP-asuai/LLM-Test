@@ -1,0 +1,139 @@
+=== ct130 template copy
+[Unit]
+Description=Strata engine preset %i (CT130, 0.2.10/0.1.56 /opt/strata-0210)
+Documentation=file:///opt/strata-0210/.local/state/strata/launch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# strata launch daemonizes the runtime host and exits; oneshot+RemainAfterExit
+# keeps the unit "active (exited)" while the engine runs in this unit cgroup.
+Type=oneshot
+RemainAfterExit=yes
+User=strata
+Group=strata
+# 0.2.10 installation: engine registry lives in HOME, so HOME must point at
+# /opt/strata-0210 (passwd still says /opt/strata from the 0.2.8 era).
+Environment=HOME=/opt/strata-0210
+# GPU pin by UUID (RTX 3090 passed into CT130); index-free, survives reordering.
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+Environment=CUDA_VISIBLE_DEVICES=GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2
+Environment=STRATA_ALLOWED_HOSTS=192.168.1.128,127.0.0.1
+# STRATA_API_KEY lives here (root:600), read by systemd before privilege drop.
+EnvironmentFile=/etc/strata/strata.env
+LimitMEMLOCK=infinity
+TimeoutStartSec=600
+TimeoutStopSec=180
+# Prod port is 8080 (CLI overrides the bench preset port 8190).
+ExecStart=/opt/strata-0210/.local/bin/strata launch --preset %i --port 8080 --api-key-env STRATA_API_KEY --no-tui --yes
+ExecStop=/opt/strata-0210/.local/bin/strata launch --stop --preset %i
+# Hardening: engine writes only into its state + shared model mounts.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/mnt/models/strata-data /opt/strata-0210/.local /opt/strata-0210/.config /opt/strata-0210/.cache /opt/strata/.local/share/strata/install
+SupplementaryGroups=render
+
+[Install]
+WantedBy=multi-user.target
+=== STRATA_API_KEY in control source
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/en.json:264:  "toast.keyFrom": "That is the key the server was started with: --api-key, STRATA_API_KEY, the run config's api_key, or the sk-strata- key that strata launch made when sharing b
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/ko.json:239:  "toast.keyFrom": "서버를 시작할 때 사용한 키입니다. --api-key, STRATA_API_KEY, 실행 설정의 api_key, 또는 이 컴퓨터 밖으로 공유할 때 strata launc
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/de.json:239:  "toast.keyFrom": "Das ist der Schlüssel, mit dem der Server gestartet wurde: --api-key, STRATA_API_KEY, api_key in der Startkonfiguration oder der Schlüssel mit sk-strata-, d
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/ja.json:239:  "toast.keyFrom": "これはサーバーを起動したときのキーです。--api-key、STRATA_API_KEY、実行設定の api_key、またはこのコンピューターの外�
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/ru.json:239:  "toast.keyFrom": "Это ключ, с которым запущен сервер: --api-key, STRATA_API_KEY, api_key в конфигурации запуска или ключ 
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/he.json:270:  "toast.keyFrom": "זה המפתח שבו השרת הופעל: ‎--api-key‎, ‎STRATA_API_KEY‎, ‎api_key‎ בתצורת ההרצה, או המפתח ‎sk-strata-‎ ש-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/es.json:239:  "toast.keyFrom": "Es la clave con la que se inició el servidor: --api-key, STRATA_API_KEY, api_key de la configuración de ejecución o la clave sk-strata- que strata launch c
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/pt.json:239:  "toast.keyFrom": "É a chave com a qual o servidor foi iniciado: --api-key, STRATA_API_KEY, api_key da configuração de execução ou a chave sk-strata- que o strata launch cr
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/zh.json:239:  "toast.keyFrom": "它是启动服务器时使用的密钥: --api-key、STRATA_API_KEY、运行配置中的 api_key，或向本机以外共享时 strata launch 生成的 sk-stra
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/locales/fr.json:254:  "toast.keyFrom": "C’est la clé avec laquelle le serveur a été démarré : --api-key, STRATA_API_KEY, api_key de la configuration d’exécution, ou la clé sk-strata- cr�
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/web/app.js:219:const keyFrom = () => tr("toast.keyFrom", "That is the key the server was started with: --api-key, STRATA_API_KEY, the run config's api_key, or the sk-strata- key that strata launch made 
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:213:    """#1344: the keys a server accepts.  --api-key / STRATA_API_KEY / "api_key" take llama.cpp's form, several keys
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:224:    """The owner chose to serve without a key: "api_key": "none" in the config, STRATA_API_KEY=none or --api-key none
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9942:    ap.add_argument("--api-key", default=os.environ.get("STRATA_API_KEY", ""),
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9943:                    help="require this key on /v1/* (Authorization: Bearer ... or x-api-key); also $STRATA_API_KEY. "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10070:    if ("STRATA_API_KEY" in os.environ and not os.environ["STRATA_API_KEY"].strip()) or \
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/tune_session.py:568:            spawn_env.pop("STRATA_API_KEY", None)        # the server reads this variable before the config's "api_key": the worker answers only to the key made for it (#505
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/readiness.py:48:    raw = os.environ.get("STRATA_API_KEY") or cfg.get("api_key", "")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/benchmarking.py:215:    key = os.environ.get("STRATA_API_KEY")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/benchmarking.py:274:            "api_credential_env": "STRATA_API_KEY", "telemetry_credential_env": "STRATA_TELEMETRY_KEY"}
+=== allowed hosts
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/runconfig.py:5:trusted_origins, allowed_hosts), the MCP servers and before_load (which run programs), sampling keys not listed
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:177:def allowed_hosts_of(value, env: str = "") -> list[str]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:178:    """The config's allowed_hosts (a name or a list) plus $STRATA_ALLOWED_HOSTS (comma-separated): host names, "*" or
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:183:        raise ValueError("allowed_hosts: expected a host name or a list of them")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:194:            raise ValueError(f"allowed_hosts: {raw!r} is not a host name like strata.example.com")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:280:    allowed_hosts_of,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4644:        # DNS rebinding: extra Host names this server answers to (the config's allowed_hosts, $STRATA_ALLOWED_HOSTS;
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4646:        self.allowed_hosts: list[str] = []
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7783:            if svc.api_key or host_allowed(host, svc.host_names, "*" in svc.allowed_hosts):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7786:                  f"answers to (add it to \"allowed_hosts\" in the config or STRATA_ALLOWED_HOSTS, or set an API key)",
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7790:                             f"name on purpose? Add it to \"allowed_hosts\" in the config (strata-<model>.json) or to "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7791:                             f"the STRATA_ALLOWED_HOSTS environment variable, or set an API key (\"api_key\"), which "
+=== sha of configs
+8848fc9ba1d90f444ac5395b64122894d4d300d8a686020132574a55759aa731  /var/lib/strata-data/final-20261209/config-final.json
+8848fc9ba1d90f444ac5395b64122894d4d300d8a686020132574a55759aa731  /var/lib/strata-data/final-20261209/config-mtpr.json
+63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2  /var/lib/strata-data/final-20261209/config-prev.json
+63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2  /var/lib/strata-data/final-20261209/config-rollback.json
+2eb64fc97fb6ca3c2786e02341a694b588a933fbe8c9125356947bc04c8ebe7d  /var/lib/strata-data/final-20261209/config-df2.json
+d1164c4c9bc3a05e1e65da5368501b4590657d141248ce2b8a26a2c049a80b2a  /var/lib/strata-data/final-20261209/config-mtp.json
+=== final config keys
+args[n=42]:
+    --pack
+    /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06
+    --native
+    /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+    --expert-profile
+    /var/lib/strata-data/expert-profile.bin
+    --expert-cache
+    auto
+    --prefill
+    auto
+    --max-context
+    262144
+    --kv
+    int8
+    --ple-io
+    ram
+    --kv-resident
+    32768
+    --vision
+    --vram-elastic
+    --conversation-cache-slots
+    12
+    --conversation-cache-mib
+    16384
+    --draft
+    mtp
+    --spec
+    4
+    --aux-cpus
+    23
+    --vram-reserve-mib
+    2048
+    --pool-workers
+    12
+    --pool-tasks
+    0
+    --pool-cores
+    22,42,43,47,49,53,56,58,59,60,61,62
+    --host-core
+    last
+    --mtp
+    /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0
+model_name = "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision"
+env = {"STRATA_HC_Q8": "1", "STRATA_ROUTE_TAIL_SKIP": "0", "STRATA_SELECT_TWO_PASS": "1", "STRATA_PREFILL_ROUTED_STREAM": "1", "STRATA_ADAPT_FETCH": "2", "STRATA_READ_AHEAD": 8, "STRATA_ROUTE_RESIDENT": "0", "STRATA_NO_ARENA_THP": "1", "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32", "STRATA_DOT_X4": "0", "STRATA_PREFILL_WARM": "0", "STRATA_GRAPH_PRIO": "1", "STRATA_DIAG_POOL": "1"}
+gpu = [0, 1]
+vision = {"exe": "/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision", "mmproj": "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf", "model": "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf", "gpu": true, "elastic": true, "max_tokens": 1024}
+drafting = "manual"
+user_args = ["--spec", "4", "--pool-tasks", "0"]
+exe = "/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata"
+cwd = "/var/lib/strata-data/final-20261209/terminal/0.1.78"
+log = "/var/lib/strata-data/final-20261209/logs/engine.log"
+host = "127.0.0.1"
+port = 8080
+no_key = true
+open_browser = false
+lib_dirs = ["/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13", "/opt/nvidia-host"]
+parallel = 1

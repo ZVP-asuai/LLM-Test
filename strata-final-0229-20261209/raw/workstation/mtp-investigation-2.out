@@ -1,0 +1,151 @@
+== full engine cmd (MTP inst):
+[strata] 2026-12-09 19:05:18 engine started: /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --draft mtp --aux-cpus 23 --vram-reserve-mib 2048 --pool-workers 12 --pool-cores 22,42,43,47,49,53,56,58,59,60,61,62 --host-core last --spec 4 --pool-tasks 0 --layer-split auto --conversation-cache-min-tokens 1024
+== control source: mtp dir handling
+7:``strata launch --drafting ...`` writes it, the app's Models screen writes it, and ``serve/server.py`` applies it at every start (like ``"mtp": false``,
+8:strata_control/draft_layer.py), so a setup run that rewrites the engine arguments cannot undo it. An older config that names both drafters (``--mtp`` and
+11:  dflash2  ``--draft dflash2 --draft-model <pack> --draft-fallback none --mtp-draft-vocab <file> --spec 6 --draft-conf 0.35`` (``--spec 8`` on Strix Halo and on Blackwell cc 12.0 with >= 48 GB, whose conf is 0.55: window_for / big_blackwell) and no ``--mtp`
+14:  mtp      the model's own draft layer (``--mtp <folder>``) and none of the DFlash2 flags
+15:  off      no draft layer and no DFlash2 (the same as ``"mtp": false``: the engine still looks ahead in the text with ``--spec``)
+46:MODES = ("auto", "mtp", "dflash2", "off")
+48:LABELS = {"auto": "Auto (recommended)", "mtp": "MTP", "dflash2": "DFlash2", "off": "Off"}
+49:DRAFTERS = ("mtp", "dflash2", "off")
+60:DRAFTER_MIB = {"dflash2": 890, "dflash2_selq4": 715, "mtp": 1082, "off": 0}
+419:    ("metal", "iq3_s"): SetDefault("mtp"),
+436:    ("cuda", "iq3_s", "streaming"): SetDefault("mtp", where="streaming"),
+499:def auto_mtp_only(backend: str | None, archs: Any = None) -> bool:
+1340:    return QWEN4_SYCL_NOFIT if qwen4_sycl_nofit(backend, model_name, vram_mib, "mtp") else QWEN4_PLAIN_SYCL
+1359:    word = {"mtp": "MTP", "dflash2": "DFlash2", "off": "off"}.get(drafter, drafter)
+1382:def batch_mtp_dropped(args: list[Any], slots: int | float | None = 0, stages: int = 1) -> bool:
+1415:def mtp_line(reason: str) -> str:
+1416:    return line("mtp", reason)
+1422:#: (the Gyro-S start on engine 0.1.55.2 ended with exit code 2: that engine takes `--mtp DIR` for DIR/draft_vocab.bin and does not accept `--mtp-draft-vocab` alone).
+1423:FORM_FILE = "vocab-file"         # --mtp-draft-vocab FILE is enough (rc1 and later)
+1424:FORM_DIR = "mtp-dir"             # --mtp DIR, for DIR/draft_vocab.bin; the MTP layer is still not loaded (--draft-fallback none)
+1427:_MARK_FILE = b"--mtp-draft-vocab FILE (or --mtp DIR"
+1428:_MARK_DIR = b"--spec 2 or more and --mtp DIR (for DIR/draft_vocab.bin)"
+1462:#: and `--mtp-draft-vocab FILE` that engine_flags() writes (it answers "unknown option --draft-fallback", exit 2), although its `--features` says dflash2=1.  So a DFlash2 picked by name on such an engine starts what Auto
+1490:    `--mtp-draft-vocab FILE`, or for an engine that only knows `--mtp DIR` (`form` FORM_DIR) the folder that holds it: the MTP layer is still not loaded.
+1495:        where = ("--mtp", str(Path(vocab).parent)) if form == FORM_DIR else ("--mtp-draft-vocab", str(vocab))
+1689:def mtp_ready(args: list[Any]) -> bool | None:
+1690:    """Is the MTP layer this start would load on this computer? ``--mtp <folder>`` with its ``experts.bin`` (or, on a Mac, ``mtp-q2_0.gguf`` beside the folder).
+1692:    ``--mtp 4``: that layer is its own). A DFlash2-only install keeps ``--mtp <folder>`` in the saved arguments for a later switch to the MTP, so the folder is looked at."""
+1694:    if "--mtp" not in items:
+1696:    value = _flag_value(args, "--mtp")
+1900:    ``--draft-vocab``, also when it is the default one) or ``--mtp-draft-vocab`` in the arguments. Otherwise the file follows the computer's languages (vocab_for_languages) when the engine takes the file by name
+1905:    if saved or _flag_value(args, "--mtp-draft-vocab") or _flag_value(cfg.get("user_args") or [], "--mtp-draft-vocab"):
+1980:    """The draft vocabulary DFlash2 reads its draft head from: the person's own ``--mtp-draft-vocab``, else the one in the model's MTP folder (the subset the
+1982:    given = _flag_value(args, "--mtp-draft-vocab")
+1985:    folder = _flag_value(args, "--mtp")
+2063:        return build is not None and qwen4_fit.sycl_drafter_unfit(build, float(vram_mib) / 1024.0, "dflash2" if drafter == "dflash2" else "mtp")
+2084:    if asked in ("mtp", "dflash2") and pack is None and is_qwen4_model(model_name, family, args=args) and qwen4_sycl_nofit(backend, model_name, vram_mib, asked):
+2086:    if asked == "mtp":
+2087:        return "mtp"
+2090:            return "off" if asked == "auto" and qwen4_auto_plain(backend, model_name, vram_mib) else "mtp"
+2093:            return "off" if qwen4_auto_plain(backend, model_name, vram_mib) else "mtp"      # Intel Arc tier whose engine has no DFlash2-alone flags: what Auto starts (QWEN4_SYCL_TIER_DF2)
+2095:                             and engine_reads_qwen4_dflash2(engine, strata_tier=tier)) else "mtp"
+2099:        return "mtp"                                          # the canonical pack (the AVX-512 Q2_0): DFlash2 would end the start (#7090)
+2101:    if asked == "auto" and entry is not None and entry.drafter == "mtp":
+2102:        return "mtp"                                          # a set whose measured default on this engine family is the MTP (SET_DEFAULTS)
+2104:        return "mtp"                                          # a card where Auto keeps the MTP for now (AUTO_MTP)
+2106:    if asked == "auto" and klass is not None and klass.drafter == "mtp":
+2107:        return "mtp"                                          # this set on this class of card (CLASS_DEFAULTS)
+2108:    return "dflash2" if can_run_dflash2(model_name, family, backend, archs, named=asked == "dflash2", pack=pack) else "mtp"
+2127:        if asked in ("mtp", "dflash2") and qwen4_sycl_nofit(backend, model_name, vram_mib, asked):
+2132:            return Decision(asked, "mtp") if have_mtp else Decision(asked, "off", NONE_HERE)
+2137:            return Decision(asked, "mtp", QWEN4_SYCL_TIER_DF2_MTP) if have_mtp else Decision(asked, "off", NONE_HERE)
+2139:            return Decision(asked, "mtp", NOT_THIS_CARD) if have_mtp else Decision(asked, "off", NONE_HERE)
+2141:            return Decision(asked, "mtp", NOT_SERVED) if have_mtp else Decision(asked, "off", NONE_HERE)
+2146:        return Decision(asked, "mtp", reason) if have_mtp else Decision(asked, "off", NONE_HERE)
+2168:        return Decision(asked, "mtp", reason) if have_mtp else Decision(asked, "off", NONE_HERE)
+2176:        return Decision(asked, "mtp", why)
+2238:def needs_mtp(mode: Any, *, klass: str = "other", model_name: str | None = None, family: str | None = None, backend: str | None = None,
+2242:    return choice_of(mode, model_name=model_name, family=family, backend=backend, archs=archs, args=args, vram_mib=vram_mib) == "mtp" and mtp_here is False
+2248:#: The engine options of the MTP layer; none of them goes with DFlash2 (``--mtp-max-t`` is left: DFlash2 reads it too).
+cut: write error: Broken pipe
+== server.py mtp refs:
+4001:        alt = engine_args({**cfg, "drafting": "mtp"}, exe, announce=False) + list(extra or [])
+4017:        if "--draft" not in first and "--mtp" not in first:
+4054:    # guesses ahead. ONE drafter per run: DFlash2 alone (no --mtp, --draft-fallback none) or the MTP alone (no DFlash2 option). Auto is DFlash2 where the engine
+4097:    # "mtp": false (the Models settings, `strata launch --mtp off`, or by hand): no draft layer, whatever the args say.  A setup run
+4098:    # that writes --mtp back into the args cannot undo it, because this is applied at every start. (A DFlash2 start keeps its own --mtp DIR, which only names
+4103:            print(f'[strata] "mtp": false - starting without the draft layer ({" ".join(removed)} left out)', flush=True)
+4795:            if "--mtp" in args:
+4796:                idx = args.index("--mtp")
+== usage text --mtp:
+== research configs (custom build) mtp/draft args:
+c2-MTP.json exe= /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata
+   --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native --draft mtp --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --spec
+   user_args: ['--spec', '8', '--draft-cap', '16', '--lookup-max-t', '16', '--lookup-sizes', '7,8,12,16', '--draft-model', '/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack', '--draft-conf', '0.85', '--pool-tasks', '0'] drafting: dflash2
+c2-MTP2.json exe= /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata
+   --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native --draft mtp --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --spec
+   user_args: ['--spec', '4', '--lookup-max-t', '16', '--lookup-sizes', '7,8,12,16', '--pool-tasks', '0'] drafting: mtp
+c2-MTPB.json exe= /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata
+   --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native --draft mtp --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --spec
+   user_args: ['--spec', '8', '--draft-cap', '16', '--lookup-max-t', '16', '--lookup-sizes', '7,8,12,16', '--draft-model', '/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack', '--draft-conf', '0.85', '--pool-tasks', '0'] drafting: dflash2
+c2-PINMTP2B.json exe= /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata
+   --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native --draft mtp --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --spec
+   user_args: ['--spec', '4', '--lookup-max-t', '16', '--lookup-sizes', '7,8,12,16', '--pool-tasks', '0'] drafting: mtp
+== mtp dirs:
+ls: cannot access '/var/lib/strata-data/mtp': No such file or directory
+/mnt/models-store:
+total 224
+drwxr-xr-x 14 nobody nogroup   4096 Dec  7 14:26 .
+drwxr-xr-x  6 root   root      4096 Dec  6 23:35 ..
+drwxr-xr-x  3 root   root      4096 Nov  6 17:57 comfyui
+drwxr-xr-x  6 nobody nogroup   4096 Nov 24 19:12 Hy4 Flash
+drwxr-xr-x  8 nobody nogroup   4096 Nov 24 19:12 Inkling 2 Mini
+drwxr-xr-x  2 root   root      4096 Nov  6 17:57 piper-voices
+drwxr-xr-x  3 nobody nogroup   4096 Dec  6 15:06 qengine-akf
+drwxrwxrwx  3 nobody nogroup   4096 Dec  8 11:51 qengine-int6
+drwxr-xr-x  2 root   root      4096 Nov  6 22:37 Qwen 2.5V 7B (Q4)
+drwxr-xr-x  4 nobody nogroup   4096 Dec  7 18:28 Qwen 3.8V Flash Next
+drwxr-xr-x  4 nobody nogroup   4096 Dec  6 10:10 Qwen4-35B-A3B
+drwxr-xr-x  5 nobody nogroup   4096 Dec  6 11:56 Qwen4-variants
+-rw-r--r--  1 nobody nogroup 166920 Dec  6 11:58 Qwen4-variants-dl.log
+drwxr-xr-x 13 root   root      4096 Nov  9 22:40 trials
+drwxr-xr-x  6 nobody nogroup   4096 Nov  6 17:57 whisper
+
+/var/lib/strata-data/dflash2:
+total 842400
+drwxr-xr-x   2 strata strata      4096 Nov  6 18:03 .
+drwxr-xr-x 215 strata strata     16384 Dec  9 18:58 ..
+-rw-r--r--   1 strata strata    425196 Nov  3 13:46 draft_vocab.bin
+-rw-r--r--   1 strata strata 522458112 Nov  3 13:46 qwen3.8-flash-next-dflash2.q4_0.pack
+-rw-r--r--   1 strata strata 339694592 Nov  3 13:46 qwen3.8-flash-next-dflash2.q4_0-selq4.pack
+-rw-r--r--   1 strata strata       130 Nov  6 18:03 qwen3.8-flash-next-dflash2.q4_0-selq4.pack.ok
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38
+/var/lib/strata-data/ct128-lab-20261201/runs/mtp-q2-pooled-cuda135
+/var/lib/strata-data/ct128-lab-20261201/runs/mtp-q4-pooled-cuda135
+/var/lib/strata-data/ct128-lab-20261201/runs/mtp-q4all-stream-cuda135
+/var/lib/strata-data/ct128-lab-20261201/runs/mtp-q4all-pooled-cuda135
+/opt/llamacpp-prism-src/tools/mtp-export
+/root/models-dl/freetoken-models/MTP
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/mtp-q2_0.gguf
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/mtp-q4_0.gguf
+/root/models-dl/freetoken-models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf
+/mnt/models-store/Qwen4-variants/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF/mtp-Qwen4-35B-A3B-Uncensored-Q8_0.gguf
+/mnt/models-store/Qwen4-variants/OpenUncensored/Qwen4-35B-A3B-Uncensored-GGUF/mtp-Qwen4-35B-A3B-Uncensored-Q4_K_M.gguf
+/mnt/models-store/Qwen4-variants/ggml-org/Qwen4-35B-A3B-GGUF/mtp-Qwen4-35B-A3B-Q4_0.gguf
+/mnt/models-store/Qwen4-variants/ggml-org/Qwen4-35B-A3B-GGUF/mtp-Qwen4-35B-A3B-Q8_0.gguf
+/mnt/models-store/Qwen4-variants/synthetic0x/Qwen4-35B-A3B-Heretic-GGUF/mtp-Qwen4-35B-A3B-Heretic-Q4_K_M.gguf
+/mnt/models-store/Qwen4-variants/synthetic0x/Qwen4-35B-A3B-Heretic-GGUF/mtp-Qwen4-35B-A3B-Heretic-Q8_0.gguf
+== models-store:
+/mnt/models-store/Qwen 3.8V Flash Next/:
+total 24
+drwxr-xr-x  4 nobody nogroup 4096 Dec  7 18:28 .
+drwxr-xr-x 14 nobody nogroup 4096 Dec  7 14:26 ..
+-rw-r--r--  1 nobody nogroup 2422 Nov  6 21:39 Opisanie.md
+-rw-r--r--  1 nobody nogroup 2424 Nov  6 17:34 Opisanie.md.bak-20261106-phaseC
+drwxr-xr-x  2 nobody nogroup 4096 Dec  7 21:35 QEngine-v1.3.4.1
+drwxr-xr-x  2 nobody nogroup 4096 Nov  6 23:05 Qwen 3.8V Flash (Q4) U
+
+/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/:
+total 109611564
+drwxr-xr-x 2 nobody nogroup        4096 Nov  6 23:05 .
+drwxr-xr-x 4 nobody nogroup        4096 Dec  7 18:28 ..
+-rw-r--r-- 1 nobody nogroup    10946624 Nov  6 14:37 Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup 49859583136 Nov  6 14:51 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup 49376141504 Nov  6 15:05 Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup 12087983520 Nov  6 15:09 Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup   907543008 Nov  6 14:37 Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+ST2_DONE 19:14:10

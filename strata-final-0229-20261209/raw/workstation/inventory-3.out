@@ -1,0 +1,150 @@
+== inventory 3 (read-only) 18:33:47
+--- BUILD.json:
+{"version": "0.1.73", "source": "tools/packaging/build_cuda_linux.sh", "archs": "75;86;89;120", "cuda": "13.0", "portable": true, "vision_archs": "75;86;89;120"}
+
+--- SYSTEM-LIBS.txt:
+libc.so.6
+libdl.so.2
+libgcc_s.so.1
+libm.so.6
+libpthread.so.0
+librt.so.1
+libstdc++.so.6
+
+--- engine-component.json:
+{
+ "schema_version": 2,
+ "id": "strata-engine",
+ "name": "strata-engine",
+ "version": "0.1.73",
+ "platform": "linux-x86_64",
+ "backend": "cuda",
+ "archs": [
+  "sm_75",
+  "sm_86",
+  "sm_89",
+  "sm_120",
+  "compute_120"
+ ],
+ "min_driver": {
+  "nvidia": "580.65"
+ },
+ "build_id": "5fc48465d8f7+cuda13.0",
+ "entrypoint": "strata",
+ "files": [
+  {
+   "path": "strata",
+   "sha256": "56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc",
+   "bytes": 244327392
+  },
+  {
+   "path": "BUILD.json",
+   "sha256": "8bd3602736a8bb2aaec8e89c8553d3878e743c4a8108a710428ed0fc08657175",
+   "bytes": 162
+  },
+  {
+   "path": "SYSTEM-LIBS.txt",
+   "sha256": "438bf959ad70b9f3f914e561399772e5dfdd007bbbc1c7d3cefa255cf016bda4",
+   "bytes": 87
+  },
+  {
+   "path": "libcublas.so.13",
+   "sha256": "25cde432108543626df85d887c730bf2cab96803ca16f9654e4abc8d2b45833e",
+   "bytes": 54177976
+  },
+  {
+   "path": "libcublasLt.so.13",
+   "sha256": "1489aeb75d55ee55782798343ac66f57771d561cc1fe1e0491568deefa0e6515",
+   "bytes": 541607888
+  },
+  {
+   "path": "libcudart.so.13",
+   "sha256": "96c42e418cec19054186b9429c321603cc190bf26a18104e19408117a2a817b0",
+   "bytes": 704288
+  },
+  {
+   "path": "strata-split-2-sm120",
+   "sha256": "e736fb1f045db136c7169065f7a4f09507e7976f391a9fc43b40b0a29da14498",
+   "bytes": 69432256
+  },
+  {
+   "path": "strata-split-2-sm86",
+   "sha256": "50363924b2dad5f13f6205edb07fd66933eb27b8d3985e2e9e5b7233db78ccb8",
+   "bytes": 63914072
+  },
+  {
+   "path": "strata-vision",
+   "sha256": "734cbb55f6bd9123491f29f2c9908cde5f1d59b28818bfbc71411821a1b47fdc",
+   "bytes": 1231968
+  },
+  {
+   "path": "licenses/nvidia-cuda-runtime.txt",
+   "sha256": "119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e",
+   "bytes": 137241
+  },
+  {
+   "path": "licenses/strata-static-components.txt",
+   "sha256": "f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107",
+   "bytes": 4867
+  }
+ ],
+ "signature": {
+  "alg": "ed25519",
+  "key_id": "5d1bc23abbeffd0d",
+  "value": "BptYuYGKHiWhkb7WwnK5bRe1uWg/j1aVjhaUekDHMl+XZverraQ14ligBSJQxaRZ85zVkvBruvoinaFPBvfVBQ=="
+ },
+ "variant": "cuda13"
+}
+
+--- sha256 of engine files:
+56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc strata
+50363924b2dad5f13f6205edb07fd66933eb27b8d3985e2e9e5b7233db78ccb8 strata-split-2-sm86
+e736fb1f045db136c7169065f7a4f09507e7976f391a9fc43b40b0a29da14498 strata-split-2-sm120
+734cbb55f6bd9123491f29f2c9908cde5f1d59b28818bfbc71411821a1b47fdc strata-vision
+1489aeb75d55ee55782798343ac66f57771d561cc1fe1e0491568deefa0e6515 libcublasLt.so.13
+25cde432108543626df85d887c730bf2cab96803ca16f9654e4abc8d2b45833e libcublas.so.13
+96c42e418cec19054186b9429c321603cc190bf26a18104e19408117a2a817b0 libcudart.so.13
+--- engine-component.json sha256:
+fd6857cf7c0ae10b184691c043cf2fbc82e4474e9232fd0e5e154340b10344e3
+--- version:
+strata 0.1.73
+--- downloads dir:
+   total 2209488
+4096 2026-11-30 12:25 .
+4096 2026-12-02 01:06 ..
+444080239 2026-11-30 12:05 cudart-llama-b12828-bin-ubuntu-cuda-13.5-x64.tar.gz
+231602570 2026-11-30 12:05 llama-b12828-bin-ubuntu-cuda-13.5-x64.tar.gz
+432833313 2026-11-30 12:25 ninfer-rtx3090-linux-x64-0.21.0-rtx3090.tar.gz
+94828716 2026-11-30 12:05 strata-control-0.1.70-linux-x86_64.tar.gz
+593430761 2026-11-30 12:04 strata-engine-0.1.69-linux-x86_64-cuda-cuda13.tar.gz
+465697891 2026-11-30 12:05 strata-inkling-0.1.71-linux-x86_64-cuda-cuda13.tar.gz
+--- control 0.1.77 BUNDLE/COMMIT:
+c6957016d3345de2c4e1c8121cbf5f11dc6e0250
+
+{
+ "schema_version": 1,
+ "component": "strata-control",
+ "version": "0.1.77",
+ "target": "linux-x86_64",
+ "python": {
+  "version": "3.12.15",
+  "build": "20261009",
+  "sha256": "5864001bf969db329fadc2b654c4878c6027d170c6bd77e28f88666260bcaf63"
+ },
+ "lock": {
+  "file": "tools/packaging/locks/runtime-linux-x86_64-cp312.txt",
+  "sha256": "fc6d54095dc71d154f518f0e27f554bf566d8907a78fb17a8c239b324460c7b1",
+  "install": "pip install --require-hashes --no-deps --only-binary=:all: (build time only)"
+ },
+ "installed": {
+  "certifi": "2026.10.19",
+  "charset-normalizer": "3.5.1",
+  "idna": "3.20",
+  "ji
+--- control 0.1.70 BUNDLE/COMMIT:
+4560d03793482ef367294cfbd86a4df8d5679e72
+
+bench bin BUNDLE.json COMMIT data docs metal python README.txt ref requirements-monitor.txt requirements.txt serve setup.py strata_cli strata_control strata.py third_party tools VERSION 
+--- help (0.1.73 official) saved separately; lines:
+194
+INV3_DONE 18:33:48

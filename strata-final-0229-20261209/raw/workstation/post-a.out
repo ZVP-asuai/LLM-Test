@@ -1,0 +1,194 @@
+POST_A start 2026-12-09 20:00:14 seconds after lab limit: 38
+--- unit
+active
+enabled
+Result=success NRestarts=0 ExecMainCode=0 ExecMainStatus=0 ActiveEnterTimestamp=Wed 2026-12-09 19:56:06 MSK 
+0, 18181 MiB, 30.03, 31.63 W
+1, 18093 MiB, 31.38, 28.28 W
+health=200
+--- model provenance (Opisanie.md)
+# Qwen3.8-Flash-Next (папка QN38FlashNext)
+
+Модель Qwen3.8-Flash-Next (MoE), GGUF-конвертации unsloth/bartowski.
+Одна модель — несколько квантов, каждый в своей подпапке.
+
+## Кванты
+
+| Подпапка | Квант | Размер | Статус | Где используется |
+|---|---|---|---|---|
+| IQ2_XS | GSQ-RCO IQ2_XS | ~63 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| IQ3_S | GSQ-RCO IQ3_S | ~74 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| UD-IQ4_XS | unsloth UD-IQ4_XS | ~87 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| UD-Q4_K_XL | unsloth Dynamic Q4_K_XL | ~104 ГБ | PROD (текст) | CT130 strata@r4q-df2-256k, реестр qwen3.8-flash-next, алиас qwen-main |
+| UD-Q4_K_XL-abliterated | UD-Q4_K_XL abliterated | ~105 ГБ | PROD (без цензуры) | CT130 strata@r4q-abl-256k, реестр qwen3.8-flash-next-abl |
+
+В подпапке UD-Q4_K_XL-abliterated дополнительно лежит
+mmproj-Qwen3.8-Flash-Next-BF16.gguf (проектор зрения).
+Коды M05/M06 — из отчётов серии R; в новых конфигурациях пользоваться
+именами квантов.
+
+## Испытания
+
+Серия R0–R4V2 (октябрь 2026, RTX 3090, контексты 32K–256K) закрыта
+2026-11-04; отчёты — git-история проекта (Архив/). Прод-результат:
+UD-Q4_K_XL + DF2-спекуляция, ~79,7 ток/с на 250K (отчёты R4Q/DF2).
+Серия АБ (ноябрь 2026, M05 vs M06 на Strata) закрыта 2026-11-06
+решением владельца: обе модели остаются — UD-Q4_K_XL в проде,
+UD-Q4_K_XL-abliterated второй записью реестра (без цензуры).
+
+## Данные движка — не на складе
+
+Pack'и (unsloth-ud-q4_k_xl, unsloth-ud-q4_k_xl-ablm06), dflash2/
+(draft-модель спекулятивного декодирования), mmproj-проектор и
+исследовательские артефакты MTP перенесены на CT130 в
+/var/lib/strata-data (фаза C, 2026-11-06); со склада удаляются.
+Артефакты исследований — также в Gitea owner/ai-llm-prod →
+strata-research.
+--- model sha256 sequential (background)
+started pid 212386
+--- ct130 config
+source /var/lib/strata-data/final-20261209/config-final.json sha256=8848fc9ba1d90f444ac5395b64122894d4d300d8a686020132574a55759aa731
+/var/lib/strata-data/final-20261209/config-ct130.json sha256=b3b6efb62145dd291e06e611d111ba81248d653a82760e287749d15f88725e34
+  cfg.args[1]: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 -> /var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06
+  cfg.args[3]: /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf -> /mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+  cfg.args[5]: /var/lib/strata-data/expert-profile.bin -> /var/lib/strata-data/final-20261209/expert-profile.bin
+  cfg.args[41]: /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0 -> /var/lib/strata-data/final-20261209/mtp/rt-q4_0
+  cfg.vision.mmproj: /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf -> /mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+  cfg.vision.model: /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf -> /mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+host=0.0.0.0 port=8080 no_key=False
+--- components sha256
+53 /var/lib/strata-data/final-20261209/tests/component-sha256.txt
+63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2  /var/lib/strata-data/final-20261209/config-prev.json
+63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2  /var/lib/strata-data/final-20261209/config-rollback.json
+2eb64fc97fb6ca3c2786e02341a694b588a933fbe8c9125356947bc04c8ebe7d  /var/lib/strata-data/final-20261209/config-df2.json
+d1164c4c9bc3a05e1e65da5368501b4590657d141248ce2b8a26a2c049a80b2a  /var/lib/strata-data/final-20261209/config-mtp.json
+8848fc9ba1d90f444ac5395b64122894d4d300d8a686020132574a55759aa731  /var/lib/strata-data/final-20261209/config-mtpr.json
+8848fc9ba1d90f444ac5395b64122894d4d300d8a686020132574a55759aa731  /var/lib/strata-data/final-20261209/config-final.json
+b3b6efb62145dd291e06e611d111ba81248d653a82760e287749d15f88725e34  /var/lib/strata-data/final-20261209/config-ct130.json
+5967e5cacd8f05614df9607067d5f08116021b6d9fc98d7249e43a9fc01432fb  /var/lib/strata-data/final-20261209/strata-final.service.copy
+5967e5cacd8f05614df9607067d5f08116021b6d9fc98d7249e43a9fc01432fb  /etc/systemd/system/strata-final.service
+8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf  /var/lib/strata-data/expert-profile.bin
+56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc  /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata
+50363924b2dad5f13f6205edb07fd66933eb27b8d3985e2e9e5b7233db78ccb8  /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-split-2-sm86
+734cbb55f6bd9123491f29f2c9908cde5f1d59b28818bfbc71411821a1b47fdc  /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision
+b1e1d3a7a9e4bf862dcd5923ce661fb59bbd07907e594df5cf86a62ac235cb91  /var/lib/strata-data/final-20261209/dflash2/draft_vocab.bin
+4df2e5ab2b47c064afbe662e16e4f06569877125c2d0e2123a4ac755266c664c  /var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack
+300b7f3008de8647ceecf46f265fe26804826bd53e0880660ad7e46c0ef66ddb  /var/lib/strata-data/final-20261209/dl/Strata-0.2.29-linux-x86_64.AppImage
+5b240a63b304ef15f5d02eb7997ff4a3a58aaa01675b412de74243d9f169eaa8  /var/lib/strata-data/final-20261209/dl/strata-control-0.1.78-linux-x86_64.tar.gz
+3455690d4f7129f3481cecef42db88fb8e3a1e954b897b843eb5c4c3404dbd75  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json
+722a102cb500b9097d1890cffebf142904fa6534c209ac44c6445f0aec3d0cc4  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/conversions.json
+f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/dense.bin
+cfc07e91c4d9b8e8c999fd1f70fa364e584748e70fa377b30e0fc85426f52711  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/index.txt
+5ed2c4a55910616db1efe16f0c989e9bec80cc8b9e95bf1c42f886aadfffd2d6  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/native_experts.txt
+sha256sum: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer: Is a directory
+c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/dense.bin
+991456cf4eb266eb8a888c349e548d11bc640f5dbd9149439aa9786af0f732fd  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/dense.txt
+cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.bin
+a24a6d4ea19ccc9351f69193b8c08d8890e84360f1e798028d34ccc1fc0ac302  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.txt
+--- df
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  227G  6.3G  98% /
+/dev/mapper/nvme--ai-ai--models        984G  907G   34G  97% /mnt/models-store
+--- soak summary
+{
+ "tag": "final",
+ "minutes": 15.0,
+ "requests": 122,
+ "errors": 0,
+ "not_ok_finish": [
+  "3:stop",
+  "6:stop",
+  "9:stop",
+  "12:stop",
+  "15:stop",
+  "18:stop",
+  "21:stop",
+  "24:stop",
+  "27:stop",
+  "30:stop",
+  "33:stop",
+  "36:stop",
+  "39:stop",
+  "42:stop",
+  "45:stop",
+  "48:stop",
+  "51:stop",
+  "54:stop",
+  "57:stop",
+  "60:stop",
+  "63:stop",
+  "66:stop",
+  "69:stop",
+  "72:stop",
+  "75:stop",
+  "78:stop",
+  "81:stop",
+  "84:stop",
+  "87:stop",
+  "90:stop",
+  "93:stop",
+  "96:stop",
+  "99:stop",
+  "102:stop",
+  "105:stop",
+  "108:stop",
+  "111:stop",
+  "114:stop",
+  "117:stop",
+  "120:stop"
+ ],
+ "health_before_all_200": true,
+ "health_end": 200,
+ "same_pids_all": true,
+ "pids_start": [
+  "188336",
+  "188370"
+ ],
+ "pids_end": [
+  "188336",
+  "188370"
+ ],
+ "vram_between_min": 18101,
+ "vram_between_max": 18189,
+ "temp_max": 56.88,
+ "power_max": 248.28,
+ "rss_mib_first": 111879.6,
+ "rss_mib_last": 113897.1,
+ "cg_mib_first": 113615.6,
+ "cg_mib_last": 115735.7,
+ "per_cat": {
+  "short": {
+   "n": 41,
+   "decode_first": 86.08,
+   "decode_last": 89.36,
+   "ratio_last_first": 1.0381,
+   "decode_all": 88.41,
+   "ttft_first_med": 0.57,
+   "ttft_last_med": 0.45
+  },
+  "longgen": {
+   "n": 41,
+   "decode_first": 93.05,
+   "decode_last": 92.87,
+   "ratio_last_first": 0.9981,
+   "decode_all": 93.13,
+   "ttft_first_med": 0.45,
+   "ttft_last_med": 0.44
+  },
+  "8k_new": {
+   "n": 40,
+   "decode_first": 101.94,
+   "decode_last": 104.55,
+   "ratio_last_first": 1.0256,
+   "decode_all": 102.88,
+   "ttft_first_med": 4.41,
+   "ttft_last_med": 4.26
+  }
+ },
+ "degradation_ok": true,
+ "model_stays_loaded": true,
+ "temp_le_70": true,
+ "verdict": "PASS"
+}
+--- unit
+25 /var/lib/strata-data/final-20261209/tests/strata-final.service.installed.txt
+POST_A_END 20:00:17

@@ -1,0 +1,153 @@
+== rt dirs:
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q2_0:
+total 804596
+drwxr-xr-x 2 root root      4096 Dec  1 17:05 .
+drwxr-xr-x 5 root root      4096 Dec  1 17:05 ..
+-rw-r--r-- 1 root root 116099072 Dec  1 17:05 dense.bin
+-rw-r--r-- 1 root root      1851 Dec  1 17:05 dense.txt
+-rw-r--r-- 1 root root 707788800 Dec  1 17:05 experts.bin
+
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0:
+total 1495800
+drwxr-xr-x 2 root root       4096 Dec  1 17:05 .
+drwxr-xr-x 5 root root       4096 Dec  1 17:05 ..
+-rw-r--r-- 1 root root  116099072 Dec  1 17:05 dense.bin
+-rw-r--r-- 1 root root       1851 Dec  1 17:05 dense.txt
+-rw-r--r-- 1 root root 1415577600 Dec  1 17:05 experts.bin
+-rw-r--r-- 1 root root         86 Dec  1 17:05 experts.txt
+== rt-q4_0.log:
+experts.bin 1415577600 B [native Q4_0/Q4_0], dense.bin 116099072 B, 29 tensors -> /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0
+  fc_embedding.weight q8_0 2560 2560 0 6963200
+  fc_hidden.weight q8_0 2560 2560 6963200 6963200
+  hyper_connection_mixer.hc_norm.weight f32 1 10240 13926400 40960
+  hyper_connection_mixer.input_mix_weight_down.weight bf16 320 10240 13967360 6553600
+  hyper_connection_mixer.input_mix_weight_up.weight bf16 10240 320 20520960 6553600
+  attn_hyper_connection.block_inject_weight.weight bf16 4 10240 27074560 81920
+  attn_hyper_connection.hc_norm.weight f32 1 10240 27156480 40960
+  attn_hyper_connection.input_mix_weight_down.weight bf16 320 10240 27197440 6553600
+  attn_hyper_connection.input_mix_weight_up.weight bf16 10240 320 33751040 6553600
+  mlp.gate.weight bf16 512 2560 40304640 2621440
+  mlp.shared_expert.down_proj.weight q8_0 2560 640 42926080 1740800
+  mlp.shared_expert.gate_proj.weight q8_0 640 2560 44666880 1740800
+  mlp.shared_expert.up_proj.weight q8_0 640 2560 46407680 1740800
+  mlp.shared_expert_gate.weight bf16 1 2560 48148480 5120
+  mlp_hyper_connection.block_inject_weight.weight bf16 4 10240 48153600 81920
+  mlp_hyper_connection.hc_norm.weight f32 1 10240 48235520 40960
+  mlp_hyper_connection.input_mix_weight_down.weight bf16 320 10240 48276480 6553600
+  mlp_hyper_connection.input_mix_weight_up.weight bf16 10240 320 54830080 6553600
+  self_attn.indexer.index_qk_proj.weight q8_0 640 2560 61383680 1740800
+  self_attn.indexer.k_layernorm.weight f32 1 128 63124480 512
+  self_attn.indexer.q_layernorm.weight f32 1 128 63124992 512
+  self_attn.k_norm.weight f32 1 256 63125504 1024
+  self_attn.k_proj.weight q8_0 512 2560 63126528 1392640
+  self_attn.o_proj.weight q8_0 2560 6144 64519168 16711680
+  self_attn.q_norm.weight f32 1 256 81230848 1024
+  self_attn.q_proj.weight q8_0 12288 2560 81231872 33423360
+  self_attn.v_proj.weight q8_0 512 2560 114655232 1392640
+  pre_fc_norm_embedding.weight f32 1 2560 116047872 10240
+  pre_fc_norm_hidden.weight f32 1 10240 116058112 40960
+== pack-q4_0.log (head):
+mtp.fc_embedding.weight: BF16 13.1 MB
+mtp.fc_hidden.weight: BF16 13.1 MB
+mtp.hyper_connection_mixer.hc_norm.weight: F32 0.0 MB
+mtp.hyper_connection_mixer.input_mix_weight_down.weight: BF16 6.6 MB
+mtp.hyper_connection_mixer.input_mix_weight_up.weight: BF16 6.6 MB
+mtp.layers.0.attn_hyper_connection.block_inject_weight.weight: BF16 0.1 MB
+mtp.layers.0.attn_hyper_connection.hc_norm.weight: F32 0.0 MB
+mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight: BF16 6.6 MB
+mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight: BF16 6.6 MB
+mtp.layers.0.mlp.experts.down_proj: q4_0 471.9 MB
+mtp.layers.0.mlp.experts.gate_up_proj: q4_0 943.7 MB
+mtp.layers.0.mlp.gate.weight: BF16 2.6 MB
+mtp.layers.0.mlp.shared_expert.down_proj.weight: BF16 3.3 MB
+mtp.layers.0.mlp.shared_expert.gate_proj.weight: BF16 3.3 MB
+== mtp-q4_0.gguf.report.json (head):
+{
+ "total_bytes": 1596803072,
+ "tensors": [
+  {
+   "tensor": "mtp.fc_embedding.weight",
+   "format": "BF16",
+   "bytes": 13107200
+  },
+  {
+   "tensor": "mtp.fc_hidden.weight",
+   "format": "BF16",
+   "bytes": 13107200
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.hc_norm.weight",
+   "format": "F32",
+   "bytes": 40960
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.input_mix_weight_down.weight",
+== how the custom build loaded MTP (cycle 2/5 logs):
+c2-AUX.json
+c2-AUXPRE.json
+c2-AUXW16.json
+c2-BASE2.json
+c2-BASE3.json
+c2-BASE4.json
+c2-BASE5.json
+c2-BASE5.no128
+c2-BASEB.json
+c2-BASE.json
+c2-C77.json
+c2-C77.no128
+c2-DCONF.json
+c2-MTP2B.json
+c2-MTP2.json
+c2-MTPB.json
+c2-MTP.json
+c2-OFF73.json
+c2-PF15.json
+c2-PIN2.json
+c2-PIN2.no128
+c2-PINAUX.json
+c2-PIN.json
+c2-PINMTP2B.json
+c2-PIN.no128
+c2-PINPREF.json
+c2-PREF.json
+c6runs
+config-gp-base.json
+config-gp.json
+upstream
+== Control 0.1.78 mtp_rt.py doc:
+"""tools/mtp_rt.py - plan v0.3 P6: the MTP draft layer's runtime files, from the packed MTP GGUF.
+
+    python tools/mtp_rt.py --gguf <Strata>/mtp-bf16/mtp-q2_0.gguf --out <Strata>/mtp-bf16/rt
+    python tools/mtp_rt.py --gguf <Strata>/mtp-bf16/mtp-q4_0.gguf --out <Strata>/mtp-bf16/rt-q4
+
+Writes
+  experts.bin   512 routed experts:
+                  * Q2_0 GGUF: the engine's S2 blob layout (`include/strata/kernels/cpu/expert.hpp`), gate/up rows
+                    interleaved (2r = gate r, 2r+1 = up r), then down rows; codes plane then fp16 scales plane.
+                    Backward-compatible with existing `rt/` packs (no `experts.txt` written).
+                  * Native GGUF (Q4_0, IQ4_NL, Q8_0, etc.): raw GGUF blocks in `NativeExpertLayout` order
+                    ([gate rows | up rows | down rows] per expert), paired with `experts.txt` so `MtpDrafter`
+                    dispatches `native_expert_grouped`.
+  experts.txt   written for native expert packs: format, gu_type, d_type, n_expert, n_embd, n_ff, blob_bytes.
+  dense.bin     every other tensor: the large projections quantized to Q8_0 (ggml's reference rounding) so the
+                engine's multi-column MMVQ can run them; the hyper-connection and router weights kept BF16; the
+                RMSNorm weights as F32 with the Gemma "+1" applied (vLLM GemmaRMSNorm scales by 1 + w).
+  dense.txt     one line per tensor: name kind rows cols offset bytes   (kind = q8_0 | bf16 | f32)
+"""
+from __future__ import annotations
+import sys
+if sys.platform == "win32":
+    # CPython 3.12's WMI helper (_wmi, behind platform.system() / uname()) takes an access violation in a worker thread when WMI refuses the
+    # account (0x80041003) and the caller has already gone (DIAG-WINHOST-0216). Without _wmi, platform uses the registry and the environment.
+    sys.modules["_wmi"] = None
+
+import argparse
+import sys
+from pathlib import Path
+
+== c6 prompts (same as L2/L3?):
+/root/strata-research-20261208/c6/c6-paired.py:0
+/root/strata-research-20261208/c6/c6-probe.py:0
+/root/strata-research-20261208/c6/c6-paired.py:0
+/root/strata-research-20261208/c6/c6-probe.py:0
+ST4_DONE 19:17:22

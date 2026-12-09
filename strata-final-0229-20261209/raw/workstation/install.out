@@ -1,0 +1,77 @@
+install rc=0
+== F_INSTALL start 18:59:36
+== 1. backup 18:59:36
+total 44
+drwxr-xr-x  2 root root 4096 Dec  9 18:59 .
+drwxr-xr-x 10 root root 4096 Dec  9 18:59 ..
+-rw-r--r--  1 root root 2831 Dec  9 07:44 c5-arm-restore.sh
+-rw-r--r--  1 root root 2828 Dec  9 08:23 config-run-pin.json.before
+-rw-r--r--  1 root root 1420 Dec  9 18:59 prod-unit-cat.txt
+-rw-r--r--  1 root root 9089 Dec  9 18:59 prod-unit-show.txt
+-rw-r--r--  1 root root  538 Dec  9 18:59 SHA256SUMS.backup.txt
+-rw-r--r--  1 root root 1664 Nov  5 21:33 strata@.service.ct128-template-copy
+-rw-r--r--  1 root root  811 Dec  9 18:59 strata-units-before.txt
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  225G  8.3G  97% /
+== 2. download 18:59:36
+strata-control-0.1.78-linux-x86_64.tar.gz: OK
+total 94428
+drwxr-xr-x  2 root root     4096 Dec  9 18:59 .
+drwxr-xr-x 10 root root     4096 Dec  9 18:59 ..
+-rw-r--r--  1 root root 96682154 Dec  9 18:59 strata-control-0.1.78-linux-x86_64.tar.gz
+== 3. control 18:59:41
+bench bin BUNDLE.json COMMIT data docs metal python README.txt ref requirements-monitor.txt requirements.txt serve setup.py strata_cli strata_control strata.py third_party tools VERSION 
+VERSION=0.1.78 COMMIT=3c18849d1ec6a9d737c05a691b0f339f502da6e5
+340M	/var/lib/strata-data/final-20261209/terminal/0.1.78
+== 4. engine 18:59:43
+OK   56be46b0bca100d7 strata
+OK   8bd3602736a8bb2a BUILD.json
+OK   438bf959ad70b9f3 SYSTEM-LIBS.txt
+OK   25cde43210854362 libcublas.so.13
+OK   1489aeb75d55ee55 libcublasLt.so.13
+OK   96c42e418cec1905 libcudart.so.13
+OK   e736fb1f045db136 strata-split-2-sm120
+OK   50363924b2dad5f1 strata-split-2-sm86
+OK   734cbb55f6bd9123 strata-vision
+OK   119821dbcfec261b licenses/nvidia-cuda-runtime.txt
+OK   f97bbda06aaa8aac licenses/strata-static-components.txt
+ENGINE_FILES 11 checked, 0 bad; version 0.1.73 build 5fc48465d8f7+cuda13.0 min_driver {'nvidia': '580.65'}
+fd6857cf7c0ae10b184691c043cf2fbc82e4474e9232fd0e5e154340b10344e3  engine-component.json
+8bd3602736a8bb2aaec8e89c8553d3878e743c4a8108a710428ed0fc08657175  BUILD.json
+strata 0.1.73
+version rc=0
+== 5. dflash2 18:59:45
+/var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack: OK
+b1e1d3a7a9e4bf862dcd5923ce661fb59bbd07907e594df5cf86a62ac235cb91  /var/lib/strata-data/final-20261209/dflash2/draft_vocab.bin
+total 332160
+drwxr-xr-x  2 root   root        4096 Dec  9 18:59 .
+drwxr-xr-x 10 root   root        4096 Dec  9 18:59 ..
+-rw-r--r--  1 strata strata    425196 Nov  3 13:46 draft_vocab.bin
+-rw-r--r--  1 root   root   339694592 Nov 24 23:38 qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack
+== 6. control version 18:59:45
+control --version rc=0
+strata 0.2.29 (build 0.1.78; python 3.12.15 at /var/lib/strata-data/final-20261209/terminal/0.1.78/python/bin/python3.12)
+serve --help rc=1 lines=1
+== 7. env names known to the official engine 18:59:46
+names=1016
+ENV known to official engine: ['STRATA_ADAPT_FETCH', 'STRATA_DIAG_POOL', 'STRATA_DOT_X4', 'STRATA_GRAPH_PRIO', 'STRATA_HC_Q8', 'STRATA_NO_ARENA_THP', 'STRATA_PREFILL_ROUTED_STREAM', 'STRATA_PREFILL_ROUTED_STREAM_DEPTH', 'STRATA_PREFILL_WARM', 'STRATA_READ_AHEAD', 'STRATA_ROUTE_RESIDENT', 'STRATA_ROUTE_TAIL_SKIP', 'STRATA_SELECT_TWO_PASS']
+ENV not in official engine (local patches): []
+compiled final-lib.py
+compiled final-run.py
+compiled final-needle.py
+compiled final-soak.py
+compiled final-ready.py
+compiled final-mkcfg.py
+== 8. configs 18:59:46
+Traceback (most recent call last):
+  File "/var/lib/strata-data/final-20261209/bin/final-mkcfg.py", line 78, in <module>
+source sha256=63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2 keys=['args', 'cwd', 'drafting', 'env', 'exe', 'gpu', 'host', 'lib_dirs', 'log', 'model_name', 'no_key', 'open_browser', 'parallel', 'port', 'user_args', 'vision']
+config-rollback.json sha256=63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2 (byte copy)
+config-prev.json sha256=63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2 (byte copy)
+config-df2.json sha256=fe99a2eed16d81d34a6e7f3dd69ebdc40e467796abe198f92679424d663c01a6
+config-mtp.json sha256=925a2cc183ceb614f5191c637fb475779d4a5c0ad812344653c69f6c41d375e6
+env kept=['STRATA_ADAPT_FETCH', 'STRATA_DIAG_POOL', 'STRATA_DOT_X4', 'STRATA_GRAPH_PRIO', 'STRATA_HC_Q8', 'STRATA_NO_ARENA_THP', 'STRATA_PREFILL_ROUTED_STREAM', 'STRATA_PREFILL_ROUTED_STREAM_DEPTH', 'STRATA_PREFILL_WARM', 'STRATA_READ_AHEAD', 'STRATA_ROUTE_RESIDENT', 'STRATA_ROUTE_TAIL_SKIP', 'STRATA_SELECT_TWO_PASS'] dropped=[]
+    print("DF2 args: " + " ".join(base["args"]))
+                         ^^^^^^^^^^^^^^^^^^^^^^
+TypeError: sequence item 35: expected str instance, int found
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  227G  6.5G  98% /
+F_INSTALL_DONE 18:59:46

@@ -1,0 +1,8 @@
+== help crash diagnosis (read-only) 18:34:42
+main: line 4: 172463 Segmentation fault      "$@" > /tmp/f-help.out 2> /tmp/f-help.err
+0.1.73 root, LD_PATH (as before): rc=139 lines=0 bytes=0 err=strata generate --pack DIR --tokens "1,2,3" [options]    --pack DIR           the pack directory (default pack/full)   --tokens LIST        the prompt as comma-separated token IDS (required)   --tokens-file PATH   pretokenized prompt, commas or whitespace (alternative to --tokens)   --gpu LIST      
+main: line 4: 172471 Segmentation fault      "$@" > /tmp/f-help.out 2> /tmp/f-help.err
+0.1.73 root, no LD_PATH: rc=139 lines=0 bytes=0 err=strata generate --pack DIR --tokens "1,2,3" [options]    --pack DIR           the pack directory (default pack/full)   --tokens LIST        the prompt as comma-separated token IDS (required)   --tokens-file PATH   pretokenized prompt, commas or whitespace (alternative to --tokens)   --gpu LIST      
+main: line 4: 172479 Segmentation fault      "$@" > /tmp/f-help.out 2> /tmp/f-help.err
+0.1.73 root, service-like env: rc=139 lines=0 bytes=0 err=strata generate --pack DIR --tokens "1,2,3" [options]    --pack DIR           the pack directory (default pack/full)   --tokens LIST        the prompt as comma-separated token IDS (required)   --tokens-file PATH   pretokenized prompt, commas or whitespace (alternative to --tokens)   --gpu LIST      
+0.1.73 via pty (script): rc=139 lines=203 bytes=18908 err=

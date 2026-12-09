@@ -1,0 +1,52 @@
+{
+ "tag": "final",
+ "frac": 0.937,
+ "chars": 1108769,
+ "prompt_tokens": 245004,
+ "completion_tokens": 1200,
+ "ttft_s": 65.234,
+ "decode_tok_s_api": 81.87,
+ "total_s": 79.831,
+ "n_pieces": 1196,
+ "finish": "length",
+ "error": null,
+ "vram_before_mib": [
+  18049,
+  17953
+ ],
+ "vram_after_mib": [
+  18189,
+  18101
+ ],
+ "engine": {
+  "prompt_tokens": 245710,
+  "reused": 245691,
+  "read": 19,
+  "prefill_ms": 153,
+  "prompt_tok_s": 123.9,
+  "generated": 494,
+  "gen_ms": 5791,
+  "tok_s": 85.3,
+  "drafts_ok": 302,
+  "drafts_n": 575,
+  "checkpoints": 6
+ },
+ "engine_lines": [
+  "strata serve: prompt 245004 tokens = 0 reused + 245004 read in 64970 ms (3771.1 tok/s), 688 generated in 8378 ms (82.1 tok/s), drafts accepted 429 of 774, 6 checkpoints",
+  "strata serve: prompt 245710 tokens = 245691 reused + 19 read in 153 ms (123.9 tok/s), 494 generated in 5791 ms (85.3 tok/s), drafts accepted 302 of 575, 6 checkpoints"
+ ],
+ "codes_found": [
+  "GH-8317-VB",
+  "WD-4026-KL",
+  "SX-1568-JM"
+ ],
+ "codes_n": "3/3",
+ "sum_expected": "13911",
+ "sum_present": false,
+ "final_line_ok": false,
+ "reasoning_chars": 2795,
+ "content_chars": 2305,
+ "in_range": true,
+ "gen_ge_500": true,
+ "verdict": "FAIL"
+}

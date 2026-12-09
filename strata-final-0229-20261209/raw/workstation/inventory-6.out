@@ -1,0 +1,89 @@
+== inventory 6 (read-only + background sha256 of model files) 18:39:00
+sha256 started in background (pid 172628)
+--- pack dir:
+total    total 1451172 total 1451172
+drwxrwxr-x 4096 2026-11-06 15:44 drwxrwxr-x 3 strata strata       4096 2026-11-06 15:44 . .
+drwxr-xr-x 4096 2026-11-18 12:21 drwxr-xr-x 3 strata strata       4096 2026-11-18 12:21 .. ..
+-rw-r--r-- 21057 2026-11-06 15:44 -rw-r--r-- 1 strata strata      21057 2026-11-06 15:44 compat-bf16.json compat-bf16.json
+-rw-r--r-- 167871 2026-11-06 15:44 -rw-r--r-- 1 strata strata     167871 2026-11-06 15:44 conversions.json conversions.json
+-rw-r--r-- 1485688320 2026-11-06 15:44 -rw-r--r-- 1 strata strata 1485688320 2026-11-06 15:44 dense.bin dense.bin
+-rw-r--r-- 93560 2026-11-06 15:44 -rw-r--r-- 1 strata strata      93560 2026-11-06 15:44 index.txt index.txt
+-rw-r--r-- 5795 2026-11-06 15:44 -rw-r--r-- 1 strata strata       5795 2026-11-06 15:44 native_experts.txt native_experts.txt
+drwxrwxr-x 4096 2026-10-31 20:39 drwxrwxr-x 2 strata strata       4096 2026-10-31 20:39 tokenizer tokenizer
+--- pack subdirs:
+/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06
+/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer
+--- mtp-related files anywhere in pack:
+--- dflash2 .ok:
+{"size": 339694592, "mtime_ns": 1793702786000000000, "sha256": "4a42b98220ea7880664002c8edda1563aecbae754b762a2e2f31b2b91ee93ecd"}
+--- sha256 bf16sel-like local pack:
+cda40d62d0eb8f37ed6e272142641a1d2f0de4a32f9e14d0416e7a71534849f1 /var/lib/strata-data/dflash2/qwen3.8-flash-next-dflash2.q4_0.pack
+b1e1d3a7a9e4bf862dcd5923ce661fb59bbd07907e594df5cf86a62ac235cb91 /var/lib/strata-data/dflash2/draft_vocab.bin
+--- control 0.1.70 serve.server --help:
+usage: server.py [-h] [--engine {mock,strata}] [--config CONFIG] [--host HOST]
+                 [--script-cycle] [--script-delay SCRIPT_DELAY]
+                 [--script SCRIPT] [--port PORT] [--ready-file READY_FILE]
+                 [--shutdown-timeout SHUTDOWN_TIMEOUT] [--parallel PARALLEL]
+                 [--batch-groups BATCH_GROUPS] [--max-queue MAX_QUEUE]
+                 [--queue-timeout QUEUE_TIMEOUT]
+                 [--batch-telemetry | --no-batch-telemetry] [--offline]
+                 [--gpu GPU] [--tokenizer TOKENIZER] [--open]
+                 [--fit-max-tokens] [--no-fit-max-tokens] [--api-key API_KEY]
+                 [--no-api-key] [--mcp-config MCP_CONFIG] [--lazy]
+                 [--api-monitor] [--strict-model] [--idle-unload SECONDS]
+                 [--min-free-vram-mib MIN_FREE_VRAM_MIB]
+                 [--before-load BEFORE_LOAD] [--slot-save-path DIR]
+                 [--replicas N] [--split-serve PREFILL,DECODE]
+
+serve/server.py - plan v0.3 P8: OpenAI and Anthropic endpoints over any engine that maps token ids to tokens.
+
+    python -m serve.server --engine mock --port 8095            (a scripted engine, for clients and tests)
+    python -m serve.server --engine strata --config strata.json --port 8080   (the real engine, resident)
+
+Endpoints: POST /v1/chat/completions (OpenAI, stream and non-stream), POST /v1/messages (Anthropic, stream and
+non-stream), GET /v1/models, GET /models, GET /props, GET /slots, GET /health, GET /mcp. One sequence at a time behind a FIFO (plan: one resident sequence).
+Image generation (optional, when the config has an "images" section): POST /v1/images/generations (OpenAI's shape,
+plus seed and steps) runs stable-diffusion.cpp's sd-cli for Qwen-Image-2.1-Turbo, one job at a time on the GPU the
+text engine uses (serve/images.py).
+Tools from MCP servers (serve/mcp.py, `"mcp_servers"` in the config or --mcp-config) are offered only to requests that
+ask for them with `"strata_mcp": true` - the web app does; other clients see exactly the API they always saw.
+Images (optional, when the config has a "vision" entry): OpenAI image_url parts and Anthropic image blocks (base64
+data, http(s) URLs or local file paths) go through `strata-vision` (the model's mmproj file) and reach the engine as
+embeddings (`GENI`).  JPEG/PNG/BMP/GIF go straight in; WebP, TIFF, AVIF, ... (agents like omp send WebP) are
+converted to PNG first with Pillow.
+A request whose prompt alone does not fit the engine's context is REJECTED with 400, never truncated.  When the prompt
+fits but prompt plus max tokens does not (Claude Code asks for 32000, the Harness for 16384), max tokens is shortened to
+the room left (less CTX_SLACK) and the thinking budget follows it; `--no-fit-max-tokens` / `"fit_max_tokens": false`
+brings back the strict 400 of llama.cpp.
+An unset (or 0, or -1) max tokens means "unlimited": whatever the prompt leaves of the context.
+
+The engine boundary is `Engine.generate(prompt_ids, max_new, sampling, cancel) -> iterator of token ids`.
+`StrataEngine` keeps one `strata --serve` process resident (weights, expert arena and VRAM tier load once) and
+talks to it over stdin/stdout; `MockEngine` is a scripted stand-in that makes every API path testable without a GPU.
+
+options:
+  -h, --help            show this help message and exit
+  --engine {mock,strata}
+  --config CONFIG       strata engine config (JSON: exe, args, cwd, tokenizer,
+                        model_name), written by setup.py
+  --host HOST           the address to listen on: 127.0.0.1 = this PC only
+                        (the default), 0.0.0.0 = also other devices on your
+                        network, :: = all IPv6 interfaces (set an API key);
+                        also "host" in the config
+  --script-cycle        with --script given more than once: repeat the scripts
+                        by position instead of advancing to the last one and
+                        staying there, so extra requests a harness makes (a
+                        session title, a re-ask after a tool result) cannot
+                        shift the sequence
+  --script-delay SCRIPT_DELAY
+                        seconds to wait between the mock engine's tokens, so a
+                        turn stays live long enough for a client to cancel it;
+                        the mock honours cancellation between tokens
+  --script SCRIPT       the mock engine's answer (default: a short greeting);
+--- which python libs (tokenizers) in control 0.1.70:
+jinja2 jinja2-3.1.6.dist-info numpy numpy-2.5.3.dist-info numpy.libs 
+--- sudo/runuser/setpriv:
+sudo=/bin/sudo runuser=/sbin/runuser setpriv=/bin/setpriv systemd-run=/bin/systemd-run script=/bin/script 
+--- getent passwd strata:
+strata:x:999:990::/opt/strata:/usr/sbin/nologin
+INV6_DONE 18:39:01

@@ -1,0 +1,157 @@
+{
+ "winner": "MTPR",
+ "why": "DFlash2 85.45 vs MTP 93.97 tok/s (-9.1%), quality 6/6 vs 6/6 -> MTP is faster",
+ "config_final": "/var/lib/strata-data/final-20261209/config-final.json",
+ "config_final_sha256": "8848fc9ba1d90f444ac5395b64122894d4d300d8a686020132574a55759aa731",
+ "reps": {
+  "DF2": 2,
+  "MTP": 0,
+  "MTPR": 2,
+  "PREV": 1
+ },
+ "variants": {
+  "DF2": {
+   "instances": [
+    "01-p10-DF2",
+    "a-1-DF2"
+   ],
+   "ok_instances": [
+    "01-p10-DF2",
+    "a-1-DF2"
+   ],
+   "failed_instances": {},
+   "n_long": 6,
+   "median_tok_s": 85.45,
+   "per_cat_median_tok_s": {
+    "long1": 98.9,
+    "long2": 78.78,
+    "long3": 84.6
+   },
+   "per_instance_median_tok_s": {
+    "01-p10-DF2": 90.8,
+    "a-1-DF2": 80.1
+   },
+   "quality_ok": 6,
+   "quality_n": 6,
+   "mtp_layer_loaded": [
+    false,
+    false
+   ],
+   "max_temp_c": 42.03,
+   "max_vram_mib": [
+    18261,
+    18403
+   ],
+   "draft_head_mib": [
+    null,
+    0
+   ]
+  },
+  "MTP": {
+   "instances": [
+    "02-p11-MTP"
+   ],
+   "ok_instances": [],
+   "failed_instances": {
+    "02-p11-MTP": [
+     "draft: got '' expected MTP"
+    ]
+   },
+   "n_long": 0,
+   "median_tok_s": null,
+   "per_cat_median_tok_s": {
+    "long1": null,
+    "long2": null,
+    "long3": null
+   },
+   "per_instance_median_tok_s": {
+    "02-p11-MTP": 71.05
+   },
+   "quality_ok": 0,
+   "quality_n": 0,
+   "mtp_layer_loaded": [],
+   "max_temp_c": 0,
+   "max_vram_mib": [
+    0,
+    0
+   ],
+   "draft_head_mib": []
+  },
+  "MTPR": {
+   "instances": [
+    "b-1-MTPR",
+    "b-2-MTPR",
+    "b3-1-MTPR"
+   ],
+   "ok_instances": [
+    "b-1-MTPR",
+    "b-2-MTPR"
+   ],
+   "failed_instances": {
+    "b3-1-MTPR": [
+     "MTP layer not loaded (draft head +0 MiB)",
+     "no workers line"
+    ]
+   },
+   "n_long": 6,
+   "median_tok_s": 93.97,
+   "per_cat_median_tok_s": {
+    "long1": 105.06,
+    "long2": 90.76,
+    "long3": 92.89
+   },
+   "per_instance_median_tok_s": {
+    "b-1-MTPR": 91.16,
+    "b-2-MTPR": 94.62,
+    "b3-1-MTPR": null
+   },
+   "quality_ok": 6,
+   "quality_n": 6,
+   "mtp_layer_loaded": [
+    true,
+    true
+   ],
+   "max_temp_c": 44.44,
+   "max_vram_mib": [
+    18173,
+    18083
+   ],
+   "draft_head_mib": [
+    0,
+    0
+   ]
+  },
+  "PREV": {
+   "instances": [
+    "p-1-PREV"
+   ],
+   "ok_instances": [
+    "p-1-PREV"
+   ],
+   "failed_instances": {},
+   "n_long": 3,
+   "median_tok_s": 93.4,
+   "per_cat_median_tok_s": {
+    "long1": 93.4,
+    "long2": 75.3,
+    "long3": 96.3
+   },
+   "per_instance_median_tok_s": {
+    "p-1-PREV": 93.4
+   },
+   "quality_ok": 3,
+   "quality_n": 3,
+   "mtp_layer_loaded": [
+    false
+   ],
+   "max_temp_c": 43.12,
+   "max_vram_mib": [
+    18263.0,
+    18403.0
+   ],
+   "draft_head_mib": [
+    0
+   ]
+  }
+ }
+}

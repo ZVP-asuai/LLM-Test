@@ -1,0 +1,179 @@
+STAGE3 start 19:35:58 minutes=15
+START rc=0 ms=97108 19:37:40
+MainPID=188336
+Result=success
+NRestarts=0
+ExecMainStartTimestamp=Wed 2026-12-09 19:36:03 MSK
+ActiveState=active
+SubState=running
+0, 18049 MiB, 32.78, 103.63 W
+1, 17953 MiB, 32.03, 100.41 W
+ELOG=/var/lib/strata-data/final-20261209/logs/engine.log
+Dec 09 19:36:03 llm-test-128 systemd[1]: Starting strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)...
+Dec 09 19:37:40 llm-test-128 systemd[1]: Started strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+NEEDLE final prompt_tokens=245004 ttft_s=65.234 prefill=123.9 completion=1200 finish=length codes=3/3 sum=False gen_ge_500=True verdict=FAIL err=None
+SOAK start 19:39:01 minutes=15.0 pids=['188336', '188370'] health=200
+SOAK i=1 short   t=0.0m dec_api=84.35 ttft=2.383 gen=256 vram=[18189, 18101] temp=[43.66, 40.97] rss=111879.6 cg=113615.6 err=None
+SOAK i=2 longgen t=0.09m dec_api=92.16 ttft=0.527 gen=1000 vram=[18189, 18101] temp=[47.34, 45.53] rss=113656.2 cg=115393.6 err=None
+SOAK i=3 8k_new  t=0.29m dec_api=98.0 ttft=4.445 gen=275 vram=[18189, 18101] temp=[48.69, 46.72] rss=113661.0 cg=115393.4 err=None
+SOAK i=4 short   t=0.41m dec_api=90.48 ttft=0.679 gen=256 vram=[18189, 18101] temp=[46.41, 44.75] rss=113892.4 cg=115624.9 err=None
+SOAK i=5 longgen t=0.47m dec_api=92.34 ttft=0.505 gen=1000 vram=[18189, 18101] temp=[48.47, 46.38] rss=114241.4 cg=115973.9 err=None
+SOAK i=6 8k_new  t=0.66m dec_api=98.75 ttft=4.443 gen=273 vram=[18189, 18101] temp=[49.56, 46.84] rss=114245.2 cg=115973.9 err=None
+SOAK i=7 short   t=0.78m dec_api=85.52 ttft=0.746 gen=256 vram=[18189, 18101] temp=[48.84, 46.19] rss=114489.3 cg=116217.9 err=None
+SOAK i=8 longgen t=0.85m dec_api=94.97 ttft=0.548 gen=1000 vram=[18189, 18101] temp=[49.47, 46.47] rss=114839.1 cg=116569.1 err=None
+SOAK i=9 8k_new  t=1.03m dec_api=102.58 ttft=4.449 gen=290 vram=[18189, 18101] temp=[50.06, 45.25] rss=114836.9 cg=116568.4 err=None
+SOAK i=10 short   t=1.16m dec_api=85.65 ttft=0.677 gen=256 vram=[18189, 18101] temp=[47.88, 46.69] rss=115080.0 cg=116811.5 err=None
+SOAK i=11 longgen t=1.22m dec_api=95.97 ttft=0.509 gen=1000 vram=[18189, 18101] temp=[50.25, 47.12] rss=115431.8 cg=117162.9 err=None
+SOAK i=12 8k_new  t=1.41m dec_api=104.05 ttft=4.437 gen=302 vram=[18189, 18101] temp=[50.75, 47.25] rss=115434.5 cg=117163.0 err=None
+SOAK i=13 short   t=1.53m dec_api=81.28 ttft=0.754 gen=256 vram=[18189, 18101] temp=[49.59, 46.19] rss=115678.1 cg=117405.9 err=None
+SOAK i=14 longgen t=1.6m dec_api=91.3 ttft=0.52 gen=1000 vram=[18189, 18101] temp=[50.84, 47.25] rss=116028.6 cg=117756.8 err=None
+SOAK i=15 8k_new  t=1.79m dec_api=103.81 ttft=4.451 gen=310 vram=[18189, 18101] temp=[50.81, 46.03] rss=116031.6 cg=117757.0 err=None
+SOAK i=16 short   t=1.92m dec_api=84.77 ttft=0.685 gen=256 vram=[18189, 18101] temp=[50.12, 46.62] rss=116274.3 cg=117999.6 err=None
+SOAK i=17 longgen t=1.98m dec_api=93.05 ttft=2.476 gen=1000 vram=[18189, 18101] temp=[51.22, 47.53] rss=116625.7 cg=118351.4 err=None
+SOAK i=18 8k_new  t=2.2m dec_api=98.7 ttft=4.483 gen=298 vram=[18189, 18101] temp=[50.72, 48.0] rss=116629.2 cg=118351.7 err=None
+SOAK i=19 short   t=2.33m dec_api=86.17 ttft=0.572 gen=256 vram=[18189, 18101] temp=[50.88, 47.0] rss=116872.9 cg=118595.1 err=None
+SOAK i=20 longgen t=2.39m dec_api=93.13 ttft=0.429 gen=1000 vram=[18189, 18101] temp=[51.84, 48.12] rss=115975.8 cg=117695.6 err=None
+SOAK i=21 8k_new  t=2.58m dec_api=105.95 ttft=4.289 gen=299 vram=[18189, 18101] temp=[51.5, 47.84] rss=115977.1 cg=117696.2 err=None
+SOAK i=22 short   t=2.7m dec_api=87.68 ttft=0.473 gen=256 vram=[18189, 18101] temp=[51.59, 47.22] rss=115752.8 cg=117470.6 err=None
+SOAK i=23 longgen t=2.76m dec_api=89.63 ttft=0.439 gen=1000 vram=[18189, 18101] temp=[52.12, 48.09] rss=115528.9 cg=117246.3 err=None
+SOAK i=24 8k_new  t=2.96m dec_api=106.6 ttft=4.299 gen=303 vram=[18189, 18101] temp=[52.53, 48.69] rss=115530.3 cg=117245.9 err=None
+SOAK i=25 short   t=3.08m dec_api=91.49 ttft=0.56 gen=256 vram=[18189, 18101] temp=[52.25, 48.03] rss=115306.0 cg=117021.6 err=None
+SOAK i=26 longgen t=3.14m dec_api=94.48 ttft=0.435 gen=1000 vram=[18189, 18101] temp=[52.78, 48.41] rss=115081.7 cg=116796.3 err=None
+SOAK i=27 8k_new  t=3.32m dec_api=96.62 ttft=4.301 gen=316 vram=[18189, 18101] temp=[52.81, 47.84] rss=115083.5 cg=116796.1 err=None
+SOAK i=28 short   t=3.45m dec_api=89.32 ttft=0.478 gen=256 vram=[18189, 18101] temp=[50.38, 48.09] rss=114859.1 cg=116570.7 err=None
+SOAK i=29 longgen t=3.51m dec_api=91.81 ttft=0.444 gen=1000 vram=[18189, 18101] temp=[51.19, 49.03] rss=114634.9 cg=116346.3 err=None
+SOAK i=30 8k_new  t=3.7m dec_api=101.94 ttft=4.306 gen=278 vram=[18189, 18101] temp=[51.41, 49.16] rss=114494.6 cg=116346.3 err=None
+SOAK i=31 short   t=3.82m dec_api=86.08 ttft=0.547 gen=256 vram=[18189, 18101] temp=[51.81, 48.06] rss=114207.0 cg=116121.3 err=None
+SOAK i=32 longgen t=3.88m dec_api=95.17 ttft=0.453 gen=1000 vram=[18189, 18101] temp=[52.88, 47.19] rss=114097.4 cg=116009.4 err=None
+SOAK i=33 8k_new  t=4.07m dec_api=97.95 ttft=4.402 gen=316 vram=[18189, 18101] temp=[53.75, 49.44] rss=113859.9 cg=116009.4 err=None
+SOAK i=34 short   t=4.19m dec_api=83.7 ttft=0.524 gen=256 vram=[18189, 18101] temp=[52.56, 48.81] rss=113888.5 cg=116009.7 err=None
+SOAK i=35 longgen t=4.26m dec_api=95.53 ttft=0.444 gen=1000 vram=[18189, 18101] temp=[53.19, 49.0] rss=113781.5 cg=115897.9 err=None
+SOAK i=36 8k_new  t=4.44m dec_api=101.12 ttft=4.414 gen=279 vram=[18189, 18101] temp=[53.19, 48.94] rss=113797.0 cg=115897.5 err=None
+SOAK i=37 short   t=4.56m dec_api=90.21 ttft=0.445 gen=256 vram=[18189, 18101] temp=[53.41, 49.38] rss=113797.4 cg=115897.1 err=None
+SOAK i=38 longgen t=4.62m dec_api=92.95 ttft=0.446 gen=1000 vram=[18189, 18101] temp=[53.66, 49.41] rss=113800.9 cg=115896.7 err=None
+SOAK i=39 8k_new  t=4.81m dec_api=104.02 ttft=4.26 gen=279 vram=[18189, 18101] temp=[52.41, 49.72] rss=113811.9 cg=115896.3 err=None
+SOAK i=40 short   t=4.93m dec_api=83.16 ttft=0.437 gen=256 vram=[18189, 18101] temp=[52.09, 47.41] rss=113812.0 cg=115896.9 err=None
+SOAK i=41 longgen t=4.99m dec_api=96.71 ttft=0.412 gen=1000 vram=[18189, 18101] temp=[53.72, 50.12] rss=113815.1 cg=115896.9 err=None
+SOAK i=42 8k_new  t=5.17m dec_api=110.83 ttft=4.264 gen=282 vram=[18189, 18101] temp=[54.0, 49.19] rss=113822.7 cg=115896.7 err=None
+SOAK i=43 short   t=5.28m dec_api=84.08 ttft=0.448 gen=256 vram=[18189, 18101] temp=[53.09, 47.53] rss=113823.1 cg=115897.8 err=None
+SOAK i=44 longgen t=5.35m dec_api=91.57 ttft=0.444 gen=1000 vram=[18189, 18101] temp=[53.66, 49.97] rss=113824.9 cg=115897.0 err=None
+SOAK i=45 8k_new  t=5.54m dec_api=104.15 ttft=4.26 gen=344 vram=[18189, 18101] temp=[52.47, 50.06] rss=113830.9 cg=115897.1 err=None
+SOAK i=46 short   t=5.67m dec_api=91.37 ttft=0.448 gen=256 vram=[18189, 18101] temp=[53.84, 49.19] rss=113831.8 cg=115896.9 err=None
+SOAK i=47 longgen t=5.72m dec_api=92.23 ttft=0.412 gen=1000 vram=[18189, 18101] temp=[53.72, 50.06] rss=113833.8 cg=115896.9 err=None
+SOAK i=48 8k_new  t=5.91m dec_api=100.1 ttft=4.267 gen=449 vram=[18189, 18101] temp=[52.75, 48.84] rss=113838.2 cg=115897.4 err=None
+SOAK i=49 short   t=6.06m dec_api=87.38 ttft=0.513 gen=256 vram=[18189, 18101] temp=[53.91, 49.47] rss=113839.7 cg=115896.9 err=None
+SOAK i=50 longgen t=6.12m dec_api=91.36 ttft=0.438 gen=1000 vram=[18189, 18101] temp=[52.69, 50.16] rss=113841.0 cg=115897.5 err=None
+SOAK i=51 8k_new  t=6.31m dec_api=100.87 ttft=4.408 gen=275 vram=[18189, 18101] temp=[53.72, 50.81] rss=113850.2 cg=115897.5 err=None
+SOAK i=52 short   t=6.43m dec_api=90.76 ttft=0.582 gen=256 vram=[18189, 18101] temp=[53.41, 50.12] rss=113850.4 cg=115897.2 err=None
+SOAK i=53 longgen t=6.49m dec_api=97.0 ttft=0.409 gen=1000 vram=[18189, 18101] temp=[54.25, 49.38] rss=113801.0 cg=115845.9 err=None
+SOAK i=54 8k_new  t=6.67m dec_api=102.02 ttft=4.41 gen=340 vram=[18189, 18101] temp=[54.97, 50.56] rss=113805.5 cg=115845.9 err=None
+SOAK i=55 short   t=6.81m dec_api=87.73 ttft=0.443 gen=256 vram=[18189, 18101] temp=[53.47, 48.88] rss=113805.7 cg=115845.8 err=None
+SOAK i=56 longgen t=6.86m dec_api=94.14 ttft=0.439 gen=1000 vram=[18189, 18101] temp=[54.75, 49.16] rss=113807.0 cg=115845.6 err=None
+SOAK i=57 8k_new  t=7.05m dec_api=101.71 ttft=4.264 gen=347 vram=[18189, 18101] temp=[55.03, 49.94] rss=113811.4 cg=115846.0 err=None
+SOAK i=58 short   t=7.18m dec_api=85.08 ttft=0.426 gen=256 vram=[18189, 18101] temp=[53.75, 49.69] rss=113811.9 cg=115846.5 err=None
+SOAK i=59 longgen t=7.24m dec_api=91.69 ttft=0.433 gen=1000 vram=[18189, 18101] temp=[55.06, 50.69] rss=113813.4 cg=115846.0 err=None
+SOAK i=60 8k_new  t=7.43m dec_api=107.47 ttft=4.26 gen=288 vram=[18189, 18101] temp=[54.62, 51.19] rss=113817.9 cg=115846.7 err=None
+SOAK i=61 short   t=7.55m dec_api=84.8 ttft=0.443 gen=256 vram=[18189, 18101] temp=[52.84, 50.5] rss=113818.3 cg=115846.8 err=None
+SOAK i=62 longgen t=7.61m dec_api=93.63 ttft=0.451 gen=1000 vram=[18189, 18101] temp=[54.56, 50.56] rss=113819.6 cg=115846.0 err=None
+SOAK i=63 8k_new  t=7.8m dec_api=101.89 ttft=4.266 gen=261 vram=[18189, 18101] temp=[55.19, 51.5] rss=113825.3 cg=115846.4 err=None
+SOAK i=64 short   t=7.92m dec_api=90.62 ttft=0.427 gen=256 vram=[18189, 18101] temp=[54.22, 49.72] rss=113825.6 cg=115845.2 err=None
+SOAK i=65 longgen t=7.97m dec_api=96.6 ttft=0.441 gen=1000 vram=[18189, 18101] temp=[54.25, 50.97] rss=113826.3 cg=115846.2 err=None
+SOAK i=66 8k_new  t=8.15m dec_api=109.8 ttft=4.257 gen=301 vram=[18189, 18101] temp=[55.31, 50.97] rss=113828.9 cg=115845.6 err=None
+SOAK i=67 short   t=8.27m dec_api=92.05 ttft=0.517 gen=256 vram=[18189, 18101] temp=[54.41, 49.25] rss=113829.0 cg=115846.2 err=None
+SOAK i=68 longgen t=8.33m dec_api=96.37 ttft=0.444 gen=1000 vram=[18189, 18101] temp=[54.41, 50.31] rss=113829.4 cg=115845.9 err=None
+SOAK i=69 8k_new  t=8.51m dec_api=98.54 ttft=4.409 gen=346 vram=[18189, 18101] temp=[55.16, 51.09] rss=113832.5 cg=115845.4 err=None
+SOAK i=70 short   t=8.65m dec_api=88.41 ttft=0.582 gen=256 vram=[18189, 18101] temp=[53.97, 49.12] rss=113832.7 cg=115846.6 err=None
+SOAK i=71 longgen t=8.71m dec_api=91.63 ttft=0.453 gen=1000 vram=[18189, 18101] temp=[55.0, 51.28] rss=113833.5 cg=115846.5 err=None
+SOAK i=72 8k_new  t=8.9m dec_api=98.23 ttft=4.401 gen=316 vram=[18189, 18101] temp=[55.78, 51.19] rss=113838.2 cg=115846.5 err=None
+SOAK i=73 short   t=9.03m dec_api=82.07 ttft=0.451 gen=256 vram=[18189, 18101] temp=[54.5, 49.69] rss=113838.4 cg=115846.0 err=None
+SOAK i=74 longgen t=9.09m dec_api=96.45 ttft=0.437 gen=1000 vram=[18189, 18101] temp=[55.56, 50.72] rss=113839.3 cg=115845.9 err=None
+SOAK i=75 8k_new  t=9.27m dec_api=100.67 ttft=4.259 gen=273 vram=[18189, 18101] temp=[54.81, 50.47] rss=113844.4 cg=115845.7 err=None
+SOAK i=76 short   t=9.39m dec_api=93.21 ttft=0.426 gen=256 vram=[18189, 18101] temp=[54.78, 49.91] rss=113844.8 cg=115845.6 err=None
+SOAK i=77 longgen t=9.45m dec_api=89.37 ttft=0.438 gen=1000 vram=[18189, 18101] temp=[55.59, 51.22] rss=113845.2 cg=115846.7 err=None
+SOAK i=78 8k_new  t=9.64m dec_api=113.34 ttft=4.249 gen=282 vram=[18189, 18101] temp=[55.44, 51.16] rss=113847.9 cg=115845.5 err=None
+SOAK i=79 short   t=9.76m dec_api=89.57 ttft=0.444 gen=256 vram=[18189, 18101] temp=[54.69, 50.25] rss=113848.0 cg=115846.9 err=None
+SOAK i=80 longgen t=9.81m dec_api=93.97 ttft=0.43 gen=1000 vram=[18189, 18101] temp=[54.94, 51.41] rss=113849.4 cg=115846.0 err=None
+SOAK i=81 8k_new  t=10.0m dec_api=103.18 ttft=4.256 gen=328 vram=[18189, 18101] temp=[55.06, 51.16] rss=113852.8 cg=115846.2 err=None
+SOAK i=82 short   t=10.13m dec_api=80.19 ttft=0.432 gen=256 vram=[18189, 18101] temp=[54.94, 50.25] rss=113853.2 cg=115845.8 err=None
+SOAK i=83 longgen t=10.19m dec_api=96.75 ttft=0.434 gen=1000 vram=[18189, 18101] temp=[55.38, 49.91] rss=113854.7 cg=115846.3 err=None
+SOAK i=84 8k_new  t=10.37m dec_api=104.32 ttft=4.253 gen=275 vram=[18189, 18101] temp=[54.53, 51.75] rss=113857.2 cg=115846.0 err=None
+SOAK i=85 short   t=10.49m dec_api=83.14 ttft=0.517 gen=256 vram=[18189, 18101] temp=[54.41, 49.19] rss=113857.2 cg=115845.9 err=None
+SOAK i=86 longgen t=10.55m dec_api=94.64 ttft=0.44 gen=1000 vram=[18189, 18101] temp=[55.78, 50.38] rss=113857.7 cg=115846.3 err=None
+SOAK i=87 8k_new  t=10.74m dec_api=104.55 ttft=4.389 gen=344 vram=[18189, 18101] temp=[56.38, 51.94] rss=113860.9 cg=115846.0 err=None
+SOAK i=88 short   t=10.87m dec_api=92.88 ttft=0.588 gen=256 vram=[18189, 18101] temp=[55.0, 50.62] rss=113861.0 cg=115846.7 err=None
+SOAK i=89 longgen t=10.93m dec_api=91.87 ttft=0.434 gen=1000 vram=[18189, 18101] temp=[55.66, 50.56] rss=113861.2 cg=115847.2 err=None
+SOAK i=90 8k_new  t=11.12m dec_api=102.32 ttft=4.409 gen=299 vram=[18189, 18101] temp=[54.66, 52.28] rss=113866.4 cg=115847.2 err=None
+SOAK i=91 short   t=11.24m dec_api=92.63 ttft=0.446 gen=256 vram=[18189, 18101] temp=[55.69, 51.12] rss=113866.6 cg=115845.9 err=None
+SOAK i=92 longgen t=11.3m dec_api=89.82 ttft=0.428 gen=1000 vram=[18189, 18101] temp=[55.88, 50.09] rss=113866.7 cg=115846.8 err=None
+SOAK i=93 8k_new  t=11.49m dec_api=114.18 ttft=4.24 gen=282 vram=[18189, 18101] temp=[54.88, 50.59] rss=113869.3 cg=115846.4 err=None
+SOAK i=94 short   t=11.61m dec_api=84.76 ttft=0.438 gen=256 vram=[18189, 18101] temp=[55.31, 50.91] rss=113869.4 cg=115846.5 err=None
+SOAK i=95 longgen t=11.67m dec_api=93.89 ttft=0.447 gen=1000 vram=[18189, 18101] temp=[54.44, 51.97] rss=113870.5 cg=115846.9 err=None
+SOAK i=96 8k_new  t=11.86m dec_api=101.28 ttft=4.252 gen=275 vram=[18189, 18101] temp=[55.75, 52.41] rss=113873.5 cg=115846.9 err=None
+SOAK i=97 short   t=11.97m dec_api=89.29 ttft=0.435 gen=256 vram=[18189, 18101] temp=[55.28, 50.81] rss=113873.6 cg=115846.4 err=None
+SOAK i=98 longgen t=12.03m dec_api=91.08 ttft=0.445 gen=1000 vram=[18189, 18101] temp=[55.69, 51.75] rss=113874.3 cg=115846.3 err=None
+SOAK i=99 8k_new  t=12.22m dec_api=100.07 ttft=4.269 gen=272 vram=[18189, 18101] temp=[56.03, 52.22] rss=113869.9 cg=115736.2 err=None
+SOAK i=100 short   t=12.34m dec_api=92.22 ttft=0.442 gen=256 vram=[18189, 18101] temp=[54.16, 51.75] rss=113870.3 cg=115735.5 err=None
+SOAK i=101 longgen t=12.4m dec_api=92.45 ttft=0.439 gen=1000 vram=[18189, 18101] temp=[55.78, 51.88] rss=113870.7 cg=115735.6 err=None
+SOAK i=102 8k_new  t=12.59m dec_api=105.65 ttft=4.256 gen=279 vram=[18189, 18101] temp=[56.22, 52.34] rss=113874.6 cg=115735.0 err=None
+SOAK i=103 short   t=12.71m dec_api=93.98 ttft=0.517 gen=256 vram=[18189, 18101] temp=[55.72, 51.59] rss=113874.8 cg=115735.0 err=None
+SOAK i=104 longgen t=12.76m dec_api=94.25 ttft=0.447 gen=1000 vram=[18189, 18101] temp=[56.28, 52.28] rss=113875.6 cg=115735.9 err=None
+SOAK i=105 8k_new  t=12.95m dec_api=109.31 ttft=4.4 gen=299 vram=[18189, 18101] temp=[56.06, 52.25] rss=113877.7 cg=115735.6 err=None
+SOAK i=106 short   t=13.07m dec_api=88.9 ttft=0.591 gen=256 vram=[18189, 18101] temp=[55.88, 51.88] rss=113877.8 cg=115736.1 err=None
+SOAK i=107 longgen t=13.13m dec_api=94.84 ttft=0.44 gen=1000 vram=[18189, 18101] temp=[54.38, 52.12] rss=113878.2 cg=115736.1 err=None
+SOAK i=108 8k_new  t=13.32m dec_api=108.15 ttft=4.405 gen=289 vram=[18189, 18101] temp=[56.53, 52.97] rss=113881.3 cg=115735.5 err=None
+SOAK i=109 short   t=13.44m dec_api=80.77 ttft=0.44 gen=256 vram=[18189, 18101] temp=[55.22, 50.44] rss=113881.3 cg=115734.8 err=None
+SOAK i=110 longgen t=13.5m dec_api=90.95 ttft=0.435 gen=1000 vram=[18189, 18101] temp=[55.34, 52.22] rss=113884.0 cg=115735.0 err=None
+SOAK i=111 8k_new  t=13.69m dec_api=104.25 ttft=4.245 gen=375 vram=[18189, 18101] temp=[56.25, 51.41] rss=113887.3 cg=115734.7 err=None
+SOAK i=112 short   t=13.82m dec_api=89.01 ttft=0.452 gen=256 vram=[18189, 18101] temp=[55.28, 50.5] rss=113887.6 cg=115735.3 err=None
+SOAK i=113 longgen t=13.88m dec_api=94.84 ttft=0.436 gen=1000 vram=[18189, 18101] temp=[56.12, 50.38] rss=113887.8 cg=115735.1 err=None
+SOAK i=114 8k_new  t=14.07m dec_api=109.83 ttft=4.256 gen=283 vram=[18189, 18101] temp=[56.5, 52.91] rss=113890.7 cg=115735.3 err=None
+SOAK i=115 short   t=14.18m dec_api=89.36 ttft=0.44 gen=256 vram=[18189, 18101] temp=[55.53, 51.41] rss=113890.7 cg=115735.9 err=None
+SOAK i=116 longgen t=14.24m dec_api=93.71 ttft=0.414 gen=1000 vram=[18189, 18101] temp=[56.53, 51.12] rss=113891.1 cg=115736.1 err=None
+SOAK i=117 8k_new  t=14.43m dec_api=102.36 ttft=4.249 gen=276 vram=[18189, 18101] temp=[56.53, 51.38] rss=113892.9 cg=115736.2 err=None
+SOAK i=118 short   t=14.54m dec_api=92.64 ttft=0.43 gen=256 vram=[18189, 18101] temp=[56.09, 51.31] rss=113893.0 cg=115735.3 err=None
+SOAK i=119 longgen t=14.6m dec_api=92.87 ttft=0.449 gen=1000 vram=[18189, 18101] temp=[56.34, 52.25] rss=113893.1 cg=115735.3 err=None
+SOAK i=120 8k_new  t=14.79m dec_api=109.44 ttft=4.263 gen=289 vram=[18189, 18101] temp=[56.88, 51.03] rss=113893.7 cg=115734.9 err=None
+SOAK i=121 short   t=14.91m dec_api=91.33 ttft=0.509 gen=256 vram=[18189, 18101] temp=[55.72, 50.88] rss=113893.7 cg=115735.7 err=None
+SOAK i=122 longgen t=14.96m dec_api=89.63 ttft=0.422 gen=1000 vram=[18189, 18101] temp=[55.88, 52.72] rss=113894.2 cg=115735.3 err=None
+SOAK_END {"tag": "final", "minutes": 15.0, "requests": 122, "errors": 0, "not_ok_finish": ["3:stop", "6:stop", "9:stop", "12:stop", "15:stop", "18:stop", "21:stop", "24:stop", "27:stop", "30:stop", "33:stop", "36:stop", "39:stop", "42:stop", "45:stop", "48:stop", "51:stop", "54:stop", "57:stop", "60:stop", "63:stop", "66:stop", "69:stop", "72:stop", "75:stop", "78:stop", "81:stop", "84:stop", "87:stop", "90:stop", "93:stop", "96:stop", "99:stop", "102:stop", "105:stop", "108:stop", "111:stop", "114:stop", "117:stop", "120:stop"], "health_before_all_200": true, "health_end": 200, "same_pids_all": true, "pids_start": ["188336", "188370"], "pids_end": ["188336", "188370"], "vram_between_min": 18101, "vram_between_max": 18189, "temp_max": 56.88, "power_max": 248.28, "rss_mib_first": 111879.6, "rss_mib_last": 113897.1, "cg_mib_first": 113615.6, "cg_mib_last": 115735.7, "per_cat": {"short": {"n": 41, "decode_first": 86.08, "decode_last": 89.36, "ratio_last_first": 1.0381, "decode_all": 88.41, "ttft_first_med": 0.57, "ttft_last_med": 0.45}, "longgen": {"n": 41, "decode_first": 93.05, "decode_last": 92.87, "ratio_last_first": 0.9981, "decode_all": 93.13, "ttft_first_med": 0.45, "ttft_last_med": 0.44}, "8k_new": {"n": 40, "decode_first": 101.94, "decode_last": 104.55, "ratio_last_first": 1.0256, "decode_all": 102.88, "ttft_first_med": 4.41, "ttft_last_med": 4.26}}, "degradation_ok": true, "model_stays_loaded": true, "temp_le_70": true, "verdict": "PASS"}
+0, 18189 MiB, 55.19, 228.72 W
+1, 18101 MiB, 52.97, 245.64 W
+               total        used        free      shared  buff/cache   available
+Mem:             200         110          38           5          81          89
+STOP rc=0 ms=21465 19:54:32
+Result=success
+NRestarts=0
+ExecMainCode=0
+ExecMainStatus=0
+ActiveState=inactive
+SubState=dead
+0, 1 MiB
+1, 1 MiB
+--- journal tail:
+Dec 09 19:36:03 llm-test-128 systemd[1]: Starting strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)...
+Dec 09 19:37:40 llm-test-128 systemd[1]: Started strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 19:54:11 llm-test-128 systemd[1]: Stopping strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)...
+Dec 09 19:54:32 llm-test-128 systemd[1]: strata-final.service: Deactivated successfully.
+Dec 09 19:54:32 llm-test-128 systemd[1]: Stopped strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 19:54:32 llm-test-128 systemd[1]: strata-final.service: Consumed 2h 45min 56.263s CPU time, 115.8G memory peak, 0B memory swap peak.
+--- server.log tail:
+[strata] thinking: 460 of max 1000 tokens, 98.4 tok/s, 5 s
+[strata] thinking: 536 of max 1000 tokens, 94.1 tok/s, 6 s
+[strata] thinking: 636 of max 1000 tokens, 94.6 tok/s, 7 s
+[strata] thinking: 707 of max 1000 tokens, 91.3 tok/s, 8 s
+[strata] thinking: 793 of max 1000 tokens, 90.5 tok/s, 9 s
+[strata] thinking: 875 of max 1000 tokens, 89.5 tok/s, 10 s
+[strata] thinking: 974 of max 1000 tokens, 90.2 tok/s, 11 s
+[strata] done: 1000 tokens in 12 s (89.6 tok/s) (length, cancel=False), expert cache 91.4% hit (+0.3% of the routed experts over PCIe)
+[strata] the reply reached max tokens while still thinking, so it has no answer: a thinking budget (reasoning_budget_tokens, in the request or in strata-<model>.json for every request) leaves room to answer
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+[strata] stopped
+--- engine.log tail:
+strata diag-pool (running): calls 982000 batches 982192 phases 982192 experts 4189895 entries 5399916 workers 12 host_works 1 numa_slices 0 run_ms 205204.788 wp_before_ms 110.933 phase_ms 204370.247 wp_after_ms 214.711 q
+strata diag-pool (running): calls 984000 batches 984192 phases 984192 experts 4196104 entries 5407406 workers 12 host_works 1 numa_slices 0 run_ms 205502.170 wp_before_ms 111.149 phase_ms 204665.997 wp_after_ms 215.130 q
+strata serve: prompt 126 tokens = 0 reused + 126 read in 400 ms (315.4 tok/s), 1000 generated in 11164 ms (89.6 tok/s), drafts accepted 603 of 1208, 1 checkpoints
+strata serve: decode expert cache hit rate: 91.4% (701712 hits / 768022 lookups); 2378 more read by the GPU over PCIe or from another GPU (0.3% of all 770400 routed)
+strata serve: KV streaming: 99.89% of 1584792 block reads hit VRAM, 6.8 MiB read from RAM
+strata serve: suffix drafts: 21 windows, 71 of 83 drafts accepted
+STAGE3_END 19:54:32

@@ -1,0 +1,531 @@
+{
+ "run": "p-1-PREV",
+ "cfg": "PREV",
+ "repaired": true,
+ "sha_cfg": "63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2",
+ "engine_cmd": "[strata] 2026-12-09 19:25:57 engine started: /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --aux-cpus 23 --vram-reserve-mib 2048 --pool-workers 12 --pool-cores 22,42,43,47,49,53,56,58,59,60,61,62 --host-core last --spec 8 --lookup-max-t 16 --lookup-sizes 7,8,12,16 --pool-tasks 0 --draft dflash2 --draft-model /var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack --draft-fallback none --mtp-draft-vocab /var/lib/strata-data/dflash2/draft_vocab.bin --draft-conf 0.85 --layer-split auto --conversation-cache-min-tokens 1024",
+ "startup_got": {
+  "workers": [
+   "12",
+   "22,42,43,47,49,53,56,58,59,60,61,62",
+   "63"
+  ],
+  "aux": [
+   "threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)"
+  ],
+  "draft": "DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 8 ms); windows up to 8 tokens",
+  "slots": [
+   "4714",
+   "13.76"
+  ],
+  "split": [
+   "CUDA1 PCIe probe 25.1 GB/s (best of 25.1 25.0 25.1 25.1) -> pcie_frac 0.55"
+  ],
+  "chunk": [
+   "auto: ",
+   "8192"
+  ],
+  "pcie": [
+   "0.20",
+   "12"
+  ],
+  "free": 1973,
+  "spec": [
+   "8"
+  ]
+ },
+ "startup_lines": [
+  "[strata] 2026-12-09 19:25:57 engine started: /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001",
+  "strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)",
+  "strata generate: layer split: CUDA1 PCIe probe 25.1 GB/s (best of 25.1 25.0 25.1 25.1) -> pcie_frac 0.55",
+  "strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.12 GiB free before its session carve",
+  "strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.70 GiB free before its session carve",
+  "strata generate: layer split auto: CUDA0 link 25.7 GB/s -> miss cost x1.00",
+  "strata generate: layer split auto: CUDA1 link 25.2 GB/s -> miss cost x1.00",
+  "strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9014 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements",
+  "strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)",
+  "strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only",
+  "strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)",
+  "strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 1.55 GiB of pinned RAM",
+  "strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.53 GiB free",
+  "strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)",
+  "strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)",
+  "strata generate: expert cache auto: 16.01 GiB free, 2048 MiB reserved (+0 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4716 slots",
+  "strata generate: expert cache 4714 slots, 13.76 GiB of VRAM; policy is",
+  "strata generate: layer split, CUDA1: 14.97 GiB free of 19.60, room for experts 12.46 GiB",
+  "strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4272 slots (12.46 GiB), 4272 of its 12288 profiled pairs; slot 0 verified",
+  "strata generate: layer split: CUDA0 runs layers 0-23",
+  "strata generate: layer split auto: L2 probe: the split is startable on the live free figures",
+  "strata generate: 12 expert-pool workers + the host thread",
+  "prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MA",
+  "strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)",
+  "strata serve: prompt chunk auto: 8192 tokens, a 512-slot ring",
+  "strata serve: --lookup-max-t 16: a layer split's windows stop at 8 tokens",
+  "strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)",
+  "strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window",
+  "strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)",
+  "strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)",
+  "strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 8 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the drafter is on CUDA1 (last stage), the other stages' taps are g",
+  "strata serve: PCIe share: start 0.20 from 12 pool workers (assumed 48 GB/s of expert bytes) and the 25.6 GB/s link (was 0.55)",
+  "strata serve: #4870 mid-coverage expert cache (8986 of 24576 slots, 36.6%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92",
+  "strata serve: STRATA_ADAPT_FETCH is off (a layer split)",
+  "strata serve: adaptive overlap: off: not on a layer split",
+  "strata serve: 1973 MiB of VRAM free with everything loaded",
+  "strata serve: after the expert cache was written 2303 MiB were free; 330 MiB were taken since (priced: 0 MiB of draft head and buffers + 256 MiB for the rest), 330 MiB of it for the rest",
+  "strata serve: CUDA1: 1835 MiB of VRAM free with everything loaded",
+  "strata verify: capturing the 4-token window (1879 MiB of VRAM free)",
+  "strata verify: capturing the 4-token window (1741 MiB of VRAM free)",
+  "strata verify: capturing the 1-token window (1871 MiB of VRAM free)",
+  "strata verify: capturing the 1-token window (1731 MiB of VRAM free)",
+  "strata verify: capturing the 6-token window (1863 MiB of VRAM free)",
+  "strata verify: capturing the 6-token window (1723 MiB of VRAM free)",
+  "strata verify: capturing the 3-token window (1855 MiB of VRAM free)",
+  "strata verify: capturing the 3-token window (1715 MiB of VRAM free)",
+  "strata verify: capturing the 2-token window (1847 MiB of VRAM free)",
+  "strata verify: capturing the 2-token window (1707 MiB of VRAM free)",
+  "strata verify: capturing the 8-token window (1839 MiB of VRAM free)",
+  "strata verify: capturing the 8-token window (1699 MiB of VRAM free)",
+  "strata verify: capturing the 5-token window (1831 MiB of VRAM free)",
+  "strata verify: capturing the 5-token window (1691 MiB of VRAM free)",
+  "strata verify: capturing the 7-token window (1821 MiB of VRAM free)",
+  "strata verify: capturing the 7-token window (1683 MiB of VRAM free)",
+  "strata serve: prompt 178 tokens = 0 reused + 178 read in 1001 ms (177.8 tok/s), 384 generated in 4403 ms (87.2 tok/s), drafts accepted 248 of 295, 1 checkpoints",
+  "strata serve: decode expert cache hit rate: 87.0% (172822 hits / 198641 lookups); 8239 more read by the GPU over PCIe or from another GPU (4.0% of all 206880 routed)",
+  "strata serve: KV streaming: 99.65% of 243876 block reads hit VRAM, 3.4 MiB read from RAM",
+  "strata serve: suffix drafts: 25 windows, 71 of 79 drafts accepted",
+  "strata serve: prompt 207 tokens = 0 reused + 207 read in 603 ms (343.3 tok/s), 885 generated in 9475 ms (93.4 tok/s), drafts accepted 606 of 703, 1 checkpoints",
+  "strata serve: decode expert cache hit rate: 87.3% (395751 hits / 453189 lookups); 18171 more read by the GPU over PCIe or from another GPU (3.9% of all 471360 routed)"
+ ],
+ "draft_head_mib": 0,
+ "drafter_lines": [
+  "strata generate: expert cache auto: 16.01 GiB free, 2048 MiB reserved (+0 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4716 slots",
+  "strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)",
+  "strata dflash2: selector codebooks: Q4_0 rows (about 174 MiB less than bf16)",
+  "strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 8 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the drafter is on CUDA1 (last stage), the other stages' taps are gathered onto it",
+  "strata serve: after the expert cache was written 2303 MiB were free; 330 MiB were taken since (priced: 0 MiB of draft head and buffers + 256 MiB for the rest), 330 MiB of it for the rest"
+ ],
+ "drafter_loaded": {
+  "dflash2": true,
+  "mtp_layer": false
+ },
+ "startup_bad": [],
+ "reconciled": 8,
+ "rows": [
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "cold",
+   "kind": "short",
+   "max_tokens": 384,
+   "prompt_tokens": 178,
+   "completion_tokens": 384,
+   "ttft_s": 104.621,
+   "decode_tok_s_api": 87.85,
+   "total_s": 108.983,
+   "n_pieces": 384,
+   "usage": {
+    "prompt_tokens": 178,
+    "completion_tokens": 384,
+    "total_tokens": 562,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 384
+    }
+   },
+   "finish": "length",
+   "error": null,
+   "vram_before": [
+    1,
+    1
+   ],
+   "reasoning_chars": 1455,
+   "content_chars": 0,
+   "text_sha256": "c87add59ed14e49b",
+   "t_send": 1796833557.197283,
+   "pid_uptime_s": 2.2,
+   "reused": 0,
+   "read": 178,
+   "prefill_ms": 1001,
+   "prompt_tok_s": 177.8,
+   "generated": 384,
+   "gen_ms": 4403,
+   "tok_s": 87.2,
+   "drafts_ok": 248,
+   "drafts_n": 295,
+   "checkpoints": 1,
+   "eng_block": 0,
+   "eng_lines": [
+    "strata serve: prompt 178 tokens = 0 reused + 178 read in 1001 ms (177.8 tok/s), 384 generated in 4403 ms (87.2 tok/s), drafts accepted 248 of 295, 1 checkpoints"
+   ]
+  },
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "long1",
+   "kind": "code",
+   "max_tokens": 1000,
+   "prompt_tokens": 207,
+   "completion_tokens": 885,
+   "ttft_s": 0.628,
+   "decode_tok_s_api": 91.26,
+   "total_s": 10.084,
+   "n_pieces": 861,
+   "usage": {
+    "prompt_tokens": 207,
+    "completion_tokens": 885,
+    "total_tokens": 1092,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 649
+    }
+   },
+   "finish": "stop",
+   "error": null,
+   "vram_before": [
+    18263,
+    18403
+   ],
+   "reasoning_chars": 2416,
+   "content_chars": 758,
+   "text_sha256": "cfbcda35f3bf2f20",
+   "t_send": 1796833666.2536142,
+   "pid_uptime_s": 111.2,
+   "reused": 0,
+   "read": 207,
+   "prefill_ms": 603,
+   "prompt_tok_s": 343.3,
+   "generated": 885,
+   "gen_ms": 9475,
+   "tok_s": 93.4,
+   "drafts_ok": 606,
+   "drafts_n": 703,
+   "checkpoints": 1,
+   "eng_block": 1,
+   "eng_lines": [
+    "strata serve: prompt 207 tokens = 0 reused + 207 read in 603 ms (343.3 tok/s), 885 generated in 9475 ms (93.4 tok/s), drafts accepted 606 of 703, 1 checkpoints"
+   ]
+  },
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "long2",
+   "kind": "guide",
+   "max_tokens": 1000,
+   "prompt_tokens": 127,
+   "completion_tokens": 1000,
+   "ttft_s": 0.779,
+   "decode_tok_s_api": 75.34,
+   "total_s": 14.039,
+   "n_pieces": 1000,
+   "usage": {
+    "prompt_tokens": 127,
+    "completion_tokens": 1000,
+    "total_tokens": 1127,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1000
+    }
+   },
+   "finish": "length",
+   "error": null,
+   "vram_before": [
+    18263,
+    18403
+   ],
+   "reasoning_chars": 4075,
+   "content_chars": 0,
+   "text_sha256": "809e1f3b2d7b031b",
+   "t_send": 1796833676.408593,
+   "pid_uptime_s": 121.4,
+   "reused": 0,
+   "read": 127,
+   "prefill_ms": 756,
+   "prompt_tok_s": 167.9,
+   "generated": 1000,
+   "gen_ms": 13277,
+   "tok_s": 75.3,
+   "drafts_ok": 389,
+   "drafts_n": 517,
+   "checkpoints": 1,
+   "eng_block": 2,
+   "eng_lines": [
+    "strata serve: prompt 127 tokens = 0 reused + 127 read in 756 ms (167.9 tok/s), 1000 generated in 13277 ms (75.3 tok/s), drafts accepted 389 of 517, 1 checkpoints"
+   ]
+  },
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "long3",
+   "kind": "reason",
+   "max_tokens": 1000,
+   "prompt_tokens": 169,
+   "completion_tokens": 1000,
+   "ttft_s": 0.75,
+   "decode_tok_s_api": 96.37,
+   "total_s": 11.118,
+   "n_pieces": 1000,
+   "usage": {
+    "prompt_tokens": 169,
+    "completion_tokens": 1000,
+    "total_tokens": 1169,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1000
+    }
+   },
+   "finish": "length",
+   "error": null,
+   "vram_before": [
+    18263,
+    18403
+   ],
+   "reasoning_chars": 3033,
+   "content_chars": 0,
+   "text_sha256": "7ce0d278a0102eba",
+   "t_send": 1796833690.5247252,
+   "pid_uptime_s": 135.5,
+   "reused": 0,
+   "read": 169,
+   "prefill_ms": 722,
+   "prompt_tok_s": 234.1,
+   "generated": 1000,
+   "gen_ms": 10389,
+   "tok_s": 96.3,
+   "drafts_ok": 568,
+   "drafts_n": 656,
+   "checkpoints": 1,
+   "eng_block": 3,
+   "eng_lines": [
+    "strata serve: prompt 169 tokens = 0 reused + 169 read in 722 ms (234.1 tok/s), 1000 generated in 10389 ms (96.3 tok/s), drafts accepted 568 of 656, 1 checkpoints"
+   ]
+  },
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "8k_new",
+   "kind": "8k",
+   "max_tokens": 512,
+   "prompt_tokens": 8271,
+   "completion_tokens": 301,
+   "ttft_s": 5.946,
+   "decode_tok_s_api": 74.1,
+   "total_s": 10.006,
+   "n_pieces": 298,
+   "usage": {
+    "prompt_tokens": 8271,
+    "completion_tokens": 301,
+    "total_tokens": 8572,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 289
+    }
+   },
+   "finish": "stop",
+   "error": null,
+   "vram_before": [
+    18263,
+    18403
+   ],
+   "reasoning_chars": 852,
+   "content_chars": 18,
+   "text_sha256": "295bd36d8072f58c",
+   "t_send": 1796833701.7131844,
+   "pid_uptime_s": 146.7,
+   "reused": 0,
+   "read": 8271,
+   "prefill_ms": 5893,
+   "prompt_tok_s": 1403.6,
+   "generated": 301,
+   "gen_ms": 4087,
+   "tok_s": 73.7,
+   "drafts_ok": 159,
+   "drafts_n": 223,
+   "checkpoints": 1,
+   "eng_block": 4,
+   "eng_lines": [
+    "strata serve: prompt 8271 tokens = 0 reused + 8271 read in 5893 ms (1403.6 tok/s), 301 generated in 4087 ms (73.7 tok/s), drafts accepted 159 of 223, 1 checkpoints"
+   ]
+  },
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "quality",
+   "kind": "q_arith",
+   "max_tokens": 512,
+   "prompt_tokens": 67,
+   "completion_tokens": 55,
+   "ttft_s": 0.906,
+   "decode_tok_s_api": 86.97,
+   "total_s": 1.493,
+   "n_pieces": 52,
+   "usage": {
+    "prompt_tokens": 67,
+    "completion_tokens": 55,
+    "total_tokens": 122,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 50
+    }
+   },
+   "finish": "stop",
+   "error": null,
+   "vram_before": [
+    18263,
+    18403
+   ],
+   "reasoning_chars": 146,
+   "content_chars": 3,
+   "text_sha256": "1292840bb6df5884",
+   "t_send": 1796833711.7891219,
+   "pid_uptime_s": 156.8,
+   "ans_in_content": true,
+   "ans_in_reasoning": true,
+   "reused": 0,
+   "read": 67,
+   "prefill_ms": 885,
+   "prompt_tok_s": 75.7,
+   "generated": 55,
+   "gen_ms": 602,
+   "tok_s": 91.4,
+   "drafts_ok": 38,
+   "drafts_n": 41,
+   "checkpoints": 1,
+   "eng_block": 5,
+   "eng_lines": [
+    "strata serve: prompt 67 tokens = 0 reused + 67 read in 885 ms (75.7 tok/s), 55 generated in 602 ms (91.4 tok/s), drafts accepted 38 of 41, 1 checkpoints"
+   ]
+  },
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "quality",
+   "kind": "q_seq",
+   "max_tokens": 512,
+   "prompt_tokens": 81,
+   "completion_tokens": 123,
+   "ttft_s": 0.402,
+   "decode_tok_s_api": 85.74,
+   "total_s": 1.796,
+   "n_pieces": 120,
+   "usage": {
+    "prompt_tokens": 81,
+    "completion_tokens": 123,
+    "total_tokens": 204,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 119
+    }
+   },
+   "finish": "stop",
+   "error": null,
+   "vram_before": [
+    18263,
+    18403
+   ],
+   "reasoning_chars": 259,
+   "content_chars": 2,
+   "text_sha256": "c64048ecd19874fc",
+   "t_send": 1796833713.348612,
+   "pid_uptime_s": 158.3,
+   "ans_in_content": true,
+   "ans_in_reasoning": true,
+   "reused": 0,
+   "read": 81,
+   "prefill_ms": 383,
+   "prompt_tok_s": 211.3,
+   "generated": 123,
+   "gen_ms": 1407,
+   "tok_s": 87.4,
+   "drafts_ok": 86,
+   "drafts_n": 140,
+   "checkpoints": 1,
+   "eng_block": 6,
+   "eng_lines": [
+    "strata serve: prompt 81 tokens = 0 reused + 81 read in 383 ms (211.3 tok/s), 123 generated in 1407 ms (87.4 tok/s), drafts accepted 86 of 140, 1 checkpoints"
+   ]
+  },
+  {
+   "run": "p-1-PREV",
+   "cfg": "PREV",
+   "cat": "quality",
+   "kind": "q_code",
+   "max_tokens": 512,
+   "prompt_tokens": 76,
+   "completion_tokens": 128,
+   "ttft_s": 0.43,
+   "decode_tok_s_api": 113.5,
+   "total_s": 1.528,
+   "n_pieces": 125,
+   "usage": {
+    "prompt_tokens": 76,
+    "completion_tokens": 128,
+    "total_tokens": 204,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 125
+    }
+   },
+   "finish": "stop",
+   "error": null,
+   "vram_before": [
+    18263,
+    18403
+   ],
+   "reasoning_chars": 368,
+   "content_chars": 1,
+   "text_sha256": "d591a59b148faa36",
+   "t_send": 1796833715.20943,
+   "pid_uptime_s": 160.2,
+   "ans_in_content": true,
+   "ans_in_reasoning": true,
+   "reused": 0,
+   "read": 76,
+   "prefill_ms": 411,
+   "prompt_tok_s": 184.7,
+   "generated": 128,
+   "gen_ms": 1111,
+   "tok_s": 115.2,
+   "drafts_ok": 90,
+   "drafts_n": 98,
+   "checkpoints": 1,
+   "eng_block": 7,
+   "eng_lines": [
+    "strata serve: prompt 76 tokens = 0 reused + 76 read in 411 ms (184.7 tok/s), 128 generated in 1111 ms (115.2 tok/s), drafts accepted 90 of 98, 1 checkpoints"
+   ]
+  }
+ ],
+ "n_ok": 8,
+ "engine_bad_lines": [],
+ "max": {
+  "temp": 43.12,
+  "power": [
+   252.47,
+   258.65
+  ],
+  "vram": [
+   18263.0,
+   18403.0
+  ],
+  "rss_mib": null,
+  "cg_mib": 162377
+ },
+ "stopped_cleanly": true,
+ "stop_s": null,
+ "ok": true
+}

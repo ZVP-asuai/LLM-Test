@@ -1,0 +1,34 @@
+A=ct128/final-20261209/config-prev.json
+B=ct128/final-20261209/config-final.json
+key vision:
+   A={"exe":"/opt/strata-0221/.local/share/strata/components/engine/0.1.67-linux-x86_64-cuda-cuda13/strata-vision","mmproj":"/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf","model":"/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf","gpu":true,"elastic":true,"max_tokens":1024}
+   B={"exe":"/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision","mmproj":"/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf","model":"/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf","gpu":true,"elastic":true,"max_tokens":1024}
+key drafting:
+   A="dflash2"
+   B="manual"
+key user_args:
+   A=["--spec","8","--draft-cap","16","--lookup-max-t","16","--lookup-sizes","7,8,12,16","--draft-model","/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack","--draft-conf","0.85","--pool-tasks","0"]
+   B=["--spec","4","--pool-tasks","0"]
+key exe:
+   A="/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata"
+   B="/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata"
+key cwd:
+   A="/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64"
+   B="/var/lib/strata-data/final-20261209/terminal/0.1.78"
+key log:
+   A="/var/lib/strata-data/strata-restored-20261208/server.log"
+   B="/var/lib/strata-data/final-20261209/logs/engine.log"
+key lib_dirs:
+   A=["/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build","/opt/nvidia-host"]
+   B=["/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13","/opt/nvidia-host"]
+arg --draft: A=[dflash2]  B=[mtp]
+arg --draft-model: A=[/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack]  B=(нет)
+arg --draft-fallback: A=[none]  B=(нет)
+arg --mtp-draft-vocab: A=[/var/lib/strata-data/dflash2/draft_vocab.bin]  B=(нет)
+arg --spec: A=[8]  B=[4]
+arg --draft-cap: A=[16]  B=(нет)
+arg --draft-conf: A=[0.85]  B=(нет)
+arg --lookup-max-t: A=[16]  B=(нет)
+arg --lookup-sizes: A=[7,8,12,16]  B=(нет)
+arg --mtp: B=[/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0]  (в A нет)
+n_args A=54 B=42 identical_groups=20/29

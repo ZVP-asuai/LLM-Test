@@ -1,0 +1,38 @@
+[Unit]
+Description=Strata engine preset %i (CT130, 0.2.10/0.1.56 /opt/strata-0210)
+Documentation=file:///opt/strata-0210/.local/state/strata/launch
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# strata launch daemonizes the runtime host and exits; oneshot+RemainAfterExit
+# keeps the unit "active (exited)" while the engine runs in this unit cgroup.
+Type=oneshot
+RemainAfterExit=yes
+User=strata
+Group=strata
+# 0.2.10 installation: engine registry lives in HOME, so HOME must point at
+# /opt/strata-0210 (passwd still says /opt/strata from the 0.2.8 era).
+Environment=HOME=/opt/strata-0210
+# GPU pin by UUID (RTX 3090 passed into CT130); index-free, survives reordering.
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+Environment=CUDA_VISIBLE_DEVICES=GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2
+Environment=STRATA_ALLOWED_HOSTS=192.168.1.128,127.0.0.1
+# STRATA_API_KEY lives here (root:600), read by systemd before privilege drop.
+EnvironmentFile=/etc/strata/strata.env
+LimitMEMLOCK=infinity
+TimeoutStartSec=600
+TimeoutStopSec=180
+# Prod port is 8080 (CLI overrides the bench preset port 8190).
+ExecStart=/opt/strata-0210/.local/bin/strata launch --preset %i --port 8080 --api-key-env STRATA_API_KEY --no-tui --yes
+ExecStop=/opt/strata-0210/.local/bin/strata launch --stop --preset %i
+# Hardening: engine writes only into its state + shared model mounts.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/mnt/models/strata-data /opt/strata-0210/.local /opt/strata-0210/.config /opt/strata-0210/.cache /opt/strata/.local/share/strata/install
+SupplementaryGroups=render
+
+[Install]
+WantedBy=multi-user.target

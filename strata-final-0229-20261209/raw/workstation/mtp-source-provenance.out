@@ -1,0 +1,267 @@
+--- inventory.log
+# MTP block in the BF16 checkpoint
+
+31 tensors, 5.214 GB, in 28 shards.
+
+| tensor | dtype | shape | MB |
+|---|---|---|---:|
+| `mtp.fc_embedding.weight` | BF16 | 2560x2560 | 13.1 |
+| `mtp.fc_hidden.weight` | BF16 | 2560x2560 | 13.1 |
+| `mtp.hyper_connection_mixer.hc_norm.weight` | BF16 | 10240 | 0.0 |
+| `mtp.hyper_connection_mixer.input_mix_weight_down.weight` | BF16 | 320x10240 | 6.6 |
+| `mtp.hyper_connection_mixer.input_mix_weight_up.weight` | BF16 | 10240x320 | 6.6 |
+| `mtp.layers.0.attn_hyper_connection.block_inject_weight.weight` | BF16 | 4x10240 | 0.1 |
+| `mtp.layers.0.attn_hyper_connection.hc_norm.weight` | BF16 | 10240 | 0.0 |
+| `mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight` | BF16 | 320x10240 | 6.6 |
+| `mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight` | BF16 | 10240x320 | 6.6 |
+| `mtp.layers.0.mlp.experts.down_proj` | BF16 | 512x2560x640 | 1677.7 |
+| `mtp.layers.0.mlp.experts.gate_up_proj` | BF16 | 512x1280x2560 | 3355.4 |
+| `mtp.layers.0.mlp.gate.weight` | BF16 | 512x2560 | 2.6 |
+| `mtp.layers.0.mlp.shared_expert.down_proj.weight` | BF16 | 2560x640 | 3.3 |
+| `mtp.layers.0.mlp.shared_expert.gate_proj.weight` | BF16 | 640x2560 | 3.3 |
+| `mtp.layers.0.mlp.shared_expert.up_proj.weight` | BF16 | 640x2560 | 3.3 |
+| `mtp.layers.0.mlp.shared_expert_gate.weight` | BF16 | 1x2560 | 0.0 |
+| `mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight` | BF16 | 4x10240 | 0.1 |
+| `mtp.layers.0.mlp_hyper_connection.hc_norm.weight` | BF16 | 10240 | 0.0 |
+| `mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight` | BF16 | 320x10240 | 6.6 |
+| `mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight` | BF16 | 10240x320 | 6.6 |
+| `mtp.layers.0.self_attn.indexer.index_qk_proj.weight` | BF16 | 640x2560 | 3.3 |
+| `mtp.layers.0.self_attn.indexer.k_layernorm.weight` | BF16 | 128 | 0.0 |
+| `mtp.layers.0.self_attn.indexer.q_layernorm.weight` | BF16 | 128 | 0.0 |
+| `mtp.layers.0.self_attn.k_norm.weight` | BF16 | 256 | 0.0 |
+--- fetch.log
+  MTP draft layer:   0.00 / 5.21 GB (0%)
+mtp.fc_embedding.weight done
+  MTP draft layer:   0.03 / 5.21 GB (0%)
+mtp.fc_hidden.weight done
+mtp.hyper_connection_mixer.hc_norm.weight done
+mtp.hyper_connection_mixer.input_mix_weight_down.weight done
+  MTP draft layer:   0.04 / 5.21 GB (0%)
+mtp.hyper_connection_mixer.input_mix_weight_up.weight done
+mtp.layers.0.attn_hyper_connection.block_inject_weight.weight done
+mtp.layers.0.attn_hyper_connection.hc_norm.weight done
+  MTP draft layer:   0.05 / 5.21 GB (0%)
+mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight done
+mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight done
+  MTP draft layer:   0.07 / 5.21 GB (1%)
+  MTP draft layer:   0.15 / 5.21 GB (2%)
+  MTP draft layer:   0.72 / 5.21 GB (13%)
+  MTP draft layer:   0.76 / 5.21 GB (14%)
+  MTP draft layer:   1.31 / 5.21 GB (25%)
+  MTP draft layer:   1.39 / 5.21 GB (26%)
+  MTP draft layer:   1.70 / 5.21 GB (32%)
+mtp.layers.0.mlp.experts.down_proj done
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (15 s so far) ...
+  Waiting for huggingface.co to answer (15 s so far) ...
+  Waiting for huggingface.co to answer (15 s so far) ...
+--- mtp-q4_0.gguf.report.json
+{
+ "total_bytes": 1596803072,
+ "tensors": [
+  {
+   "tensor": "mtp.fc_embedding.weight",
+   "format": "BF16",
+   "bytes": 13107200
+  },
+  {
+   "tensor": "mtp.fc_hidden.weight",
+   "format": "BF16",
+   "bytes": 13107200
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.hc_norm.weight",
+   "format": "F32",
+   "bytes": 40960
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.input_mix_weight_down.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.input_mix_weight_up.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.block_inject_weight.weight",
+   "format": "BF16",
+   "bytes": 81920
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.hc_norm.weight",
+   "format": "F32",
+   "bytes": 40960
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.experts.down_proj",
+   "format": "q4_0",
+   "bytes": 471859200,
+   "relative_rms_error_first_experts": 0.0886,
+   "seconds": 6.8
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.experts.gate_up_proj",
+   "format": "q4_0",
+   "bytes": 943718400,
+   "relative_rms_error_first_experts": 0.08942,
+   "seconds": 12.9
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.gate.weight",
+   "format": "BF16",
+   "bytes": 2621440
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.shared_expert.down_proj.weight",
+   "format": "BF16",
+   "bytes": 3276800
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.shared_expert.gate_proj.weight",
+   "format": "BF16",
+   "bytes": 3276800
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.shared_expert.up_proj.weight",
+   "format": "BF16",
+   "bytes": 3276800
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.shared_expert_gate.weight",
+   "format": "BF16",
+   "bytes": 5120
+  },
+  {
+   "tensor": "mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight",
+   "format": "BF16",
+   "bytes": 81920
+  },
+  {
+   "tensor": "mtp.layers.0.mlp_hyper_connection.hc_norm.weight",
+   "format": "F32",
+   "bytes": 40960
+  },
+  {
+   "tensor": "mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.indexer.index_qk_proj.weight",
+   "format": "BF16",
+   "bytes": 3276800
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.indexer.k_layernorm.weight",
+   "format": "F32",
+   "bytes": 512
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.indexer.q_layernorm.weight",
+   "format": "F32",
+   "bytes": 512
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.k_norm.weight",
+   "format": "F32",
+   "bytes": 1024
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.k_proj.weight",
+   "format": "BF16",
+   "bytes": 2621440
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.o_proj.weight",
+   "format": "BF16",
+   "bytes": 31457280
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.q_norm.weight",
+   "format": "F32",
+   "bytes": 1024
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.q_proj.weight",
+   "format": "BF16",
+   "bytes": 62914560
+  },
+  {
+   "tensor": "mtp.layers.0.self_attn.v_proj.weight",
+   "format": "BF16",
+   "bytes": 2621440
+  },
+  {
+   "tensor": "mtp.pre_fc_norm_embedding.weight",
+   "format": "F32",
+   "bytes": 10240
+  },
+  {
+   "tensor": "mtp.pre_fc_norm_hidden.weight",
+   "format": "F32",
+   "bytes": 40960
+  }
+ ]
+}
+--- rt-q4_0.log
+experts.bin 1415577600 B [native Q4_0/Q4_0], dense.bin 116099072 B, 29 tensors -> /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0
+  fc_embedding.weight q8_0 2560 2560 0 6963200
+  fc_hidden.weight q8_0 2560 2560 6963200 6963200
+  hyper_connection_mixer.hc_norm.weight f32 1 10240 13926400 40960
+  hyper_connection_mixer.input_mix_weight_down.weight bf16 320 10240 13967360 6553600
+  hyper_connection_mixer.input_mix_weight_up.weight bf16 10240 320 20520960 6553600
+  attn_hyper_connection.block_inject_weight.weight bf16 4 10240 27074560 81920
+  attn_hyper_connection.hc_norm.weight f32 1 10240 27156480 40960
+  attn_hyper_connection.input_mix_weight_down.weight bf16 320 10240 27197440 6553600
+  attn_hyper_connection.input_mix_weight_up.weight bf16 10240 320 33751040 6553600
+  mlp.gate.weight bf16 512 2560 40304640 2621440
+  mlp.shared_expert.down_proj.weight q8_0 2560 640 42926080 1740800
+  mlp.shared_expert.gate_proj.weight q8_0 640 2560 44666880 1740800
+  mlp.shared_expert.up_proj.weight q8_0 640 2560 46407680 1740800
+  mlp.shared_expert_gate.weight bf16 1 2560 48148480 5120
+  mlp_hyper_connection.block_inject_weight.weight bf16 4 10240 48153600 81920
+  mlp_hyper_connection.hc_norm.weight f32 1 10240 48235520 40960
+  mlp_hyper_connection.input_mix_weight_down.weight bf16 320 10240 48276480 6553600
+  mlp_hyper_connection.input_mix_weight_up.weight bf16 10240 320 54830080 6553600
+  self_attn.indexer.index_qk_proj.weight q8_0 640 2560 61383680 1740800
+--- experts.txt head
+format native
+gu_type 2
+d_type 2
+n_expert 512
+n_embd 2560
+n_ff 640
+blob_bytes 2764800
+

@@ -1,0 +1,201 @@
+== mtp_ready code:
+    return folder
+
+
+def mtp_ready(args: list[Any]) -> bool | None:
+    """Is the MTP layer this start would load on this computer? ``--mtp <folder>`` with its ``experts.bin`` (or, on a Mac, ``mtp-q2_0.gguf`` beside the folder).
+    None (not known, taken as there) when the arguments name no layer at all (an Intel route, or a layer switched off) or a draft depth instead of a folder (Qwen3.6's
+    ``--mtp 4``: that layer is its own). A DFlash2-only install keeps ``--mtp <folder>`` in the saved arguments for a later switch to the MTP, so the folder is looked at."""
+    items = [str(a) for a in args or []]
+    if "--mtp" not in items:
+        return None
+    value = _flag_value(args, "--mtp")
+    if value is None or value.isdigit():
+        return None
+    folder = _sycl_host_path(value)
+    try:
+        return (folder / "experts.bin").is_file() or (folder.parent / "mtp-q2_0.gguf").is_file()
+    except OSError:
+        return False
+
+
+VOCAB_NAME = "draft_vocab.bin"
+
+
+#: The subsets a person can choose in setup (``--draft-vocab``), by name: the files Strata ships in data/ (setup.DRAFT_VOCABS names the same ones).
+VOCAB_FILES = {"cjk": VOCAB_NAME, "en": "draft_vocab_en.bin", "cyrillic": "draft_vocab_cyrillic.bin", "fr": "draft_vocab_fr.bin", "latin": "draft_vocab_latin.bin", "arabic": "draft_vocab_arabic.bin"}
+#: The sha256 of the 27-Han-token subset up to 0.1.26 (setup.OLD_DRAFT_VOCABS): a copy that is any shipped subset may be replaced by the person's later choice, a made-by-hand one never.
+OLD_VOCAB_SHA256 = {"369151522226a5edaa5f12cfd1e2ae7db8f4fbdbd222f3dcf327dced9597fb25"}
+
+
+def shipped_vocab(choice: str | None = None) -> Path:
+    """The draft vocabulary Strata ships with (``data/draft_vocab.bin``, also in the packaged Control), or the shipped subset named ``choice`` (cjk, en, cyrillic, fr)."""
+    return Path(__file__).resolve().parents[1] / "data" / VOCAB_FILES.get(choice or "cjk", VOCAB_NAME)
+
+
+# --------------------------------------------------------------------------------------------------- the vocabulary by the computer's language
+#
+# DFlash2 proposes tokens only from the draft vocabulary. The default one (cjk) holds English, code and every Chinese / Japanese / Korean token and misses 46% of the tokens of a Russian answer
+# and 20-26% of German, Spanish, French and Polish ones. Measured on l620 (RESULTS-DRAFT-VOCAB.md): `cyrillic` gives Russian +26%, `latin` (English + the tokens of de / es / fr / pl text) +8 to +12%
+# on those four, both within 0.3% of the default on English and code; either file costs 12-16% on Chinese and Japanese. So with no choice saved, the file follows the computer's languages, and
+# anything that could mean Chinese, Japanese or Korean keeps the default (the costs are lopsided: the wrong file on CJK text costs far more than the right one gains elsewhere).
+== folder lookup:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/discovery.py:362:    return (path / "experts.bin").exists() or (path.is_file() and path.exists())
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/discovery.py:448:    """The ``mtp/rt`` folder of the first data folder that holds the draft layer (``<data>/mtp/rt/experts.bin``), the place setup writes it to. None when none does."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/discovery.py:454:            if (rt / "experts.bin").is_file():
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/discovery.py:523:            if (data / "mtp" / "rt" / "experts.bin").is_file():
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:1690:    """Is the MTP layer this start would load on this computer? ``--mtp <folder>`` with its ``experts.bin`` (or, on a Mac, ``mtp-q2_0.gguf`` beside the folder).
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:1701:        return (folder / "experts.bin").is_file() or (folder.parent / "mtp-q2_0.gguf").is_file()
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2002:    """#7090: does ``--pack`` in these engine arguments name the canonical pack: a folder with experts.bin and no native_experts.txt (setup builds it for Q2_0 on a CPU with
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2010:        return (folder / "experts.bin").is_file() and not (folder / "native_experts.txt").is_file()
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_fit.py:39:#: install reads by range requests from the public Qwen repo at the pinned revision.  They are temporary; the runtime built from them is GGUF_MTP_BYTES (experts.bin 855,638,016 + dense.bin 69,106,688 = 924,744,704 B, 
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/setup_config.py:233:        # most-used experts outside VRAM pinned within RAM less 17 GB (24 on a unified-memory GPU), the rest read from experts.bin.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/setup_config.py:243:               "experts.bin on the SSD as needed")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/setup_config.py:244:    elif low_ram:   # the experts from the pack's experts.bin: the ones the GPU does not hold copied into RAM, or mapped
+== mtp dir helpers:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/discovery.py:524:                out["mtp"] = data / "mtp" / "rt"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/discovery.py:531:    if out["mtp"] is None:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/discovery.py:532:        out["mtp"] = mtp_layer_in(*others)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/doctor.py:176:        return cfg.get("mtp") is not False and drafting.choice_of(cfg.get("drafting"), model_name=cfg.get("model_name"), backend=backend, archs=archs,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2397:            cfg["mtp"] = q4_mode == "mtp"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2423:        if asked == "off" or cfg.get("mtp") is False:            # no drafter for this model (its draft layer is off, or a feed model whose entry says drafter: none): say so, start none
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2425:            cfg["args"] = strip_draft_flags(args) if cfg.get("mtp") is False else strip_mtp_flags(strip_draft_flags(args))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2428:            cfg["mtp"] = False                                    # Intel Arc: the build does not fit the card with the drafter the person named: plain + lookup, never a drafter that changes the answers
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2437:                    cfg["mtp"] = False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2475:                cfg["mtp"] = False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2484:            cfg["mtp"] = False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2494:    if cfg.get("mtp") is False and normalize(mode) == "auto":
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2519:        cfg["mtp"] = False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2522:        if cfg.get("drafting") is not None and normalize(cfg.get("drafting")) != "off" and cfg.get("mtp") is False:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/drafting.py:2523:            cfg["mtp"] = True                                 # an explicit drafter choice overrides an older "mtp": false
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/draft_layer.py:31:    return isinstance(cfg, dict) and cfg.get("mtp") is False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/hy4_flash.py:368:    if s.mtp == "off" and s.drafting == "mtp" or s.mtp == "on" and s.drafting == "off":
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/intel_spec.py:135:    args, note = plan(cfg.get("args"), cfg.get("user_args"), cards, mtp_off=cfg.get("mtp") is False)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/ling32_family.py:414:def find_mtp(model: str | os.PathLike | None, extra_dirs=()) -> Path | None:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/ling32_fit.py:449:            got["mtp"]["mode"] = "auto"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/ling32_fit.py:451:        base["mtp"]["mode"] = "auto"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/ling32_fit.py:502:    got["mtp"] = {"on": bool(mtp), "mode": "on" if mtp else "off", "vram_mib": round(mv / MIB), "k_max": (spec_block or MTP_DEFAULT_BLOCK) if mtp else None}
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/models_move.py:82:                group = kind if kind == "mtp" or len(parts) < 3 else parts[1].lower()   # a model's GGUF files and its pack are one model
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:822:    tier on the standalone host: STRATA_BUILD_FLAG_READY["mtp"] (yes since Q4-CORE's MTP work: `--mtp <MTP.strata> --spec 2`)."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:824:        return bool(STRATA_METAL_READY["mtp"])
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:826:        return bool(STRATA_SYCL_READY["mtp"])
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:827:    return True if build in GGUF_BUILDS else bool(STRATA_BUILD_FLAG_READY["mtp"]) if build in BUILDS else False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1014:GGUF_REMOTE = {"shard1": GGUF_BUILD + "/" + GGUF_FILES["shard1"][0], "shard2": GGUF_BUILD + "/" + GGUF_FILES["shard2"][0], "mtp": "MTP/" + GGUF_FILES["mtp"][0], "mmproj": GGUF_FILES["mmproj"][0]}
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1401:    order = ["shard1", "shard2"] + (["mmproj"] if vision else []) + (["mtp"] if mtp else [])
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1475:    out += (([ENGINE_FILE_FLAGS["mtp"], str(mtp_rt)] + gguf_spec_args(spec_k)) if mtp_rt and not loop_drops_mtp(GGUF_BUILD, backend, loop) else GGUF_PLAIN_SPEC)      # Loop on: no --mtp (loop_drops_mtp)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1603:    if mtp and ready["mtp"]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1604:        out += [f["mtp"], str(mtp), *STRATA_SPEC_ARGS]
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1663:        return [ENGINE_FILE_FLAGS["mtp"], str(mtp), "--spec", str(int(spec_k) if spec_k else GGUF_SPEC_DEFAULT_K)]
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1665:        return [ENGINE_FILE_FLAGS["mtp"], str(mtp)]
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1666:    if not gguf:                                           # a .strata build: the engine's own spelling, only when it takes it (STRATA_BUILD_FLAG_READY["mtp"])
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1667:        return [STRATA_BUILD_FLAGS["mtp"], str(mtp), *STRATA_SPEC_ARGS] if STRATA_BUILD_FLAG_READY["mtp"] else []
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1668:    return [ENGINE_FILE_FLAGS["mtp"], str(mtp)] + gguf_spec_args(spec_k) + (list(SYCL_GGUF_MTP_ARGS) if sycl else [])
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/qwen4_family.py:1755:def find_mtp(model: str | os.PathLike | None, extra_dirs=()) -> Path | None:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/setup_config.py:541:            cfg["mtp"] = False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/setup_config.py:548:            cfg["mtp"] = True                          # explicit, so carry_over does not bring an earlier false back
+== tools:
+"""tools/mtp_fetch.py - plan v0.3, P0.3/P6: the MTP block from the BF16 checkpoint, without the checkpoint.
+
+The GSQ-RCO GGUF ships no MTP head. The BF16 checkpoint (Qwen/Qwen3.8-Flash-Next, 360 GB in 131 shards) does:
+31 `mtp.*` tensors scattered over 28 shards. Safetensors puts a JSON header (name -> dtype, shape, byte range)
+at the start of each shard, so HTTP range requests can read the headers and then only the MTP tensors.
+
+    python tools/mtp_fetch.py inventory --out DIR          # headers only (a few KB per shard)
+    python tools/mtp_fetch.py fetch --out DIR [--only SUBSTR]  # the MTP tensors themselves, resumable
+    python tools/mtp_fetch.py verify --out DIR             # the fetched tensors against SHA256 (exit 3: bad ones)
+
+`fetch` writes one raw file per tensor plus `mtp-manifest.json` (dtype, shape, source shard, byte range,
+sha256). It never downloads anything but the ranges named in the headers. Nothing here runs a model.
+
+#327: a mirror or proxy that ignores the Range header answers 200 with the whole shard - its JSON header and
+unrelated tensors - and a proxy may cut that to the requested length, so neither the size nor a hash of what was
+downloaded catches it (the drafter then accepts nothing, silently).  A range read therefore needs a 206 whose
+Content-Range is the range asked for, and every tensor of the pinned revision is checked against SHA256 below.
+"""
+import sys
+if sys.platform == "win32":
+    # CPython 3.12's WMI helper (_wmi, behind platform.system() / uname()) takes an access violation in a worker thread when WMI refuses the
+    # account (0x80041003) and the caller has already gone (DIAG-WINHOST-0216). Without _wmi, platform uses the registry and the environment.
+    sys.modules["_wmi"] = None
+
+import argparse
+import collections
+import concurrent.futures
+import hashlib
+import json
+import os
+import struct
+import sys
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from strata_control import netpolicy, tls  # noqa: E402
+== experts.bin / mtp dirs on disk:
+/var/lib/strata-data/dflash2/draft_vocab.bin
+/var/lib/strata-data/strata-research-20261208/upstream/Strata-0.2.29/terminal/data/draft_vocab.bin
+/var/lib/strata-data/final-20261209/dflash2/draft_vocab.bin
+/var/lib/strata-data/final-20261209/terminal/0.1.78/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q2_0/experts.bin
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.bin
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0225/port-legacy/source/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/source/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/source/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/source/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/source/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261204/stage2/src/Strata-119f81f2eff98c9a4516fe563c90cb51ff9fd9f3/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-equal-tail/source/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/source/terminal/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261204/stage2/ctl/strata-control-0.1.74-linux-x86_64/data/draft_vocab.bin
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/source/terminal/data/draft_vocab.bin
+/opt/strata-ab-0215/control/data/draft_vocab.bin
+/opt/strata-0228/.local/share/strata/terminal/0.1.75.2/data/draft_vocab.bin
+/opt/strata-0210/.local/share/strata/terminal/0.1.54/data/draft_vocab.bin
+/opt/strata/.local/share/strata/terminal/0.1.54/data/draft_vocab.bin
+/opt/strata-latest/.local/share/strata/terminal/0.1.61/data/draft_vocab.bin
+/opt/strata-0221/.local/share/strata/terminal/0.1.67/data/draft_vocab.bin
+/opt/strata-ab-0216/.local/share/strata/terminal/0.1.62/data/draft_vocab.bin
+/opt/strata-ab-0212/control/data/draft_vocab.bin
+/root/.local/share/strata/Strata-data/dflash2/draft_vocab.bin
+/root/.local/share/strata/terminal/0.1.76/data/draft_vocab.bin
+/root/models-dl/PolyStrata/terminal/data/draft_vocab.bin
+/root/src/strata-src-0167p/terminal/data/draft_vocab.bin
+total 1451172
+drwxrwxr-x 3 strata strata       4096 Nov  6 15:44 .
+drwxr-xr-x 3 strata strata       4096 Nov 18 12:21 ..
+-rw-r--r-- 1 strata strata      21057 Nov  6 15:44 compat-bf16.json
+-rw-r--r-- 1 strata strata     167871 Nov  6 15:44 conversions.json
+-rw-r--r-- 1 strata strata 1485688320 Nov  6 15:44 dense.bin
+-rw-r--r-- 1 strata strata      93560 Nov  6 15:44 index.txt
+-rw-r--r-- 1 strata strata       5795 Nov  6 15:44 native_experts.txt
+drwxrwxr-x 2 strata strata       4096 Oct 31 20:39 tokenizer
+total 24
+drwxr-xr-x 6 strata strata 4096 Nov 24 17:25 .
+drwxr-xr-x 3 strata strata 4096 Nov 24 16:00 ..
+drwxr-xr-x 6 strata strata 4096 Nov 24 18:42 components
+drwxr-xr-x 2 strata strata 4096 Nov 24 20:52 install
+drwxr-xr-x 4 strata strata 4096 Nov 24 19:05 Strata-data
+drwxr-xr-x 3 strata strata 4096 Nov 24 16:00 terminal
+total 2427632
+drwxr-xr-x  5 root root       4096 Dec  1 17:05 .
+drwxr-xr-x 32 root root       4096 Dec  2 00:17 ..
+drwxr-xr-x  3 root root       4096 Dec  1 17:01 bf16
+-rw-r--r--  1 root root       4638 Dec  1 17:01 fetch.log
+-rw-r--r--  1 root root       2438 Dec  1 16:57 inventory.log
+-rw-r--r--  1 root root  889017216 Dec  1 17:04 mtp-q2_0.gguf
+-rw-r--r--  1 root root       3588 Dec  1 17:04 mtp-q2_0.gguf.report.json
+-rw-r--r--  1 root root 1596806016 Dec  1 17:05 mtp-q4_0.gguf
+-rw-r--r--  1 root root       3588 Dec  1 17:05 mtp-q4_0.gguf.report.json
+-rw-r--r--  1 root root       1891 Dec  1 17:04 pack-q2_0.log
+-rw-r--r--  1 root root       1891 Dec  1 17:05 pack-q4_0.log
+drwxr-xr-x  2 root root       4096 Dec  1 17:05 rt-q2_0
+-rw-r--r--  1 root root       2042 Dec  1 17:05 rt-q2_0.log
+drwxr-xr-x  2 root root       4096 Dec  1 17:05 rt-q4_0
+-rw-r--r--  1 root root       2050 Dec  1 17:05 rt-q4_0.log
+-rw-r--r--  1 root root          0 Dec  1 17:01 verify.log
+ST3_DONE 19:15:02

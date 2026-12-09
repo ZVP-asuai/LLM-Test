@@ -1,0 +1,126 @@
+=== 0.1.77 drafting refs:
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/web/app.js:811:    // #5080: the MTP line only when the MTP is the drafter (eng.drafting, strata_control/drafting.py engine_info; an engine too old to say had only the MTP
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/web/app.js:812:    ["Speculation", eng.spec && (eng.drafting == null || eng.drafting === "mtp") ? `MTP drafts up to ${Math.max(0, (eng.mtp_max || eng.spec) - 1)} tokens${e
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:2:with native DSpark speculative drafting, on-demand in-process Vision, `--gpus 2` dual-GPU EP, and `1..64` continuous-batching parallelism (`--parallel`).
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:48:    raw = cfg.get("drafting")
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:51:    choice = str(raw if raw not in (None, "") else inkling_family.default_drafting(cfg.get("backend"))).strip().lower()
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:53:        # measured at the first start of this placement (strata_control/inkling_probe.py); no valid probe yet = off, and needs_drafting_probe() says so
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:65:def needs_drafting_probe(cfg: dict) -> bool:
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:66:    """True when this run config wants the measured drafting choice ("drafting": "auto", or nothing chosen) and
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:70:    raw = cfg.get("drafting")
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:71:    choice = str(raw if raw not in (None, "") else inkling_family.default_drafting(cfg.get("backend"))).strip().lower()
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:77:_NOTE = {"text": ""}   # the probe's sentence for the next engine start's /metrics (drafting_note), set by engine_args
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:149:def drafting_info(args: list, info: dict | None = None, log_text: str | None = None) -> dict[str, str]:
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:150:    """Metrics/status view of Inkling-2-Mini's drafter (`drafting`: `"dflash2"` | `"off"`). DFlash 2 is the one drafter; the engine's own INFO line sti
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:159:        return {"drafting": "off", "drafting_note": text}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:161:    # #6741: the engine says what it started with (INFO ... drafting=dspark|off). It leaves DSpark off when the CUDA layers are split across
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:164:    said = str((info or {}).get("drafting") or "").strip().lower()
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:166:        return {"drafting": "dflash2", "drafting_note": text}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:170:            return {"drafting": "off", "drafting_note": left_out}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:171:        return {"drafting": "off", "drafting_note": _drafting_off_note(items, info) if asked else text}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:173:        return {"drafting": "dflash2", "drafting_note": text}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:174:    return {"drafting": "off", "drafting_note": left_out or text}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:183:def _drafting_off_note(items: list[str], info: dict | None) -> str:
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/inkling_kind.py:316:    if announce and isinstance(cfg.get("drafting_probe"), dict):          # why drafting is on or off here, for /metrics and `strata launch --status`
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/hy4_kind.py:58:    choice = str(cfg.get("drafting") or hy4_family.DEFAULT_DRAFTER).lower()
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:29:MISSING_MTP_NOTE = "the draft layer is not complete on this computer (a file is missing), so the model runs without drafting; turn Drafting to MTP to make
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:237:            from strata_control import drafting
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:238:            args = _without(drafting.strip_draft_flags(args), ("--mtp", "--spec", "--spec-min-p", "--batch-mtp")) + qwen4_family.GGUF_PLAIN_SPEC
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:260:            from strata_control import drafting
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:261:            args = drafting.strip_draft_flags(args)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:264:                drafting.remember_note(drafting.NOT_HERE)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:579:    want_df2 = str(cfg.get("drafting") or "").strip().lower() == "dflash2" and not draft_layer_off(cfg)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:582:        from strata_control import drafting
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:587:                drafting.remember_note(drafting.NOT_HERE)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:593:            why = drafting.NOT_THIS_CARD if be_low != "cuda" else drafting.NOT_SERVED
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:595:                drafting.remember_note(why)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:596:                print(f"[strata] {drafting.line('mtp' if have_mtp else 'off', why)}", flush=True)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:598:            backend, archs = drafting.hardware_for(cfg.get("backend"))
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:605:            decision = drafting.apply(
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:607:                data_dir=drafting.data_dir_of(out) or drafting.default_data_dir(),
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.77-linux-x86_64/serve/qwen4_kind.py:617:                drafting.remember_note(decision.note)
+cut: write error: Broken pipe
+=== 0.1.70 drafting refs:
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_hy4_dialect.py:270:            self.assertEqual(hy4_kind.engine_args({**cfg, "drafting": "off"}, "x", announce=False), self.BASE + ["--vision", "v.strata"] + self.SR)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_hy4_dialect.py:275:                self.assertIn("--draft", hy4_kind.engine_args({**cfg, "drafting": word}, "x", announce=False), word)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_commit_limit.py:64:    """A real process and a real pipe (a fake engine program that writes the engine's own line to its stderr, which is the log), like serve/test_dr
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_model_card_sampling.py:145:        # Issue #3354: when MTP drafting is enabled and the request specifies no sampling parameters,
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_track5a_serve_fixes.py:270:            out = hy4_kind.engine_args({"args": ["--native", "m.strata", "--pool-workers", "7"], "drafting": "off"})
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_track5a_serve_fixes.py:274:            out = inkling_kind.engine_args({"args": ["--native", "m.strata", "--pool-workers", "7"], "drafting": "off"})
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/web/app.js:811:    // #5080: the MTP line only when the MTP is the drafter (eng.drafting, strata_control/drafting.py engine_info; an engine too old to say had only the MTP
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/web/app.js:812:    ["Speculation", eng.spec && (eng.drafting == null || eng.drafting === "mtp") ? `MTP drafts up to ${Math.max(0, (eng.mtp_max || eng.spec) - 1)} tokens${e
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_split_fallback.py:101:        """strata_control/split_engine.split_config writes "drafting": "mtp" (what the split engine runs), so the drafter step, which resolves A
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_split_fallback.py:116:        # the layer split that starts instead keeps the person's drafting word, or none (Auto)
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_split_fallback.py:117:        self.assertNotIn("drafting", cfg["split_fallback"])
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_split_fallback.py:118:        cfg = SE.split_config({**base, "drafting": "auto"}, decision, exe="/e/strata-split-2", native="/m/a.gguf", mtp_dir="/d/mtp/rt",
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_split_fallback.py:120:        self.assertEqual(cfg["split_fallback"]["drafting"], "auto")
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/test_split_fallback.py:121:        self.assertEqual(cfg["drafting"], "mtp")
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:2:with native DSpark speculative drafting, on-demand in-process Vision, `--gpus 2` dual-GPU EP, and `1..64` continuous-batching parallelism (`--parallel`).
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:48:    raw = cfg.get("drafting")
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:51:    choice = str(raw if raw not in (None, "") else inkling_family.default_drafting(cfg.get("backend"))).strip().lower()
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:53:        # measured at the first start of this placement (strata_control/inkling_probe.py); no valid probe yet = off, and needs_drafting_probe() says so
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:65:def needs_drafting_probe(cfg: dict) -> bool:
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:66:    """True when this run config wants the measured drafting choice ("drafting": "auto", or nothing chosen) and
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:70:    raw = cfg.get("drafting")
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:71:    choice = str(raw if raw not in (None, "") else inkling_family.default_drafting(cfg.get("backend"))).strip().lower()
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:77:_NOTE = {"text": ""}   # the probe's sentence for the next engine start's /metrics (drafting_note), set by engine_args
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:149:def drafting_info(args: list, info: dict | None = None, log_text: str | None = None) -> dict[str, str]:
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:150:    """Metrics/status view of Inkling-2-Mini's drafter (`drafting`: `"dflash2"` | `"off"`). DFlash 2 is the one drafter; the engine's own INFO line sti
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:159:        return {"drafting": "off", "drafting_note": text}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:161:    # #6741: the engine says what it started with (INFO ... drafting=dspark|off). It leaves DSpark off when the CUDA layers are split across
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:164:    said = str((info or {}).get("drafting") or "").strip().lower()
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:166:        return {"drafting": "dflash2", "drafting_note": text}
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/inkling_kind.py:170:            return {"drafting": "off", "drafting_note": left_out}
+cut: write error: Broken pipe
+=== 0.1.77 lazy/ready/health:
+7:non-stream), GET /v1/models, GET /models, GET /props, GET /slots, GET /health, GET /mcp. One sequence at a time behind a FIFO (plan: one resident sequence).
+367:from serve import ready as ready_file  # noqa: E402
+879:                 env: dict | None = None, lazy: bool = False, cpus: list[int] | None = None, _attempt: int = 0,
+925:        if lazy:
+1027:                StrataEngine.__init__(self, exe, args, cwd, log, env, lazy, cpus, _attempt + 1, retry_args, retry_vram_args)
+1040:                StrataEngine.__init__(self, exe, retry_vram_args, cwd, log, env, lazy, cpus, 0, None, None)
+1053:                StrataEngine.__init__(self, exe, retry_args, cwd, log, env, lazy, cpus, 0, None, None)
+1413:            # a lazy first start never reached the post-READY __init__ where slot_cv is made (#1527)
+3356:    def __init__(self, cfg: dict, log=None, env: dict | None = None, lazy: bool = False):
+3382:        if not lazy and not self.elastic:
+4689:        self.idle_unload_s = 0
+5044:        """The context the endpoints report (/v1/status, /v1/models, /props, /health, /slots, /metrics): the engine's,
+5607:    def start_idle_unload(self):
+5608:        if not self.idle_unload_s or not hasattr(self.engine, "unload"):
+5610:        print(f"[strata] the model unloads after {self.idle_unload_s} s without requests", flush=True)
+5614:                time.sleep(max(1.0, min(30.0, self.idle_unload_s / 4)))
+5616:                    self.unload(idle_for=self.idle_unload_s)
+7500:        # /health stayed ok. It is an error now, counted in the log, so a client's retry can tell it from an answer.
+8258:            elif path in ("/health", "/api/health"):
+8311:                    if not loaded and (svc.idle_unload_s or getattr(svc.engine, "unloaded", False)):
+9492:def start_engine_or_fallback(cfg: dict, exe: str, effort_end: list[str] | None, env: dict, lazy: bool, tok, *, offline: bool = False,
+9500:        return StrataEngine(exe, engine_args(cfg, exe) + extra, cwd=cfg.get("cwd"), log=cfg.get("log"), env=env, lazy=lazy,
+9530:    engine = StrataEngine(exe2, engine_args(cfg2, exe2) + extra2, cwd=cfg2.get("cwd"), log=cfg2.get("log"), env=env2, lazy=lazy,
+9537:def start_replicas(cfg: dict, groups: list[list[int]], exe: str, effort_end: list[str], lazy: bool,
+9559:                                      env=child_env(rc, offline=offline), lazy=lazy, cpus=cpus[i] if cpus else None,
+9597:            return start_replicas({**cfg, "replica_shared_arena": False}, groups, exe, effort_end, lazy, offline=offline)
+9608:def start_split(cfg: dict, spec: dict, exe: str, effort_end: list[str], lazy: bool, *, offline: bool = False):
+9628:                                         env=child_env(rc, offline=offline), lazy=lazy, retry_args=mtp_retry_args(rc, exe, effort_end),
+9910:    ap.add_argument("--ready-file", help="write a JSON instance record once the API is bound and model state is known")
+9946:    ap.add_argument("--lazy", action="store_true", help="start the API unloaded (the engine and the vision encoder start with the first request)")
+9955:                         "model servers) can use the VRAM; the next request loads it again (also \"idle_unload_s\" "
+10000:            owner_guard.start(a.owner_fd, grace=(a.shutdown_timeout or 0) + 40)
+10003:    if a.shutdown_timeout is not None and not 0 <= a.shutdown_timeout <= 300:
+10025:        ready_path = ready_file.preflight(a.ready_file) if a.ready_file else None
+10128:    lazy = False
+10142:        lazy = a.lazy or cfg.get("lazy_load") is True
+10148:                  "loading the vision encoder ..." if not lazy else
+10167:                                env=vision_env(cfg, env), lazy=lazy)
+10171:        print("model unloaded; the first request loads it ..." if lazy else
+10231:            engine = start_replicas(cfg, groups, exe, extra_args, lazy, offline=a.offline)
+10233:            engine = start_split(cfg, split, exe, extra_args, lazy, offline=a.offline)
+10235:            engine = start_engine_or_fallback(cfg, exe, effort_end, env, lazy, tok, offline=a.offline, batch_telemetry=a.batch_telemetry)
+10399:    svc.idle_unload_s = a.idle_unload if a.idle_unload is not None else float(cfg.get("idle_unload_s") or 0)
+10513:    svc.start_idle_unload()
+10546:                  "model_id": svc.model, "model_state": "unloaded" if lazy else "ready",
+10555:                ready_file.publish(ready_path, record)
+10569:        if a.shutdown_timeout is not None:
+10573:                                          "deadline_s": a.shutdown_timeout})
+10575:                print(f"[strata] draining {pending} inference call(s) for up to {a.shutdown_timeout:g} s ...",
+10577:            pending = svc.wait_for_drain(a.shutdown_timeout)
+10603:                ready_file.remove_if_owned(ready_path, svc.instance_id)

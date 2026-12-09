@@ -1,0 +1,200 @@
+[strata] 2026-12-09 19:19:16 engine started: /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context 262144 --kv int8 --ple-io ram --kv-resident 32768 --vision --vram-elastic --conversation-cache-slots 12 --conversation-cache-mib 16384 --draft dflash2 --draft-fallback none --mtp-draft-vocab /var/lib/strata-data/final-20261209/dflash2/draft_vocab.bin --aux-cpus 23 --vram-reserve-mib 2048 --pool-workers 12 --pool-cores 22,42,43,47,49,53,56,58,59,60,61,62 --host-core last --spec 8 --draft-cap 16 --lookup-max-t 16 --lookup-sizes 7,8,12,16 --draft-model /var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack --draft-conf 0.85 --pool-tasks 0 --layer-split auto --conversation-cache-min-tokens 1024
+strata: sm_86 (Ampere): 17 exact speed switches on by default (STRATA_SM86_PERF=0 turns them off; a switch you set is kept): ADAPT_LAG CPU_IQ_ALL_EXACT1 SIDE_MIXER ATTN_DAILY GR_UP75 GU_SWIGLU QSA_ROWS B6_MMVQ_ROWS DEQUANT_SIDE LFUSE PLE_COMPACT PLE_COPY_STREAM HC_UPMIX Q80_ROWS1 EXP_MODE PREFILL_CPU_SHARE_NT VERIFY_DEVICE_HITS
+strata generate: NVIDIA: --prefill auto may take chunks up to 32768 (STRATA_NV_CHUNK=0 keeps 8192, =16 keeps 16384)
+strata generate: memory guard: limit 200.0 GiB (source: meminfo), current 0.9 GiB, reclaimable cache credited 0.0 GiB; available 199.1 GiB (MemAvailable 199.1 GiB), floor 2560 MiB
+strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+strata: a model with K-quant experts (Unsloth UD-Q4/Q5/Q6_K_XL) reads its prompt on Strata's own kernels (Q4_K and Q5_K gate/up with a Q5_1 or Q8_0 down); the 'prompt kernels' line below gives the counts
+strata generate: PCIe probe: 24.7 GB/s host->device (best of 24.6 24.7 24.6 24.6) -> pcie_frac 0.55 (default 0.55)
+strata generate: CPU expert kernels: AVX-2
+strata generate: native pack: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 experts (largest blob 3.99 MB), token embedding Q8_0 in mapped host memory (644 MiB, 1.2 s)
+strata generate: 1416 MiB of weights loaded from /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 in 1.3 s (303 canonical tensors skipped: served natively)
+strata: STRATA_HC_Q8=1: 0.63 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: 495 native projection matrices, 3619.14 MiB of weights, in 3.6 s
+strata generate: PLE table locked in RAM (--ple-io ram) in 3.0 s
+strata generate: layer split: CUDA1 PCIe probe 25.2 GB/s (best of 25.0 25.1 25.2 25.2) -> pcie_frac 0.55
+strata generate: profile /var/lib/strata-data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots
+strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.11 GiB free before its session carve
+strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.70 GiB free before its session carve
+strata generate: layer split auto: CUDA0 link 25.8 GB/s -> miss cost x1.00
+strata generate: layer split auto: CUDA1 link 25.4 GB/s -> miss cost x1.00
+strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9010 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+strata: STRATA_HC_Q8=1: 0.32 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+strata: STRATA_HC_Q8=1: 0.32 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 1.55 GiB of pinned RAM
+strata generate: PLE on, table 320001536 rows of /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.52 GiB free
+strata generate: GPU 0: NVIDIA GeForce RTX 3080, compute capability 8.6
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert arena: cudaHostRegister PORTABLE ok; MAP_HUGETLB unavailable (needed 36727 2 MiB pages, vm.nr_hugepages=0); transparent huge pages skipped (STRATA_NO_ARENA_THP)
+strata generate: loaded 71.73 GiB at 1.04 GiB/s
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 39 (automatic), participating threads: 13
+strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)
+strata generate: CPU workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62 (12 workers, your --pool-cores list, one per physical core; host on 63)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: expert cache auto: 16.01 GiB free, 2048 MiB reserved (+0 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4713 slots
+strata generate: expert cache 4711 slots, 13.76 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: pre-filled 4711 of 4711 slots from the profile in 0.6 s (23391 MB/s); slot 0 verified
+strata generate: layer split, CUDA1: 14.96 GiB free of 19.60, room for experts 12.45 GiB
+strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4269 slots (12.45 GiB), 4269 of its 12288 profiled pairs; slot 0 verified
+strata generate: layer split: CUDA0 runs layers 0-23
+strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 12 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.73)
+strata generate: token graph hit path: 8980 resident experts, decided on the device
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata: prompt kernels: chunks of 3072 tokens or more run 48 of 48 layers on the fused kernels; shorter chunks run 48 on the staged fused entry.
+strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+strata serve: prompt chunk auto: 8192 tokens, a 512-slot ring
+strata serve: the prompt path borrows 1701 CUDA0 cache slots (4.98 GiB)
+strata serve:   CUDA1 prompt path borrows 1708 of its 4269 slots (4.98 GiB)
+strata serve: --lookup-max-t 16: a layer split's windows stop at 8 tokens
+strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: STRATA_GRAPH_PRIO: stream priorities side -5, cs / side2 -2, shared expert 0
+strata verify: window up to 8 tokens, 107.9 MiB of device buffers
+strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: STRATA_GRAPH_PRIO: stream priorities side -5, cs / side2 -2, shared expert 0
+strata verify: window up to 8 tokens, 107.9 MiB of device buffers
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata dflash2: selector codebooks: Q4_0 rows (about 174 MiB less than bf16)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 118 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the drafter is on CUDA1 (last stage), the other stages' taps are gathered onto it
+strata serve: PCIe share: start 0.20 from 12 pool workers (assumed 48 GB/s of expert bytes) and the 24.7 GB/s link (was 0.55)
+strata serve: #4870 mid-coverage expert cache (8980 of 24576 slots, 36.5%): adaptive defaults every 4 -> 2, swaps 96 -> 192, decay 0.70 -> 0.92
+strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+strata serve: adaptive overlap: off: not on a layer split
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: 1973 MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written 2305 MiB were free; 332 MiB were taken since (priced: 0 MiB of draft head and buffers + 256 MiB for the rest), 332 MiB of it for the rest
+strata serve: CUDA1: 1833 MiB of VRAM free with everything loaded
+strata serve: --lookup-max-t 16: MTP windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8
+strata prefill: QSA layers: norm + rope in one pass on, attention gate in the attention epilogue off
+strata verify: capturing the 4-token window (1881 MiB of VRAM free)
+strata verify: the 4-token window's kernel node priorities (range 0..-5): 60 x prio -5; 794 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 4-token window (upload no error, sync no error) in 10.2 ms
+strata verify: capturing the 4-token window (1741 MiB of VRAM free)
+strata verify: the 4-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 4-token window (upload no error, sync no error) in 8.8 ms
+strata verify: capturing the 1-token window (1873 MiB of VRAM free)
+strata verify: the 1-token window's kernel node priorities (range 0..-5): 60 x prio -5; 761 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 1-token window (upload no error, sync no error) in 8.3 ms
+strata verify: capturing the 1-token window (1731 MiB of VRAM free)
+strata verify: the 1-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 1-token window (upload no error, sync no error) in 8.1 ms
+strata verify: capturing the 6-token window (1865 MiB of VRAM free)
+strata verify: the 6-token window's kernel node priorities (range 0..-5): 60 x prio -5; 816 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 6-token window (upload no error, sync no error) in 8.6 ms
+strata verify: capturing the 6-token window (1723 MiB of VRAM free)
+strata verify: the 6-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 6-token window (upload no error, sync no error) in 8.5 ms
+strata verify: capturing the 3-token window (1857 MiB of VRAM free)
+strata verify: the 3-token window's kernel node priorities (range 0..-5): 60 x prio -5; 783 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 3-token window (upload no error, sync no error) in 8.3 ms
+strata verify: capturing the 3-token window (1715 MiB of VRAM free)
+strata verify: the 3-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 3-token window (upload no error, sync no error) in 8.2 ms
+strata verify: capturing the 2-token window (1849 MiB of VRAM free)
+strata verify: the 2-token window's kernel node priorities (range 0..-5): 60 x prio -5; 772 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 2-token window (upload no error, sync no error) in 8.2 ms
+strata verify: capturing the 2-token window (1707 MiB of VRAM free)
+strata verify: the 2-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 2-token window (upload no error, sync no error) in 8.2 ms
+strata verify: capturing the 8-token window (1841 MiB of VRAM free)
+strata verify: the 8-token window's kernel node priorities (range 0..-5): 60 x prio -5; 838 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 8-token window (upload no error, sync no error) in 8.8 ms
+strata verify: capturing the 8-token window (1699 MiB of VRAM free)
+strata verify: the 8-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 8-token window (upload no error, sync no error) in 8.1 ms
+strata diag-pool (running): calls 2000 batches 2003 phases 2003 experts 10700 entries 16202 workers 12 host_works 1 numa_slices 0 run_ms 578.925 wp_before_ms 0.212 phase_ms 577.103 wp_after_ms 0.443 quant_ms 0.000 worker_busy_ms 6378.775 worker_wake_ms 4053.242 worker_tasks 154567 host_busy_ms 537.021 host_tasks 9595
+strata serve: PCIe share: the CPU pool takes 48 us per missed expert (65.7 GB/s of expert bytes), the link 24.7 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: PCIe share: stage 2 (link 25.2 GB/s) -> pcie_frac 0.15
+strata verify: capturing the 5-token window (1833 MiB of VRAM free)
+strata verify: the 5-token window's kernel node priorities (range 0..-5): 60 x prio -5; 805 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 5-token window (upload no error, sync no error) in 8.7 ms
+strata verify: capturing the 5-token window (1691 MiB of VRAM free)
+strata verify: the 5-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 5-token window (upload no error, sync no error) in 8.4 ms
+strata diag-pool (running): calls 4000 batches 4003 phases 4003 experts 16920 entries 23189 workers 12 host_works 1 numa_slices 0 run_ms 868.464 wp_before_ms 0.443 phase_ms 864.911 wp_after_ms 0.856 quant_ms 0.000 worker_busy_ms 9553.612 worker_wake_ms 4069.856 worker_tasks 304742 host_busy_ms 805.102 host_tasks 18710
+strata verify: capturing the 7-token window (1823 MiB of VRAM free)
+strata verify: the 7-token window's kernel node priorities (range 0..-5): 60 x prio -5; 827 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 7-token window (upload no error, sync no error) in 11.3 ms
+strata verify: capturing the 7-token window (1683 MiB of VRAM free)
+strata verify: the 7-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 7-token window (upload no error, sync no error) in 11.0 ms
+strata diag-pool (running): calls 6000 batches 6003 phases 6003 experts 22404 entries 29549 workers 12 host_works 1 numa_slices 0 run_ms 1132.478 wp_before_ms 0.687 phase_ms 1127.152 wp_after_ms 1.275 quant_ms 0.000 worker_busy_ms 12445.066 worker_wake_ms 4086.702 worker_tasks 454532 host_busy_ms 1050.924 host_tasks 28122
+strata serve: prompt 178 tokens = 0 reused + 178 read in 2043 ms (87.1 tok/s), 384 generated in 4564 ms (84.1 tok/s), drafts accepted 201 of 235, 1 checkpoints
+strata serve: decode expert cache hit rate: 87.0% (170941 hits / 196503 lookups); 4137 more read by the GPU over PCIe or from another GPU (2.1% of all 200640 routed)
+strata serve: KV streaming: 99.64% of 235350 block reads hit VRAM, 3.4 MiB read from RAM
+strata serve: suffix drafts: 23 windows, 69 of 73 drafts accepted
+strata serve: conversation cache: skip parking (561 tokens, below the 1024 minimum; parked=0)
+strata diag-pool (running): calls 8000 batches 8017 phases 8017 experts 35005 entries 49091 workers 12 host_works 1 numa_slices 0 run_ms 1836.751 wp_before_ms 0.894 phase_ms 1829.620 wp_after_ms 1.700 quant_ms 0.000 worker_busy_ms 20082.903 worker_wake_ms 8620.058 worker_tasks 612247 host_busy_ms 1692.494 host_tasks 38016
+strata diag-pool (running): calls 10000 batches 10017 phases 10017 experts 41292 entries 55843 workers 12 host_works 1 numa_slices 0 run_ms 2120.749 wp_before_ms 1.102 phase_ms 2111.913 wp_after_ms 2.128 quant_ms 0.000 worker_busy_ms 23193.722 worker_wake_ms 8637.324 worker_tasks 762423 host_busy_ms 1955.927 host_tasks 47372
+strata diag-pool (running): calls 12000 batches 12017 phases 12017 experts 46869 entries 61984 workers 12 host_works 1 numa_slices 0 run_ms 2379.000 wp_before_ms 1.334 phase_ms 2368.479 wp_after_ms 2.535 quant_ms 0.000 worker_busy_ms 26020.933 worker_wake_ms 8653.974 worker_tasks 912304 host_busy_ms 2195.753 host_tasks 56607
+strata diag-pool (running): calls 14000 batches 14017 phases 14017 experts 54697 entries 70923 workers 12 host_works 1 numa_slices 0 run_ms 2738.438 wp_before_ms 1.547 phase_ms 2726.111 wp_after_ms 3.039 quant_ms 0.000 worker_busy_ms 29968.732 worker_wake_ms 8671.114 worker_tasks 1063754 host_busy_ms 2529.949 host_tasks 66179
+strata diag-pool (running): calls 16000 batches 16017 phases 16017 experts 63216 entries 80976 workers 12 host_works 1 numa_slices 0 run_ms 3133.199 wp_before_ms 1.761 phase_ms 3119.073 wp_after_ms 3.477 quant_ms 0.000 worker_busy_ms 34326.793 worker_wake_ms 8688.156 worker_tasks 1215865 host_busy_ms 2898.773 host_tasks 75794
+strata diag-pool (running): calls 18000 batches 18017 phases 18017 experts 70105 entries 88805 workers 12 host_works 1 numa_slices 0 run_ms 3451.395 wp_before_ms 1.986 phase_ms 3435.507 wp_after_ms 3.902 quant_ms 0.000 worker_busy_ms 37824.161 worker_wake_ms 8705.106 worker_tasks 1366639 host_busy_ms 3195.144 host_tasks 85182
+strata diag-pool (running): calls 20000 batches 20017 phases 20017 experts 80336 entries 100350 workers 12 host_works 1 numa_slices 0 run_ms 3904.574 wp_before_ms 2.190 phase_ms 3886.939 wp_after_ms 4.328 quant_ms 0.000 worker_busy_ms 42862.099 worker_wake_ms 8722.022 worker_tasks 1520859 host_busy_ms 3620.573 host_tasks 94414
+strata serve: prompt 208 tokens = 0 reused + 208 read in 558 ms (372.8 tok/s), 1000 generated in 9881 ms (101.2 tok/s), drafts accepted 611 of 710, 1 checkpoints
+strata serve: decode expert cache hit rate: 87.8% (460175 hits / 524172 lookups); 3348 more read by the GPU over PCIe or from another GPU (0.6% of all 527520 routed)
+strata serve: KV streaming: 99.85% of 1179204 block reads hit VRAM, 7.3 MiB read from RAM
+strata serve: suffix drafts: 57 windows, 152 of 171 drafts accepted
+strata serve: conversation cache: parked 1207 tokens in 154.4 ms; parked=1 bytes=254042976 evictions=0 snapshot_bytes=254042976 reused_kv_bytes=0
+strata diag-pool (running): calls 22000 batches 22032 phases 22032 experts 97828 entries 128115 workers 12 host_works 1 numa_slices 0 run_ms 4870.302 wp_before_ms 2.418 phase_ms 4850.651 wp_after_ms 4.820 quant_ms 0.000 worker_busy_ms 53639.714 worker_wake_ms 15301.251 worker_tasks 1683033 host_busy_ms 4525.655 host_tasks 104659
+strata diag-pool (running): calls 24000 batches 24032 phases 24032 experts 105298 entries 136648 workers 12 host_works 1 numa_slices 0 run_ms 5234.525 wp_before_ms 2.662 phase_ms 5212.967 wp_after_ms 5.287 quant_ms 0.000 worker_busy_ms 57645.874 worker_wake_ms 15319.668 worker_tasks 1834364 host_busy_ms 4864.965 host_tasks 114048
+strata diag-pool (running): calls 26000 batches 26032 phases 26032 experts 110380 entries 142045 workers 12 host_works 1 numa_slices 0 run_ms 5479.555 wp_before_ms 2.927 phase_ms 5456.098 wp_after_ms 5.812 quant_ms 0.000 worker_busy_ms 60317.727 worker_wake_ms 15337.440 worker_tasks 1983495 host_busy_ms 5092.081 host_tasks 123463
+strata diag-pool (running): calls 28000 batches 28032 phases 28032 experts 114656 entries 146587 workers 12 host_works 1 numa_slices 0 run_ms 5695.051 wp_before_ms 3.171 phase_ms 5669.885 wp_after_ms 6.233 quant_ms 0.000 worker_busy_ms 62595.178 worker_wake_ms 15355.901 worker_tasks 2132444 host_busy_ms 5286.459 host_tasks 132584
+strata diag-pool (running): calls 30000 batches 30032 phases 30032 experts 119765 entries 152210 workers 12 host_works 1 numa_slices 0 run_ms 5936.144 wp_before_ms 3.403 phase_ms 5909.255 wp_after_ms 6.663 quant_ms 0.000 worker_busy_ms 65223.051 worker_wake_ms 15373.839 worker_tasks 2281870 host_busy_ms 5510.269 host_tasks 141744
+strata diag-pool (running): calls 32000 batches 32032 phases 32032 experts 124099 entries 156795 workers 12 host_works 1 numa_slices 0 run_ms 6144.083 wp_before_ms 3.652 phase_ms 6115.450 wp_after_ms 7.084 quant_ms 0.000 worker_busy_ms 67480.938 worker_wake_ms 15391.124 worker_tasks 2430992 host_busy_ms 5702.822 host_tasks 150778
+strata diag-pool (running): calls 34000 batches 34032 phases 34032 experts 127845 entries 160698 workers 12 host_works 1 numa_slices 0 run_ms 6330.455 wp_before_ms 3.902 phase_ms 6300.015 wp_after_ms 7.546 quant_ms 0.000 worker_busy_ms 69476.998 worker_wake_ms 15408.667 worker_tasks 2579377 host_busy_ms 5873.464 host_tasks 159979
+strata diag-pool (running): calls 36000 batches 36032 phases 36032 experts 131696 entries 164757 workers 12 host_works 1 numa_slices 0 run_ms 6517.802 wp_before_ms 4.142 phase_ms 6485.637 wp_after_ms 7.964 quant_ms 0.000 worker_busy_ms 71503.172 worker_wake_ms 15425.989 worker_tasks 2727934 host_busy_ms 6046.774 host_tasks 169128
+strata diag-pool (running): calls 38000 batches 38032 phases 38032 experts 135964 entries 169401 workers 12 host_works 1 numa_slices 0 run_ms 6725.498 wp_before_ms 4.386 phase_ms 6691.530 wp_after_ms 8.399 quant_ms 0.000 worker_busy_ms 73752.088 worker_wake_ms 15443.192 worker_tasks 2876544 host_busy_ms 6238.776 host_tasks 178554
+strata serve: prompt 128 tokens = 0 reused + 128 read in 725 ms (176.6 tok/s), 1000 generated in 12491 ms (80.1 tok/s), drafts accepted 378 of 513, 1 checkpoints
+strata serve: decode expert cache hit rate: 89.8% (487529 hits / 543107 lookups); 1693 more read by the GPU over PCIe or from another GPU (0.3% of all 544800 routed)
+strata serve: KV streaming: 99.84% of 1083774 block reads hit VRAM, 6.8 MiB read from RAM
+strata serve: suffix drafts: 24 windows, 71 of 109 drafts accepted
+strata serve: conversation cache: parked 1127 tokens in 149.0 ms; parked=2 bytes=506948032 evictions=0 snapshot_bytes=252905056 reused_kv_bytes=0
+strata diag-pool (running): calls 40000 batches 40042 phases 40042 experts 145145 entries 184136 workers 12 host_works 1 numa_slices 0 run_ms 7240.789 wp_before_ms 4.646 phase_ms 7204.938 wp_after_ms 8.850 quant_ms 0.000 worker_busy_ms 79447.724 worker_wake_ms 21481.237 worker_tasks 3031077 host_busy_ms 6719.163 host_tasks 188456
+strata diag-pool (running): calls 42000 batches 42042 phases 42042 experts 151040 entries 190613 workers 12 host_works 1 numa_slices 0 run_ms 7516.974 wp_before_ms 4.893 phase_ms 7479.301 wp_after_ms 9.275 quant_ms 0.000 worker_busy_ms 82463.765 worker_wake_ms 21497.924 worker_tasks 3180908 host_busy_ms 6976.296 host_tasks 197815
+strata diag-pool (running): calls 44000 batches 44042 phases 44042 experts 157556 entries 199107 workers 12 host_works 1 numa_slices 0 run_ms 7843.052 wp_before_ms 5.134 phase_ms 7803.559 wp_after_ms 9.737 quant_ms 0.000 worker_busy_ms 86062.989 worker_wake_ms 21514.748 worker_tasks 3331297 host_busy_ms 7281.941 host_tasks 207548
+strata diag-pool (running): calls 46000 batches 46042 phases 46042 experts 161374 entries 203215 workers 12 host_works 1 numa_slices 0 run_ms 8032.208 wp_before_ms 5.366 phase_ms 7991.019 wp_after_ms 10.149 quant_ms 0.000 worker_busy_ms 88118.023 worker_wake_ms 21532.063 worker_tasks 3479338 host_busy_ms 7458.085 host_tasks 217185
+strata diag-pool (running): calls 48000 batches 48042 phases 48042 experts 165767 entries 207996 workers 12 host_works 1 numa_slices 0 run_ms 8252.181 wp_before_ms 5.586 phase_ms 8209.222 wp_after_ms 10.623 quant_ms 0.000 worker_busy_ms 90479.118 worker_wake_ms 21552.308 worker_tasks 3627641 host_busy_ms 7660.499 host_tasks 227042
+strata diag-pool (running): calls 50000 batches 50042 phases 50042 experts 169890 entries 212509 workers 12 host_works 1 numa_slices 0 run_ms 8454.808 wp_before_ms 5.827 phase_ms 8410.075 wp_after_ms 11.051 quant_ms 0.000 worker_busy_ms 92681.383 worker_wake_ms 21569.519 worker_tasks 3776119 host_busy_ms 7848.906 host_tasks 236516
+strata diag-pool (running): calls 52000 batches 52042 phases 52042 experts 174018 entries 216925 workers 12 host_works 1 numa_slices 0 run_ms 8656.282 wp_before_ms 6.072 phase_ms 8609.806 wp_after_ms 11.467 quant_ms 0.000 worker_busy_ms 94865.912 worker_wake_ms 21586.784 worker_tasks 3924491 host_busy_ms 8036.191 host_tasks 246140
+strata serve: prompt 170 tokens = 0 reused + 170 read in 710 ms (239.5 tok/s), 1000 generated in 12754 ms (78.4 tok/s), drafts accepted 424 of 508, 1 checkpoints
+strata serve: decode expert cache hit rate: 92.3% (479439 hits / 519200 lookups); 1120 more read by the GPU over PCIe or from another GPU (0.2% of all 520320 routed)
+strata serve: KV streaming: 99.84% of 1096860 block reads hit VRAM, 7.1 MiB read from RAM
+strata serve: suffix drafts: 13 windows, 24 of 34 drafts accepted
+strata serve: conversation cache: parked 1169 tokens in 147.4 ms; parked=3 bytes=760478912 evictions=0 snapshot_bytes=253530880 reused_kv_bytes=0
+strata: STRATA_PREFILL_ROUTED_STREAM=1: a streamed prompt chunk drops the experts no token routes to before they are copied (at most 32 copies queued ahead of the link)
+strata: prompt experts on the fused int8 kernels (STRATA_PF_FUSED=1, #136)
+strata diag-pool (running): calls 54000 batches 54048 phases 54048 experts 182223 entries 228964 workers 12 host_works 1 numa_slices 0 run_ms 9108.792 wp_before_ms 6.310 phase_ms 9060.431 wp_after_ms 11.925 quant_ms 0.000 worker_busy_ms 99870.233 worker_wake_ms 62272.158 worker_tasks 4077295 host_busy_ms 8459.289 host_tasks 256009
+strata diag-pool (running): calls 56000 batches 56048 phases 56048 experts 192814 entries 242353 workers 12 host_works 1 numa_slices 0 run_ms 9661.134 wp_before_ms 6.518 phase_ms 9610.791 wp_after_ms 12.445 quant_ms 0.000 worker_busy_ms 106013.732 worker_wake_ms 62290.413 worker_tasks 4231098 host_busy_ms 8976.806 host_tasks 266136
+strata diag-pool (running): calls 58000 batches 58048 phases 58048 experts 198276 entries 248266 workers 12 host_works 1 numa_slices 0 run_ms 9938.451 wp_before_ms 6.784 phase_ms 9886.053 wp_after_ms 12.981 quant_ms 0.000 worker_busy_ms 109037.777 worker_wake_ms 62309.156 worker_tasks 4379981 host_busy_ms 9234.828 host_tasks 276041
+strata serve: prompt 8272 tokens = 0 reused + 8272 read in 4125 ms (2005.4 tok/s), 279 generated in 3518 ms (79.3 tok/s), drafts accepted 142 of 180, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.7% (126240 hits / 150877 lookups); 1283 more read by the GPU over PCIe or from another GPU (0.8% of all 152160 routed)
+strata serve: KV streaming: 98.82% of 988986 block reads hit VRAM, 46.9 MiB read from RAM
+strata serve: suffix drafts: 25 windows, 90 of 93 drafts accepted
+strata serve: conversation cache: parked 8550 tokens in 216.8 ms; parked=4 bytes=1118988696 evictions=0 snapshot_bytes=358509784 reused_kv_bytes=0
+strata diag-pool (running): calls 60000 batches 60048 phases 60048 experts 209522 entries 264465 workers 12 host_works 1 numa_slices 0 run_ms 10569.044 wp_before_ms 7.025 phase_ms 10514.540 wp_after_ms 13.570 quant_ms 0.000 worker_busy_ms 116010.928 worker_wake_ms 62330.690 worker_tasks 4534510 host_busy_ms 9821.248 host_tasks 286320
+strata serve: prompt 67 tokens = 0 reused + 67 read in 868 ms (77.2 tok/s), 55 generated in 543 ms (101.3 tok/s), drafts accepted 38 of 41, 1 checkpoints
+strata serve: decode expert cache hit rate: 85.6% (23598 hits / 27557 lookups); 283 more read by the GPU over PCIe or from another GPU (1.0% of all 27840 routed)
+strata serve: KV streaming: 98.43% of 11826 block reads hit VRAM, 0.7 MiB read from RAM
+strata serve: conversation cache: skip parking (121 tokens, below the 1024 minimum; parked=4)
+strata serve: prompt 81 tokens = 0 reused + 81 read in 392 ms (206.4 tok/s), 123 generated in 1185 ms (103.8 tok/s), drafts accepted 85 of 119, 1 checkpoints
+strata serve: decode expert cache hit rate: 88.1% (65845 hits / 74777 lookups); 583 more read by the GPU over PCIe or from another GPU (0.8% of all 75360 routed)
+strata serve: KV streaming: 99.07% of 33582 block reads hit VRAM, 1.3 MiB read from RAM
+strata serve: suffix drafts: 4 windows, 16 of 16 drafts accepted
+strata serve: conversation cache: skip parking (203 tokens, below the 1024 minimum; parked=4)
+strata diag-pool (running): calls 62000 batches 62050 phases 62050 experts 224936 entries 284206 workers 12 host_works 1 numa_slices 0 run_ms 11331.964 wp_before_ms 7.263 phase_ms 11275.383 wp_after_ms 14.065 quant_ms 0.000 worker_busy_ms 124495.542 worker_wake_ms 62351.519 worker_tasks 4692361 host_busy_ms 10537.345 host_tasks 296245
+strata serve: prompt 76 tokens = 0 reused + 76 read in 413 ms (184.1 tok/s), 126 generated in 1151 ms (109.4 tok/s), drafts accepted 81 of 100, 1 checkpoints
+strata serve: decode expert cache hit rate: 90.1% (62520 hits / 69364 lookups); 236 more read by the GPU over PCIe or from another GPU (0.3% of all 69600 routed)
+strata serve: KV streaming: 98.99% of 30354 block reads hit VRAM, 1.2 MiB read from RAM
+strata serve: suffix drafts: 2 windows, 11 of 11 drafts accepted

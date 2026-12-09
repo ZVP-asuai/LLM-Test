@@ -1,0 +1,154 @@
+usage: server.py [-h] [--engine {mock,strata}] [--config CONFIG] [--host HOST]
+                 [--script-cycle] [--script-delay SCRIPT_DELAY]
+                 [--script SCRIPT] [--port PORT] [--ready-file READY_FILE]
+                 [--shutdown-timeout SHUTDOWN_TIMEOUT] [--parallel PARALLEL]
+                 [--batch-groups BATCH_GROUPS] [--max-queue MAX_QUEUE]
+                 [--queue-timeout QUEUE_TIMEOUT]
+                 [--batch-telemetry | --no-batch-telemetry] [--offline]
+                 [--gpu GPU] [--tokenizer TOKENIZER] [--open]
+                 [--fit-max-tokens] [--no-fit-max-tokens] [--api-key API_KEY]
+                 [--no-api-key] [--mcp-config MCP_CONFIG] [--lazy]
+                 [--api-monitor] [--strict-model] [--idle-unload SECONDS]
+                 [--min-free-vram-mib MIN_FREE_VRAM_MIB]
+                 [--before-load BEFORE_LOAD] [--slot-save-path DIR]
+                 [--replicas N] [--split-serve PREFILL,DECODE]
+                 [--loop-direct-t1]
+
+serve/server.py - plan v0.3 P8: OpenAI and Anthropic endpoints over any engine that maps token ids to tokens.
+
+    python -m serve.server --engine mock --port 8095            (a scripted engine, for clients and tests)
+    python -m serve.server --engine strata --config strata.json --port 8080   (the real engine, resident)
+
+Endpoints: POST /v1/chat/completions (OpenAI, stream and non-stream), POST /v1/messages (Anthropic, stream and
+non-stream), GET /v1/models, GET /models, GET /props, GET /slots, GET /health, GET /mcp. One sequence at a time behind a FIFO (plan: one resident sequence).
+Image generation (optional, when the config has an "images" section): POST /v1/images/generations (OpenAI's shape,
+plus seed and steps) runs stable-diffusion.cpp's sd-cli for Qwen-Image-2.1-Turbo, one job at a time on the GPU the
+text engine uses (serve/images.py).
+Tools from MCP servers (serve/mcp.py, `"mcp_servers"` in the config or --mcp-config) are offered only to requests that
+ask for them with `"strata_mcp": true` - the web app does; other clients see exactly the API they always saw.
+Images (optional, when the config has a "vision" entry): OpenAI image_url parts and Anthropic image blocks (base64
+data, http(s) URLs or local file paths) go through `strata-vision` (the model's mmproj file) and reach the engine as
+embeddings (`GENI`).  JPEG/PNG/BMP/GIF go straight in; WebP, TIFF, AVIF, ... (agents like omp send WebP) are
+converted to PNG first with Pillow.
+A request whose prompt alone does not fit the engine's context is REJECTED with 400, never truncated.  When the prompt
+fits but prompt plus max tokens does not (Claude Code asks for 32000, the Harness for 16384), max tokens is shortened to
+the room left (less CTX_SLACK) and the thinking budget follows it; `--no-fit-max-tokens` / `"fit_max_tokens": false`
+brings back the strict 400 of llama.cpp.
+An unset (or 0, or -1) max tokens means "unlimited": whatever the prompt leaves of the context.
+
+The engine boundary is `Engine.generate(prompt_ids, max_new, sampling, cancel) -> iterator of token ids`.
+`StrataEngine` keeps one `strata --serve` process resident (weights, expert arena and VRAM tier load once) and
+talks to it over stdin/stdout; `MockEngine` is a scripted stand-in that makes every API path testable without a GPU.
+
+options:
+  -h, --help            show this help message and exit
+  --engine {mock,strata}
+  --config CONFIG       strata engine config (JSON: exe, args, cwd, tokenizer,
+                        model_name), written by setup.py
+  --host HOST           the address to listen on: 127.0.0.1 = this PC only
+                        (the default), 0.0.0.0 = also other devices on your
+                        network, :: = all IPv6 interfaces (set an API key);
+                        also "host" in the config
+  --script-cycle        with --script given more than once: repeat the scripts
+                        by position instead of advancing to the last one and
+                        staying there, so extra requests a harness makes (a
+                        session title, a re-ask after a tool result) cannot
+                        shift the sequence
+  --script-delay SCRIPT_DELAY
+                        seconds to wait between the mock engine's tokens, so a
+                        turn stays live long enough for a client to cancel it;
+                        the mock honours cancellation between tokens
+  --script SCRIPT       the mock engine's answer (default: a short greeting);
+                        given more than once, requests get them in turn and
+                        the last one repeats
+  --port PORT
+  --ready-file READY_FILE
+                        write a JSON instance record once the API is bound and
+                        model state is known
+  --shutdown-timeout SHUTDOWN_TIMEOUT
+                        opt-in graceful drain deadline in seconds (0..300)
+                        before owned requests are cancelled
+  --parallel PARALLEL   request this many simultaneous engine slots without
+                        changing the saved config
+  --batch-groups BATCH_GROUPS
+                        pipeline groups: auto or a positive integer, without
+                        changing the saved config
+  --max-queue MAX_QUEUE
+                        maximum inference calls waiting beyond effective
+                        engine slots; 0 refuses overload
+  --queue-timeout QUEUE_TIMEOUT
+                        maximum seconds waiting for the first engine turn
+                        (0.1..600; off by default)
+  --batch-telemetry, --no-batch-telemetry
+                        opt in to low-rate engine decode-window samples for
+                        /v1/telemetry
+  --offline             do not fetch remote image URLs or start MCP/tool
+                        subprocesses
+  --gpu GPU             the GPU to run on, as nvidia-smi numbers them, or
+                        several for a layer split ("0,2"; also "gpu" in the
+                        config)
+  --tokenizer TOKENIZER
+                        pack tokenizer directory (falls back to a byte
+                        tokenizer if absent)
+  --open                open the local page in the browser once the model is
+                        ready
+  --fit-max-tokens      clamp max_tokens to the remaining context instead of
+                        rejecting the request (the default; kept so older
+                        scripts keep working)
+  --no-fit-max-tokens   answer 400 when prompt + max_tokens does not fit the
+                        context, like llama.cpp (also "fit_max_tokens": false
+                        in the config). A prompt that alone does not fit is
+                        always 400
+  --api-key API_KEY     require this key on /v1/* (Authorization: Bearer ...
+                        or x-api-key); also $STRATA_API_KEY. Several keys:
+                        separate them with commas (key1,key2), as llama.cpp
+                        does
+  --no-api-key          serve on the network without an API key (anyone who
+                        can reach the port can use the model; also "api_key":
+                        "none" in the config). Warns once, never refuses
+  --mcp-config MCP_CONFIG
+                        a JSON file with MCP servers in Claude Desktop's
+                        format ({"mcpServers": {...}}); the web app's chat can
+                        use their tools (also "mcp_servers" in the config)
+  --lazy                start the API unloaded (the engine and the vision
+                        encoder start with the first request)
+  --api-monitor         the API request monitor at /api-monitor: keeps the
+                        last 100 requests' prompts and answers in memory (also
+                        "api_monitor": true in the config; off by default)
+  --strict-model        reject requests whose 'model' is not the loaded model
+                        or an alias (also "strict_model": true in the config
+                        or $STRATA_STRICT_MODEL=1)
+  --idle-unload SECONDS
+                        unload the model after this many seconds without
+                        requests, so other programs (games, other model
+                        servers) can use the VRAM; the next request loads it
+                        again (also "idle_unload_s" in the config; default:
+                        never)
+  --min-free-vram-mib MIN_FREE_VRAM_MIB
+                        load an unloaded model only when this much VRAM is
+                        free, else answer 503 (also "min_free_vram_mib" in the
+                        config; default: always load)
+  --before-load BEFORE_LOAD
+                        a command run before the model is loaded again (e.g.
+                        to unload another server's model; also "before_load"
+                        in the config, a string or a list)
+  --slot-save-path DIR  enable POST /slots/0?action=save|restore {"filename":
+                        NAME} (llama-server's API): the conversation the
+                        engine holds, to or from DIR/NAME (also
+                        "slot_save_path" in the config)
+  --replicas N          data-parallel replicas (opt-in): cut the "gpu" list
+                        into N equal groups and run one engine on each,
+                        requests spread over them (also "replicas" in the
+                        config: a number, or [{"gpus": [0, 1]}, {"gpus": [2,
+                        3]}])
+  --split-serve PREFILL,DECODE
+                        split serving (opt-in): one engine on card PREFILL
+                        reads the prompt, a second on card DECODE makes the
+                        answer, the session handed over in RAM (also
+                        "split_serve" in the config: {"prefill_gpu": 0,
+                        "decode_gpu": 1}; docs/SPLIT_SERVE.md)
+  --loop-direct-t1      looped adapter (opt-in): automatically run non-
+                        thinking requests (enable_thinking=false) with stock
+                        single-pass (loop_passes=1) unless the request
+                        explicitly sets loop_passes (also "loop_direct_t1":
+                        true in the config)

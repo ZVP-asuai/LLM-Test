@@ -1,0 +1,24 @@
+SERIES tag=b plan=['MTPR', 'MTPR']
+  vram=[1, 1] prod=inactive
+  vram after prod stop=[1, 1]
+INSTANCE b-1-MTPR launched 19:29:06 rc=0 Running as unit: strata-final-lab.service; invocation ID: 9b34fd0d017d4daab06010d1ceefea12
+cold     short   ttft=90.551 prompt=178 gen=384 finish=length dec_api=102.44 err=None
+long1    code    ttft=0.711 prompt=208 gen=848 finish=stop dec_api=100.62 err=None
+long2    guide   ttft=0.793 prompt=128 gen=1000 finish=length dec_api=88.2 err=None
+long3    reason  ttft=0.746 prompt=170 gen=1000 finish=length dec_api=91.16 err=None
+8k_new   8k      ttft=4.466 prompt=8272 gen=512 finish=length dec_api=101.51 err=None
+quality  q_arith ttft=0.871 prompt=67 gen=55 finish=stop dec_api=83.59 err=None
+quality  q_seq   ttft=0.396 prompt=81 gen=123 finish=stop dec_api=106.94 err=None
+quality  q_code  ttft=0.435 prompt=76 gen=128 finish=stop dec_api=122.61 err=None
+INSTANCE_END b-1-MTPR ok=True startup_bad=['MTP layer not loaded (draft head +0 MiB)'] stop=21.0s max={"temp": 44.44, "vram": [18173, 18083], "power": [259.07, 252.75], "rss_mib": 110955.83203125, "cg_mib": 103175.8359375} fail=
+INSTANCE b-2-MTPR launched 19:31:59 rc=0 Running as unit: strata-final-lab.service; invocation ID: cbe442a9aacd49f3a15edb50ca8a2689
+cold     short   ttft=93.68 prompt=178 gen=384 finish=length dec_api=94.61 err=None
+long1    code    ttft=0.664 prompt=208 gen=812 finish=stop dec_api=109.5 err=None
+long2    guide   ttft=0.642 prompt=128 gen=1000 finish=length dec_api=93.32 err=None
+long3    reason  ttft=0.813 prompt=170 gen=1000 finish=length dec_api=94.62 err=None
+8k_new   8k      ttft=4.473 prompt=8272 gen=340 finish=stop dec_api=96.81 err=None
+quality  q_arith ttft=0.922 prompt=67 gen=55 finish=stop dec_api=82.91 err=None
+quality  q_seq   ttft=0.419 prompt=81 gen=123 finish=stop dec_api=112.2 err=None
+quality  q_code  ttft=0.429 prompt=76 gen=128 finish=stop dec_api=115.21 err=None
+INSTANCE_END b-2-MTPR ok=True startup_bad=['MTP layer not loaded (draft head +0 MiB)'] stop=20.9s max={"temp": 43.84, "vram": [18173, 18083], "power": [252.28, 259.56], "rss_mib": 110980.42578125, "cg_mib": 126931.51953125} fail=
+SERIES_END 19:34:48 prod=inactive

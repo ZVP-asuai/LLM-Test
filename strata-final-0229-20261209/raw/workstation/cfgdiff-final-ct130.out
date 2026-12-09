@@ -1,0 +1,19 @@
+A=ct128/final-20261209/config-final.json
+B=ct128/final-20261209/config-ct130.json
+key vision:
+   A={"exe":"/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision","mmproj":"/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf","model":"/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf","gpu":true,"elastic":true,"max_tokens":1024}
+   B={"exe":"/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision","mmproj":"/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf","model":"/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf","gpu":true,"elastic":true,"max_tokens":1024}
+key log:
+   A="/var/lib/strata-data/final-20261209/logs/engine.log"
+   B="/var/lib/strata-data/final-20261209/logs/engine-ct130.log"
+key host:
+   A="127.0.0.1"
+   B="0.0.0.0"
+key no_key:
+   A=true
+   B=false
+arg --pack: A=[/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06]  B=[/var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06]
+arg --native: A=[/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf]  B=[/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf]
+arg --expert-profile: A=[/var/lib/strata-data/expert-profile.bin]  B=[/var/lib/strata-data/final-20261209/expert-profile.bin]
+arg --mtp: A=[/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0]  B=[/var/lib/strata-data/final-20261209/mtp/rt-q4_0]
+n_args A=42 B=42 identical_groups=19/23

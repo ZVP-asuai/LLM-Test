@@ -1,0 +1,26 @@
+NOW 2026-12-09 20:34:36
+glibc: ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+os: Ubuntu 24.04 LTS
+OK    встроенный Python комплекта запускается: 3.12.15
+OK    движок комплекта запускается: strata 0.1.73
+--- что движок и Python требуют от системы (NEEDED)
+/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata
+     0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+     0x0000000000000001 (NEEDED)             Shared library: [libcublasLt.so.13]
+     0x0000000000000001 (NEEDED)             Shared library: [libcublas.so.13]
+     0x0000000000000001 (NEEDED)             Shared library: [libcudart.so.13]
+     0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+     0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+     0x0000000000000001 (NEEDED)             Shared library: [libstdc++.so.6]
+/var/lib/strata-data/final-20261209/terminal/0.1.78/python/bin/python3.12
+     0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+     0x0000000000000001 (NEEDED)             Shared library: [libdl.so.2]
+     0x0000000000000001 (NEEDED)             Shared library: [libm.so.6]
+     0x0000000000000001 (NEEDED)             Shared library: [libpthread.so.0]
+     0x0000000000000001 (NEEDED)             Shared library: [librt.so.1]
+     0x0000000000000001 (NEEDED)             Shared library: [libutil.so.1]
+--- libcuda
+lrwxrwxrwx 1 nobody nogroup        20 Nov 20 11:55 /opt/nvidia-host/libcuda.so.1 -> libcuda.so.620.70.06
+-rw-r--r-- 1 nobody nogroup 100989288 Nov 20 11:55 /opt/nvidia-host/libcuda.so.620.70.06
+--- самое новое требование GLIBC во всём комплекте
+LIBC_END 2026-12-09 20:34:36

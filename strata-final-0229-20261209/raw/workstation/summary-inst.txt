@@ -1,0 +1,277 @@
+=== inst-01-p10-DF2.json cfg=DF2 pair=1 ok=true n_ok=8/8 api_up_s=4.1 stop_s=21.4 failed_after_stop=false thermal_stop=false interrupted=undefined
+    max temp=40.56 vram=[18261,18403] power=[242.55,258.87] rss_mib=110195 cg_mib=153488 draft_head_mib=undefined drafter_loaded=undefined startup_bad=[]
+    S| strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+    S| strata generate: layer split: CUDA1 PCIe probe 25.2 GB/s (best of 24.9 24.8 25.2 25.2) -> pcie_frac 0.55
+    S| strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.11 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.70 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA0 link 25.3 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: CUDA1 link 25.6 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9010 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+    S| strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+    S| strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+    S| strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+    S| strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.52 GiB free
+    S| strata generate: layer split, CUDA1: 14.96 GiB free of 19.60, room for experts 12.45 GiB
+    S| strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4269 slots (12.45 GiB), 4269 of its 12288 profiled pairs; slot 0 verified
+    S| strata generate: layer split: CUDA0 runs layers 0-23
+    S| strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+    S| strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+    S| strata serve: --lookup-max-t 16: a layer split's windows stop at 8 tokens
+    S| strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+    S| strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+    S| strata serve: DFlash2 drafter on (/var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 13 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); l
+    S| strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+    S| strata serve: adaptive overlap: off: not on a layer split
+    S| strata serve: --lookup-max-t 16: MTP windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8
+    R| cold short prompt=178 compl=384 ttft=143.564 api_tok_s=81.12 finish=length err=null
+       usage={"prompt_tokens":178,"completion_tokens":384,"total_tokens":562,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":384}}
+    R| long1 code prompt=211 compl=804 ttft=0.645 api_tok_s=96.60 finish=stop err=null
+       usage={"prompt_tokens":211,"completion_tokens":804,"total_tokens":1015,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":562}}
+    R| long2 guide prompt=131 compl=1000 ttft=0.675 api_tok_s=77.45 finish=length err=null
+       usage={"prompt_tokens":131,"completion_tokens":1000,"total_tokens":1131,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| long3 reason prompt=173 compl=1000 ttft=0.770 api_tok_s=90.80 finish=length err=null
+       usage={"prompt_tokens":173,"completion_tokens":1000,"total_tokens":1173,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| 8k_new 8k prompt=8275 compl=512 ttft=4.508 api_tok_s=74.14 finish=length err=null
+       usage={"prompt_tokens":8275,"completion_tokens":512,"total_tokens":8787,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":512}}
+    R| quality q_arith prompt=67 compl=55 ttft=0.926 api_tok_s=81.53 finish=stop err=null
+       usage={"prompt_tokens":67,"completion_tokens":55,"total_tokens":122,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":50}}
+    R| quality q_seq prompt=81 compl=123 ttft=0.392 api_tok_s=84.62 finish=stop err=null
+       usage={"prompt_tokens":81,"completion_tokens":123,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":119}}
+    R| quality q_code prompt=76 compl=128 ttft=0.433 api_tok_s=108.28 finish=stop err=null
+       usage={"prompt_tokens":76,"completion_tokens":128,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":125}}
+=== inst-02-p11-MTP.json cfg=MTP pair=1 ok=false n_ok=8/8 api_up_s=4.1 stop_s=21.2 failed_after_stop=false thermal_stop=false interrupted=undefined
+    max temp=43.59 vram=[18191,18095] power=[252.94,253.88] rss_mib=109971 cg_mib=124760 draft_head_mib=undefined drafter_loaded=undefined startup_bad=["draft: got '' expected MTP"]
+    S| strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+    S| strata generate: layer split: CUDA1 PCIe probe 25.1 GB/s (best of 25.0 25.1 25.0 25.1) -> pcie_frac 0.55
+    S| strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.11 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.96 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA0 link 25.0 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: CUDA1 link 26.2 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9100 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+    S| strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+    S| strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+    S| strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+    S| strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.52 GiB free
+    S| strata generate: layer split, CUDA1: 15.38 GiB free of 19.60, room for experts 13.03 GiB
+    S| strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4469 slots (13.03 GiB), 4469 of its 12288 profiled pairs; slot 0 verified
+    S| strata generate: layer split: CUDA0 runs layers 0-23
+    S| strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+    S| strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+    S| strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+    S| strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+    S| strata serve: adaptive overlap: off: not on a layer split
+    R| cold short prompt=178 compl=384 ttft=114.197 api_tok_s=73.10 finish=length err=null
+       usage={"prompt_tokens":178,"completion_tokens":384,"total_tokens":562,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":384}}
+    R| long1 code prompt=210 compl=812 ttft=0.637 api_tok_s=82.12 finish=stop err=null
+       usage={"prompt_tokens":210,"completion_tokens":812,"total_tokens":1022,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":552}}
+    R| long2 guide prompt=130 compl=1000 ttft=0.669 api_tok_s=71.05 finish=length err=null
+       usage={"prompt_tokens":130,"completion_tokens":1000,"total_tokens":1130,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| long3 reason prompt=172 compl=1000 ttft=0.720 api_tok_s=69.19 finish=length err=null
+       usage={"prompt_tokens":172,"completion_tokens":1000,"total_tokens":1172,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| 8k_new 8k prompt=8274 compl=512 ttft=4.273 api_tok_s=83.04 finish=length err=null
+       usage={"prompt_tokens":8274,"completion_tokens":512,"total_tokens":8786,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":512}}
+    R| quality q_arith prompt=67 compl=55 ttft=0.822 api_tok_s=68.20 finish=stop err=null
+       usage={"prompt_tokens":67,"completion_tokens":55,"total_tokens":122,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":50}}
+    R| quality q_seq prompt=81 compl=123 ttft=0.383 api_tok_s=69.47 finish=stop err=null
+       usage={"prompt_tokens":81,"completion_tokens":123,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":119}}
+    R| quality q_code prompt=76 compl=128 ttft=0.413 api_tok_s=75.50 finish=stop err=null
+       usage={"prompt_tokens":76,"completion_tokens":128,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":125}}
+=== inst-a-1-DF2.json cfg=DF2 pair=undefined ok=true n_ok=8/8 api_up_s=undefined stop_s=null failed_after_stop=undefined thermal_stop=undefined interrupted=undefined
+    max temp=42.03 vram=[18261,18403] power=[261.72,258.61] rss_mib=null cg_mib=163554 draft_head_mib=0 drafter_loaded={"dflash2":true,"mtp_layer":false} startup_bad=[]
+    S| strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+    S| strata generate: layer split: CUDA1 PCIe probe 25.2 GB/s (best of 25.0 25.1 25.2 25.2) -> pcie_frac 0.55
+    S| strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.11 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.70 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA0 link 25.8 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: CUDA1 link 25.4 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9010 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+    S| strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+    S| strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+    S| strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+    S| strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.52 GiB free
+    S| strata generate: layer split, CUDA1: 14.96 GiB free of 19.60, room for experts 12.45 GiB
+    S| strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4269 slots (12.45 GiB), 4269 of its 12288 profiled pairs; slot 0 verified
+    S| strata generate: layer split: CUDA0 runs layers 0-23
+    S| strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+    S| strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+    S| strata serve: --lookup-max-t 16: a layer split's windows stop at 8 tokens
+    S| strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+    S| strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+    S| strata serve: DFlash2 drafter on (/var/lib/strata-data/final-20261209/dflash2/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 118 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); 
+    S| strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+    S| strata serve: adaptive overlap: off: not on a layer split
+    S| strata serve: --lookup-max-t 16: MTP windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8
+    R| cold short prompt=178 compl=384 ttft=141.702 api_tok_s=84.63 finish=length err=null
+       usage={"prompt_tokens":178,"completion_tokens":384,"total_tokens":562,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":384}}
+    R| long1 code prompt=208 compl=1000 ttft=0.581 api_tok_s=101.29 finish=length err=null
+       usage={"prompt_tokens":208,"completion_tokens":1000,"total_tokens":1208,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| long2 guide prompt=128 compl=1000 ttft=0.752 api_tok_s=80.11 finish=length err=null
+       usage={"prompt_tokens":128,"completion_tokens":1000,"total_tokens":1128,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| long3 reason prompt=170 compl=1000 ttft=0.736 api_tok_s=78.47 finish=length err=null
+       usage={"prompt_tokens":170,"completion_tokens":1000,"total_tokens":1170,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| 8k_new 8k prompt=8272 compl=279 ttft=4.164 api_tok_s=78.73 finish=stop err=null
+       usage={"prompt_tokens":8272,"completion_tokens":279,"total_tokens":8551,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":267}}
+    R| quality q_arith prompt=67 compl=55 ttft=0.888 api_tok_s=98.94 finish=stop err=null
+       usage={"prompt_tokens":67,"completion_tokens":55,"total_tokens":122,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":50}}
+    R| quality q_seq prompt=81 compl=123 ttft=0.412 api_tok_s=102.46 finish=stop err=null
+       usage={"prompt_tokens":81,"completion_tokens":123,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":119}}
+    R| quality q_code prompt=76 compl=126 ttft=0.432 api_tok_s=107.31 finish=stop err=null
+       usage={"prompt_tokens":76,"completion_tokens":126,"total_tokens":202,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":123}}
+=== inst-b-1-MTPR.json cfg=MTPR pair=1 ok=true n_ok=8/8 api_up_s=4.1 stop_s=21 failed_after_stop=false thermal_stop=false interrupted=undefined
+    max temp=44.44 vram=[18173,18083] power=[259.07,252.75] rss_mib=110956 cg_mib=103176 draft_head_mib=0 drafter_loaded={"dflash2":false,"mtp_layer":false} startup_bad=["MTP layer not loaded (draft head +0 MiB)"]
+    S| strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+    S| strata generate: layer split: CUDA1 PCIe probe 24.5 GB/s (best of 24.5 24.5 24.5 24.5) -> pcie_frac 0.55
+    S| strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.11 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.30 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA0 link 24.6 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: CUDA1 link 25.0 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: K=24 - predicted 35.7 ms per decode window; the caches hold 8874 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+    S| strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+    S| strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+    S| strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+    S| strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.52 GiB free
+    S| strata mtp: draft layer loaded (native Q4_0/Q4_0), 1511 MiB of VRAM (experts 1350, dense 111), files read in 1.58 s (922 MiB/s)
+    S| strata generate: layer split, CUDA1: 13.90 GiB free of 19.60, room for experts 11.55 GiB
+    S| strata generate: layer split: CUDA1 runs layers 24-47, expert cache 3958 slots (11.55 GiB), 3958 of its 12288 profiled pairs; slot 0 verified
+    S| strata generate: layer split: CUDA0 runs layers 0-23
+    S| strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+    S| strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+    S| strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+    S| strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+    S| strata serve: adaptive overlap: off: not on a layer split
+    R| cold short prompt=178 compl=384 ttft=90.551 api_tok_s=102.44 finish=length err=null
+       usage={"prompt_tokens":178,"completion_tokens":384,"total_tokens":562,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":384}}
+    R| long1 code prompt=208 compl=848 ttft=0.711 api_tok_s=100.62 finish=stop err=null
+       usage={"prompt_tokens":208,"completion_tokens":848,"total_tokens":1056,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":606}}
+    R| long2 guide prompt=128 compl=1000 ttft=0.793 api_tok_s=88.20 finish=length err=null
+       usage={"prompt_tokens":128,"completion_tokens":1000,"total_tokens":1128,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| long3 reason prompt=170 compl=1000 ttft=0.746 api_tok_s=91.16 finish=length err=null
+       usage={"prompt_tokens":170,"completion_tokens":1000,"total_tokens":1170,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| 8k_new 8k prompt=8272 compl=512 ttft=4.466 api_tok_s=101.51 finish=length err=null
+       usage={"prompt_tokens":8272,"completion_tokens":512,"total_tokens":8784,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":512}}
+    R| quality q_arith prompt=67 compl=55 ttft=0.871 api_tok_s=83.59 finish=stop err=null
+       usage={"prompt_tokens":67,"completion_tokens":55,"total_tokens":122,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":50}}
+    R| quality q_seq prompt=81 compl=123 ttft=0.396 api_tok_s=106.94 finish=stop err=null
+       usage={"prompt_tokens":81,"completion_tokens":123,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":119}}
+    R| quality q_code prompt=76 compl=128 ttft=0.435 api_tok_s=122.61 finish=stop err=null
+       usage={"prompt_tokens":76,"completion_tokens":128,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":125}}
+=== inst-b-2-MTPR.json cfg=MTPR pair=1 ok=true n_ok=8/8 api_up_s=4.1 stop_s=20.9 failed_after_stop=false thermal_stop=false interrupted=undefined
+    max temp=43.84 vram=[18173,18083] power=[252.28,259.56] rss_mib=110980 cg_mib=126932 draft_head_mib=0 drafter_loaded={"dflash2":false,"mtp_layer":false} startup_bad=["MTP layer not loaded (draft head +0 MiB)"]
+    S| strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+    S| strata generate: layer split: CUDA1 PCIe probe 24.5 GB/s (best of 24.5 24.5 24.5 24.5) -> pcie_frac 0.55
+    S| strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.11 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.30 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA0 link 25.2 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: CUDA1 link 25.2 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: K=24 - predicted 35.7 ms per decode window; the caches hold 8874 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+    S| strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+    S| strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+    S| strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+    S| strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.52 GiB free
+    S| strata mtp: draft layer loaded (native Q4_0/Q4_0), 1511 MiB of VRAM (experts 1350, dense 111), files read in 1.65 s (883 MiB/s)
+    S| strata generate: layer split, CUDA1: 13.90 GiB free of 19.60, room for experts 11.55 GiB
+    S| strata generate: layer split: CUDA1 runs layers 24-47, expert cache 3958 slots (11.55 GiB), 3958 of its 12288 profiled pairs; slot 0 verified
+    S| strata generate: layer split: CUDA0 runs layers 0-23
+    S| strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+    S| strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+    S| strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+    S| strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+    S| strata serve: adaptive overlap: off: not on a layer split
+    R| cold short prompt=178 compl=384 ttft=93.680 api_tok_s=94.61 finish=length err=null
+       usage={"prompt_tokens":178,"completion_tokens":384,"total_tokens":562,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":384}}
+    R| long1 code prompt=208 compl=812 ttft=0.664 api_tok_s=109.50 finish=stop err=null
+       usage={"prompt_tokens":208,"completion_tokens":812,"total_tokens":1020,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":558}}
+    R| long2 guide prompt=128 compl=1000 ttft=0.642 api_tok_s=93.32 finish=length err=null
+       usage={"prompt_tokens":128,"completion_tokens":1000,"total_tokens":1128,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| long3 reason prompt=170 compl=1000 ttft=0.813 api_tok_s=94.62 finish=length err=null
+       usage={"prompt_tokens":170,"completion_tokens":1000,"total_tokens":1170,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| 8k_new 8k prompt=8272 compl=340 ttft=4.473 api_tok_s=96.81 finish=stop err=null
+       usage={"prompt_tokens":8272,"completion_tokens":340,"total_tokens":8612,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":328}}
+    R| quality q_arith prompt=67 compl=55 ttft=0.922 api_tok_s=82.91 finish=stop err=null
+       usage={"prompt_tokens":67,"completion_tokens":55,"total_tokens":122,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":50}}
+    R| quality q_seq prompt=81 compl=123 ttft=0.419 api_tok_s=112.20 finish=stop err=null
+       usage={"prompt_tokens":81,"completion_tokens":123,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":119}}
+    R| quality q_code prompt=76 compl=128 ttft=0.429 api_tok_s=115.21 finish=stop err=null
+       usage={"prompt_tokens":76,"completion_tokens":128,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":125}}
+=== inst-b3-1-MTPR.json cfg=MTPR pair=1 ok=false n_ok=0/8 api_up_s=4.1 stop_s=0 failed_after_stop=false thermal_stop=false interrupted=19:35:21: the instance was stopped 33 s after launch when the chain was restarted to apply the corrected MTP detection in final-decide.py; not a failure of the MTP variant; excluded from the results
+    max temp=35.03 vram=[5881,5699] power=[123.03,119.17] rss_mib=45253 cg_mib=20735 draft_head_mib=null drafter_loaded={"dflash2":false,"mtp_layer":false} startup_bad=["MTP layer not loaded (draft head +0 MiB)","no workers line"]
+    S| strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+    S| strata generate: layer split: CUDA1 PCIe probe 25.5 GB/s (best of 25.4 25.4 25.5 25.5) -> pcie_frac 0.55
+    S| strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.11 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.30 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA0 link 25.7 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: CUDA1 link 25.4 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: K=24 - predicted 35.7 ms per decode window; the caches hold 8874 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+    S| strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+    S| strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+    S| strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+    S| strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.52 GiB free
+    S| strata mtp: draft layer loaded (native Q4_0/Q4_0), 1511 MiB of VRAM (experts 1350, dense 111), files read in 1.65 s (886 MiB/s)
+    R| cold short prompt=null compl=null ttft=null api_tok_s=null finish=null err=Remote end closed connection without response
+       usage={}
+    R| long1 code prompt=null compl=null ttft=null api_tok_s=null finish=null err=<urlopen error [Errno 111] Connection refused>
+       usage={}
+    R| long2 guide prompt=null compl=null ttft=null api_tok_s=null finish=null err=<urlopen error [Errno 111] Connection refused>
+       usage={}
+    R| long3 reason prompt=null compl=null ttft=null api_tok_s=null finish=null err=<urlopen error [Errno 111] Connection refused>
+       usage={}
+    R| 8k_new 8k prompt=null compl=null ttft=null api_tok_s=null finish=null err=<urlopen error [Errno 111] Connection refused>
+       usage={}
+    R| quality q_arith prompt=null compl=null ttft=null api_tok_s=null finish=null err=<urlopen error [Errno 111] Connection refused>
+       usage={}
+    R| quality q_seq prompt=null compl=null ttft=null api_tok_s=null finish=null err=<urlopen error [Errno 111] Connection refused>
+       usage={}
+    R| quality q_code prompt=null compl=null ttft=null api_tok_s=null finish=null err=<urlopen error [Errno 111] Connection refused>
+       usage={}
+=== inst-p-1-PREV.json cfg=PREV pair=undefined ok=true n_ok=8/8 api_up_s=undefined stop_s=null failed_after_stop=undefined thermal_stop=undefined interrupted=undefined
+    max temp=43.12 vram=[18263,18403] power=[252.47,258.65] rss_mib=null cg_mib=162377 draft_head_mib=0 drafter_loaded={"dflash2":true,"mtp_layer":false} startup_bad=[]
+    S| strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+    S| strata generate: layer split: CUDA1 PCIe probe 25.1 GB/s (best of 25.1 25.0 25.1 25.1) -> pcie_frac 0.55
+    S| strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.12 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.70 GiB free before its session carve
+    S| strata generate: layer split auto: CUDA0 link 25.7 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: CUDA1 link 25.2 GB/s -> miss cost x1.00
+    S| strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9014 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+    S| strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+    S| strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+    S| strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+    S| strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.53 GiB free
+    S| strata generate: layer split, CUDA1: 14.97 GiB free of 19.60, room for experts 12.46 GiB
+    S| strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4272 slots (12.46 GiB), 4272 of its 12288 profiled pairs; slot 0 verified
+    S| strata generate: layer split: CUDA0 runs layers 0-23
+    S| strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+    S| strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+    S| strata serve: --lookup-max-t 16: a layer split's windows stop at 8 tokens
+    S| strata hc: CUDA1: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+    S| strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 
+    S| strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+    S| strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 8 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer spl
+    S| strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+    S| strata serve: adaptive overlap: off: not on a layer split
+    R| cold short prompt=178 compl=384 ttft=104.621 api_tok_s=87.85 finish=length err=null
+       usage={"prompt_tokens":178,"completion_tokens":384,"total_tokens":562,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":384}}
+    R| long1 code prompt=207 compl=885 ttft=0.628 api_tok_s=91.26 finish=stop err=null
+       usage={"prompt_tokens":207,"completion_tokens":885,"total_tokens":1092,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":649}}
+    R| long2 guide prompt=127 compl=1000 ttft=0.779 api_tok_s=75.34 finish=length err=null
+       usage={"prompt_tokens":127,"completion_tokens":1000,"total_tokens":1127,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| long3 reason prompt=169 compl=1000 ttft=0.750 api_tok_s=96.37 finish=length err=null
+       usage={"prompt_tokens":169,"completion_tokens":1000,"total_tokens":1169,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":1000}}
+    R| 8k_new 8k prompt=8271 compl=301 ttft=5.946 api_tok_s=74.10 finish=stop err=null
+       usage={"prompt_tokens":8271,"completion_tokens":301,"total_tokens":8572,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":289}}
+    R| quality q_arith prompt=67 compl=55 ttft=0.906 api_tok_s=86.97 finish=stop err=null
+       usage={"prompt_tokens":67,"completion_tokens":55,"total_tokens":122,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":50}}
+    R| quality q_seq prompt=81 compl=123 ttft=0.402 api_tok_s=85.74 finish=stop err=null
+       usage={"prompt_tokens":81,"completion_tokens":123,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":119}}
+    R| quality q_code prompt=76 compl=128 ttft=0.430 api_tok_s=113.50 finish=stop err=null
+       usage={"prompt_tokens":76,"completion_tokens":128,"total_tokens":204,"prompt_tokens_details":{"cached_tokens":0},"completion_tokens_details":{"reasoning_tokens":125}}

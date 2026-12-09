@@ -1,0 +1,125 @@
+== llm-gpu tool (read-only) 19:09:03
+--- llm-gpu-restore.service:
+[Unit]
+# После загрузки хоста режим всегда PROD (инвариант ТЗ: авто-TEST исключён).
+# Файл режима живёт в tmpfs /run и после ребута не существует — юнит срабатывает
+# и доводит прод до готовности. llm-gpu prod умеет ждать холодный старт
+# (unit=activating) и ничего не перезапускает.
+Description=Assert PROD LLM mode after host boot (RTX 3090 -> CT130)
+After=pve-guests.target
+ConditionPathExists=!/run/llm-gpu-mode
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/llm-gpu prod
+TimeoutStartSec=5400
+
+[Install]
+WantedBy=multi-user.target
+--- llm-gpu:
+#!/bin/bash
+set -euo pipefail
+exec 9>/run/llm-gpu.lock
+flock -n 9
+prod=(130 131 132)
+lab=(127 128)
+state() { pct status "$1"; }
+stop_group() {
+  local ct
+  for ct in "$@"; do
+    if [ "$(state "$ct")" != 'status: stopped' ]; then
+      pct shutdown "$ct" --timeout 120 || return 1
+    fi
+    [ "$(state "$ct")" = 'status: stopped' ] || return 1
+  done
+}
+start_group() {
+  local ct
+  for ct in "$@"; do
+    if [ "$(state "$ct")" = 'status: stopped' ]; then pct start "$ct"; fi
+  done
+}
+set_mode() {
+  printf '%s\n' "$1" > /run/llm-gpu-mode.next
+  mv /run/llm-gpu-mode.next /run/llm-gpu-mode
+}
+case "${1:-status}" in
+  status)
+    printf 'mode=%s\n' "$(cat /run/llm-gpu-mode 2>/dev/null || echo prod)"
+    for ct in "${prod[@]}" "${lab[@]}"; do printf 'CT%s %s\n' "$ct" "$(state "$ct")"; done
+    ;;
+  prod)
+    set_mode transition
+    stop_group "${lab[@]}"
+    /usr/local/sbin/gpu-prod-slots-bind
+    set_mode prod
+    start_group 132 130 131
+    ;;
+  test)
+    [ "${2:-}" = --confirm-prod-stop ] || { echo 'llm-gpu test --confirm-prod-stop [127|128|both]' >&2; exit 2; }
+    target=${3:-128}
+    case "$target" in
+      127|128) targets=("$target");;
+      both) targets=("${lab[@]}");;
+      *) exit 2;;
+    esac
+    if [ "$(cat /run/llm-gpu-mode 2>/dev/null || echo prod)" = prod ]; then
+      pct exec 135 -- curl -fsS --max-time 5 http://127.0.0.1:8181/status | python3 -c 'import json,sys; s=json.load(sys.stdin); sys.exit(s["active"] or s["queued"])'
+      for ct in "${prod[@]}"; do
+        if [ "$(state "$ct")" = 'status: running' ]; then
+          busy=$(pct exec "$ct" -- ss -Htn state established '( sport = :8080 or sport = :8081 or sport = :8082 or sport = :8110 or sport = :8111 or sport = :8120 )')
+          [ -z "$busy" ] || { echo "CT$ct: active connections; retry after drain" >&2; exit 1; }
+        fi
+      done
+    fi
+    set_mode transition
+    stop_group "${prod[@]}"
+    /usr/local/sbin/gpu-lab-slots-bind.sh
+    set_mode test
+    start_group "${targets[@]}"
+    ;;
+  *) exit 64;;
+esac
+--- llm-gpu-next (head):
+#!/bin/bash
+set -euo pipefail
+exec 9>/run/llm-gpu.lock
+flock -n 9
+prod=(130 131 132)
+lab=(127 128)
+state() { pct status "$1"; }
+stop_group() {
+  local ct
+  for ct in "$@"; do
+    if [ "$(state "$ct")" != 'status: stopped' ]; then
+      pct shutdown "$ct" --timeout 120 || return 1
+    fi
+    [ "$(state "$ct")" = 'status: stopped' ] || return 1
+  done
+}
+start_group() {
+  local ct
+  for ct in "$@"; do
+    if [ "$(state "$ct")" = 'status: stopped' ]; then pct start "$ct"; fi
+  done
+}
+set_mode() {
+  printf '%s\n' "$1" > /run/llm-gpu-mode.next
+  mv /run/llm-gpu-mode.next /run/llm-gpu-mode
+}
+case "${1:-status}" in
+  status)
+    printf 'mode=%s\n' "$(cat /run/llm-gpu-mode 2>/dev/null || echo prod)"
+    for ct in "${prod[@]}" "${lab[@]}"; do printf 'CT%s %s\n' "$ct" "$(state "$ct")"; done
+    ;;
+  prod)
+    set_mode transition
+    stop_group "${lab[@]}"
+    /usr/local/sbin/gpu-prod-slots-bind
+    set_mode prod
+    start_group 132 130 131
+    ;;
+  test)
+    [ "${2:-}" = --confirm-prod-stop ] || { echo 'llm-gpu test --confirm-prod-stop [127|128|both]' >&2; exit 2; }
+--- vzdump list 130/128:
+HOST3_DONE 19:09:03

@@ -1,0 +1,43 @@
+=== CT130 precheck 2026-12-09 20:56:38 host=llm-test-128
+OK    запущено от root
+FAIL  не совпадают контрольные суммы доставленных файлов (первые строки):
+        sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json: No such file or directory
+        final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json: FAILED open or read
+        sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/conversions.json: No such file or directory
+        final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/conversions.json: FAILED open or read
+        sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin: No such file or directory
+        final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin: FAILED open or read
+        sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/index.txt: No such file or directory
+        final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/index.txt: FAILED open or read
+        sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/native_experts.txt: No such file or directory
+        final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/native_experts.txt: FAILED open or read
+      GPU 0: NVIDIA GeForce RTX 3080 (UUID: GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2)
+      GPU 1: NVIDIA GeForce RTX 3080 (UUID: GPU-b7699725-1a85-e056-dfc3-74c6495187b6)
+OK    видны две RTX 3080
+OK    драйвер 620.70.06 — как в лаборатории
+WARN  память карт занята (18181 18093  MiB): прежний экземпляр Strata будет остановлен, дальнейшее — только после освобождения памяти
+OK    набор процессоров как в лаборатории: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+OK    память контейнера 200 ГиБ (в лаборатории экземпляр на MTP занимал до 116 ГиБ)
+OK    свободно 6 ГиБ в /var/lib/strata-data/final-20261209
+OK    пользователь strata есть: uid=999(strata) gid=990(strata) groups=990(strata)
+OK    python3: /bin/python3
+OK    /mnt/models-store смонтировано
+OK    /opt/nvidia-host есть
+      система: Ubuntu 24.04 LTS; ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+OK    встроенный Python комплекта запускается: 3.12.15
+OK    движок комплекта запускается: strata 0.1.73
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf (10946624 Б)
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf (49859583136 Б)
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf (49376141504 Б)
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf (12087983520 Б)
+OK    модель: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf (907543008 Б)
+OK    модель открывается от пользователя strata (сигнатура GGUF)
+OK    sha256 совпадает: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+OK    sha256 совпадает: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+OK    /etc/strata/strata.env задаёт STRATA_API_KEY
+---  юниты Strata в CT130 (их останавливает ct130-apply.sh, возвращает ct130-rollback.sh):
+      strata-final.service loaded active running Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)
+      strata-final.service enabled  enabled
+      strata@.service      disabled enabled
+OK    порт 8080 слушает strata-final
+=== precheck: НЕ ПРОЙДЕНА, препятствий: 1

@@ -1,0 +1,25 @@
+SERIES tag=main plan=['DF2', 'MTP', 'MTP', 'DF2', 'DF2', 'MTP', 'PREV']
+  vram=[1, 1] prod=active
+  vram after prod stop=[1, 1]
+INSTANCE 01-p10-DF2 launched 19:01:23 rc=0 Running as unit: strata-final-lab.service; invocation ID: 467557d0f1f64afc9f8d7dc7086980ce
+cold     short   ttft=143.564 prompt=178 gen=384 finish=length dec_api=81.12 err=None
+long1    code    ttft=0.645 prompt=211 gen=804 finish=stop dec_api=96.6 err=None
+long2    guide   ttft=0.675 prompt=131 gen=1000 finish=length dec_api=77.45 err=None
+long3    reason  ttft=0.77 prompt=173 gen=1000 finish=length dec_api=90.8 err=None
+8k_new   8k      ttft=4.508 prompt=8275 gen=512 finish=length dec_api=74.14 err=None
+quality  q_arith ttft=0.926 prompt=67 gen=55 finish=stop dec_api=81.53 err=None
+quality  q_seq   ttft=0.392 prompt=81 gen=123 finish=stop dec_api=84.62 err=None
+quality  q_code  ttft=0.433 prompt=76 gen=128 finish=stop dec_api=108.28 err=None
+INSTANCE_END 01-p10-DF2 ok=True startup_bad=[] stop=21.4s max={"temp": 40.56, "vram": [18261, 18403], "power": [242.55, 258.87], "rss_mib": 110195.09765625, "cg_mib": 153488.0546875} fail=
+INSTANCE 02-p11-MTP launched 19:05:14 rc=0 Running as unit: strata-final-lab.service; invocation ID: 554716888ce84776800efe728847c37b
+cold     short   ttft=114.197 prompt=178 gen=384 finish=length dec_api=73.1 err=None
+long1    code    ttft=0.637 prompt=210 gen=812 finish=stop dec_api=82.12 err=None
+long2    guide   ttft=0.669 prompt=130 gen=1000 finish=length dec_api=71.05 err=None
+long3    reason  ttft=0.72 prompt=172 gen=1000 finish=length dec_api=69.19 err=None
+8k_new   8k      ttft=4.273 prompt=8274 gen=512 finish=length dec_api=83.04 err=None
+quality  q_arith ttft=0.822 prompt=67 gen=55 finish=stop dec_api=68.2 err=None
+quality  q_seq   ttft=0.383 prompt=81 gen=123 finish=stop dec_api=69.47 err=None
+quality  q_code  ttft=0.413 prompt=76 gen=128 finish=stop dec_api=75.5 err=None
+INSTANCE_END 02-p11-MTP ok=False startup_bad=["draft: got '' expected MTP"] stop=21.2s max={"temp": 43.59, "vram": [18191, 18095], "power": [252.94, 253.88], "rss_mib": 109970.76171875, "cg_mib": 124760.046875} fail=
+ABORT: экземпляр 02-p11-MTP не отработал (fail= startup_bad=["draft: got '' expected MTP"] n_ok=8) — серия прекращена
+SERIES_END 19:08:38 prod=inactive

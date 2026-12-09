@@ -1,0 +1,87 @@
+=== files mentioning API_KEY / api-key (py only)
+serve/runconfig.py
+serve/server_parts/http_api.py
+serve/server.py
+strata_cli/connections.py
+strata_cli/cli.py
+strata_cli/bench_standard.py
+strata_cli/launch/settings.py
+strata_cli/launch/harness.py
+strata_cli/launch/app.py
+strata_cli/launch/access.py
+strata_cli/launch/screens.py
+strata_cli/launch/cmd.py
+strata_cli/launch/check.py
+strata_cli/launch/runner.py
+python/lib/python3.12/site-packages/numpy/f2py/rules.py
+tools/strata_mcp.py
+tools/strata_bench.py
+strata_control/setup_config.py
+strata_control/tune_session.py
+strata_control/readiness.py
+strata_control/benchmarking.py
+strata_control/updater.py
+setup.py
+=== serve.server: key handling
+31:    # account (0x80041003) and the caller has already gone (DIAG-WINHOST-0216). Without _wmi, platform uses the registry and the environment.
+130:if COALESCE_PREFILL == 0 and not os.environ.get("STRATA_COALESCE_PREFILL") and os.environ.get("STRATA_HALO_Q4") not in (None, "", "0", "false", "off", "no"):
+282:    api_key_of,
+409:    if os.environ.get("STRATA_KEEP_LEFTOVERS") == "1":
+448:STREAM_WRITE_TIMEOUT_S = float(os.environ.get("STRATA_STREAM_WRITE_TIMEOUT_S", "60") or 0)
+469:    ADMIT_SHORT_FIRST = max(0, int(os.environ.get("STRATA_ADMIT_SHORT_FIRST") or 0))
+564:START_RETRIES = max(0, int(os.environ.get("STRATA_START_RETRIES", "3") or 0))
+825:    """Only an explicit setting changes the inherited opt-in engine environment."""
+936:            if os.environ.get("STRATA_REQUEST_LINES") and os.path.abspath(log) not in _echoing:
+2205:                not (self.info or {}).get("slot_cache") or os.environ.get("STRATA_PARALLEL_SOLO") == "0"):
+2221:    PARALLEL_STICKY_S = float(os.environ.get("STRATA_PARALLEL_STICKY_S", "20") or 0)
+2225:        return bool((self.info or {}).get("slot_read")) and os.environ.get("STRATA_SLOT_READ") != "0"
+2255:        return os.environ.get("STRATA_INKLING_KEEP_CHATS", "").strip().lower() not in ("0", "false", "no", "off")
+2259:    KEEP_IDLE_S = float(os.environ.get("STRATA_INKLING_KEEP_IDLE_S", "600") or 600)
+2280:            if os.environ.get("STRATA_DEBUG"):
+2778:    SLOT0_PREFIX_MAX = int(os.environ.get("STRATA_SLOT0_PREFIX", "512") or 512)   # Inkling with its drafter: a request whose best held prefix is shorter than this takes slot 0 when it is free (see pick_slot)
+3343:        for parent in (None, Path.cwd(), Path(os.environ.get("SystemDrive", "C:") + os.sep)):
+3464:        prof = bool(os.environ.get("STRATA_VIT_PROF"))
+3499:        """(is it the AMD reader, the cards its environment shows it: CUDA_VISIBLE_DEVICES / HIP_VISIBLE_DEVICES or None)."""
+3502:        return amd, (env if env is not None else os.environ).get("HIP_VISIBLE_DEVICES" if amd else "CUDA_VISIBLE_DEVICES")
+3946:        if ling32_kind.is_ling32(cfg) and ENGINE_READY_S is not None and "STRATA_ENGINE_READY_S" not in os.environ:
+4251:    asked = (env or os.environ).get("STRATA_ENGINE_NICE")
+4355:    None leaves everything as it was: a card the config or the environment names, no probe next to the engine, or a probe that fails.
+4384:# 0.2.10: the two parts that need the card's free VRAM are the ENGINE's own, never an environment variable of ours: the FP16 weight
+4412:    """The engine's environment: the CUDA libraries setup installed (pip's nvidia packages, or the toolkit that
+4414:    env = arena_env(quiet_crash_env(dict(os.environ)))   # no debugger on a user's machine (ggml's abort path forks gdb); glibc arenas capped (strata_control/childenv.py)
+4433:    qwen4_kind.with_exact_default_env(cfg, env)      # a .strata build on a matched Strix Halo / a gfx1100: the engine's EXACT switches (a name of the person's in the environment or the config wins, =0 too)
+4441:    # 0.2.17 (owner 11-19): the route tail skip is Off unless the person turned it on (STRATA_ROUTE_TAIL_SKIP=7 in the config or in their own environment).
+4446:    # Strict offline reaches children through the environment, because a tool subprocess or a model
+4475:    """#654: two things in an AMD user's environment that crash the HIP runtime before it prints a line.  (1) HIP_PATH,
+4480:    changed (said once, on stderr); a healthy environment is left exactly as it was."""
+4544:    """The image encoder's environment: the engine's, unless the config's vision section names its own "cuda_device"
+4599:        self.strict_model: bool = os.environ.get("STRATA_STRICT_MODEL", "").strip().lower() in ("1", "true", "yes", "on")
+4602:            env_budget = os.environ.get("STRATA_INKLING_THINKING_BUDGET", "").strip()
+4608:        self.inkling_budget_cap = os.environ.get("STRATA_INKLING_BUDGET_CAP", "").strip().lower() not in ("0", "false", "no", "off")
+4625:        self.api_key = ""                              # when set, /v1/* needs it (Bearer or x-api-key)
+4626:        self.key_limits = None                         # #5004 (the config's "api_keys"): KeyLimits when some keys
+4638:        # #321: browser pages of these origins may call /v1/* (CORS; "*" = any page - only with an api_key that
+4716:        self.tool_markup_retry = os.environ.get("STRATA_TOOL_MARKUP_RETRY", "1").strip().lower() not in ("0", "off", "false", "no")
+6242:                os.environ.get("STRATA_INKLING_SHARED_PREFIX") == "1" and inkling_shared_ok):
+=== strata_control: key handling
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/tune_session.py:568:            spawn_env.pop("STRATA_API_KEY", None)        # the server reads this variable before the config's "api_key": the worker answers only to the k
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/readiness.py:48:    raw = os.environ.get("STRATA_API_KEY") or cfg.get("api_key", "")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/benchmarking.py:215:    key = os.environ.get("STRATA_API_KEY")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/benchmarking.py:274:            "api_credential_env": "STRATA_API_KEY", "telemetry_credential_env": "STRATA_TELEMETRY_KEY"}
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/updater.py:1671:            os.environ.pop("STRATA_API_KEY", None)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/connections.py:289:        key_ref = "STRATA_API_KEY"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/cli.py:357:    bench_run.add_argument("--credential-env", default="STRATA_API_KEY")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/cli.py:912:    raw_key = os.environ.get("STRATA_API_KEY") or cfg.get("api_key", "")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/bench_standard.py:857:        raise ProfileError("the server did not answer /props (an API key may be needed: STRATA_API_KEY)", 5)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/harness.py:154:            f'name = "Strata (local)"\nbase_url = "{t.base}"\nwire_api = "responses"\nenv_key = "STRATA_API_KEY"\n'
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/harness.py:235:            "It will not send without STRATA_API_KEY set; any text works when the server has no key.",
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/harness.py:297:            files=[FileSpec("~/.codex/config.toml", "toml", codex_file)], env=lambda t: {"STRATA_API_KEY": t.key}, limits=_limits_codex,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/harness.py:314:            files=[FileSpec("~/.hermes/config.yaml", "yaml", hermes_file)], env=lambda t: {"OPENAI_API_KEY": t.key},
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/screens.py:1784:                 "To see the key later: strata launch --show-key. To use a key of your own: strata launch --api-key YOUR-KEY (or --api-key-env NAME).")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/cmd.py:227:    a.add_argument("--api-key-env", metavar="NAME", help="read the key from this environment variable")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/cmd.py:432:    if a.api_key_env:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/cmd.py:433:        val = os.environ.get(a.api_key_env)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/cmd.py:435:            raise ValueError(f"The environment variable {a.api_key_env} is empty or not set.")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/cmd.py:438:        if a.api_key or a.api_key_env:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/cmd.py:1231:            _say(f"  Watch it:    $env:STRATA_API_KEY = strata launch --show-key; strata monitor --url {local} --credential-env STRATA_API_KEY")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_cli/launch/cmd.py:1233:            _say(f"  Watch it:    STRATA_API_KEY=$(strata launch --show-key) strata monitor --url {local} --credential-env STRATA_API_KEY")

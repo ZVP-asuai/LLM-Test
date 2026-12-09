@@ -1,0 +1,43 @@
+== MTP instance: lines with mtp/draft (first 30, before first prompt):
+1:[strata] 2026-12-09 19:05:18 engine started: /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /
+38:strata generate: expert cache auto: 16.01 GiB free, 2048 MiB reserved (+0 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4713 slots
+72:strata serve: after the expert cache was written 2305 MiB were free; 282 MiB were taken since (priced: 0 MiB of draft head and buffers + 256 MiB for the rest), 282 MiB of it for the rest
+120:strata serve: suffix drafts: 47 windows, 98 of 141 drafts accepted
+135:strata serve: suffix drafts: 134 windows, 288 of 406 drafts accepted
+152:strata serve: suffix drafts: 73 windows, 120 of 219 drafts accepted
+169:strata serve: suffix drafts: 108 windows, 80 of 324 drafts accepted
+181:strata serve: suffix drafts: 71 windows, 159 of 217 drafts accepted
+187:strata serve: suffix drafts: 5 windows, 9 of 15 drafts accepted
+193:strata serve: suffix drafts: 15 windows, 19 of 45 drafts accepted
+200:strata serve: suffix drafts: 17 windows, 25 of 51 drafts accepted
+== engine command line (server log):
+== mtp dirs on disk:
+drwxr-xr-x   2 strata strata      4096 Nov  6 18:03 dflash2
+total 842400
+drwxr-xr-x   2 strata strata      4096 Nov  6 18:03 .
+drwxr-xr-x 215 strata strata     16384 Dec  9 18:58 ..
+-rw-r--r--   1 strata strata    425196 Nov  3 13:46 draft_vocab.bin
+-rw-r--r--   1 strata strata 522458112 Nov  3 13:46 qwen3.8-flash-next-dflash2.q4_0.pack
+-rw-r--r--   1 strata strata 339694592 Nov  3 13:46 qwen3.8-flash-next-dflash2.q4_0-selq4.pack
+-rw-r--r--   1 strata strata       130 Nov  6 18:03 qwen3.8-flash-next-dflash2.q4_0-selq4.pack.ok
+/var/lib/strata-data/strata-research-20261208/c2-MTP2.json
+/var/lib/strata-data/strata-research-20261208/c2-MTP2B.json
+/var/lib/strata-data/strata-research-20261208/c2-PINMTP2B.json
+/var/lib/strata-data/strata-research-20261208/c2-MTP.json
+/var/lib/strata-data/strata-research-20261208/c2-MTPB.json
+/var/lib/strata-data/final-20261209/tests/lab-02-p11-MTP.jsonl
+/var/lib/strata-data/final-20261209/tests/req-02-p11-MTP.jsonl
+/var/lib/strata-data/final-20261209/tests/txt-02-p11-MTP.jsonl
+/var/lib/strata-data/final-20261209/tests/engine-02-p11-MTP.log
+/var/lib/strata-data/final-20261209/tests/inst-02-p11-MTP.json
+/var/lib/strata-data/final-20261209/tests/cfg-02-p11-MTP.json
+/var/lib/strata-data/final-20261209/tests/server-02-p11-MTP.log
+/var/lib/strata-data/final-20261209/config-mtp.json
+/var/lib/strata-data/final-20261209/terminal/0.1.78/tools/qwen4_mtp_strata_to_gguf.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/tools/mtp_fetch.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/tools/gsq_mtp_patch.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/tools/mtp_rt.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/tools/qwen4_mtp_rt.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/tools/mtp_qwen4_rt.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/tools/mtp_pack.py
+19:10:04

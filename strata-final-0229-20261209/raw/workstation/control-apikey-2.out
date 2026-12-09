@@ -1,0 +1,36 @@
+=== STRATA_API_KEY in serve/
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:213:    """#1344: the keys a server accepts.  --api-key / STRATA_API_KEY / "api_key" take llama.cpp's form, several keys
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:224:    """The owner chose to serve without a key: "api_key": "none" in the config, STRATA_API_KEY=none or --api-key none
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9942:    ap.add_argument("--api-key", default=os.environ.get("STRATA_API_KEY", ""),
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9943:                    help="require this key on /v1/* (Authorization: Bearer ... or x-api-key); also $STRATA_API_KEY. "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10070:    if ("STRATA_API_KEY" in os.environ and not os.environ["STRATA_API_KEY"].strip()) or \
+=== api-key args in serve/server.py
+4625:        self.api_key = ""                              # when set, /v1/* needs it (Bearer or x-api-key)
+7882:                             asked or "Authorization, Content-Type, x-api-key, anthropic-version, anthropic-beta")
+7930:            given = auth[7:].strip() if auth.lower().startswith("bearer ") else self.headers.get("x-api-key", "")
+7942:            given = auth[7:].strip() if auth.lower().startswith("bearer ") else self.headers.get("x-api-key", "")
+9942:    ap.add_argument("--api-key", default=os.environ.get("STRATA_API_KEY", ""),
+9943:                    help="require this key on /v1/* (Authorization: Bearer ... or x-api-key); also $STRATA_API_KEY. "
+9945:    ap.add_argument("--no-api-key", action="store_true",
+10071:            any((x == "--api-key" and i + 1 < len(supplied_args) and not supplied_args[i + 1].strip()) or
+10072:                x.strip() == "--api-key=" for i, x in enumerate(supplied_args)):
+=== how the key is resolved (http_api / runconfig)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:213:    """#1344: the keys a server accepts.  --api-key / STRATA_API_KEY / "api_key" take llama.cpp's form, several keys
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:214:    separated by commas ("k1,k2"; spaces around each are dropped), or a list in the config ("api_key": ["k1", "k2"],
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:224:    """The owner chose to serve without a key: "api_key": "none" in the config, STRATA_API_KEY=none or --api-key none
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:239:def api_key_of(value):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:275:    per-key limits ("api_keys") need the key's identity, not only its right to be here.  A hit on several keys
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/runconfig.py:4:else in the file - the keys setup writes, the network and security keys (host, api_key, cors_origins,
+=== allowed hosts
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/runconfig.py:5:trusted_origins, allowed_hosts), the MCP servers and before_load (which run programs), sampling keys not listed
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:177:def allowed_hosts_of(value, env: str = "") -> list[str]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:178:    """The config's allowed_hosts (a name or a list) plus $STRATA_ALLOWED_HOSTS (comma-separated): host names, "*" or
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:183:        raise ValueError("allowed_hosts: expected a host name or a list of them")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:194:            raise ValueError(f"allowed_hosts: {raw!r} is not a host name like strata.example.com")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:280:    allowed_hosts_of,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4644:        # DNS rebinding: extra Host names this server answers to (the config's allowed_hosts, $STRATA_ALLOWED_HOSTS;
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4646:        self.allowed_hosts: list[str] = []
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7783:            if svc.api_key or host_allowed(host, svc.host_names, "*" in svc.allowed_hosts):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7786:                  f"answers to (add it to \"allowed_hosts\" in the config or STRATA_ALLOWED_HOSTS, or set an API key)",
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7790:                             f"name on purpose? Add it to \"allowed_hosts\" in the config (strata-<model>.json) or to "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7791:                             f"the STRATA_ALLOWED_HOSTS environment variable, or set an API key (\"api_key\"), which "

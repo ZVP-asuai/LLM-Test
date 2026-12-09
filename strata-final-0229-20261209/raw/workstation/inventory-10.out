@@ -1,0 +1,68 @@
+=== 74-104
+def card_class(archs: Any) -> str:
+    """The class of the first card whose architecture the table knows (``sm_120``, ``gfx1151``...); ``other`` for an unknown or empty list."""
+    for arch in ([archs] if isinstance(archs, str) else list(archs or [])):
+        for pattern, name in ARCH_CLASS:
+            if pattern.match(str(arch).strip().lower()):
+                return name
+    return "other"
+
+
+# --------------------------------------------------------------------------------------------------- where the engine can run it
+#
+# The DFlash2 code (src/core/dflash2.cpp, src/kernels/cuda/dflash2.cu) is compiled into the engines of DFLASH2_BACKENDS (CMakeLists.txt, STRATA_HAVE_DFLASH2);
+# the others have none, and a PC with no supported graphics card has no engine to run it. Where the code exists, three words say what was
+# measured (DFlash2 against MTP, same prompts, same flags; the numbers are in the comment above SUGGESTED and in phaseA-tests/blackwell/RESULTS-DRAFT.md):
+#   tested    measured on this kind of card: faster on some kinds of text, slower on others
+#   slower    measured on this kind of card: slower on every prompt
+#   untested  the engine has the code for this card but it was never measured on it
+
+#: What the Terminal's Drafting step and the app's paragraph under the dropdown say (the same words; app/host/src/locales/df2-en.json, tests keep them equal).
+#: The numbers are measured: l620, RTX PRO 5000, Qwen3.8-Flash-Next IQ3_S, DFlash2 `--spec 6 --draft-conf 0.35` against MTP (phaseA-tests/blackwell/RESULTS-DRAFT.md section 4).
+EXPLAIN_NUMBERS = ("MTP is the default. DFlash2 is another way to guess the next words ahead, for Qwen3.8-Flash-Next only. On an RTX PRO 5000 it was 7.8% faster than MTP "
+                   "on 19 short prompts and 1.1% faster on long thinking, and faster on 21 of 23 prompts. On the short prompts the answers were identical.")
+EXPLAIN_LIMITS = "It downloads about 1.2 GB once, works with one graphics card and one request at a time, and uses MTP otherwise."
+
+LINE_TESTED = "On graphics cards like yours, DFlash2 was faster than MTP on some kinds of text and slower on others in our tests."
+LINE_SLOWER = "On graphics cards like yours, DFlash2 was slower than MTP in our tests."
+LINE_UNTESTED = "DFlash2 has not been tested on your graphics card yet."
+LINE_AUTO_MTP = "DFlash2 is off by default on this graphics card for now; choose it in Drafting to use it."      # a card in AUTO_MTP: Auto starts the MTP
+LINE_METAL = "On your Mac, DFlash2 was faster than MTP on this model in our tests."      # a Mac and a set in SET_DEFAULTS whose default is DFlash2 (replaces "not tested" there)
+
+
+=== 212-236
+def hardware_support(backend: str | None, archs: Any = None, model_name: str | None = None) -> Support:
+    """Can the engine for this backend and card run DFlash2, and what was measured on it. ``backend`` is the engine family (cuda | hip | sycl | metal);
+    ``archs`` the cards' architectures (``sm_120``, ``gfx1151``...), the first one counts like card_class does. ``model_name``: on Metal the answer is
+    per set (SET_DEFAULTS): a set whose default is DFlash2 was measured; the others keep "not tested"."""
+    make = str(backend or "").strip().lower()
+    if make not in DFLASH2_BACKENDS:
+        return Support(False, "none", "")
+    first = ([archs] if isinstance(archs, str) else list(archs or []))
+    arch = str(first[0]).strip().lower() if first else ""
+    if (make, arch) in AUTO_MTP:
+        return Support(True, "tested", LINE_AUTO_MTP)
+    if make == "metal":
+        entry = default_for(make, model_name)
+        if entry is not None and entry.drafter == "dflash2":
+            return Support(True, "tested", LINE_METAL)
+    if (make, arch) in _TESTED:
+        return Support(True, "tested", LINE_TESTED)
+    if (make, arch) in _SLOWER and any(k[0] == make and k[1] == set_of(model_name) and v.drafter == "dflash2" for k, v in CLASS_DEFAULTS.items()):
+        return Support(True, "tested", LINE_TESTED)               # a set whose default on this class of card is DFlash2 (CLASS_DEFAULTS): faster on some kinds of text, slower on others
+    if (make, arch) in _SLOWER:
+        return Support(True, "slower", LINE_SLOWER)
+    return Support(True, "untested", LINE_UNTESTED)
+
+
+# --------------------------------------------------------------------------------------------------- the drafter file
+=== apply region:
+17:  manual   leave the supplied engine arguments unchanged (for model-specific packs such as Qwen4)
+447:def set_of(model_name: str | None) -> str:
+453:def default_for(backend: str | None, model_name: str | None) -> SetDefault | None:
+1304:    return text if text in MODES or text == "manual" else DEFAULT_MODE
+1474:def window_for(backend: str | None, archs: Any = None, vram_mib: float | None = None, slots: int | float | None = None) -> int:
+2184:def strip_draft_flags(args: list[Any]) -> list[str]:
+2283:def apply(cfg: dict[str, Any], *, klass: str = "other", data_dir: str | Path | None = None, family: str | None = None,
+2303:    if normalize(cfg.get("drafting")) == "manual":
+2305:        return Decision("manual", "dflash2" if _flag_value(args, "--draft") == "dflash2" else "mtp")

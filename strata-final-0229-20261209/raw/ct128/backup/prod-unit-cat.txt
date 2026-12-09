@@ -1,0 +1,19 @@
+# /run/systemd/transient/strata-restored.service
+# This is a transient unit file, created programmatically via the systemd API. Do not edit.
+[Unit]
+Description=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/strata-restored-20261208/config-run-pin.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 127.0.0.1 --port 8080 --parallel 1 --lazy --offline --no-fit-max-tokens
+CollectMode=inactive-or-failed
+
+[Service]
+User=strata
+Group=strata
+LimitMEMLOCK=infinity
+LimitMEMLOCK=infinity
+RuntimeMaxSec=12h
+TimeoutStopSec=6s
+WorkingDirectory=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
+StandardOutput=append:/var/lib/strata-data/strata-restored-20261208/server.log
+StandardError=append:/var/lib/strata-data/strata-restored-20261208/server.log
+Environment="HOME=/opt/strata-0221" "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+ExecStart=
+ExecStart="/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12" "-m" "serve.server" "--engine" "strata" "--config" "/var/lib/strata-data/strata-restored-20261208/config-run-pin.json" "--tokenizer" "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer" "--host" "127.0.0.1" "--port" "8080" "--parallel" "1" "--lazy" "--offline" "--no-fit-max-tokens"

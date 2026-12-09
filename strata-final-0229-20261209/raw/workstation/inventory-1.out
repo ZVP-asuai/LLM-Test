@@ -1,0 +1,341 @@
+== inventory (read-only) 18:30:49
+--- disk:
+Filesystem Size Used Avail Use% Mounted
+/dev/mapper/nvme--ai-vm--128--disk--0 246G 225G 8.3G 97% /
+/dev/mapper/nvme--ai-vm--128--disk--0 246G 225G 8.3G 97% /
+/dev/mapper/nvme--ai-ai--models 984G 907G 34G 97% /mnt/models-store
+--- driver/gpu:
+0, NVIDIA GeForce RTX 3080, 620.70.06, 20480 MiB, 1 MiB, 00000000:01:00.0, 25.72, 31.24 W, 260.00 W
+1, NVIDIA GeForce RTX 3080, 620.70.06, 20480 MiB, 1 MiB, 00000000:C1:00.0, 24.91, 28.05 W, 260.00 W
+--- nvidia userspace libs seen in the container:
+No directory  
+No directory  
+libcuda.so.1 libcuda.so.620.70.06 libnvidia-ml.so.1 libnvidia-ml.so.620.70.06 libnvidia-nvvm.so.4 libnvidia-nvvm.so.620.70.06 libnvidia-ptxjitcompiler.so.1 libnvidia-ptxjitcompiler.so.620.70.06 nvidia-smi 
+--- libcuda real version:
+bash: line 6: /usr/lib/x86_64-linux-gnu/libcuda.so.1: No such file or directory
+20 /opt/nvidia-host/libcuda.so.1 -> libcuda.so.620.70.06
+100989288 /opt/nvidia-host/libcuda.so.620.70.06  
+--- units:
+  strata-restored.service loaded active running /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.
+strata-restored.service transient -
+strata@.service         disabled  enabled
+--- unit strata-restored:
+# /run/systemd/transient/strata-restored.service
+# This is a transient unit file, created programmatically via the systemd API. Do not edit.
+[Unit]
+Description=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/strata-restored-20261208/config-run-pin.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 127.0.0.1 --port 8080 --parallel 1 --lazy --offline --no-fit-max-tokens
+CollectMode=inactive-or-failed
+
+[Service]
+User=strata
+Group=strata
+LimitMEMLOCK=infinity
+LimitMEMLOCK=infinity
+RuntimeMaxSec=12h
+TimeoutStopSec=6s
+WorkingDirectory=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
+StandardOutput=append:/var/lib/strata-data/strata-restored-20261208/server.log
+StandardError=append:/var/lib/strata-data/strata-restored-20261208/server.log
+Environment="HOME=/opt/strata-0221" "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+ExecStart=
+ExecStart="/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12" "-m" "serve.server" "--engine" "strata" "--config" "/var/lib/strata-data/strata-restored-20261208/config-run-pin.json" "--tokenizer" "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer" "--host" "127.0.0.1" "--port" "8080" "--parallel" "1" "--lazy" "--offline" "--no-fit-
+--- unit strata-c6:
+No files found for strata-c6.service.
+--- strata user:
+uid=999(strata) gid=990(strata) groups=990(strata)
+--- dirs:
+total        
+drwxr-xr-x strata 16384 Dec 8 21:05 .  
+drwxr-xr-x root 4096 Nov 18 12:18 ..  
+drwxr-xr-x strata 36864 Nov 24 20:07 ab-20261124  
+drwxr-xr-x strata 4096 Dec 8 19:17 conversation-spill  
+drwxr-x--- root 4096 Dec 9 18:30 ct128-autonomous-lab  
+drwxr-x--- strata 4096 Dec 2 01:06 ct128-lab-20261130  
+drwxr-xr-x root 4096 Dec 2 00:17 ct128-lab-20261201  
+drwxr-xr-x root 4096 Dec 4 21:53 ct128-lab-20261204  
+drwxr-xr-x root 4096 Nov 24 23:38 ct128-tuned-lab  
+drwxr-xr-x strata 4096 Nov 6 18:03 dflash2  
+-rw-r--r-- strata 196632 Nov 18 12:28 expert-profile.bin  
+drwxr-x--- root 4096 Dec 3 22:01 gpu-matrix-20261203  
+drwxr-x--- strata 4096 Nov 30 13:58 longctx-256k-compare-legacy-base-FRJcxP  
+drwxr-x--- strata 4096 Nov 30 14:01 longctx-256k-compare-legacy-profile-xPqvIn  
+drwxr-x--- strata 4096 Nov 30 14:49 longctx-256k-compare-port-aff18-kzKUnn  
+drwxr-x--- strata 4096 Nov 30 14:05 longctx-256k-compare-rebase8-x4off-profile-rN90tJ  
+drwxr-x--- strata 4096 Nov 30 14:18 longctx-256k-compare-rebase-x4-aff18-JOzGNk  
+drwxr-x--- strata 4096 Nov 30 14:14 longctx-256k-compare-rebase-x4-look8-dSnIDJ  
+drwxr-x--- strata 4096 Nov 30 14:10 longctx-256k-compare-rebase-x4-warmoff-MCzjX9  
+drwxr-x--- strata 4096 Nov 30 13:15 longctx-256k-r2-rebase8-vKeMLn  
+drwxr-x--- strata 4096 Nov 30 13:04 longctx-256k-r2-stock6-eOaFqf  
+drwxr-x--- strata 4096 Nov 30 13:39 longctx-256k-tune-rebase8-chunk16-WsefoC  
+drwxr-x--- strata 4096 Nov 30 13:30 longctx-256k-tune-rebase8-kv20-1L39MC  
+drwxr-x--- strata 4096 Nov 30 13:35 longctx-256k-tune-rebase8-kv64-UMYzHh  
+drwxr-x--- strata 4096 Nov 30 13:53 longctx-256k-tune-rebase8-profile-kEwIf3  
+drwxr-x--- strata 4096 Nov 30 13:43 longctx-256k-tune-rebase8-warmoff-kA6TI7  
+drwxr-x--- strata 4096 Nov 30 13:26 longctx-256k-tune-rebase8-x4off-Tx1Fib  
+drwxr-x--- strata 4096 Nov 30 19:21 longctx-adapt-gain-replay-a-wHu2ww  
+drwxr-x--- strata 4096 Nov 30 19:25 longctx-adapt-gain-replay-b-Y4MHzp  
+drwxr-x--- strata 4096 Nov 30 19:29 longctx-adapt-gain-replay-c-7rjVRQ  
+drwxr-x--- strata 4096 Nov 30 19:33 longctx-adapt-gain-replay-d-NYpM1D  
+drwxr-x--- strata 4096 Nov 30 19:37 longctx-adapt-gain-replay-e-MNu87t  
+drwxr-x--- strata 4096 Nov 30 19:41 longctx-adapt-gain-replay-f-a93KCm  
+drwxr-x--- strata 4096 Nov 30 23:06 longctx-adapt-lag-replay-a-B693TE  
+drwxr-x--- strata 4096 Nov 30 23:10 longctx-adapt-lag-replay-b-AoyxUc  
+drwxr-x--- strata 4096 Nov 30 23:14 longctx-adapt-lag-replay-c-lt3PcF  
+drwxr-x--- strata 4096 Nov 30 23:18 longctx-adapt-lag-replay-d-hvwm0K  
+drwxr-x--- strata 4096 Nov 30 23:22 longctx-adapt-lag-replay-e-M5IDmd  
+drwxr-x--- strata 4096 Nov 30 23:26 longctx-adapt-lag-replay-f-GMmW8V  
+drwxr-x--- strata 4096 Nov 30 12:54 longctx-audit229k-base-repeat-qevyel  
+drwxr-x--- strata 4096 Nov 30 14:54 longctx-audit229k-compare-port-aff18-YBAGnY  
+drwxr-x--- strata 4096 Nov 30 15:01 longctx-audit229k-compare-rebase-aff18-6qensT  
+drwxr-x--- strata 4096 Nov 30 13:22 longctx-audit229k-rebase8-yBqvfq  
+drwxr-x--- strata 4096 Nov 30 13:03 longctx-audit229k-stock6-KgcqWZ  
+drwxr-x--- strata 4096 Nov 30 13:49 longctx-audit229k-tune-rebase8-x4off-5SBk8E  
+drwxr-x--- strata 4096 Nov 25 10:10 longctx-cf82Yu  
+drwxr-x--- strata 4096 Nov 30 15:01 longctx-control0170-port-aff18-0VJfr0  
+drwxr-x--- strata 4096 Nov 30 15:10 longctx-control0170-r2-port-aff18-nWaIGG  
+drwxr-x--- strata 4096 Dec 1 14:14 longctx-cpu49-functional-candidate-JoYgdF  
+drwxr-x--- strata 4096 Dec 1 13:13 longctx-cpu49-model-r2-free-a-rQqw6y  
+drwxr-x--- strata 4096 Dec 1 13:22 longctx-cpu49-model-r2-free-b-822mZJ  
+drwxr-x--- strata 4096 Dec 1 13:24 longctx-cpu49-model-r2-free-c-17yxmW  
+drwxr-x--- strata 4096 Dec 1 12:53 longctx-cpu49-model-r2-replay-a-9ygn1k  
+drwxr-x--- strata 4096 Dec 1 12:57 longctx-cpu49-model-r2-replay-b-SJ1Ug3  
+drwxr-x--- strata 4096 Dec 1 13:01 longctx-cpu49-model-r2-replay-c-LZxznd  
+drwxr-x--- strata 4096 Dec 1 13:05 longctx-cpu49-model-r2-replay-d-F2D6nn  
+drwxr-x--- strata 4096 Dec 1 13:43 longctx-cpu49-model-r4-free-c-nD27Mg  
+drwxr-x--- strata 4096 Dec 1 13:51 longctx-cpu49-model-r4-free-d-0dXcSM  
+drwxr-x--- strata 4096 Dec 1 14:19 longctx-cpu49-parallel-1-nxUuOS  
+drwxr-x--- strata 4096 Dec 1 14:22 longctx-cpu49-parallel-2-zafolT  
+drwxr-x--- strata 4096 Dec 1 14:03 longctx-cpu49-qual001-heldout-candidate-LxH3BJ  
+drwxr-x--- strata 4096 Dec 1 14:49 longctx-cpu49-soak-candidate-0MJpZz  
+drwxr-x--- strata 4096 Dec 1 14:33 longctx-cpu49-soak-candidate-RrY4RX  
+drwxr-x--- strata 4096 Dec 1 14:39 longctx-cpu49-soak-candidate-SihgYe  
+drwxr-x--- strata 4096 Dec 1 15:04 longctx-cpu49-soak-cycled-262cT8  
+drwxr-x--- strata 4096 Dec 1 15:52 longctx-cpu49-soak-stable48-g69-SDogOQ  
+drwxr-x--- strata 4096 Dec 1 15:18 longctx-cpu49-soak-stable48-yglr2O  
+drwxr-x--- strata 4096 Dec 1 14:08 longctx-cpu49-warmkv-heldout-candidate-XosK8y  
+drwxr-x--- strata 4096 Nov 30 16:28 longctx-decode-tasks-replay-a-iC3ga8  
+drwxr-x--- strata 4096 Nov 30 16:32 longctx-decode-tasks-replay-b-PSE3BX  
+drwxr-x--- strata 4096 Nov 30 16:37 longctx-decode-tasks-replay-c-rkdIRE  
+drwxr-x--- strata 4096 Nov 30 16:40 longctx-decode-tasks-replay-d-dJDiGW  
+drwxr-x--- strata 4096 Nov 30 16:44 longctx-decode-tasks-replay-e-7cIVfg  
+drwxr-x--- strata 4096 Nov 30 16:48 longctx-decode-tasks-replay-f-JOUt5h  
+drwxr-x--- strata 4096 Dec 1 09:41 longctx-df2-fork-replay-a-IAnfba  
+drwxr-x--- strata 4096 Dec 1 09:45 longctx-df2-fork-replay-b-7Rf6Gz  
+drwxr-x--- strata 4096 Dec 1 09:48 longctx-df2-fork-replay-c-38f1RT  
+drwxr-x--- strata 4096 Dec 1 09:52 longctx-df2-fork-replay-d-sbVAtt  
+drwxr-x--- strata 4096 Nov 30 18:33 longctx-functional-heldout-base-VJe8Ix  
+drwxr-x--- strata 4096 Nov 25 13:52 longctx-gdnselect-candidate1-gkEiSx  
+drwxr-x--- strata 4096 Nov 25 13:54 longctx-gdnselect-candidate2-eZvZfV  
+drwxr-x--- strata 4096 Nov 25 13:49 longctx-gdnselect-control1-7aFUOZ  
+drwxr-x--- strata 4096 Nov 25 13:56 longctx-gdnselect-control2-ftx07i  
+drwxr-x--- strata 4096 Nov 25 11:25 longctx-gdntc-candidate1-0PRrn9  
+drwxr-x--- strata 4096 Nov 25 11:27 longctx-gdntc-candidate2-ODIVj2  
+drwxr-x--- strata 4096 Nov 25 11:23 longctx-gdntc-control1-9cBpyk  
+drwxr-x--- strata 4096 Nov 25 11:30 longctx-gdntc-control2-c9tXsK  
+drwxr-x--- strata 4096 Nov 30 22:31 longctx-graph-priority-replay-a-vr3lWI  
+drwxr-x--- strata 4096 Nov 30 22:35 longctx-graph-priority-replay-b-BfeGaM  
+drwxr-x--- strata 4096 Nov 30 22:39 longctx-graph-priority-replay-c-pK261s  
+drwxr-x--- strata 4096 Nov 30 22:43 longctx-graph-priority-replay-d-xM4W04  
+drwxr-x--- strata 4096 Nov 30 20:17 longctx-hc40k-replay-a-Y0fJTk  
+drwxr-x--- strata 4096 Nov 30 20:21 longctx-hc40k-replay-b-yWBYGB  
+drwxr-x--- strata 4096 Nov 30 20:24 longctx-hc40k-replay-c-nWBU8u  
+drwxr-x--- strata 4096 Nov 30 20:28 longctx-hc40k-replay-d-zfQIkS  
+drwxr-x--- strata 4096 Nov 30 19:52 longctx-hc-region-replay-a-zl34UW  
+drwxr-x--- strata 4096 Nov 30 19:56 longctx-hc-region-replay-b-bsfOSk  
+drwxr-x--- strata 4096 Nov 30 20:00 longctx-hc-region-replay-c-lSTZom  
+drwxr-x--- strata 4096 Nov 30 20:04 longctx-hc-region-replay-d-nVuTgd  
+drwxr-x--- strata 4096 Nov 30 16:55 longctx-integrate-base-a-wdr0nY  
+drwxr-x--- strata 4096 Nov 30 17:18 longctx-integrate-base-b-rg4YAP  
+drwxr-x--- strata 4096 Nov 30 17:03 longctx-integrate-candidate-a-4CD133  
+drwxr-x--- strata 4096 Nov 30 17:11 longctx-integrate-candidate-b-uXAgiK  
+drwxr-x--- strata 4096 Nov 30 17:29 longctx-integrate-heldout-base-yQV89a  
+drwxr-x--- strata 4096 Nov 30 21:40 longctx-l2-prefetch-replay-a-YPFKIF  
+drwxr-x--- strata 4096 Nov 30 21:44 longctx-l2-prefetch-replay-b-YcZdkY  
+drwxr-x--- strata 4096 Nov 30 21:48 longctx-l2-prefetch-replay-c-pXvsu4  
+drwxr-x--- strata 4096 Nov 30 21:52 longctx-l2-prefetch-replay-d-g4hNyB  
+drwxr-x--- strata 4096 Nov 30 21:56 longctx-l2-prefetch-replay-e-I19p8W  
+drwxr-x--- strata 4096 Nov 30 21:59 longctx-l2-prefetch-replay-f-aPPawh  
+drwxr-x--- strata 4096 Nov 30 17:35 longctx-parallel-1-heldout-base-2yeky9  
+drwxr-x--- strata 4096 Nov 30 17:39 longctx-parallel-2-heldout-base-mRdht3  
+drwxr-x--- strata 4096 Nov 30 18:23 longctx-parallel-lookup8-1-heldout-base-uD0tjS  
+drwxr-x--- strata 4096 Nov 30 18:26 longctx-parallel-lookup8-2-heldout-base-4vevFX  
+drwxr-x--- strata 4096 Nov 30 15:44 longctx-prefill-adaptive-adaptive-profile-HCE01A  
+drwxr-x--- strata 4096 Nov 30 15:40 longctx-prefill-adaptive-qsa-profile-gl9Pt0  
+drwxr-x--- strata 4096 Nov 30 16:24 longctx-prefill-batch-batch-profile-qtfOEZ  
+drwxr-x--- strata 4096 Nov 30 16:20 longctx-prefill-batch-qsa-profile-HZNnAK  
+drwxr-x--- strata 4096 Nov 25 10:42 longctx-qsa-ab-parity-oh581G  
+drwxr-x--- strata 4096 Nov 25 10:44 longctx-qsa-ab-speed-smcFYq  
+drwxr-x--- strata 4096 Dec 1 12:10 longctx-qsa-dx-model-r2-replay-a-tOXvTe  
+drwxr-x--- strata 4096 Dec 1 12:14 longctx-qsa-dx-model-r2-replay-b-AL9WF1  
+drwxr-x--- strata 4096 Dec 1 12:18 longctx-qsa-dx-model-r2-replay-c-HzOiaK  
+drwxr-x--- strata 4096 Dec 1 12:22 longctx-qsa-dx-model-r2-replay-d-Ld4ipr  
+drwxr-x--- strata 4096 Dec 1 10:15 longctx-qsa-dx-model-replay-a-csX1TO  
+drwxr-x--- strata 4096 Dec 1 10:16 longctx-qsa-dx-model-replay-b-L54BGw  
+drwxr-x--- strata 4096 Nov 30 15:18 longctx-qsa-long-base-profile-RiT9lK  
+drwxr-x--- strata 4096 Nov 30 15:29 longctx-qsa-long-qsa-free-g4mIaS  
+drwxr-x--- strata 4096 Nov 30 15:22 longctx-qsa-long-qsa-profile-LPSs8R  
+drwxr-x--- strata 4096 Dec 1 09:02 longctx-qsa-topk-replay-a-deavRx  
+drwxr-x--- strata 4096 Dec 1 09:06 longctx-qsa-topk-replay-b-aHYbhM  
+drwxr-x--- strata 4096 Dec 1 09:10 longctx-qsa-topk-replay-c-z1YOjp  
+drwxr-x--- strata 4096 Dec 1 09:14 longctx-qsa-topk-replay-d-vJVDbr  
+drwxr-x--- strata 4096 Nov 30 22:04 longctx-shared-stream-replay-a-eFCFzr  
+drwxr-x--- strata 4096 Nov 30 22:08 longctx-shared-stream-replay-b-ooX4K3  
+drwxr-x--- strata 4096 Nov 30 22:12 longctx-shared-stream-replay-c-BTqWky  
+drwxr-x--- strata 4096 Nov 30 22:16 longctx-shared-stream-replay-d-CfPtMI  
+drwxr-x--- strata 4096 Nov 30 22:20 longctx-shared-stream-replay-e-A8ymKI  
+drwxr-x--- strata 4096 Nov 30 22:24 longctx-shared-stream-replay-f-81DxPJ  
+drwxr-x--- strata 4096 Nov 30 17:33 longctx-warm-kv-heldout-base-BBuIJt  
+drwxr-x--- strata 4096 Nov 30 21:02 longctx-worker-aux-replay-a-ntEasV  
+drwxr-x--- strata 4096 Nov 30 21:06 longctx-worker-aux-replay-b-KD2Wlf  
+drwxr-x--- strata 4096 Nov 30 21:10 longctx-worker-aux-replay-c-hbIeT2  
+drwxr-x--- strata 4096 Nov 30 21:14 longctx-worker-aux-replay-d-vB2Oam  
+drwxr-x--- strata 4096 Nov 30 20:38 longctx-worker-scale-replay-a-RP7Dyz  
+drwxr-x--- strata 4096 Nov 30 20:42 longctx-worker-scale-replay-b-olWDuE  
+drwxr-x--- strata 4096 Nov 30 20:46 longctx-worker-scale-replay-c-9QLFh1  
+drwxr-x--- strata 4096 Nov 30 20:50 longctx-worker-scale-replay-d-l9koBy  
+drwxr-x--- strata 4096 Nov 30 20:54 longctx-worker-scale-replay-e-BDXkqu  
+drwxr-x--- strata 4096 Nov 30 20:58 longctx-worker-scale-replay-f-ndEwJQ  
+drwxr-x--- strata 4096 Nov 25 10:19 longctx-xhigh-nearfull-4mRvOB  
+drwxr-x--- strata 4096 Nov 30 12:46 longctx-xhigh-nearfull-SQIfGo  
+drwxr-x--- strata 4096 Nov 25 10:16 longctx-xhigh-nsG5yx  
+drwxr-xr-x strata 4096 Nov 18 12:21 packs  
+drwxr-x--- strata 4096 Nov 24 22:46 qwen-adapt96-uL3DX6  
+drwxr-x--- strata 4096 Nov 24 23:20 qwen-async-arena-jFwCfH  
+drwxr-x--- strata 4096 Nov 24 22:53 qwen-baseline-xhigh-3vQHXi  
+drwxr-x--- strata 4096 Nov 24 23:20 qwen-exchange-rotate-b8oEpV  
+drwxr-x--- strata 4096 Nov 24 22:35 qwen-hcregion-hp0ETf  
+drwxr-x--- strata 4096 Nov 24 22:56 qwen-l3pf-xhigh-VPCd9V  
+drwxr-x--- strata 4096 Nov 24 23:44 qwen-long-base-LI33k1  
+drwxr-x--- strata 4096 Nov 24 23:58 qwen-long-conf05-a8EgZl  
+drwxr-x--- strata 4096 Nov 25 00:21 qwen-long-tuned085-KYE54K  
+drwxr-x--- strata 4096 Nov 24 23:44 qwen-long-tuned-20mEVh  
+drwxr-x--- strata 4096 Nov 24 23:51 qwen-long-tuned-P4C9cB  
+drwxr-x--- strata 4096 Nov 24 23:14 qwen-overlap-control-oY4fjC  
+drwxr-x--- strata 4096 Nov 24 23:24 qwen-overlap-hostplan-control-9Al19Z  
+drwxr-x--- strata 4096 Nov 24 23:26 qwen-overlap-hostplan-on-s15ZcT  
+drwxr-x--- strata 4096 Nov 24 23:18 qwen-overlap-on-M3Pcdj  
+drwxr-x--- strata 4096 Nov 24 22:52 qwen-profile-xhigh-oJnJof  
+drwxr-x--- strata 4096 Nov 25 10:55 qwen-quality-auto-conf075-CDAYav  
+drwxr-x--- strata 4096 Nov 25 09:44 qwen-quality-auto-control-HqPjBR  
+drwxr-x--- strata 4096 Nov 25 09:52 qwen-quality-auto-l3pf-sbTWqb  
+drwxr-x--- strata 4096 Nov 25 10:26 qwen-quality-auto-lag2-kQFjAN  
+drwxr-x--- strata 4096 Nov 25 10:32 qwen-quality-auto-overlap-06aRIb  
+drwxr-x--- strata 4096 Nov 25 10:39 qwen-quality-auto-overlap-active-0XMjBE  
+drwxr-x--- strata 4096 Nov 25 10:49 qwen-quality-auto-pcie-balance-ZbKKzO  
+drwxr-x--- strata 4096 Nov 25 09:58 qwen-quality-auto-pool16-7Uqfsw  
+drwxr-x--- strata 4096 Nov 25 11:09 qwen-quality-auto-tune-r1-c065-8ypWSM  
+drwxr-x--- strata 4096 Nov 25 11:03 qwen-quality-auto-tune-r1-c085-260RKf  
+drwxr-x--- strata 4096 Nov 25 11:14 qwen-quality-auto-tune-r1-c095-rSZKPt  
+drwxr-x--- strata 4096 Nov 25 09:36 qwen-quality-basalt085-hxdZ3O  
+drwxr-x--- strata 4096 Nov 25 12:31 qwen-quality-cache-base-a-IYFXup  
+drwxr-x--- strata 4096 Nov 25 12:58 qwen-quality-cache-base-b-ALX2Bt  
+drwxr-x--- strata 4096 Nov 25 12:37 qwen-quality-cache-fast-a-Zxhgyh  
+drwxr-x--- strata 4096 Nov 25 12:54 qwen-quality-cache-fast-b-LcaTeq  
+drwxr-x--- strata 4096 Nov 25 12:49 qwen-quality-cache-pin-a-7B0i5w  
+drwxr-x--- strata 4096 Nov 25 12:43 qwen-quality-cache-slow-a-IdDKb3  
+drwxr-x--- strata 4096 Nov 25 09:29 qwen-quality-control085-l5KjZo  
+drwxr-x--- strata 4096 Nov 25 14:12 qwen-quality-df-base-a-cPp3Ao  
+drwxr-x--- strata 4096 Nov 30 12:04 qwen-quality-df-base-a-O0HF17  
+drwxr-x--- strata 4096 Nov 25 15:56 qwen-quality-df-base-b-K31iCN  
+drwxr-x--- strata 4096 Nov 25 14:24 qwen-quality-df-skip12-a-jusoYG  
+drwxr-x--- strata 4096 Nov 25 14:18 qwen-quality-df-skip8-a-bzKXVH  
+drwxr-x--- strata 4096 Nov 25 14:30 qwen-quality-df-width6-a-Q2EuCe  
+drwxr-x--- strata 4096 Nov 25 14:35 qwen-quality-vr-base-a-d7i6qZ  
+drwxr-x--- strata 4096 Nov 25 14:40 qwen-quality-vr-r1792-a-vNxpuw  
+drwxr-x--- strata 4096 Nov 25 11:36 qwen-quality-wait0a-KtxqWc  
+drwxr-x--- strata 4096 Nov 25 11:45 qwen-quality-wait1a-PICOGM  
+drwxr-x--- strata 4096 Nov 25 11:42 qwen-quality-wait2a-5AFAiL  
+drwxr-x--- strata 4096 Nov 25 00:24 qwen-rewrite-basalt16-9Hi8Dv  
+drwxr-x--- strata 4096 Nov 25 09:19 qwen-rewrite-basalt16-KPMpg8  
+drwxr-x--- strata 4096 Nov 25 09:08 qwen-rewrite-basalt16-PdkjBB  
+drwxr-x--- strata 4096 Nov 25 00:05 qwen-rewrite-base8-9jKNLV  
+drwxr-x--- strata 4096 Nov 25 09:15 qwen-rewrite-control16-VKiunq  
+drwxr-x--- strata 4096 Nov 25 00:10 qwen-rewrite-patch16-Ul7BwS  
+drwxr-x--- strata 4096 Nov 24 22:38 qwen-routeexact-cJ3dkN  
+drwxr-x--- strata 4096 Nov 24 23:11 qwen-routetrace-CKENEM  
+drwxr-x--- strata 4096 Nov 24 22:01 qwen-spec8-exfopD  
+drwxr-x--- strata 4096 Nov 24 22:04 qwen-spec8-thp-dldFDy  
+drwxr-x--- strata 4096 Nov 24 22:12 qwen-stream32-sZljz4  
+drwxr-x--- strata 4096 Nov 24 23:09 qwen-tiletrace-JHEu8R  
+drwxr-xr-x strata 4096 Dec 8 19:36 s3four-ab-20261208  
+-rw-r--r-- root 636434911 Dec 6 11:46 strata-q4-lite-0.1.75.1-cuda13.tar.gz  
+drwxr-xr-x root 4096 Dec 9 15:19 strata-research-20261208  
+drwxr-xr-x strata 4096 Dec 9 08:23 strata-restored-20261208  
+--- engines dir:
+llama-b12828
+ninfer-0.21.0
+strata-control-0.1.70-linux-x86_64
+strata-control-0.1.77-linux-x86_64
+strata-engine-0.1.69-linux-x86_64-cuda-cuda13
+strata-engine-0.1.73-official
+strata-inkling-0.1.71-linux-x86_64-cuda-cuda13
+basalt-build basalt-configure.log bonsai-20261202 downloads engines inkling-0171-budget24k-sq-20 inkling-0171-sq-20 inkling-0171-ud-q4_k_xl isolated-home journal-20261130.md models ornith-b12828-24k-plain ornith-b12828-q4-k-m prepare.log prepare.sh __pycache__ qwen-0169-ab qwen-0169-cap8-retry qwen-0.1.69-help.txt qwen-0169-spec6-lookup0 qwen-256k run-ab.py run-ab-r2.py run-ab-r3.py run-extended.log run-extended.sh run-followup.log run-followup.sh run-ornith.log run-ornith.sh run-strata.log run-strata.sh sources 
+--- /opt:
+bench cudart-b12977 llamacpp llamacpp-b12977 llamacpp-prism llamacpp-prism-src nvidia nvidia-host seppia-050 strata strata-0210 strata-0221 strata-0228 strata-ab-0167p strata-ab-0212 strata-ab-0215 strata-ab-0216 strata-ab-basalt8gram-44bu_fl2 strata-ab-gdnselect-0g5mqnyk strata-ab-gdnselect-brrisl_s strata-ab-gdnselect-whibwm36 strata-ab-lookup7015-92vv1b8g strata-latest 
+components install Strata-data terminal 
+0.1.67-linux-x86_64-cuda-cuda13 
+--- model dir:
+    total 109611564
+4096 Nov 6 23:05 .
+4096 Dec 7 18:28 ..
+10946624 Nov 6 14:37 Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+49859583136 Nov 6 14:51 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+49376141504 Nov 6 15:05 Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf
+12087983520 Nov 6 15:09 Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf
+907543008 Nov 6 14:37 Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+--- model mount:
+TARGET            SOURCE                                   FSTYPE OPTIONS
+/mnt/models-store /dev/mapper/nvme--ai-ai--models[/models] ext4   ro,relatime,stripe=16
+--- packs / profile / vocab:
+    /var/lib/strata-data/ct128-tuned-lab:
+    total 331756
+4096 Nov 24 23:38 .
+16384 Dec 8 21:05 ..
+339694592 Nov 24 23:38 qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack
+    
+    /var/lib/strata-data/dflash2:
+    total 842400
+4096 Nov 6 18:03 .
+16384 Dec 8 21:05 ..
+425196 Nov 3 13:46 draft_vocab.bin
+522458112 Nov 3 13:46 qwen3.8-flash-next-dflash2.q4_0.pack
+339694592 Nov 3 13:46 qwen3.8-flash-next-dflash2.q4_0-selq4.pack
+130 Nov 6 18:03 qwen3.8-flash-next-dflash2.q4_0-selq4.pack.ok
+    
+    /var/lib/strata-data/packs:
+    total 24
+4096 Nov 18 12:21 .
+16384 Dec 8 21:05 ..
+4096 Nov 6 15:44 unsloth-ud-q4_k_xl-ablm06
+196632 Nov 18 12:28 /var/lib/strata-data/expert-profile.bin
+--- sha256 dflash2 pack:
+4df2e5ab2b47c064afbe662e16e4f06569877125c2d0e2123a4ac755266c664c  /var/lib/strat
+--- custom engine version:
+strata 0.1.70
+--- limits:
+memory.max=max swap.max=max cpus=0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+mem.current=23357407232
+SwapTotal:       8388604 kB SwapFree:        8388604 kB 
+--- tools:
+curl=/bin/curl wget=/bin/wget tar=/bin/tar sha256sum=/bin/sha256sum python3=/bin/python3 git=/bin/git 
+Python 3.12.3
+--- prod state:
+Restart=no TimeoutStopUSec=6s MainPID=168545 NRestarts=0 User=strata ActiveState=active ActiveEnterTimestamp=Wed 2026-12-09 16:06:56 MSK 
+--- prod dir:
+total      total 1744
+drwxr-xr-x strata 4096 Dec 9 08:23 .
+drwxr-xr-x strata 16384 Dec 8 21:05 ..
+-rw-r--r-- root 2687 Dec 8 20:18 config-kvq4.json
+-rw-r--r-- strata 2828 Dec 9 08:29 config-run.json
+-rw-r--r-- strata 2717 Dec 8 22:36 config-run.json.aux-c2-20261208
+-rw-r--r-- root 2687 Dec 8 20:18 config-run.json.orig-backup
+-rw-r--r-- root 2715 Dec 8 21:27 config-run.json.pre-c2-20261208
+-rw-r--r-- strata 2715 Dec 8 21:27 config-run.json.pre-cycle5-20261209
+-rw-r--r-- root 2687 Dec 8 21:27 config-run.json.pre-gpab-20261208
+-rw-r--r-- root 2828 Dec 9 08:23 config-run-pin.json
+-rw-rw-rw- strata 0 Dec 8 19:19 console.log
+-rw-rw-rw- strata 1715426 Dec 9 16:06 server.log
+-rw-rw-rw- root 10681 Dec 8 20:10 server-par2.log
+--- internet from CT128:
+github http=200
+INV1_DONE 18:30:50

@@ -1,0 +1,79 @@
+NOW 2026-12-09 20:33:12
+--- units
+UNIT FILE            STATE    PRESET
+strata-final.service enabled  enabled
+strata@.service      disabled enabled
+
+2 unit files listed.
+  UNIT                 LOAD   ACTIVE SUB     DESCRIPTION
+  strata-final.service loaded active running Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)
+
+Legend: LOAD   → Reflects whether the unit definition was properly loaded.
+        ACTIVE → The high-level unit activation state, i.e. generalization of SUB.
+        SUB    → The low-level unit activation state, values depend on unit type.
+
+1 loaded units listed.
+--- strata-final
+TimeoutStartUSec=15min
+TimeoutStopUSec=2min
+MainPID=210808
+Result=success
+NRestarts=0
+ExecMainStartTimestamp=Wed 2026-12-09 19:54:33 MSK
+ExecMainStatus=0
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+--- api
+health=200
+{"object": "list", "data": [{"id": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "object": "model", "created": 1796835362, "owned_by": "strata", "status": {"value": "loaded"}, "max_model_len": 262144, "context_length": 262144, "max_context_length": 262144, "limit": {"context": 262144, "output": 262136}, "meta": {"n_ctx": 262144, "llamaswap": {"max_output_tokens": 262136}}, "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}}]}
+--- gpus
+index, name, uuid, pci.bus_id, memory.used [MiB], memory.total [MiB], temperature.gpu, power.draw [W], power.limit [W], power.max_limit [W], power.min_limit [W], clocks.current.sm [MHz], clocks.max.sm [MHz], utilization.gpu [%], driver_version
+0, NVIDIA GeForce RTX 3080, GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2, 00000000:01:00.0, 18181 MiB, 20480 MiB, 28.66, 31.39 W, 260.00 W, 320.00 W, 100.00 W, 210 MHz, 2100 MHz, 0 %, 620.70.06
+1, NVIDIA GeForce RTX 3080, GPU-b7699725-1a85-e056-dfc3-74c6495187b6, 00000000:C1:00.0, 18093 MiB, 20480 MiB, 27.97, 28.10 W, 260.00 W, 320.00 W, 100.00 W, 210 MHz, 2100 MHz, 0 %, 620.70.06
+gpu_uuid, pid, process_name, used_gpu_memory [MiB]
+GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2, 210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 18020 MiB
+GPU-b7699725-1a85-e056-dfc3-74c6495187b6, 210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 17932 MiB
+--- top processes by RSS
+    PID USER       RSS ELAPSED COMMAND         COMMAND
+ 210840 strata   116228080 4122987648 strata-host /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 
+ 210808 strata   220068 4122987680 python3.12  /var/lib/strata-data/final-20261209/terminal/0.1.78/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/final-20261209/co
+ 245831 root     144060 4122986048 MainThread  /usr/local/bin/node /root/.npm/_npx/4b4c857f6efdfb61/node_modules/@wonderwhy-er/desktop-commander/dist/index.js
+ 245806 root     120796 4122986048 MainThread  /usr/local/bin/node /root/.npm/_npx/4b4c857f6efdfb61/node_modules/.bin/desktop-commander remote
+--- free
+               total        used        free      shared  buff/cache   available
+Mem:             200         110          47           5          73          89
+Swap:              7           0           7
+--- disk
+Filesystem                             Size  Used Avail Use% Mounted on
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  227G  6.3G  98% /
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  227G  6.3G  98% /
+tmpfs                                  126G     0  126G   0% /dev/shm
+2.0G	/var/lib/strata-data/final-20261209
+40K	/var/lib/strata-data/final-20261209/backup
+240K	/var/lib/strata-data/final-20261209/bin
+4.0K	/var/lib/strata-data/final-20261209/config-ct130.json
+4.0K	/var/lib/strata-data/final-20261209/config-df2.json
+4.0K	/var/lib/strata-data/final-20261209/config-final.json
+4.0K	/var/lib/strata-data/final-20261209/config-mtp.json
+4.0K	/var/lib/strata-data/final-20261209/config-mtpr.json
+4.0K	/var/lib/strata-data/final-20261209/config-prev.json
+4.0K	/var/lib/strata-data/final-20261209/config-rollback.json
+852K	/var/lib/strata-data/final-20261209/ct130
+325M	/var/lib/strata-data/final-20261209/dflash2
+373M	/var/lib/strata-data/final-20261209/dl
+931M	/var/lib/strata-data/final-20261209/engine
+40K	/var/lib/strata-data/final-20261209/home
+4.0K	/var/lib/strata-data/final-20261209/LAB_CLOCK_START
+4.0K	/var/lib/strata-data/final-20261209/LAB_CLOCK_START_HUMAN
+392K	/var/lib/strata-data/final-20261209/logs
+4.0K	/var/lib/strata-data/final-20261209/strata-final.service.copy
+340M	/var/lib/strata-data/final-20261209/terminal
+3.6M	/var/lib/strata-data/final-20261209/tests
+total 0
+drwxrwxrwt 2 root root  40 Dec  9 20:02 .
+drwxr-xr-x 7 root root 600 Dec  9 00:59 ..
+--- journal errors since final unit start
+-- No entries --
+--- kernel: NVRM/Xid/OOM messages today
+STATE2_END 2026-12-09 20:33:13

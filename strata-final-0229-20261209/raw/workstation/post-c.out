@@ -1,0 +1,221 @@
+POST_C start 2026-12-09 20:56:15
+--- syntax
+OK    bash -n ct130-precheck.sh
+OK    bash -n ct130-apply.sh
+OK    bash -n ct130-rollback.sh
+OK    bash -n make-bundle.sh
+OK    ct130-ready.py: syntax
+OK    python heredoc in ct130-apply.sh: syntax
+OK    system python3 has json, urllib.error, urllib.request
+--- bundle test
+bundle rc=0 19 s
+make-bundle: 5499 файлов, манифест sha256=69d080795002ea5e1b512073ccc4706aeadcc01e0a9fb988e630b717960d0d6b; комплект пишется в stdout, 2026-12-09 20:56:30
+make-bundle: завершено 2026-12-09 20:56:34, rc=0
+verify rc=0 lines_in_manifest=5499 mismatches=0
+--- extracted
+4.1G	/dev/shm/final-bundle-test
+      bin: 20 files, 132K
+      ct130: 8 files, 840K
+      engine: 12 files, 931M
+      home: 5 files, 12K
+      mtp: 4 files, 1.5G
+      pack: 10 files, 1.4G
+      terminal: 5437 files, 338M
+--- delivered scripts are the updated ones
+414612f3b75f2d41  /dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/ct130/ct130-precheck.sh
+6c73948d39ff5452  /dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/ct130/ct130-apply.sh
+9da40092468f2efd  /dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/ct130/README-ct130.md
+      runuser lines in delivered precheck: 1; code_or_error lines in delivered apply: 3
+--- 1) ct130-precheck.sh from the extracted bundle, unmodified, in CT128 (one FAIL is expected: in the lab the pack, expert profile and MTP layer lie outside final-20261209/, so the bundle manifest does not match; every other check must pass)
+      | === CT130 precheck 2026-12-09 20:56:38 host=llm-test-128
+      | OK    запущено от root
+      | FAIL  не совпадают контрольные суммы доставленных файлов (первые строки):
+      |         sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json: No such file or directory
+      |         final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json: FAILED open or read
+      |         sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/conversions.json: No such file or directory
+      |         final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/conversions.json: FAILED open or read
+      |         sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin: No such file or directory
+      |         final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin: FAILED open or read
+      |         sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/index.txt: No such file or directory
+      |         final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/index.txt: FAILED open or read
+      |         sha256sum: final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/native_experts.txt: No such file or directory
+      |         final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/native_experts.txt: FAILED open or read
+      |       GPU 0: NVIDIA GeForce RTX 3080 (UUID: GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2)
+      |       GPU 1: NVIDIA GeForce RTX 3080 (UUID: GPU-b7699725-1a85-e056-dfc3-74c6495187b6)
+      | OK    видны две RTX 3080
+      | OK    драйвер 620.70.06 — как в лаборатории
+      | WARN  память карт занята (18181 18093  MiB): прежний экземпляр Strata будет остановлен, дальнейшее — только после освобождения памяти
+      | OK    набор процессоров как в лаборатории: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+      | OK    память контейнера 200 ГиБ (в лаборатории экземпляр на MTP занимал до 116 ГиБ)
+      | OK    свободно 6 ГиБ в /var/lib/strata-data/final-20261209
+      | OK    пользователь strata есть: uid=999(strata) gid=990(strata) groups=990(strata)
+      | OK    python3: /bin/python3
+      | OK    /mnt/models-store смонтировано
+      | OK    /opt/nvidia-host есть
+      |       система: Ubuntu 24.04 LTS; ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+      | OK    встроенный Python комплекта запускается: 3.12.15
+      | OK    движок комплекта запускается: strata 0.1.73
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf (10946624 Б)
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf (49859583136 Б)
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf (49376141504 Б)
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf (12087983520 Б)
+      | OK    модель: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf (907543008 Б)
+      | OK    модель открывается от пользователя strata (сигнатура GGUF)
+      | OK    sha256 совпадает: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+      | OK    sha256 совпадает: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+      | OK    /etc/strata/strata.env задаёт STRATA_API_KEY
+      | ---  юниты Strata в CT130 (их останавливает ct130-apply.sh, возвращает ct130-rollback.sh):
+      |       strata-final.service loaded active running Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)
+      |       strata-final.service enabled  enabled
+      |       strata@.service      disabled enabled
+      | OK    порт 8080 слушает strata-final
+      | === precheck: НЕ ПРОЙДЕНА, препятствий: 1
+      exit=1
+--- 2) ct130-apply.sh --dry on a temporary copy laid out as in CT130 (bundle -> extracted copy in /dev/shm; model -> /mnt/models; key file -> temporary file with a fake key; unit path -> /dev/shm)
+      diff apply (orig vs test copy):
+        15,17c15,17
+        < F=/var/lib/strata-data/final-20261209
+        < UNIT=/etc/systemd/system/strata-final.service
+        < ENVF=/etc/strata/strata.env
+        ---
+        > F=/dev/shm/final-bundle-test/var/lib/strata-data/final-20261209
+        > UNIT=/dev/shm/final-bundle-test/ct128test/strata-final.service
+        > ENVF=/dev/shm/final-bundle-test/ct128test/strata.env
+        22c22
+        < if ! bash "$F/ct130/ct130-precheck.sh" --before-stop; then echo "=== предварительная проверка не пройдена — ничего не меняется"; exit 1; fi
+        ---
+        > if ! bash /dev/shm/final-bundle-test/ct128test/ct130-precheck.sh --before-stop; then echo "=== предварительная проверка не пройдена — ничего не меняется"; exit 1; fi
+        57c57
+        < if [ "$DRY" = 1 ]; then mv "${UNIT}.new" /tmp/strata-final.service.ct130.preview; echo "=== --dry: ничего не изменено; юнит для просмотра — /tmp/strata-final.service.ct130.preview"; exit 0; fi
+        ---
+        > if [ "$DRY" = 1 ]; then mv "${UNIT}.new" /dev/shm/final-bundle-test/ct128test/strata-final.service.ct130.preview; echo "=== --dry: ничего не изменено; юнит для просмотра — /tmp/strata-final.service.ct130.preview"; exit 0; fi
+      diff precheck (orig vs test copy):
+        10,11c10,11
+        < F=/var/lib/strata-data/final-20261209
+        < MODEL="/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U"
+        ---
+        > F=/dev/shm/final-bundle-test/var/lib/strata-data/final-20261209
+        > MODEL="/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U"
+        30c30
+        <   if (cd /var/lib/strata-data && sha256sum --quiet -c "$F/ct130/SHA256SUMS.bundle") > "$F/ct130/.sha.errors" 2>&1; then
+        ---
+        >   if (cd /dev/shm/final-bundle-test/var/lib/strata-data && sha256sum --quiet -c "$F/ct130/SHA256SUMS.bundle") > "$F/ct130/.sha.errors" 2>&1; then
+        65c65
+        < mountpoint -q /mnt/models-store && ok "/mnt/models-store смонтировано" || fail "/mnt/models-store не смонтировано"
+        ---
+        > mountpoint -q /mnt/models && ok "/mnt/models смонтировано" || fail "/mnt/models не смонтировано"
+        105c105
+        < ENVF=/etc/strata/strata.env
+        ---
+        > ENVF=/dev/shm/final-bundle-test/ct128test/strata.env
+      | === ct130-apply 2026-12-09 20:56:40 dry=1
+      | === CT130 precheck 2026-12-09 20:56:40 host=llm-test-128
+      | OK    запущено от root
+      | OK    контрольные суммы доставленных файлов совпадают (5499 файлов)
+      |       GPU 0: NVIDIA GeForce RTX 3080 (UUID: GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2)
+      |       GPU 1: NVIDIA GeForce RTX 3080 (UUID: GPU-b7699725-1a85-e056-dfc3-74c6495187b6)
+      | OK    видны две RTX 3080
+      | OK    драйвер 620.70.06 — как в лаборатории
+      | WARN  память карт занята (18181 18093  MiB): прежний экземпляр Strata будет остановлен, дальнейшее — только после освобождения памяти
+      | OK    набор процессоров как в лаборатории: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+      | OK    память контейнера 200 ГиБ (в лаборатории экземпляр на MTP занимал до 116 ГиБ)
+      | OK    свободно 121 ГиБ в /dev/shm/final-bundle-test/var/lib/strata-data/final-20261209
+      | OK    пользователь strata есть: uid=999(strata) gid=990(strata) groups=990(strata)
+      | OK    python3: /bin/python3
+      | OK    /mnt/models смонтировано
+      | OK    /opt/nvidia-host есть
+      |       система: Ubuntu 24.04 LTS; ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+      | OK    встроенный Python комплекта запускается: 3.12.15
+      | OK    движок комплекта запускается: strata 0.1.73
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf (10946624 Б)
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf (49859583136 Б)
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf (49376141504 Б)
+      | OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf (12087983520 Б)
+      | OK    модель: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf (907543008 Б)
+      | OK    модель открывается от пользователя strata (сигнатура GGUF)
+      | OK    sha256 совпадает: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+      | OK    sha256 совпадает: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+      | OK    /dev/shm/final-bundle-test/ct128test/strata.env задаёт STRATA_API_KEY
+      | ---  юниты Strata в CT130 (их останавливает ct130-apply.sh, возвращает ct130-rollback.sh):
+      |       strata-final.service loaded active running Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)
+      |       strata-final.service enabled  enabled
+      |       strata@.service      disabled enabled
+      | OK    порт 8080 слушает strata-final
+      | === precheck: ПРОЙДЕНА
+      | --- юнит strata-final.service (config-ct130.json sha256=b3b6efb62145dd291e06e611d111ba81248d653a82760e287749d15f88725e34):
+      |       [Unit]
+      |       Description=Strata 0.2.29 - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09, CT130)
+      |       Documentation=file:///dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/ct130/README-ct130.md
+      |       After=network-online.target
+      |       Wants=network-online.target
+      |       
+      |       [Service]
+      |       Type=simple
+      |       User=strata
+      |       Group=strata
+      |       WorkingDirectory=/dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/terminal/0.1.78
+      |       Environment=HOME=/dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/home
+      |       Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+      |       EnvironmentFile=/dev/shm/final-bundle-test/ct128test/strata.env
+      |       Environment=STRATA_ALLOWED_HOSTS=192.168.1.128,127.0.0.1
+      |       ExecStart=/dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/terminal/0.1.78/python/bin/python3.12 -m serve.server --engine strata --config /dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/config-ct130.json --tokenizer /dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 0.0.0.0 --port 8080 --parallel 1 --offline --no-fit-max-tokens
+      |       ExecStartPost=/usr/bin/python3 /dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/ct130/ct130-ready.py --port 8080 --unit strata-final --gpus 0,1 --min-vram-mib 15000 --timeout 800
+      |       TimeoutStartSec=900
+      |       TimeoutStopSec=120
+      |       Restart=on-failure
+      |       RestartSec=10
+      |       LimitMEMLOCK=infinity
+      |       StandardOutput=append:/dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/logs/server-ct130.log
+      |       StandardError=append:/dev/shm/final-bundle-test/var/lib/strata-data/final-20261209/logs/server-ct130.log
+      |       
+      |       [Install]
+      |       WantedBy=multi-user.target
+      | --- прежние экземпляры Strata, которые будут остановлены и отключены:   нет
+      | === --dry: ничего не изменено; юнит для просмотра — /tmp/strata-final.service.ct130.preview
+      exit=0
+      preview unit lines: 27
+      preview unit exists: yes; nothing left in /etc/systemd/system: 0 .new files
+--- 3) control request code from ct130-apply.sh against the running lab unit (no key there; one short request)
+КОНТРОЛЬ (лабораторный юнит, ключа нет): /v1/models -> 200, id=qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision; ответ='391'; конец рассуждения='23. Дай только число." Need compute 17*23 = 391. Need final only number. Ensure no extra.\n'; usage={'prompt_tokens': 67, 'completion_tokens': 55, 'total_tokens': 122, 'prompt_tokens_details': {'cached_tokens': 62}, 'completion_tokens_details': {'reasoning_tokens': 50}}; finish=stop; 0.6 с
+КОНТРОЛЬ ОТВЕТА: ожидается 391 — СОВПАЛО
+КОНТРОЛЬ КЛЮЧА (в CT128 ключа нет, поэтому оба запроса обязаны пройти): без ключа -> 200; с неверным ключом -> 200
+--- 4) ct130-ready.py (ExecStartPost of the CT130 unit) against the running lab unit: one positive and two negative cases
+      | READY after 1 checks: health=200 models=200 vram=[18181, 18093] >= 15000 MiB on GPUs [0, 1]
+      exit=0 (expected 0)
+      | NOT READY after timeout: {'health': 200, 'models': 200, 'vram': [18181, 18093, -1], 'ok': False}
+      exit=1 (expected 1: GPU 9 does not exist)
+      | NOT READY after timeout: {'health': 200, 'models': 200, 'vram': [18181, 18093], 'ok': False}
+      exit=1 (expected 1: threshold above the physical memory)
+--- README.txt pointed to by Documentation= of the lab unit
+      written: 5 lines, 676 B
+--- lab unit untouched
+active
+enabled
+health=200
+5967e5cacd8f0561  /etc/systemd/system/strata-final.service
+--- bytecode caches left by earlier checks (removed; they are not part of the bundle)
+--- final hashes of the migration scripts and configs -> tests/component-sha256-2.txt
+      39 lines
+      # sha256 at 2026tion scripts (component-sha256.txt of 20:00:17 has older hashes of ct130/*.sh)
+      b3b6efb62145dd29  config-ct130.json
+      8848fc9ba1d90f44  config-final.json
+      5967e5cacd8f0561  strata-final.service.copy
+      5967e5cacd8f0561  /etc/systemd/system/strata-final.service
+      6c73948d39ff5452  ct130/ct130-apply.sh
+      414612f3b75f2d41  ct130/ct130-precheck.sh
+      b9e75f737b601662  ct130/ct130-rollback.sh
+      46b986f556e33019  ct130/make-bundle.sh
+      eb8f42c6ef6550db  ct130/ct130-ready.py
+      deaee7984d1d45dc  ct130/make-ct130-config.py
+      9da40092468f2efd  ct130/README-ct130.md
+      69d080795002ea5e  ct130/SHA256SUMS.bundle
+test dir removed; /dev/shm entries: 0
+      ct130-apply.sh
+      ct130-precheck.sh
+      ct130-ready.py
+      ct130-rollback.sh
+      make-bundle.sh
+      make-ct130-config.py
+      README-ct130.md
+      SHA256SUMS.bundle
+POST_C_END 2026-12-09 20:57:02
