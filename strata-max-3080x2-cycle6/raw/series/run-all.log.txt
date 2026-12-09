@@ -1,0 +1,109 @@
+RUN_ALL_START 15:31:59
+PAIRED tag=pin5 a=BASE b=PIN pairs=5 seq=short passes=1
+  config BASE sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  config PIN sha256=63eb8ca9016452d8 expect={"workers": ["12", "22,42,43,47,49,53,56,58,59,60,61,62", "63"], "draft": "dflash2", "spec": "8"}
+  order: 1a:BASE 1b:PIN 2a:PIN 2b:BASE 3a:BASE 3b:PIN 4a:PIN 4b:BASE 5a:BASE 5b:PIN
+  vram_free=[20073, 20073] prod=inactive prod_conf=config-run-pin.json
+  vram_free after prod stop=[20073, 20073]
+cold       i=1 tok_s=None ttft=96.797 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.063 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.550 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.897 gen=None/372 finish=stop err=None
+INSTANCE pin5-p10-BASE ok=True startup_bad=[] thermal=27.84 
+cold       i=1 tok_s=None ttft=124.139 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.073 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.590 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.919 gen=None/266 finish=stop err=None
+INSTANCE pin5-p11-PIN ok=True startup_bad=[] thermal=29.72 
+cold       i=1 tok_s=None ttft=98.379 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.070 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.581 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.942 gen=None/367 finish=stop err=None
+INSTANCE pin5-p20-PIN ok=True startup_bad=[] thermal=31.41 
+cold       i=1 tok_s=None ttft=98.856 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.062 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.597 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.934 gen=None/340 finish=stop err=None
+INSTANCE pin5-p21-BASE ok=True startup_bad=[] thermal=32.16 
+cold       i=1 tok_s=None ttft=98.043 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.063 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.570 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=4.641 gen=None/252 finish=stop err=None
+INSTANCE pin5-p30-BASE ok=True startup_bad=[] thermal=31.72 
+cold       i=1 tok_s=None ttft=97.739 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.060 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.581 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.945 gen=None/270 finish=stop err=None
+INSTANCE pin5-p31-PIN ok=True startup_bad=[] thermal=33.12 
+cold       i=1 tok_s=None ttft=99.436 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.070 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.640 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.965 gen=None/349 finish=stop err=None
+INSTANCE pin5-p40-PIN ok=True startup_bad=[] thermal=33.75 
+cold       i=1 tok_s=None ttft=98.788 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.061 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=2.462 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.947 gen=None/512 finish=length err=None
+INSTANCE pin5-p41-BASE ok=True startup_bad=[] thermal=35.19 
+cold       i=1 tok_s=None ttft=132.119 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.064 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.550 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=5.170 gen=None/302 finish=stop err=None
+INSTANCE pin5-p50-BASE ok=True startup_bad=[] thermal=34.0 
+cold       i=1 tok_s=None ttft=99.287 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.072 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.624 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.971 gen=None/383 finish=stop err=None
+INSTANCE pin5-p51-PIN ok=True startup_bad=[] thermal=35.59 
+PROD_RESTORE rc=0 24.06 ARM_RESTORED 15:58:21
+PAIRED_END 15:58:21
+PAIRED tag=std a=BASE b=PIN pairs=1 seq=std passes=2
+  config BASE sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  config PIN sha256=63eb8ca9016452d8 expect={"workers": ["12", "22,42,43,47,49,53,56,58,59,60,61,62", "63"], "draft": "dflash2", "spec": "8"}
+  order: 1a:BASE 1b:PIN
+  vram_free=[20073, 20073] prod=active prod_conf=config-run-pin.json
+  WARNING: меньше 5 пар — решение по приросту принимать нельзя
+  vram_free after prod stop=[20073, 20073]
+cold       i=1 tok_s=None ttft=98.551 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.059 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.574 gen=None/384 finish=length err=None
+short      i=4 tok_s=None ttft=1.176 gen=None/64 finish=stop err=None
+8k_new     i=5 tok_s=None ttft=3.920 gen=None/356 finish=stop err=None
+8k_reuse   i=6 tok_s=None ttft=4.026 gen=None/299 finish=stop err=None
+after_long i=7 tok_s=None ttft=0.702 gen=None/384 finish=length err=None
+longgen    i=8 tok_s=None ttft=0.546 gen=None/959 finish=stop err=None
+image      i=9 tok_s=None ttft=3.968 gen=None/212 finish=stop err=None
+warm_end   i=10 tok_s=None ttft=0.535 gen=None/384 finish=length err=None
+warm       i=1 tok_s=None ttft=0.060 gen=None/384 finish=length err=None
+new        i=2 tok_s=None ttft=0.563 gen=None/384 finish=length err=None
+short      i=3 tok_s=None ttft=0.543 gen=None/70 finish=stop err=None
+8k_new     i=4 tok_s=None ttft=4.592 gen=None/430 finish=stop err=None
+8k_reuse   i=5 tok_s=None ttft=0.263 gen=None/299 finish=stop err=None
+after_long i=6 tok_s=None ttft=0.661 gen=None/384 finish=length err=None
+longgen    i=7 tok_s=None ttft=0.551 gen=None/832 finish=stop err=None
+image      i=8 tok_s=None ttft=0.967 gen=None/224 finish=stop err=None
+warm_end   i=9 tok_s=None ttft=0.539 gen=None/384 finish=length err=None
+INSTANCE std-p10-BASE ok=True startup_bad=[] thermal=39.38 
+cold       i=1 tok_s=None ttft=118.265 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.061 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.585 gen=None/384 finish=length err=None
+short      i=4 tok_s=None ttft=0.613 gen=None/64 finish=stop err=None
+8k_new     i=5 tok_s=None ttft=3.934 gen=None/354 finish=stop err=None
+8k_reuse   i=6 tok_s=None ttft=4.044 gen=None/237 finish=stop err=None
+after_long i=7 tok_s=None ttft=0.720 gen=None/384 finish=length err=None
+longgen    i=8 tok_s=None ttft=0.573 gen=None/1004 finish=stop err=None
+image      i=9 tok_s=None ttft=3.591 gen=None/256 finish=length err=None
+warm_end   i=10 tok_s=None ttft=0.567 gen=None/384 finish=length err=None
+warm       i=1 tok_s=None ttft=0.071 gen=None/384 finish=length err=None
+new        i=2 tok_s=None ttft=0.582 gen=None/384 finish=length err=None
+short      i=3 tok_s=None ttft=0.613 gen=None/64 finish=stop err=None
+8k_new     i=4 tok_s=None ttft=3.939 gen=None/344 finish=stop err=None
+8k_reuse   i=5 tok_s=None ttft=0.264 gen=None/266 finish=stop err=None
+after_long i=6 tok_s=None ttft=0.692 gen=None/384 finish=length err=None
+longgen    i=7 tok_s=None ttft=0.577 gen=None/854 finish=stop err=None
+image      i=8 tok_s=None ttft=1.367 gen=None/228 finish=stop err=None
+warm_end   i=9 tok_s=None ttft=0.559 gen=None/384 finish=length err=None
+INSTANCE std-p11-PIN ok=True startup_bad=[] thermal=39.84 
+PROD_RESTORE rc=0 27.69 ARM_RESTORED 16:07:01
+PAIRED_END 16:07:01
+RUN_ALL_DONE 16:07:02

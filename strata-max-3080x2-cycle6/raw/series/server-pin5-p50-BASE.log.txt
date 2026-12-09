@@ -1,0 +1,47 @@
+[strata] Last time, Strata did not end normally (the window was closed hard, the power went off, or the computer ran out of memory). Your files are fine and this start goes on as usual. If it stops again while loading, close other programs and start again.
+the vision encoder starts with the first picture (elastic) ...
+[strata] images: on a layer split the expert cache cannot make room for the image encoder (the engine turns --vram-elastic off); keep its VRAM free with "--vram-reserve-mib" on the encoder's GPU, or the first picture may not get it
+model unloaded; the first request loads it ...
+[strata] layer split across GPUs [0, 1] (auto)
+[strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+[strata] drafting: draft vocabulary: draft_vocab.bin (set by you)
+[strata] images: the image encoder starts with the first picture and stops after 120 s without one
+ready: http://127.0.0.1:8084/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 262144 tokens, images on)
+       open http://127.0.0.1:8084/ in a browser to chat; close this window to stop the model
+[strata] loading the model again (it was unloaded) ...
+[strata] starting the engine: reading the model's weights ...
+[strata] loading the experts into RAM (tens of GB) and locking part of them for the GPU.
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] still starting (34 s) - please wait ...
+[strata] still starting (54 s) - please wait ...
+[strata] still starting (74 s) - please wait ...
+[strata] still starting (94 s) - please wait ...
+[strata] still starting (114 s) - please wait ...
+[strata] experts loaded: 71.73 GiB at 1.09 GiB/s (124 s so far)
+[strata] filling the GPU's expert cache (4714 experts, 13.76 GiB of VRAM) ...
+[strata] almost ready ...
+[strata] the engine is running again
+[strata] thinking: 8 of max 384 tokens, 32.0 tok/s, 1 s
+[strata] thinking: 97 of max 384 tokens, 87.2 tok/s, 2 s
+[strata] thinking: 208 of max 384 tokens, 97.9 tok/s, 3 s
+[strata] thinking: 322 of max 384 tokens, 102.5 tok/s, 4 s
+[strata] done: 384 tokens in 5 s (104.1 tok/s) (length, cancel=False), expert cache 84.8% hit (+1.4% of the routed experts over PCIe)
+[strata] the reply reached max tokens while still thinking, so it has no answer: a thinking budget (reasoning_budget_tokens, in the request or in strata-<model>.json for every request) leaves room to answer
+[strata] thinking: 120 of max 384 tokens, 127.6 tok/s, 1 s
+[strata] thinking: 220 of max 384 tokens, 112.4 tok/s, 2 s
+[strata] thinking: 309 of max 384 tokens, 103.9 tok/s, 3 s
+[strata] done: 384 tokens in 4 s (104.0 tok/s) (length, cancel=False), expert cache 87.7% hit (+0.6% of the routed experts over PCIe)
+[strata] the reply reached max tokens while still thinking, so it has no answer: a thinking budget (reasoning_budget_tokens, in the request or in strata-<model>.json for every request) leaves room to answer
+[strata] thinking: 47 of max 384 tokens, 92.9 tok/s, 1 s
+[strata] thinking: 181 of max 384 tokens, 119.1 tok/s, 2 s
+[strata] thinking: 268 of max 384 tokens, 106.0 tok/s, 3 s
+[strata] done: 384 tokens in 4 s (109.4 tok/s) (length, cancel=False), expert cache 86.2% hit (+0.9% of the routed experts over PCIe)
+[strata] the reply reached max tokens while still thinking, so it has no answer: a thinking budget (reasoning_budget_tokens, in the request or in strata-<model>.json for every request) leaves room to answer
+[strata] reading the prompt: 8,192 of 8,273 tokens, 5 s so far
+[strata] thinking: 33 of max 512 tokens, 77.1 tok/s, 6 s
+[strata] thinking: 129 of max 512 tokens, 89.1 tok/s, 7 s
+[strata] thinking: 224 of max 512 tokens, 91.1 tok/s, 8 s
+[strata] done: 302 tokens in 8 s (90.2 tok/s) (stop, cancel=False), expert cache 84.7% hit (+0.9% of the routed experts over PCIe)
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...

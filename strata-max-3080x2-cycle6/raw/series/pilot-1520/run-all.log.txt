@@ -1,0 +1,16 @@
+RUN_ALL_START 15:20:03
+PAIRED tag=base5 a=BASE b=BASEB pairs=5 seq=short passes=1
+  config BASE sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  config BASEB sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  order: 1a:BASE 1b:BASEB 2a:BASEB 2b:BASE 3a:BASE 3b:BASEB 4a:BASEB 4b:BASE 5a:BASE 5b:BASEB
+  vram_free=[20073, 20073] prod=active prod_conf=config-run-pin.json
+  vram_free after prod stop=[20073, 20073]
+cold       i=1 tok_s=None ttft=99.533 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.064 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.591 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.915 gen=None/298 finish=stop err=None
+INSTANCE base5-p10-BASE ok=True startup_bad=[] thermal=27.28 
+ABORT: экземпляр base5-p10-BASE не отработал (fail= startup_bad=[] n_ok=0) — серия прекращена
+PROD_RESTORE rc=0 15.31 ARM_RESTORED 15:23:02
+PAIRED_END 15:23:02
+RUN_ALL_ABORT 15:23:02
