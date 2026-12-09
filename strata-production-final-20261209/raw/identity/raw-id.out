@@ -1,0 +1,427 @@
+=== LAB_CLOCK stage2 start 2026-12-09 21:49:06 MSK uptime=95893.49
+=== 1 mounts
+TARGET            SOURCE                                   FSTYPE OPTIONS
+/mnt/models-store /dev/mapper/nvme--ai-ai--models[/models] ext4   ro,relatime,stripe=16
+/mnt/models-store /dev/mapper/nvme--ai-ai--models[/models] ext4
+/mnt/local-llm /dev/sdc1[/LocalLLM] ext4
+/mnt/models-rw /dev/mapper/nvme--ai-ai--models[/models/qengine-int6] ext4
+=== 2 model dir
+total 109611564
+drwxr-xr-x 2 nobody nogroup        4096 2026-11-06 23:05 .
+drwxr-xr-x 4 nobody nogroup        4096 2026-12-07 18:28 ..
+-rw-r--r-- 1 nobody nogroup    10946624 2026-11-06 14:37 Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup 49859583136 2026-11-06 14:51 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup 49376141504 2026-11-06 15:05 Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup 12087983520 2026-11-06 15:09 Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf
+-rw-r--r-- 1 nobody nogroup   907543008 2026-11-06 14:37 Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+=== 3 parent
+total 24
+drwxr-xr-x  4 nobody nogroup 4096 2026-12-07 18:28 .
+drwxr-xr-x 14 nobody nogroup 4096 2026-12-07 14:26 ..
+-rw-r--r--  1 nobody nogroup 2422 2026-11-06 21:39 Opisanie.md
+-rw-r--r--  1 nobody nogroup 2424 2026-11-06 17:34 Opisanie.md.bak-20261106-phaseC
+drwxr-xr-x  2 nobody nogroup 4096 2026-12-07 21:35 QEngine-v1.3.4.1
+drwxr-xr-x  2 nobody nogroup 4096 2026-11-06 23:05 Qwen 3.8V Flash (Q4) U
+=== 4 /mnt/models top (first 40)
+lrwxrwxrwx 1 root root 17 2026-11-04 16:30 /mnt/models -> /mnt/models-store
+=== 5 non-gguf files and hidden entries near model (depth<=4)
+2422	2026-11-06 21:39	/mnt/models/Qwen 3.8V Flash Next/Opisanie.md
+1432089904	2026-12-07 18:49	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-47.safetensors
+1388343936	2026-12-07 18:37	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-18.safetensors
+1388343936	2026-12-07 18:34	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-10.safetensors
+1388343936	2026-12-07 18:37	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-17.safetensors
+1388343904	2026-12-07 18:31	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-04.safetensors
+1388343936	2026-12-07 18:48	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-45.safetensors
+1432089904	2026-12-07 18:41	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-27.safetensors
+1432089904	2026-12-07 18:44	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-35.safetensors
+1570	2026-12-07 18:28	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/.gitattributes
+1432089872	2026-12-07 18:33	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-07.safetensors
+1432089904	2026-12-07 18:38	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-19.safetensors
+4899	2026-12-07 18:28	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/README.md
+4878	2026-12-07 18:29	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/cold_experts.json
+1388343904	2026-12-07 18:30	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-00.safetensors
+1388343904	2026-12-07 18:33	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-08.safetensors
+1388343936	2026-12-07 18:38	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-20.safetensors
+1388343904	2026-12-07 18:32	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-06.safetensors
+1388343904	2026-12-07 18:32	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-05.safetensors
+1388343904	2026-12-07 18:33	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-09.safetensors
+1388343936	2026-12-07 18:41	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-26.safetensors
+51840267624	2026-12-07 19:05	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/ngram_int8.safetensors
+30501	2026-12-07 18:29	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/convert_report.json
+3235	2026-12-07 18:28	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/LICENSE
+1388343936	2026-12-07 18:42	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-30.safetensors
+1388343936	2026-12-07 18:35	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-12.safetensors
+5214492152	2026-12-07 18:51	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/mtp.safetensors
+1388343936	2026-12-07 18:49	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-46.safetensors
+279272	2026-12-07 18:49	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/model.safetensors.index.json
+992308	2026-12-07 19:06	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/token_rank.bin
+1432089904	2026-12-07 18:34	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-11.safetensors
+1388343936	2026-12-07 18:47	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-41.safetensors
+98304	2026-12-07 18:29	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/expert_prior.bin
+1388343936	2026-12-07 18:40	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-25.safetensors
+1388343936	2026-12-07 18:42	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-29.safetensors
+443	2026-12-07 19:06	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/preprocessor_config.json
+8952	2026-12-07 18:29	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/chat_template.jinja
+1432089904	2026-12-07 18:43	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-31.safetensors
+1388343936	2026-12-07 18:47	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-42.safetensors
+1388343936	2026-12-07 18:35	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-14.safetensors
+1388343936	2026-12-07 18:44	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-34.safetensors
+1388343936	2026-12-07 18:43	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-32.safetensors
+1388343936	2026-12-07 18:46	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-40.safetensors
+1388343936	2026-12-07 18:39	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-22.safetensors
+1388343936	2026-12-07 18:48	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-44.safetensors
+1405384952	2026-12-07 18:30	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-01.safetensors
+1378069792	2026-12-07 18:50	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/mtp-int4.safetensors
+1388343936	2026-12-07 18:38	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-21.safetensors
+3453825000	2026-12-07 18:29	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/base.safetensors
+1432089872	2026-12-07 18:31	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-03.safetensors
+1165	2026-12-07 19:06	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/tokenizer_config.json
+1432089904	2026-12-07 18:48	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-43.safetensors
+1388343936	2026-12-07 18:45	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-36.safetensors
+1388343936	2026-12-07 18:40	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-24.safetensors
+1432089904	2026-12-07 18:36	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-15.safetensors
+1388343936	2026-12-07 18:36	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-16.safetensors
+1388343936	2026-12-07 18:45	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-37.safetensors
+1432089904	2026-12-07 18:39	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-23.safetensors
+1388343936	2026-12-07 18:35	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-13.safetensors
+1432089904	2026-12-07 18:46	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/layer-39.safetensors
+f	/mnt/models/Qwen 3.8V Flash Next/QEngine-v1.3.4.1/.gitattributes
+=== 6 stat
+/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf | size=10946624 | mtime=2026-11-06 14:37:42.239745976 +0300 | owner=nobody:nogroup | mode=644
+/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf | size=49859583136 | mtime=2026-11-06 14:51:41.932849481 +0300 | owner=nobody:nogroup | mode=644
+/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf | size=49376141504 | mtime=2026-11-06 15:05:41.378704511 +0300 | owner=nobody:nogroup | mode=644
+/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf | size=12087983520 | mtime=2026-11-06 15:09:00.856739881 +0300 | owner=nobody:nogroup | mode=644
+/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf | size=907543008 | mtime=2026-11-06 14:37:40.695722066 +0300 | owner=nobody:nogroup | mode=644
+=== 7 GGUF metadata
+--- file: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf | magic b'GGUF' | version 3 | tensors 0 | kv 67
+  general.architecture               qwen4exp
+  general.type                       model
+  general.sampling.top_k             20
+  general.sampling.top_p             0.949999988079071
+  general.sampling.temp              1.0
+  general.name                       Qwen3.8 Flash Next
+  general.description                A Preview of the Qwen4 Architecture
+  general.size_label                 512x56B
+  qwen4exp.block_count               48
+  qwen4exp.context_length            262144
+  qwen4exp.embedding_length          2560
+  qwen4exp.attention.head_count      24
+  qwen4exp.attention.head_count_kv   2
+  qwen4exp.rope.dimension_sections   arr(i32, n=4) ['11', '11', '10', '0']
+  qwen4exp.rope.freq_base            10000000.0
+  qwen4exp.attention.layer_norm_rms_epsilon 9.999999974752427e-07
+  qwen4exp.expert_count              512
+  qwen4exp.expert_used_count         10
+  qwen4exp.attention.key_length      256
+  qwen4exp.attention.value_length    256
+  qwen4exp.expert_feed_forward_length 640
+  qwen4exp.expert_shared_feed_forward_length 640
+  qwen4exp.ssm.conv_kernel           4
+  qwen4exp.ssm.state_size            128
+  qwen4exp.ssm.group_count           16
+  qwen4exp.ssm.time_step_rank        48
+  qwen4exp.ssm.inner_size            6144
+  qwen4exp.full_attention_interval   4
+  qwen4exp.rope.dimension_count      64
+  qwen4exp.hyper_connection.count    4
+  qwen4exp.hyper_connection.low_rank 320
+  qwen4exp.attention.indexer.head_count 4
+  qwen4exp.attention.indexer.key_length 128
+  qwen4exp.attention.indexer.top_k   2048
+  qwen4exp.attention.compress_ratios arr(i32, n=48) ['0', '0', '0', '4']
+  qwen4exp.ple.layers                arr(i32, n=1) ['1']
+  qwen4exp.ple.ngram_size            3
+  qwen4exp.ple.heads_per_ngram       8
+  qwen4exp.ple.conv_kernel           4
+  qwen4exp.ple.eos_token_id          248044
+  qwen4exp.embedding_length_per_layer_input 160
+  qwen4exp.ple.layer_multipliers     arr(u64, n=3) ['23703573157769', '20109073645365', '8052911324071']
+  qwen4exp.ple.head_offsets          arr(u64, n=16) ['0', '20000003', '40000026', '60000059']
+  qwen4exp.ple.head_vocab_sizes      arr(u64, n=16) ['20000003', '20000023', '20000033', '20000047']
+  tokenizer.chat_template            len=9993
+    head: {%- set image_count = namespace(value=0) %}\n{%- set video_count = namespace(value=0) %}\n{%- macro render_content(content, do_vision_count, is_system_content=false) %}\n    {%- if content is string %}\n        {{- content }}\n    {%- elif content is iterable and content is not mapping %}\n        {%- for item in content %}\n            {%- if 'image' in item or 'image_url' in item or item.type == 'image' %}\n                {%- if is_system_content %}\n                    {{- raise_exception('System message cannot contain images.') }}\n                {%- endif %}\n                {%- if do_vision_count %}\n                    {%- set image_count.value = image_count.value + 1 %}\n                {%- end
+    keyword hits in template: []
+  qwen4exp.ple.image_token_id        248056
+  general.quantized_by               Unsloth
+  general.repo_url                   https://huggingface.co/unsloth
+  general.tags                       arr(str, n=1) ['unsloth']
+  general.quantization_version       2
+  general.file_type                  15
+  quantize.imatrix.file              Qwen3.8-Flash-Next-GGUF/imatrix_unsloth.gguf
+  quantize.imatrix.dataset           unsloth_calibration_Qwen3.8-Flash-Next.txt
+  quantize.imatrix.entries_count     926
+  quantize.imatrix.chunks_count      45
+  split.no                           0
+  split.tensors.count                1224
+  split.count                        4
+  (остальные ключи tokenizer.*: 10; метаданные занимают 10946618 байт)
+  keyword 'gsq'      count=3 ctx='\x00\x00Ġasym\x0c\x00\x00\x00\x00\x00\x00\x00.mybatisplus\x05\x00\x00\x00\x00\x00\x00\x00atica\x05\x00\x00\x00\x00\x00\x00\x00pgsql\x07\x00\x00\x00\x00\x00\x00\x00_assets\x02\x00\x00\x00\x00\x00\x00\x00>K\x06\x00\x00\x00\x00\x00\x00\x00Ġafin\x03\x00\x00\x00\x00\x00\x00\x00NS'
+  keyword 'rco'      count=51 ctx='\x00\x00\x00\x00\x00afx\x08\x00\x00\x00\x00\x00\x00\x00Ġtragic\x06\x00\x00\x00\x00\x00\x00\x00Styled\x07\x00\x00\x00\x00\x00\x00\x00ĠMarco\x07\x00\x00\x00\x00\x00\x00\x00Gallery\x04\x00\x00\x00\x00\x00\x00\x00dale\x07\x00\x00\x00\x00\x00\x00\x00Ã©rie\x08\x00\x00\x00\x00\x00\x00\x00'
+  keyword 'refusal'  count=1 ctx='etInt\x04\x00\x00\x00\x00\x00\x00\x00ALTH\x0f\x00\x00\x00\x00\x00\x00\x00Ġparliamentary\t\x00\x00\x00\x00\x00\x00\x00Ġrefusal\r\x00\x00\x00\x00\x00\x00\x00Ġinexpensive\x0c\x00\x00\x00\x00\x00\x00\x00Ġsolidarity\x06\x00\x00\x00\x00\x00\x00\x00�'
+--- file: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf | magic b'GGUF' | version 3 | tensors 334 | kv 31
+  general.architecture               clip
+  general.type                       mmproj
+  general.sampling.top_k             20
+  general.sampling.top_p             0.949999988079071
+  general.sampling.temp              1.0
+  general.name                       Qwen3.8-Flash-Next GSQ-RCO (mmproj)
+  general.basename                   Qwen3.8-Flash-Next
+  general.quantized_by               ISTA DASLab
+  general.size_label                 449M
+  general.license                    other
+  general.license.name               qwen-community-1.0
+  general.license.link               LICENSE
+  general.repo_url                   https://huggingface.co/ISTA-DASLab
+  general.tags                       arr(str, n=3) ['gsq-rco', 'ista-daslab', 'image-text-to-text']
+  general.file_type                  32
+  clip.has_vision_encoder            True
+  clip.vision.projection_dim         2560
+  clip.vision.image_size             768
+  clip.vision.patch_size             16
+  clip.vision.embedding_length       1152
+  clip.vision.feed_forward_length    4304
+  clip.vision.block_count            27
+  clip.vision.attention.head_count   16
+  clip.vision.image_mean             arr(f32, n=3) ['0.5', '0.5', '0.5']
+  clip.vision.image_std              arr(f32, n=3) ['0.5', '0.5', '0.5']
+  clip.projector_type                qwen3vl_merger
+  clip.use_gelu                      True
+  clip.vision.spatial_merge_size     2
+  clip.vision.attention.layer_norm_epsilon 9.999999974752427e-07
+  clip.vision.is_deepstack_layers    arr(bool, n=27) ['False', 'False', 'False', 'False']
+  general.quantization_version       2
+  (остальные ключи tokenizer.*: 0; метаданные занимают 1531 байт)
+  keyword 'gsq'      count=1 ctx='\x00\x00\x00\x00\x00\x00\x00general.name\x08\x00\x00\x00#\x00\x00\x00\x00\x00\x00\x00Qwen3.8-Flash-Next GSQ-RCO (mmproj)\x10\x00\x00\x00\x00\x00\x00\x00general.basename\x08\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00Q'
+  keyword 'rco'      count=1 ctx='\x00\x00\x00general.name\x08\x00\x00\x00#\x00\x00\x00\x00\x00\x00\x00Qwen3.8-Flash-Next GSQ-RCO (mmproj)\x10\x00\x00\x00\x00\x00\x00\x00general.basename\x08\x00\x00\x00\x12\x00\x00\x00\x00\x00\x00\x00Qwen3'
+  tensors: 334; first: ['v.blk.0.attn_out.bias', 'v.blk.0.attn_out.weight', 'v.blk.0.attn_qkv.bias', 'v.blk.0.attn_qkv.weight', 'v.blk.0.ffn_up.bias']; last: ['v.patch_embd.bias', 'v.patch_embd.weight', 'v.patch_embd.weight.1', 'v.position_embd.weight']
+  tensor name prefixes: [('v', 330), ('mm', 4)]
+--- строковый скан первых 96 МиБ каждой части (ablit|gsq-rco|heretic|uncensor):
+  Qwen 3.8V Flash (Q4) U mmproj BF16.gguf                  size=907543008 hits=['gsq-rco']
+  Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf        size=10946624 hits=[]
+  Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf        size=49859583136 hits=[]
+  Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf        size=49376141504 hits=[]
+  Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf        size=12087983520 hits=[]
+=== 8 pack
+total 24
+drwxr-xr-x   3 strata strata  4096 2026-11-18 12:21 .
+drwxr-xr-x 215 strata strata 16384 2026-12-09 18:58 ..
+drwxrwxr-x   3 strata strata  4096 2026-11-06 15:44 unsloth-ud-q4_k_xl-ablm06
+total 1451172
+drwxrwxr-x 3 strata strata       4096 2026-11-06 15:44 .
+drwxr-xr-x 3 strata strata       4096 2026-11-18 12:21 ..
+-rw-r--r-- 1 strata strata      21057 2026-11-06 15:44 compat-bf16.json
+-rw-r--r-- 1 strata strata     167871 2026-11-06 15:44 conversions.json
+-rw-r--r-- 1 strata strata 1485688320 2026-11-06 15:44 dense.bin
+-rw-r--r-- 1 strata strata      93560 2026-11-06 15:44 index.txt
+-rw-r--r-- 1 strata strata       5795 2026-11-06 15:44 native_experts.txt
+drwxrwxr-x 2 strata strata       4096 2026-10-31 20:39 tokenizer
+--- index.txt
+# strata pack index v3 -- generated by tools/iq_pack.py (native experts) from Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+# align 64 pool 1485606400 tensors 1079
+output.weight 0 0 0 0 0 0 2560 248320 8 0 32 0 0 0 0 0 0 0
+output_hc_down.weight 0 4 0 6553600 0 6553600 10240 320 0 0 1 0 0 0 0 0 0 0
+output_hc_norm.weight 0 2 6553600 40960 6553600 40960 10240 0 0 0 1 0 0 0 0 0 0 0
+output_hc_up.weight 0 4 6594560 6553600 6594560 6553600 320 10240 0 0 1 0 0 0 0 0 0 0
+token_embd.weight 0 0 0 0 13148160 0 2560 248320 8 0 32 0 0 0 0 0 0 0
+blk.0.attn_gate.weight 0 0 0 0 13148160 0 2560 6144 8 0 32 0 0 0 0 0 0 0
+blk.0.attn_qkv.weight 0 0 0 0 13148160 0 2560 10240 8 0 32 0 0 0 0 0 0 0
+blk.0.ffn_down_shexp.weight 0 0 0 0 13148160 0 640 2560 8 0 32 0 0 0 0 0 0 0
+blk.0.ffn_gate_inp.weight 0 4 13148160 2621440 13148160 2621440 2560 512 0 0 1 0 0 0 0 0 0 0
+blk.0.ffn_gate_inp_shexp.weight 0 4 15769600 5120 15769600 5120 2560 0 0 0 1 0 0 0 0 0 0 0
+blk.0.ffn_gate_shexp.weight 0 0 0 0 15774720 0 2560 640 8 0 32 0 0 0 0 0 0 0
+blk.0.ffn_up_shexp.weight 0 0 0 0 15774720 0 2560 640 8 0 32 0 0 0 0 0 0 0
+blk.0.hc_attn_down.weight 0 4 15774720 6553600 15774720 6553600 10240 320 0 0 1 0 0 0 0 0 0 0
+blk.0.
+--- conversions.json
+{
+ "schema": 1,
+ "tool": "tools/iq_pack.py",
+ "compat_bf16": true,
+ "source_shards": [
+  {
+   "name": "Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+   "size": 10946624
+  },
+  {
+   "name": "Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+   "size": 49859583136
+  },
+  {
+   "name": "Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf",
+   "size": 49376141504
+  },
+  {
+   "name": "Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf",
+   "size": 12087983520
+  }
+ ],
+ "tensors": [
+  {
+   "name": "output_hc_down.weight",
+   "shard": "Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+   "src_type": "Q8_0",
+   "dst_type": "BF16",
+   "method": "dequantize->bf16 round-to-nearest-even (--compat-bf16)",
+   "exact": false,
+   "max_abs_err": 0.001922607421875,
+   "source_sha256": "4af3192e837760ac348062a9d59bb706326aaa1c868cdc7ae4217afdc106de50"
+  },
+  {
+   "name": "output_hc_up.weight",
+   "shard": "Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf",
+   "src_type": "Q8_0",
+   "dst_type": "BF16",
+   "method": "dequantize->bf16 round-to-nearest-even (--compat-bf16)",
+   "exact": false,
+   "max_abs_err": 0.0069580078125,
+   "source_sha256": "51a9db1ef827f17dc5b9d6a6a4c603cd79e4051916b4b94145
+--- compat-bf16.json
+{
+  "source": "/mnt/models/M06-abliterated/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+  "rounding": "nearest-even",
+  "tensors": [
+    {
+      "name": "output_hc_down.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "output_hc_up.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.0.hc_attn_down.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.0.hc_attn_up.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.0.hc_ffn_down.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.0.hc_ffn_up.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.1.hc_attn_down.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.1.hc_attn_up.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.1.hc_ffn_down.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "blk.1.hc_ffn_up.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+  
+--- native_experts.txt
+# strata native experts v4: layer gu_type d_type offset blob_bytes gate_off up_off down_off [shard | gate,up,down] (n_expert 512, total 77017907200; absolute offsets in Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf, or in the named shard beside it - per role where the column is gate,up,down)
+0 12 7 0 3072000 30833472800 31312325920 30202586400 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+1 12 7 1572864000 3072000 32493572256 32972425376 31862685856 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+2 13 8 3145728000 3993600 34450918432 35034629152 33557888032 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+3 12 7 5190451200 3072000 36329090976 36807944096 35698204576 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+4 12 8 6763315200 3584000 38236752800 38715605920 37343722400 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+5 12 7 8598323200 3072000 39896852256 40375705376 39265965856 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+6 12 7 10171187200 3072000 41556951712 42035804832 40926065312 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+7 12 7 11744051200 3072000 43225409056 43704262176 42594522656 Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+8 12 7 1331691
+=== 9 provenance: text files in CT128 mentioning the pack or the model dir (names only)
+/root/e1-3080x2/run-e2-pp.sh
+/root/e1-3080x2/e2-restore.sh
+/root/e1-3080x2/run-e2-full.sh
+/root/.local/share/strata/Strata-data/packs/unsloth-ud-q4_k_xl/compat-bf16.json
+/root/.local/share/strata/install/strata-unsloth-ud-q4_k_xl.json
+/root/.local/state/strata/launch/ud-q4_k_xl-256k.choices.json
+/root/.local/state/strata/launch/ud-q4_k_xl-256k.json
+/root/qe-lab/stage6-chain.sh
+/root/qe-lab/results/s6-summary.txt
+/root/qe-lab/results/s5-summary.txt
+/root/qe-lab/stage12-kv4-setup.sh
+/root/qe-lab/kv4-phase.sh
+/root/qe-lab/run-s9-profile2.sh
+/root/qe-lab/vision-chain.sh
+/root/qe-lab/strata-phase.sh
+/root/qe-lab/run-s11-stability.sh
+/root/qe-lab/start-qe.sh
+/root/qe-lab/strata-full.sh
+/root/qe-lab/soak60-chain.sh
+/root/qe-lab/run-s10.sh
+/root/qe-lab/stage8-chain.sh
+/root/campaign.bak.json
+/root/strata-research-20261208/exp-gp-ab-v2.sh
+/root/strata-research-20261208/chain-cycle4b.sh
+/root/strata-research-20261208/adopt-gp.sh
+/root/strata-research-20261208/c6/c6-paired.py
+/root/strata-research-20261208/c6/data/failed-attempt-1513/cfg-base5-p10-BASE.json
+/root/strata-research-20261208/c6/data/cfg-base5-p11-BASEB.json
+/root/strata-research-20261208/c5-arm-restore.sh
+/root/strata-research-20261208/chain-cycle5.sh
+/root/strata-research-20261208/c5-log-ARM-PIN.txt
+/root/strata-research-20261208/chain-cycle4.sh
+/root/strata-research-20261208/c4-config-run-snapshot.json
+/root/strata-research-20261208/c4-log-C5-PREF.txt
+/root/strata-research-20261208/c4-log-C5-BASE4.txt
+/root/strata-research-20261208/config-gp.json
+/root/strata-research-20261208/c4-log-C6-BASE5.txt
+/root/strata-research-20261208/c2-config-run-snapshot.json
+/root/strata-research-20261208/c4-log-C5-MTP2B.txt
+/root/strata-research-20261208/adopt-c2.sh
+/root/strata-research-20261208/c4-log-C5-MTP2.txt
+/root/strata-research-20261208/c4-log-C6-C77.txt
+/root/strata-research-20261208/c5-state.txt
+/root/strata-research-20261208/exp-gp-ab.sh
+/root/strata-research-20261208/c4-log-C5-BASE3.txt
+/root/strata-research-20261208/config-gp-base.json
+/root/strata-research-20261208/c5-arm-launch.sh
+/root/strata-research-20261208/chain-cycle2b.sh
+/root/strata-research-20261208/c5-log-C9-PIN.txt
+/root/strata-research-20261208/c4-log-C5-AUX.txt
+/root/strata-research-20261208/c4-log-C5-BASE2.txt
+/root/strata-research-20261208/c5-log-C9-BASE.txt
+/root/strata-research-20261208/chain-cycle2.sh
+/root/strata-research-20261208/c5-log-ARM-BASE.txt
+/root/strata-research-20261208/chain-cycle2d.sh
+/root/strata-research-20261208/c4-log-C5-BASE.txt
+/root/strata-research-20261208/chain-cycle2c.sh
+/root/strata-research-20261208/c4-log-C6-PIN.txt
+/root/strata-research-20261208/config-run-snapshot-v2.json
+/root/strata-research-20261208/config-run-snapshot.json
+/root/strata-research-20261208/adopt-c2b.sh
+/root/final-research-20261208/dir2-serverlog-tail.txt
+/root/final-research-20261208/fr-dir2c-pl260.sh
+/root/campaign.base.json
+/root/strata-restored-20261208/launch.sh
+/root/strata-phase2-20261208/d3-kvq4.sh
+/root/ab-20261124/run-gdn-nearfull-20261125.sh
+/root/ab-20261124/run-overlap-hostplan-control-20261124.sh
+/root/ab-20261124/run-quality-xhigh-autonomous-20261125.sh
+/root/ab-20261124/run-long-suite-v1-verified.sh
+grep: write error: Broken pipe
+(grep rc=0)
+=== 10 home hints
+. .. = ab01602b.sh ab01602c.sh ab01602d.sh ab01602.log ab01602.sh ab-20261124 ab5-battery.sh ab5-Qwen36.out ab_apx.log ab-apx.sh abbase.py abmmvq.log abmmvq.sh ab_op1a.log ab_op1a.log.dead-5060ti ab-op1a.sh ab_op1b.log ab-op1b.sh ab-run.sh ab.sh apply.sh apprefix.py b3_fix_install_record.py b3_fix_vision_exe.py b3_image_smoke.py b4_poll.py .bashrc bench-after-ct128.sh bench-base-ct128.sh bench-ct128.py build01603.sh build_prism.sh build-sm86-run.log build-sm86.sh .cache campaign.bak.json campaign.base.json campaign.json .cargo .claude-server-commander .claude-server-commander-logs .config ct128-combined-gemm.db1Efs ct128-gemm.IKCHIE ct128-gemm.kWslbf ct128-inkling-baseline-czshFA ct128-inkling-baseline-ijJJwj ct128-llm-p2p.ffcgtepc ct128-llm-p2p.fmpbbbdd ct128-nccl-2.28.9-trial ct128-nvbandwidth.1BEEg3 ct128-nvbandwidth.310bZv ct128-p2p.Qgumeb ct128-p2p.xsFXlU .desktop-commander-device diagfs.sh dl-strata-0221 e1-3080x2 e1-3080x2-env-backup.txt e41c.sh e41d.sh exp.sh final-research-20261208 grab1.sh grab2.sh grab3.sh grab4.sh grab5.sh grab6.sh hitrates.sh lab-20261206 lab-stage0 lc128k load-block.sh .local measure-strata-ab-20261120.py mmvq-bench-1.log 
+/root/.cache/huggingface
+total 28
+drwxr-xr-x 4 root root 4096 Dec  7 00:13 .
+drwx------ 9 root root 4096 Dec  8 13:19 ..
+-rw-r--r-- 1 root root 9285 Dec  6 23:27 .agent_harnesses.json
+drwxr-xr-x 3 root root 4096 Dec  6 23:28 hub
+drwxr-xr-x 4 root root 4096 Dec  7 00:13 xet
+=== LAB_CLOCK stage2 end 2026-12-09 21:49:54 MSK

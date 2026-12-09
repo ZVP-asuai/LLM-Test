@@ -1,0 +1,246 @@
+=== LAB_CLOCK stage2b start 2026-12-09 21:52:15 MSK
+=== 1 top level of model storage
+total 224
+drwxr-xr-x 14 nobody nogroup   4096 2026-12-07 14:26 .
+drwxr-xr-x  6 root   root      4096 2026-12-06 23:35 ..
+drwxr-xr-x  3 root   root      4096 2026-11-06 17:57 comfyui
+drwxr-xr-x  6 nobody nogroup   4096 2026-11-24 19:12 Hy4 Flash
+drwxr-xr-x  8 nobody nogroup   4096 2026-11-24 19:12 Inkling 2 Mini
+drwxr-xr-x  2 root   root      4096 2026-11-06 17:57 piper-voices
+drwxr-xr-x  3 nobody nogroup   4096 2026-12-06 15:06 qengine-akf
+drwxrwxrwx  3 nobody nogroup   4096 2026-12-08 11:51 qengine-int6
+drwxr-xr-x  2 root   root      4096 2026-11-06 22:37 Qwen 2.5V 7B (Q4)
+drwxr-xr-x  4 nobody nogroup   4096 2026-12-07 18:28 Qwen 3.8V Flash Next
+drwxr-xr-x  4 nobody nogroup   4096 2026-12-06 10:10 Qwen4-35B-A3B
+drwxr-xr-x  5 nobody nogroup   4096 2026-12-06 11:56 Qwen4-variants
+-rw-r--r--  1 nobody nogroup 166920 2026-12-06 11:58 Qwen4-variants-dl.log
+drwxr-xr-x 13 root   root      4096 2026-11-09 22:40 trials
+drwxr-xr-x  6 nobody nogroup   4096 2026-11-06 17:57 whisper
+=== 2 Opisanie.md (model parent dir)
+--- /mnt/models/Qwen 3.8V Flash Next/Opisanie.md
+# Qwen3.8-Flash-Next (папка QN38FlashNext)
+
+Модель Qwen3.8-Flash-Next (MoE), GGUF-конвертации unsloth/bartowski.
+Одна модель — несколько квантов, каждый в своей подпапке.
+
+## Кванты
+
+| Подпапка | Квант | Размер | Статус | Где используется |
+|---|---|---|---|---|
+| IQ2_XS | GSQ-RCO IQ2_XS | ~63 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| IQ3_S | GSQ-RCO IQ3_S | ~74 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| UD-IQ4_XS | unsloth UD-IQ4_XS | ~87 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| UD-Q4_K_XL | unsloth Dynamic Q4_K_XL | ~104 ГБ | PROD (текст) | CT130 strata@r4q-df2-256k, реестр qwen3.8-flash-next, алиас qwen-main |
+| UD-Q4_K_XL-abliterated | UD-Q4_K_XL abliterated | ~105 ГБ | PROD (без цензуры) | CT130 strata@r4q-abl-256k, реестр qwen3.8-flash-next-abl |
+
+В подпапке UD-Q4_K_XL-abliterated дополнительно лежит
+mmproj-Qwen3.8-Flash-Next-BF16.gguf (проектор зрения).
+Коды M05/M06 — из отчётов серии R; в новых конфигурациях пользоваться
+именами квантов.
+
+## Испытания
+
+Серия R0–R4V2 (октябрь 2026, RTX 3090, контексты 32K–256K) закрыта
+2026-11-04; отчёты — git-история проекта (Архив/). Прод-результат:
+UD-Q4_K_XL + DF2-спекуляция, ~79,7 ток/с на 250K (отчёты R4Q/DF2).
+Серия АБ (ноябрь 2026, M05 vs M06 на Strata) закрыта 2026-11-06
+решением владельца: обе модели остаются — UD-Q4_K_XL в проде,
+UD-Q4_K_XL-abliterated второй записью реестра (без цензуры).
+
+## Данные движка — не на складе
+
+Pack'и (unsloth-ud-q4_k_xl, unsloth-ud-q4_k_xl-ablm06), dflash2/
+(draft-модель спекулятивного декодирования), mmproj-проектор и
+исследовательские артефакты MTP перенесены на CT130 в
+/var/lib/strata-data (фаза C, 2026-11-06); со склада удаляются.
+Артефакты исследований — также в Gitea owner/ai-llm-prod →
+strata-research.
+
+--- /mnt/models/Qwen 3.8V Flash Next/Opisanie.md.bak-20261106-phaseC
+# Qwen3.8-Flash-Next (папка QN38FlashNext)
+
+Модель Qwen3.8-Flash-Next (MoE), GGUF-конвертации unsloth/bartowski.
+Одна модель — несколько квантов, каждый в своей подпапке.
+
+## Кванты
+
+| Подпапка | Квант | Размер | Статус | Где используется |
+|---|---|---|---|---|
+| IQ2_XS | GSQ-RCO IQ2_XS | ~63 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| IQ3_S | GSQ-RCO IQ3_S | ~74 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| UD-IQ4_XS | unsloth UD-IQ4_XS | ~88 ГБ | BENCH, закрыто | серия R0–R4V2, история |
+| UD-Q4_K_XL | unsloth Dynamic Q4_K_XL | ~104 ГБ | PROD (текст) | CT130 strata@r4q-df2-256k; сейчас лежит в ../M05-udq4xl, переедет сюда после серии АБ |
+| UD-Q4_K_XL-abliterated | UD-Q4_K_XL abliterated | ~105 ГБ | TEST (серия АБ) | CT130 strata-vision; сейчас лежит в ../M06-abliterated, переедет после серии АБ |
+
+Коды M05/M06 — из отчётов серии R; в новых конфигурациях пользоваться
+именами квантов.
+
+## Испытания
+
+Серия R0–R4V2 (октябрь 2026, RTX 3090, контексты 32K–256K) закрыта
+2026-11-04; отчёты — git-история проекта (Архив/). Прод-результат:
+UD-Q4_K_XL + DF2-спекуляция, ~79,7 ток/с на 250K (отчёты R4Q/DF2).
+Серия АБ (ноябрь 2026): M05/M06 на vision-профиле; АБ-1, АБ-2 закрыты
+(прод на M05), АБ-3 дала решающий прогон (M06 14/14 против 13,5/14),
+АБ-4 шла на момент 2026-11-06.
+
+## Связанные файлы вне папки (данные движка, не модели)
+
+После завершения серии АБ переезжают на CT130 в /var/lib/strata-data:
+- packs/unsloth-ud-q4_k_xl (прод) и packs/unsloth-ud-q4_k_xl-ablm06 (АБ);
+- dflash2/ (draft-модель спекулятивного декодирования, активна в проде);
+- mmproj-Qwen3.8-Flash-Next-BF16.gguf (проектор зрения).
+Исследовательские артефакты MTP — уже там же (mtp/) и в Gitea
+owner/ai-llm-prod → strata-research.
+
+=== 3 other description files at top level (names)
+=== 4 M06 dirs
+=== 5 packs known to the desktop app
+total 12
+drwxr-xr-x 3 root root 4096 2026-12-08 08:46 .
+drwxr-xr-x 4 root root 4096 2026-12-08 08:52 ..
+drwxr-xr-x 3 root root 4096 2026-12-08 08:47 unsloth-ud-q4_k_xl
+--- /root/.local/share/strata/Strata-data/packs/unsloth-ud-q4_k_xl/
+total 1451176
+drwxr-xr-x 3 root root       4096 2026-12-08 08:47 .
+drwxr-xr-x 3 root root       4096 2026-12-08 08:46 ..
+-rw-r--r-- 1 root root      21091 2026-12-08 08:47 compat-bf16.json
+-rw-r--r-- 1 root root     167871 2026-12-08 08:47 conversions.json
+-rw-r--r-- 1 root root 1485688320 2026-12-08 08:47 dense.bin
+-rw-r--r-- 1 root root      93560 2026-12-08 08:47 index.txt
+-rw-r--r-- 1 root root       5795 2026-12-08 08:47 native_experts.txt
+-rw-r--r-- 1 root root         62 2026-12-08 08:47 .strata-prepared.json
+drwxr-xr-x 2 root root       4096 2026-12-08 08:47 tokenizer
+{
+  "source": "/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+  "rounding": "nearest-even",
+  "tensors": [
+    {
+      "name": "output_hc_down.weight",
+      "source_type": "Q8_0",
+      "bytes": 6553600
+    },
+    {
+      "name": "output_hc_up.weight",
+      "source_type": "Q8_0",
+
+=== 6 dense.bin hashes (packs)
+f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/dense.bin
+f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23  /root/.local/share/strata/Strata-data/packs/unsloth-ud-q4_k_xl/dense.bin
+=== 7 install record
+{
+ "exe": "component:strata-engine",
+ "args": [
+  "--pack",
+  "/root/.local/share/strata/Strata-data/packs/unsloth-ud-q4_k_xl",
+  "--native",
+  "/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+  "--expert-profile",
+  "/root/.local/share/strata/terminal/0.1.76/data/expert-profile.bin",
+  "--expert-cache",
+  "auto",
+  "--prefill",
+  "auto",
+  "--spec",
+  "4",
+  "--spec-min-p",
+  "0.5",
+  "--mtp",
+  "/root/.local/share/strata/Strata-data/mtp/rt",
+  "--max-context",
+  "262144",
+  "--kv",
+  "int8",
+  "--ple-io",
+  "ram",
+  "--kv-resident",
+  "32768"
+ ],
+ "cwd": "/root/.local/share/strata/terminal/0.1.76",
+ "tokenizer": "/root/.local/share/strata/Strata-data/packs/unsloth-ud-q4_k_xl/tokenizer",
+ "model_name": "qwen3.8-flash-next-unsloth-ud-q4_k_xl",
+ "log": "/root/.local/share/strata/install/strata-unsloth-ud-q4_k_xl.log",
+ "lib_dirs": [],
+ "port": 8080,
+ "env": {
+  "STRATA_ROUTE_TAIL_SKIP": "0"
+ },
+ "gpu": [
+  0,
+  1
+ ],
+ "gpus_asked": true,
+ "layer_split": "auto",
+ "args_written": [
+  "--pack",
+  "/root/.local/share/strata/Strata-data/packs/unsloth-ud-q4_k_xl",
+  "--native",
+  "/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+  "--expert-profile",
+  "/root/.local/share/strata/terminal/0.1.76/data/expert-profile.bin",
+  "--expert-cache",
+  "auto",
+  "--prefill",
+  "auto",
+  "--spec",
+  "4",
+  "--spec-min-p",
+  "0.5",
+  "--mtp",
+  "/root/.local/share/strata/Strata-data/mtp/rt",
+  "--max-context",
+  "262144",
+  "--kv",
+  "int8",
+  "--ple-io",
+  "ram",
+  "--kv-resident",
+  "32768"
+ ],
+ "state_epoch": 1
+}
+=== 8 huggingface hub cache (repo names)
+models--bpx03--Qwen4-35B-A3B-INT6-DenseINT8-QEngine
+=== 9 text files mentioning M06-abliterated (names)
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_o_p_b_d.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_l_t_a_g.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_m_e_t_a.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_t_r_a_k.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_l_c_a_r.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_f_v_a_r.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_g_c_i_d.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_c_v_a_r.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_f_e_a_t.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_c_i_d_g.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_g_v_a_r.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_m_o_r_t.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_m_o_r_x.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/otConverters.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_a_n_k_r.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_p_r_o_p.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_n_a_m_e.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/otData.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/tables/_b_s_l_n.py
+/root/qe-lab/venv-plot/lib/python3.12/site-packages/fontTools/ttLib/standardGlyphOrder.py
+/root/models-dl/PolyStrata/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/root/src/strata-src-0167p/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/root/src/strata-src/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/root/src/dl-src-0167/Strata/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/root/ab5-battery.sh
+/var/lib/strata-data/ct128-lab-20261201/github-public-export/xz-part-012.txt
+/var/lib/strata-data/ct128-lab-20261201/github-public-export/xz-part-011.txt
+/var/lib/strata-data/ct128-lab-20261201/github-public-export/qsa-band-wide/part-000.txt
+/var/lib/strata-data/ct128-lab-20261201/github-public-export/zip-part-000.txt
+/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0225/port-legacy/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json
+/var/lib/strata-data/ct128-lab-20261204/stage2/s3-four/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-pr7015/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/ct128-lab-20261204/stage2/src/Strata-119f81f2eff98c9a4516fe563c90cb51ff9fd9f3/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-equal-tail/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-staging/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+/var/lib/strata-data/ct128-lab-20261204/stage2/s2-stock/source/docs/history/apps/host/docs/persona-review-2026-10-05/02-mac.md
+=== 10 pack creation record: lines around ablm06 in the oldest scripts
+--- /root/e1-3080x2/run-e2-pp.sh
+=== LAB_CLOCK stage2b end 2026-12-09 21:52:21 MSK

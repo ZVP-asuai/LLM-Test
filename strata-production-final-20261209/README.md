@@ -28,7 +28,7 @@
 | Движок «0.1.74» | для Linux/CUDA издатель не выпускал (есть только сборка Windows/SYCL); не используется |
 | AppImage 0.2.29 | скачан и сверен по SHA256, **не является установленным серверным компонентом** (графическое приложение, не запускался) |
 | Видеокарты | 2 × RTX 3080 20 ГБ, драйвер 620.70.06 |
-| Модель | Qwen 3.8V Flash Next UD-Q4_K_XL, четыре части GGUF + mmproj BF16; идентичность — `REPORT.md`, раздел 2 |
+| Модель | Qwen 3.8V Flash Next, UD-Q4_K_XL — подтверждённый по SHA256 вариант abliterated (`huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF`), четыре части GGUF + mmproj BF16 (из `ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF`); подробности — `REPORT.md`, раздел 2 |
 | Распределение слоёв | автоматическое: слои 0–23 на GPU0, 24–47 на GPU1 |
 | Привязка к CPU | проверенный PIN (12 потоков пула, вспомогательный CPU, хост-поток) — [`configs/settings.md`](configs/settings.md) |
 | Контекст | 262144 |

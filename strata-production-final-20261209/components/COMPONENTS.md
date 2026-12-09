@@ -41,9 +41,9 @@ sha256 `fd6857cf7c0ae10b184691c043cf2fbc82e4474e9232fd0e5e154340b10344e3`, чт�
 
 | Артефакт | Что это | SHA256 |
 |---|---|---|
-| Пакет модели `unsloth-ud-q4_k_xl-ablm06` (10 файлов: `dense.bin`, `conversions.json`, `compat-bf16.json`, `index.txt`, `native_experts.txt`, `tokenizer/…`) | локальный пакет конверсии модели и токенизатор, созданный на стенде; читается движком (`--pack`); происхождение — `REPORT.md`, раздел 2 (проверка модели) | `dense.bin` — `f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23`; остальные — в `SHA256SUMS.bundle` |
+| Пакет модели `unsloth-ud-q4_k_xl-ablm06` (10 файлов: `dense.bin`, `conversions.json`, `compat-bf16.json`, `index.txt`, `native_experts.txt`, `tokenizer/…`) | локальный пакет конверсии модели и токенизатор, созданный на стенде; читается движком (`--pack`); источник пакета по его `compat-bf16.json` — `/mnt/models/M06-abliterated/…`; идентичность модели — `REPORT.md`, раздел 2 | `dense.bin` — `f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23`; остальные — в `SHA256SUMS.bundle` |
 | `expert-profile.bin` | профиль загрузки экспертов для размещения кэша (`--expert-profile`) | `8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf` |
-| Слой MTP `rt-q4_0` (`experts.bin`, `experts.txt`, `dense.bin`, `dense.txt`) | слой-черновик в штатном формате движка; собран 01.12.2026 штатным `tools/mtp_rt.py` Control из `mtp-q4_0.gguf` (sha256 `5175c859ea07f6afc299bc16fdc2e8fe4d0f2a77daa7acf2ac665cf95764818c`) | `experts.bin` — `cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5`; `dense.bin` — `c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a` |
+| Слой MTP `rt-q4_0` (`experts.bin`, `experts.txt`, `dense.bin`, `dense.txt`) | слой-черновик в штатном формате движка; собран 01.12.2026 штатным `tools/mtp_rt.py` Control из `mtp-q4_0.gguf` (sha256 `5175c859ea07f6afc299bc16fdc2e8fe4d0f2a77daa7acf2ac665cf95764818c`). Исходник — блок MTP (31 тензор, 5.214 ГБ) официального BF16-чекпойнта на Hugging Face, эксперты квантованы в Q4_0; `dense.bin` совпадает по сумме с `strata/rt/dense.bin` из `SC117/…-GSQ-RCO-abliterated-GGUF`, `experts.bin` отличается (`REPORT.md`, раздел 2) | `experts.bin` — `cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5`; `dense.bin` — `c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a` |
 
 Исполняемые файлы движка — официальные, без изменений. Переменные `STRATA_*` (13 имён) — штатные имена официального
 движка. Прежняя сборка движка с локальными патчами (`…/qwen-256k/rebase-0223/port-legacy/build/strata`) в окончательной
@@ -53,6 +53,14 @@ sha256 `fd6857cf7c0ae10b184691c043cf2fbc82e4474e9232fd0e5e154340b10344e3`, чт�
 
 Путь: `/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/` (CT130: `/mnt/models-store/…`). Два независимых прохода
 дают одинаковые суммы.
+
+**Идентичность (этап 2, подробности — `REPORT.md`, раздел 2, исходные данные — `raw/identity/`).** Пять файлов
+побайтно совпадают с репозиторием `huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF`, каталог
+`unsloth-UD-Q4_K_XL/`: это **подтверждённый по SHA256 вариант abliterated** (huihui-ai, v2) в квантовании UD-Q4_K_XL.
+С файлами `unsloth/Qwen3.8-Flash-Next-GGUF` (UD-Q4_K_XL) они не совпадают; это не сборка «GSQ-RCO Abliterated»
+(там другие квантования и суммы). `mmproj` совпадает с `ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF`. В метаданных
+GGUF пометок abliteration нет — имя файла `UD-Q4_K_XL` само по себе источник не указывает. Поведение модели на отказы
+в этой задаче не проверялось и здесь не заявляется.
 
 | Файл | Размер, Б | SHA256 |
 |---|---|---|

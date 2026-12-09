@@ -1,0 +1,40 @@
+=== LAB_CLOCK stage3 start 2026-12-09 22:01:46 MSK
+SELFTEST exact answer                                   all_ok=True  expected=True  ok
+SELFTEST markdown and quotes                            all_ok=False expected=True  MISMATCH
+SELFTEST wrong code                                     all_ok=False expected=False ok
+SELFTEST wrong value                                    all_ok=False expected=False ok
+SELFTEST wrong sum                                      all_ok=False expected=False ok
+SELFTEST no final line                                  all_ok=False expected=False ok
+SELFTEST truncated                                      all_ok=False expected=False ok
+SELFTEST codes only in reasoning (empty visible answer) all_ok=False expected=False ok
+SELFTEST invented codes                                 all_ok=False expected=False ok
+SELFTEST http error                                     all_ok=False expected=False ok
+SELFTEST sums A=14994 B=18954 ok
+selftest rc=1
+active
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": false, "loaded": true, "service": "strata"}
+0, 18181 MiB, 28.00, 31.32 W
+1, 18093 MiB, 27.28, 27.89 W
+--- smoke (короткий промпт, калибровка)
+STRICT smoke-A: промпт собран, символов 3667, sha256 2021fc76c4b8c3fb
+STRICT smoke-A prompt_tokens=1393 (api 1119) completion=406 finish=stop ttft=1.351s first_answer=3.773s decode_api=113.58 tok/s prefill=157.1 tok/s engine_decode=120.4 tok/s drafts=97/102 codes=0/3 values=3/3 conds=3/3 sum=14994 final=True lines=5 bad=0 restarts=0 vram_min=18093 loaded=True followup=True verdict=FAIL err=None
+VISIBLE ANSWER: "КОД1=KRVT-5027-XQ; ЗНАЧЕНИЕ1=5027; УСЛОВИЕ1=ЯНТАРНЫЙ\nКОД2=MSDN-7318-TP; ЗНАЧЕНИЕ2=7318; УСЛОВИЕ2=СЕВЕР\nКОД3=QLZP-2649-RB; ЗНАЧЕНИЕ3=2649; УСЛОВИЕ3=КВАДРАТ\nСУММА=14994\nИТОГ: найдены все три записи"
+smoke rc=1
+--- trial A (испытание 1)
+STRICT A: калибровка по /var/lib/strata-data/final-20261209/pf/out/strict-smoke-A.json: 1393 токенов при frac 0.0020 -> 0.453825 ток./симв.; frac=0.47471
+STRICT A: промпт собран, символов 562488, sha256 26e9ca25be740d16
+STRICT A prompt_tokens=124503 (api 124503) completion=750 finish=stop ttft=33.028s first_answer=38.689s decode_api=106.7 tok/s prefill=3782.9 tok/s engine_decode=107.6 tok/s drafts=546/641 codes=0/3 values=3/3 conds=3/3 sum=14994 final=True lines=5 bad=0 restarts=0 vram_min=18093 loaded=True followup=True verdict=FAIL err=None
+VISIBLE ANSWER: "КОД1=KRVT-5027-XQ; ЗНАЧЕНИЕ1=5027; УСЛОВИЕ1=ЯНТАРНЫЙ\nКОД2=MSDN-7318-TP; ЗНАЧЕНИЕ2=7318; УСЛОВИЕ2=СЕВЕР\nКОД3=QLZP-2649-RB; ЗНАЧЕНИЕ3=2649; УСЛОВИЕ3=КВАДРАТ\nСУММА=14994\nИТОГ: все три записи найдены"
+A rc=1
+--- trial B (испытание 2, другие данные)
+STRICT B: калибровка по /var/lib/strata-data/final-20261209/pf/out/strict-smoke-A.json: 1393 токенов при frac 0.0020 -> 0.453825 ток./симв.; frac=0.47471
+STRICT B: промпт собран, символов 562491, sha256 1acfc0c3a3f5dd5c
+B rc=143
+--- состояние после испытаний
+Terminated
+active
+NRestarts=0
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": false, "loaded": true, "service": "strata"}
+0, 18181 MiB, 47.09, 247.97 W
+1, 18093 MiB, 44.59, 242.64 W
+=== LAB_CLOCK stage3 end 2026-12-09 22:03:07 MSK

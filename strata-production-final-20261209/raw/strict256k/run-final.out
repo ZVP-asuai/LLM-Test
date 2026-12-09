@@ -1,0 +1,29 @@
+=== LAB_CLOCK stage3 start 2026-12-09 22:08:03 MSK
+SELFTEST http error                                     all_ok=False expected=False ok
+SELFTEST sums A=14994 B=18954 ok
+selftest rc=0
+active
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": fal
+
+0, 18181 MiB, 36.19, 105.07 W
+1, 18093 MiB, 33.16, 101.05 W
+--- trial A (испытание 1)
+STRICT A: калибровка по точкам 0.002:1393,0.47471:124503: tokens(frac) = 260434.5 * frac + 872.1; под 255000 токенов frac=0.97578
+STRICT A: промпт собран, символов 1154848, sha256 8c47ddc615f72e7a
+STRICT A prompt_tokens=255366 (api 255366) completion=659 finish=stop ttft=69.614s first_answer=74.322s decode_api=111.05 tok/s prefill=3679.5 tok/s engine_decode=112.1 tok/s drafts=503/569 codes=3/3 values=3/3 conds=3/3 sum=14994 final=True lines=5 bad=0 restarts=0 vram_min=18093 loaded=True followup=True verdict=PASS err=None
+VISIBLE ANSWER: "КОД1=KRVT-5027-XQ; ЗНАЧЕНИЕ1=5027; УСЛОВИЕ1=ЯНТАРНЫЙ\nКОД2=MSDN-7318-TP; ЗНАЧЕНИЕ2=7318; УСЛОВИЕ2=СЕВЕР\nКОД3=QLZP-2649-RB; ЗНАЧЕНИЕ3=2649; УСЛОВИЕ3=КВАДРАТ\nСУММА=14994\nИТОГ: найдены все три записи"
+A rc=0
+--- trial B (испытание 2, другие данные)
+STRICT B: калибровка по точкам 0.002:1393,0.47471:124503: tokens(frac) = 260434.5 * frac + 872.1; под 255000 токенов frac=0.97578
+STRICT B: промпт собран, символов 1154851, sha256 e94720696ca1526e
+STRICT B prompt_tokens=255366 (api 255366) completion=662 finish=stop ttft=70.038s first_answer=74.86s decode_api=109.23 tok/s prefill=3656.9 tok/s engine_decode=110.2 tok/s drafts=504/573 codes=3/3 values=3/3 conds=3/3 sum=18954 final=True lines=5 bad=0 restarts=0 vram_min=18093 loaded=True followup=True verdict=PASS err=None
+VISIBLE ANSWER: "КОД1=TWGH-9146-NM; ЗНАЧЕНИЕ1=9146; УСЛОВИЕ1=ИЗУМРУД\nКОД2=PXRC-3085-VK; ЗНАЧЕНИЕ2=3085; УСЛОВИЕ2=ЗАПАД\nКОД3=BJWD-6723-YZ; ЗНАЧЕНИЕ3=6723; УСЛОВИЕ3=ТРЕУГОЛЬНИК\nСУММА=18954\nИТОГ: найдены все три записи"
+B rc=0
+--- состояние после испытаний
+active
+NRestarts=0
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": fal
+
+0, 18181 MiB, 51.69, 197.78 W
+1, 18093 MiB, 48.31, 195.10 W
+=== LAB_CLOCK stage3 end 2026-12-09 22:10:56 MSK

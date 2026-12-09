@@ -1,0 +1,508 @@
+{
+ "time": "2026-12-09 22:11:12",
+ "ocr_image": {
+  "file": "ocr.png",
+  "size": [
+   1024,
+   520
+  ],
+  "sha256": "6e825e7fcaeb5f3ca2eaf368e15db6296af7f22db8fcfa001413b29fb39b8510"
+ },
+ "diagram_image": {
+  "file": "diagram.png",
+  "size": [
+   1200,
+   760
+  ],
+  "blocks": [
+   "CLIENT",
+   "SERVER",
+   "DATABASE",
+   "CACHE",
+   "BACKUP"
+  ],
+  "relations": [
+   [
+    "CLIENT",
+    "SERVER",
+    "REQUEST"
+   ],
+   [
+    "SERVER",
+    "DATABASE",
+    "SQL"
+   ],
+   [
+    "SERVER",
+    "CACHE",
+    "READ/WRITE"
+   ],
+   [
+    "DATABASE",
+    "BACKUP",
+    "DAILY COPY"
+   ]
+  ],
+  "sha256": "21293d3d280026a93d8c36b481cd2825c41e3efee9b593793fdd995b492b1135"
+ },
+ "tests": [
+  {
+   "test": "photo-cat",
+   "with_image": true,
+   "finish": "stop",
+   "error": null,
+   "prompt_tokens_api": 655,
+   "completion_tokens": 204,
+   "ttft_s": 2.947,
+   "tt_first_answer_s": 4.071,
+   "total_s": 5.269,
+   "engine": {
+    "prompt_tokens": 655,
+    "read": 655,
+    "prefill_ms": 1115,
+    "prompt_tok_s": 587.7,
+    "generated": 204,
+    "tok_s": 87.4,
+    "drafts_ok": 124,
+    "drafts_n": 237
+   },
+   "gpus_before": [
+    {
+     "index": 0,
+     "used_mib": 18181,
+     "total_mib": 20480,
+     "temp": 45.34,
+     "power_w": 109.81
+    },
+    {
+     "index": 1,
+     "used_mib": 18093,
+     "total_mib": 20480,
+     "temp": 40.94,
+     "power_w": 103.54
+    }
+   ],
+   "gpus_after": [
+    {
+     "index": 0,
+     "used_mib": 19465,
+     "total_mib": 20480,
+     "temp": 45.44,
+     "power_w": 109.96
+    },
+    {
+     "index": 1,
+     "used_mib": 18045,
+     "total_mib": 20480,
+     "temp": 40.56,
+     "power_w": 103.48
+    }
+   ],
+   "gpu_max_during": {
+    "0": {
+     "temp": 50.91,
+     "power_w": 231.28,
+     "used_mib": 19465
+    },
+    "1": {
+     "temp": 47.31,
+     "power_w": 242.39,
+     "used_mib": 18045
+    }
+   },
+   "gpu_samples": 9,
+   "apps_during": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 450 MiB"
+   ],
+   "apps_after": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB"
+   ],
+   "vram_delta_after_mib": {
+    "0": 1284,
+    "1": -48
+   },
+   "min_vram_after_mib": 18045,
+   "loaded_after": true,
+   "engine_vision_lines": [
+    "strata-vision: own tower (qwen3vl_merger, 27 layers, width 1152) loaded in 0.6 s, on the GPU",
+    "strata-vision: warmed up at 1024 image tokens in 0.7 s, 956 MiB of GPU memory"
+   ],
+   "engine_bad_lines": [],
+   "engine_vision_warn_lines": [],
+   "reasoning_chars": 317,
+   "answer": "Главный объект фотографии — рыжая полосатая кошка, снятая крупным планом. Её шерсть имеет тёплый оранжевый оттенок с более тёмными тигровыми полосами на лбу и боках, а на груди виднеется светлое пятно. У кошки внимательный взгляд жёлто-зелёных глаз, розовый нос и длинные белые усы, расходящиеся в стороны. На размытом светлом фоне угадывается красная полоса, но всё внимание сосредоточено на мордочке животного.",
+   "checks_required": {
+    "0": true,
+    "1": true
+   },
+   "checks_bonus": {
+    "0": true,
+    "1": false
+   },
+   "ok": true,
+   "source_image": {
+    "path": "/var/lib/strata-data/final-20261209/pf/cat03.jpg",
+    "sha256": "0dca7c808c38df01e4ad136e461f465000f88601281c7d3069242b2c9c295008",
+    "sent_size": [
+     768,
+     767
+    ],
+    "sent_bytes": 107602
+   }
+  },
+  {
+   "test": "photo-bridge",
+   "with_image": true,
+   "finish": "stop",
+   "error": null,
+   "prompt_tokens_api": 510,
+   "completion_tokens": 524,
+   "ttft_s": 1.067,
+   "tt_first_answer_s": 4.93,
+   "total_s": 5.999,
+   "engine": {
+    "prompt_tokens": 510,
+    "read": 510,
+    "prefill_ms": 953,
+    "prompt_tok_s": 535.1,
+    "generated": 524,
+    "tok_s": 106.0,
+    "drafts_ok": 341,
+    "drafts_n": 546
+   },
+   "gpus_before": [
+    {
+     "index": 0,
+     "used_mib": 19465,
+     "total_mib": 20480,
+     "temp": 45.25,
+     "power_w": 109.9
+    },
+    {
+     "index": 1,
+     "used_mib": 18045,
+     "total_mib": 20480,
+     "temp": 40.56,
+     "power_w": 103.48
+    }
+   ],
+   "gpus_after": [
+    {
+     "index": 0,
+     "used_mib": 19465,
+     "total_mib": 20480,
+     "temp": 45.59,
+     "power_w": 109.99
+    },
+    {
+     "index": 1,
+     "used_mib": 18045,
+     "total_mib": 20480,
+     "temp": 40.75,
+     "power_w": 103.44
+    }
+   ],
+   "gpu_max_during": {
+    "0": {
+     "temp": 51.59,
+     "power_w": 234.12,
+     "used_mib": 19465
+    },
+    "1": {
+     "temp": 47.38,
+     "power_w": 244.13,
+     "used_mib": 18045
+    }
+   },
+   "gpu_samples": 10,
+   "apps_during": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB"
+   ],
+   "apps_after": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB"
+   ],
+   "vram_delta_after_mib": {
+    "0": 0,
+    "1": 0
+   },
+   "min_vram_after_mib": 18045,
+   "loaded_after": true,
+   "engine_vision_lines": [],
+   "engine_bad_lines": [],
+   "engine_vision_warn_lines": [],
+   "reasoning_chars": 1301,
+   "answer": "На фотографии изображён знаменитый подвесной мост «Золотые Ворота» в Сан-Франциско. Его высокие башни и пролёт окрашены в характерный насыщенный красно-оранжевый цвет. Конструкция перекинута над широкой тёмно-синей водной гладью пролива, по проезжей части моста движутся автомобили, а на воде заметны небольшие суда. На заднем плане виднеются пологие холмы и береговая застройка, а над всем пейзажем расстилается голубое небо с лёгкими облаками.",
+   "checks_required": {
+    "0": true,
+    "1": true
+   },
+   "checks_bonus": {
+    "0": true,
+    "1": true
+   },
+   "ok": true,
+   "source_image": {
+    "path": "/var/lib/strata-data/final-20261209/pf/ggb.jpg",
+    "sha256": "4a9ffc13c894f5af7bee352fa114b0a8f72a483f90880687dcc6d907998dc54a",
+    "sent_size": [
+     768,
+     576
+    ],
+    "sent_bytes": 111427
+   }
+  },
+  {
+   "test": "ocr",
+   "with_image": true,
+   "finish": "stop",
+   "error": null,
+   "prompt_tokens_api": 613,
+   "completion_tokens": 151,
+   "ttft_s": 1.851,
+   "tt_first_answer_s": 3.065,
+   "total_s": 3.42,
+   "engine": {
+    "prompt_tokens": 613,
+    "read": 613,
+    "prefill_ms": 1695,
+    "prompt_tok_s": 361.6,
+    "generated": 151,
+    "tok_s": 95.4,
+    "drafts_ok": 109,
+    "drafts_n": 123
+   },
+   "gpus_before": [
+    {
+     "index": 0,
+     "used_mib": 19465,
+     "total_mib": 20480,
+     "temp": 45.31,
+     "power_w": 109.9
+    },
+    {
+     "index": 1,
+     "used_mib": 18045,
+     "total_mib": 20480,
+     "temp": 40.75,
+     "power_w": 103.44
+    }
+   ],
+   "gpus_after": [
+    {
+     "index": 0,
+     "used_mib": 19465,
+     "total_mib": 20480,
+     "temp": 44.91,
+     "power_w": 109.63
+    },
+    {
+     "index": 1,
+     "used_mib": 18045,
+     "total_mib": 20480,
+     "temp": 40.41,
+     "power_w": 103.6
+    }
+   ],
+   "gpu_max_during": {
+    "0": {
+     "temp": 49.81,
+     "power_w": 202.21,
+     "used_mib": 19465
+    },
+    "1": {
+     "temp": 46.03,
+     "power_w": 223.83,
+     "used_mib": 18045
+    }
+   },
+   "gpu_samples": 6,
+   "apps_during": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB"
+   ],
+   "apps_after": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB"
+   ],
+   "vram_delta_after_mib": {
+    "0": 0,
+    "1": 0
+   },
+   "min_vram_after_mib": 18045,
+   "loaded_after": true,
+   "engine_vision_lines": [],
+   "engine_bad_lines": [],
+   "engine_vision_warn_lines": [],
+   "reasoning_chars": 312,
+   "answer": "STRATA PRODUCTION CHECK\nCODE: VK-4729-QM\nVALUE: 61803\nSTATUS: READY\nLANE: CT-130",
+   "tokens_expected": [
+    "STRATA",
+    "PRODUCTION",
+    "CHECK",
+    "VK-4729-QM",
+    "61803",
+    "READY",
+    "CT-130"
+   ],
+   "tokens_found": [
+    "STRATA",
+    "PRODUCTION",
+    "CHECK",
+    "VK-4729-QM",
+    "61803",
+    "READY",
+    "CT-130"
+   ],
+   "ok": true
+  },
+  {
+   "test": "diagram",
+   "with_image": true,
+   "finish": "stop",
+   "error": null,
+   "prompt_tokens_api": 786,
+   "completion_tokens": 148,
+   "ttft_s": 1.375,
+   "tt_first_answer_s": 2.208,
+   "total_s": 2.627,
+   "engine": {
+    "prompt_tokens": 786,
+    "read": 786,
+    "prefill_ms": 1192,
+    "prompt_tok_s": 659.4,
+    "generated": 148,
+    "tok_s": 117.1,
+    "drafts_ok": 108,
+    "drafts_n": 117
+   },
+   "gpus_before": [
+    {
+     "index": 0,
+     "used_mib": 19465,
+     "total_mib": 20480,
+     "temp": 44.91,
+     "power_w": 109.54
+    },
+    {
+     "index": 1,
+     "used_mib": 18045,
+     "total_mib": 20480,
+     "temp": 40.28,
+     "power_w": 103.6
+    }
+   ],
+   "gpus_after": [
+    {
+     "index": 0,
+     "used_mib": 19465,
+     "total_mib": 20480,
+     "temp": 44.59,
+     "power_w": 109.66
+    },
+    {
+     "index": 1,
+     "used_mib": 18045,
+     "total_mib": 20480,
+     "temp": 40.12,
+     "power_w": 103.42
+    }
+   ],
+   "gpu_max_during": {
+    "0": {
+     "temp": 50.0,
+     "power_w": 215.63,
+     "used_mib": 19465
+    },
+    "1": {
+     "temp": 46.31,
+     "power_w": 227.99,
+     "used_mib": 18045
+    }
+   },
+   "gpu_samples": 5,
+   "apps_during": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB"
+   ],
+   "apps_after": [
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 17884 MiB",
+    "210840 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata | 18020 MiB",
+    "334749 | /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision | 1280 MiB"
+   ],
+   "vram_delta_after_mib": {
+    "0": 0,
+    "1": 0
+   },
+   "min_vram_after_mib": 18045,
+   "loaded_after": true,
+   "engine_vision_lines": [],
+   "engine_bad_lines": [],
+   "engine_vision_warn_lines": [],
+   "reasoning_chars": 291,
+   "answer": "БЛОКИ: CLIENT, SERVER, DATABASE, CACHE, BACKUP (всего: 5)\nCLIENT -> SERVER, надпись: REQUEST\nSERVER -> DATABASE, надпись: SQL\nSERVER -> CACHE, надпись: READ/WRITE\nDATABASE -> BACKUP, надпись: DAILY COPY",
+   "blocks_found": [
+    "CLIENT",
+    "SERVER",
+    "DATABASE",
+    "CACHE",
+    "BACKUP"
+   ],
+   "relations": [
+    {
+     "from": "CLIENT",
+     "to": "SERVER",
+     "label": "REQUEST",
+     "found": true,
+     "from_before_to": true
+    },
+    {
+     "from": "SERVER",
+     "to": "DATABASE",
+     "label": "SQL",
+     "found": true,
+     "from_before_to": true
+    },
+    {
+     "from": "SERVER",
+     "to": "CACHE",
+     "label": "READ/WRITE",
+     "found": true,
+     "from_before_to": true
+    },
+    {
+     "from": "DATABASE",
+     "to": "BACKUP",
+     "label": "DAILY COPY",
+     "found": true,
+     "from_before_to": true
+    }
+   ],
+   "count_stated": true,
+   "ok": true
+  }
+ ],
+ "verdicts": {
+  "photo-cat": true,
+  "photo-bridge": true,
+  "ocr": true,
+  "diagram": true,
+  "text_after": true
+ },
+ "min_vram_after_mib": 18045,
+ "all_loaded_after": true,
+ "engine_bad_total": 0,
+ "engine_vision_warn_total": 0,
+ "vision_ok": true
+}

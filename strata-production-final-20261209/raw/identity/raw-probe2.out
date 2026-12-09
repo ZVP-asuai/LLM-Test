@@ -1,0 +1,410 @@
+=== LAB_CLOCK probe2 start 2026-12-09 21:57:18 MSK
+=== 1 qwen4_dialect.py (levels)
+"""Qwen4-35B-A3B's chat protocol, as serve needs it (the template is tests/data/qwen4/chat_template.jinja = tokenizer-compat/chat_template.jinja of the HF repo).
+
+What differs from the Qwen3.8-Flash-Next template serve already knows (checked by tools/qwen4_tok_intake.py against the reference encoder and the owner's BF16
+transcripts: every prompt token count equal, 8 turns up to 55,708 tokens):
+
+  * Effort words are `xhigh`, `high`, `low`, `off` (default `high`).  The template writes `Reasoning effort is set to <word>.` as the whole system header and raises on
+    anything else: `medium` and `max` are errors, and `enable_thinking=false` with a level other than `off` (or `enable_thinking=true` with `off`) is an error.
+    Flash-Next's map sends `high` to `xhigh` and `medium` to `medium`: both are wrong here (`EFFORT` below is the Qwen4 map).
+  * Thinking ON ends the generation prompt with `<think>` (no newline), OFF with `<think></think>`.  History turns are `<think>REASONING</think>CONTENT` with no newlines;
+    with `reasoning_effort` off and no reasoning the turn is `<think></think>CONTENT`.
+  * `preserve_thinking` (default true) keeps the reasoning of earlier turns; false keeps only the reasoning on and after the last user turn.
+  * Tool calls are the Qwen3-coder XML serve's OutputParser already reads (`<tool_call>\\n<function=NAME>\\n<parameter=K>\\nV\\n</parameter>\\n</function>\\n</tool_call>`);
+    a tool result is its own turn `<|im_start|>tool\\n...\\n<|im_end|>`, not a user turn with `<tool_response>`.
+  * Stop ids: <|im_end|> 248046 and <|endoftext|> 248044.  Sampling defaults: thinking temperature 1.0 / top_p 0.95 / top_k 20; non-thinking 0.7 / 0.8 / 20 with presence penalty 1.5.
+"""
+from __future__ import annotations
+
+SIGNATURE = "Reasoning effort is set to"            # the system header every Qwen4 prompt starts with (template source)
+EFFORTS = ("xhigh", "high", "low", "off")
+EOS_IDS = (248046, 248044)                          # <|im_end|>, <|endoftext|>
+THINK_ID, THINK_END_ID = 248068, 248069
+TOOL_CALL_ID, TOOL_CALL_END_ID = 248058, 248059
+SAMPLING_THINKING = {"temperature": 1.0, "top_p": 0.95, "top_k": 20, "min_p": 0.0, "presence_penalty": 0.0, "repetition_penalty": 1.0}
+SAMPLING_NON_THINKING = {"temperature": 0.7, "top_p": 0.8, "top_k": 20, "min_p": 0.0, "presence_penalty": 1.5, "repetition_penalty": 1.0}
+
+#: a client's word -> the template's `reasoning_effort` (None: thinking off)
+EFFORT = {"none": None, "off": None, "minimal": None, "disabled": None, "false": None,
+          "low": "low", "medium": "high", "high": "high", "xhigh": "xhigh", "max": "xhigh", "maximum": "xhigh"}
+
+
+def is_qwen4_template(source: str) -> bool:
+    """True for the Qwen4 template: the effort header and the Qwen3-coder tool-call form together."""
+    return SIGNATURE in source and "<function={function-name}>" in source
+
+
+def effort_kwargs(value) -> dict:
+    """A client's reasoning effort -> the template kwargs.  Off is `enable_thinking=False` (the template maps it to `off`)."""
+    if value is None or value == "":
+        return {}
+    if value is False:
+        return {"enable_thinking": False}
+    key = str(value).strip().lower()
+    if key not in EFFORT:
+        raise ValueError(f"unknown reasoning effort {value!r}: use off, low, high or xhigh")
+    level = EFFORT[key]
+    return {"enable_thinking": False} if level is None else {"reasoning_effort": level}
+
+
+def template_kwargs(kwargs: dict) -> dict:
+    """Request kwargs (possibly raw `chat_template_kwargs`) made safe for the template: an unknown or conflicting pair would make it raise.
+    `reasoning_effort: off` becomes `enable_thinking: False`; `enable_thinking: False` wins over a level; `medium` / `max` are mapped like a client word."""
+    out = dict(kwargs or {})
+    eff = out.get("reasoning_effort")
+    if eff is not None:
+        key = str(eff).strip().lower()
+        level = EFFORT.get(key, "high")
+        if level is None:
+            out.pop("reasoning_effort")
+            out["enable_thinking"] = False
+        else:
+            out["reasoning_effort"] = level
+    if out.get("enable_thinking") is False:
+        out.pop("reasoning_effort", None)
+    elif out.get("enable_thinking") is True and out.get("reasoning_effort") == "off":
+        out.pop("reasoning_effort")
+    return out
+
+
+def thinking_enabled(kwargs: dict) -> bool:
+    """Does the rendered generation prompt end inside `<think>` (the parser then starts in reasoning)?  Off is `enable_thinking=False` or `reasoning_effort='off'`."""
+    kw = kwargs or {}
+    return kw.get("enable_thinking") is not False and str(kw.get("reasoning_effort")).lower() != "off"
+=== 2 reasoning_budget anywhere
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:380:# #6734: what the server writes into the model's hidden thinking when its budget (reasoning_budget_tokens) is spent: a short
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/runconfig.py:27:    ("reasoning_budget_tokens", "int>=0", "Cap the thinking of every request at this many tokens (0 or empty: no cap)"),
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/frontend.py:986:    # the answer) after that many tokens.  A reasoning_budget_tokens of the request's own wins.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/frontend.py:988:    if isinstance(bt, int) and not isinstance(bt, bool) and bt > 0 and req.get("reasoning_budget_tokens") is None:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/frontend.py:989:        req["reasoning_budget_tokens"] = bt
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/frontend.py:991:            req["strata_default_thinking_budget"] = True       # #7133: Claude Code's own default, not a number somebody chose (Service.reasoning_budget caps only this one)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/frontend.py:998:    elif thinking is None and not req.get("reasoning_budget_tokens") and not think_unasked:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/frontend.py:1004:        # request that gives its own reasoning_budget_tokens (#123) asks for thinking, so it thinks as before.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/base.py:111:                    "thinking budget (reasoning_budget_tokens).]")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/base.py:124:# #123: what closes the thinking when it reaches reasoning_budget_tokens (the model's own end-of-thinking tag after it)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:332:SHARED_KEYS = ("reasoning_effort", "reasoning_budget_tokens", "temperature", "top_p", "top_k", "seed", "max_tokens",
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:405:        elif key == "reasoning_budget_tokens":                 # #123: 0 means no budget, so 0 is allowed here
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:407:                raise ValueError("reasoning_budget_tokens: a whole number of tokens (0: no budget)")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4708:        self.reasoning_budget_configured = False         # the config named reasoning_budget_tokens (0 included): no family default
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4709:        self.reasoning_budget_tokens = 0                 # #123: the config's default thinking budget (0: none)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:5087:    def reasoning_budget(self, req, announce: bool = False) -> int | None:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:5088:        """#123: the most tokens this request may think, or None: the request's `reasoning_budget_tokens` (or, as
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:5090:        three names pi's thinkingTokenBudgetField can send), else the config's.  The request's own `reasoning_budget_tokens`
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:5094:        value = req.get("reasoning_budget_tokens")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:5100:            value = self.reasoning_budget_tokens
+cut: write error: Broken pipe
+=== 3 images.py head
+"""serve/images.py - image generation (Qwen-Image-2.1-Turbo) through stable-diffusion.cpp's sd-cli.
+
+POST /v1/images/generations takes OpenAI's request shape (prompt, size, n, response_format b64_json|url, background)
+plus Strata's own fields seed and steps.  Each request runs one `sd-cli` process with the arguments the model's card
+gives for stable-diffusion.cpp (8 steps, CFG 1, euler, Turbo's sigmas, --diffusion-fa).  The model writes RGBA; by
+default each picture is put on white and returned as an 8-bit RGB PNG with sd-cli's other chunks (its "parameters"
+text) unchanged (flatten_png); background "transparent" returns the PNG exactly as sd-cli wrote it.
+
+The GPU is shared with the text engine one job at a time: an image job takes the service's turn (the FIFO every chat
+request takes), so no chat turn runs on the GPU meanwhile, and the config's "gpu_policy" says what happens to the
+text engine during the job (gpu_turn):
+  keep    - it stays loaded and idle (an APU's shared memory, a card with room for both)
+  shrink  - an engine started with --vram-elastic gives the image job VRAM from its expert cache and takes it back
+            afterwards (POST /v1/vram's mechanism; the conversation stays in the engine)
+  unload  - its conversation is saved to a session file, the engine is stopped, and the next start restores it
+  auto    - (default) keep when there is room for the image job next to it, else shrink when the engine can,
+            else unload
+The process per request keeps nothing on the GPU between images: when the job ends, all of its memory is free again.
+
+The config's "images" section (written by setup --images, tools/image/install.py):
+  {"exe": "engine-image/sd-cli", "backend": "vulkan", "diffusion_model": "...Q8_0.gguf", "vae": "...",
+   "llm": "...Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf", "quant": "Q8_0", "args": ["--diffusion-fa"],
+   "gpu_policy": "auto", "reload": "lazy"|"eager", "max_n": 4, "max_side": 2048, "timeout_s": 3600,
+   "lib_dirs": [...], "uma": false, "need_mib": null, "out_dir": null, "keep_files": 64,
+   "native": false, "noise": "sdcpp"}
+   (native: Strata's own DiT runner, tools/image/sdcpp_native; CUDA / HIP builds.  noise: "sdcpp" (default) is
+   stable-diffusion.cpp's own noise; "strata" is Strata's generator, tools/image/sdcpp_noise: the same stream on every
+   operating system and CPU, built into sd-cli by setup --image-noise on.  "vae_decoder": "sdcpp" (default) is
+   stable-diffusion.cpp's VAE decoder; "strata" is Strata's own, src/image/vae via tools/image/sdcpp_vae, CUDA / HIP
+   builds only, built into sd-cli by setup --image-vae on)
+"""
+from __future__ import annotations
+
+import base64
+import contextlib
+import json
+import os
+import random
+import re
+import secrets
+import subprocess
+import tempfile
+import threading
+import time
+from pathlib import Path
+
+from strata_control.childenv import quiet_crash_env
+
+# Qwen-Image-2.1-Turbo's own schedule (model_index.json "sample_sigmas") plus the terminal 0, as Unsloth's card passes
+# it to sd-cli; it is an 8-step schedule, so another step count leaves the schedule to sd.cpp
+TURBO_SIGMAS = "1.0,0.978453,0.95418,0.926626,0.89508,0.845148,0.704534,0.414568,0.0"
+TURBO_STEPS = 8
+MODEL_NAME = "qwen-image-2.1-turbo"
+POLICIES = ("auto", "keep", "shrink", "unload")
+NOISES = ("sdcpp", "strata")
+# shown (log line at start, and as the failure of an image request) when the config asks for Strata's noise but the
+# built sd-cli does not have it: ONE next step, in plain words
+NOISE_MISSING = ("Image generation is set to use Strata's own noise (\"noise\": \"strata\" in the images settings), but "
+                 "the image program here was built without it. Run setup again with: --images qwen-image --image-noise on")
+VAE_DECODERS = ("sdcpp", "strata")
+VAE_DECODER_BACKENDS = ("cuda", "hip")
+# the same two cases for Strata's own VAE decoder (the owner's wording, 11-11)
+VAE_MISSING = ("Image generation is set to use Strata's own picture decoder (\"vae_decoder\": \"strata\" in the images "
+               "settings), but the image program here was built without it. Run setup again with: --images qwen-image "
+               "--image-vae on")
+VAE_BACKEND = ("Image generation is set to use Strata's own picture decoder (\"vae_decoder\": \"strata\" in the images "
+               "settings), which needs the CUDA (NVIDIA) or ROCm (AMD) build of the image program; this one was built "
+               "for {backend}. Set \"vae_decoder\" to \"sdcpp\" in the images settings.")   # {backend}: as setup prints it
+SIZE_STEP = 32                     # sd.cpp's Qwen-Image-2.1 docs: dimensions divisible by 32
+MIN_SIDE = 256
+=== 4 frontend.py: image fields
+197:IMAGE_PARTS = ("image_url", "input_image", "image")
+289:    """An image part's source as one string: a data: URL, an http(s) URL or a local file path.
+290:    OpenAI: {"type": "image_url", "image_url": {"url": ...}} (or "image_url": "..."), Responses-style
+291:    {"type": "input_image", "image_url": ...}; Anthropic: {"type": "image", "source": {"type": "base64",
+295:        if src.get("type") == "base64":
+296:            return f"data:{src.get('media_type', 'image/png')};base64,{src.get('data', '')}"
+298:    url = part.get("image_url")
+=== 5 MTP build logs
+--- fetch.log
+  MTP draft layer:   0.00 / 5.21 GB (0%)
+mtp.fc_embedding.weight done
+  MTP draft layer:   0.03 / 5.21 GB (0%)
+mtp.fc_hidden.weight done
+mtp.hyper_connection_mixer.hc_norm.weight done
+mtp.hyper_connection_mixer.input_mix_weight_down.weight done
+  MTP draft layer:   0.04 / 5.21 GB (0%)
+mtp.hyper_connection_mixer.input_mix_weight_up.weight done
+mtp.layers.0.attn_hyper_connection.block_inject_weight.weight done
+mtp.layers.0.attn_hyper_connection.hc_norm.weight done
+  MTP draft layer:   0.05 / 5.21 GB (0%)
+mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight done
+mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight done
+  MTP draft layer:   0.07 / 5.21 GB (1%)
+  MTP draft layer:   0.15 / 5.21 GB (2%)
+  MTP draft layer:   0.72 / 5.21 GB (13%)
+  MTP draft layer:   0.76 / 5.21 GB (14%)
+  MTP draft layer:   1.31 / 5.21 GB (25%)
+  MTP draft layer:   1.39 / 5.21 GB (26%)
+  MTP draft layer:   1.70 / 5.21 GB (32%)
+mtp.layers.0.mlp.experts.down_proj done
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (5 s so far) ...
+  Waiting for huggingface.co to answer (
+--- inventory.log
+# MTP block in the BF16 checkpoint
+
+31 tensors, 5.214 GB, in 28 shards.
+
+| tensor | dtype | shape | MB |
+|---|---|---|---:|
+| `mtp.fc_embedding.weight` | BF16 | 2560x2560 | 13.1 |
+| `mtp.fc_hidden.weight` | BF16 | 2560x2560 | 13.1 |
+| `mtp.hyper_connection_mixer.hc_norm.weight` | BF16 | 10240 | 0.0 |
+| `mtp.hyper_connection_mixer.input_mix_weight_down.weight` | BF16 | 320x10240 | 6.6 |
+| `mtp.hyper_connection_mixer.input_mix_weight_up.weight` | BF16 | 10240x320 | 6.6 |
+| `mtp.layers.0.attn_hyper_connection.block_inject_weight.weight` | BF16 | 4x10240 | 0.1 |
+| `mtp.layers.0.attn_hyper_connection.hc_norm.weight` | BF16 | 10240 | 0.0 |
+| `mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight` | BF16 | 320x10240 | 6.6 |
+| `mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight` | BF16 | 10240x320 | 6.6 |
+| `mtp.layers.0.mlp.experts.down_proj` | BF16 | 512x2560x640 | 1677.7 |
+| `mtp.layers.0.mlp.experts.gate_up_proj` | BF16 | 512x1280x2560 | 3355.4 |
+| `mtp.layers.0.mlp.gate.weight` | BF16 | 512x2560 | 2.6 |
+| `mtp.layers.0.mlp.shared_expert.down_proj.weight` | BF16 | 2560x640 | 3.3 |
+| `mtp.layers.0.mlp.shared_expert.gate_proj.weight` | BF16 | 640x2560 | 3.3 |
+| `mtp.layers.0.mlp.shared_expert.up_proj.weight` | BF16 | 640x2560 | 3.3 |
+| `mtp.layers.0.mlp.shared_expert_gate.weight` | BF16 | 1x2560 | 0.0 |
+| `mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight` | BF16 | 4x10240 | 0.1 |
+| `mtp.layers.0.mlp_hyper_connection.hc_norm.weight` | BF16 | 10240 | 0.0 |
+| `mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight` | BF16 | 320x10240 | 6.6 |
+| `mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight` | BF16 | 10240x320 | 6.6 |
+| `mtp.layers.0.self_attn.indexer.index_qk_proj.weight` | BF16 | 640x2560 | 3.3 |
+| `mtp.layers.0.self_attn.
+--- pack-q4_0.log
+mtp.fc_embedding.weight: BF16 13.1 MB
+mtp.fc_hidden.weight: BF16 13.1 MB
+mtp.hyper_connection_mixer.hc_norm.weight: F32 0.0 MB
+mtp.hyper_connection_mixer.input_mix_weight_down.weight: BF16 6.6 MB
+mtp.hyper_connection_mixer.input_mix_weight_up.weight: BF16 6.6 MB
+mtp.layers.0.attn_hyper_connection.block_inject_weight.weight: BF16 0.1 MB
+mtp.layers.0.attn_hyper_connection.hc_norm.weight: F32 0.0 MB
+mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight: BF16 6.6 MB
+mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight: BF16 6.6 MB
+mtp.layers.0.mlp.experts.down_proj: q4_0 471.9 MB
+mtp.layers.0.mlp.experts.gate_up_proj: q4_0 943.7 MB
+mtp.layers.0.mlp.gate.weight: BF16 2.6 MB
+mtp.layers.0.mlp.shared_expert.down_proj.weight: BF16 3.3 MB
+mtp.layers.0.mlp.shared_expert.gate_proj.weight: BF16 3.3 MB
+mtp.layers.0.mlp.shared_expert.up_proj.weight: BF16 3.3 MB
+mtp.layers.0.mlp.shared_expert_gate.weight: BF16 0.0 MB
+mtp.layers.0.mlp_hyper_connection.block_inject_weight.weight: BF16 0.1 MB
+mtp.layers.0.mlp_hyper_connection.hc_norm.weight: F32 0.0 MB
+mtp.layers.0.mlp_hyper_connection.input_mix_weight_down.weight: BF16 6.6 MB
+mtp.layers.0.mlp_hyper_connection.input_mix_weight_up.weight: BF16 6.6 MB
+mtp.layers.0.self_attn.indexer.index_qk_proj.weight: BF16 3.3 MB
+mtp.layers.0.self_attn.indexer.k_layernorm.weight: F32 0.0 MB
+mtp.layers.0.self_attn.indexer.q_layernorm.weight: F32 0.0 MB
+mtp.layers.0.self_attn.k_norm.weight: F32 0.0 MB
+mtp.layers.0.self_attn.k_proj.weight: BF16 2.6 MB
+mtp.layers.0.self_attn.o_proj.weight: BF16 31.5 MB
+mtp.layers.0.self_attn.q_norm.weight: F32 0.0 MB
+mtp.layers.0.self_attn.q_proj.weight: BF16 62.9 MB
+mtp.layers.0.self_attn.v_proj.weight: BF16 2.6 MB
+mtp.pre_fc_norm_embedding.weight: F32 0.0 MB
+mtp.pre_fc_norm_hidden.weight: F32 0.0 MB
+wrote
+--- rt-q4_0.log
+experts.bin 1415577600 B [native Q4_0/Q4_0], dense.bin 116099072 B, 29 tensors -> /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0
+  fc_embedding.weight q8_0 2560 2560 0 6963200
+  fc_hidden.weight q8_0 2560 2560 6963200 6963200
+  hyper_connection_mixer.hc_norm.weight f32 1 10240 13926400 40960
+  hyper_connection_mixer.input_mix_weight_down.weight bf16 320 10240 13967360 6553600
+  hyper_connection_mixer.input_mix_weight_up.weight bf16 10240 320 20520960 6553600
+  attn_hyper_connection.block_inject_weight.weight bf16 4 10240 27074560 81920
+  attn_hyper_connection.hc_norm.weight f32 1 10240 27156480 40960
+  attn_hyper_connection.input_mix_weight_down.weight bf16 320 10240 27197440 6553600
+  attn_hyper_connection.input_mix_weight_up.weight bf16 10240 320 33751040 6553600
+  mlp.gate.weight bf16 512 2560 40304640 2621440
+  mlp.shared_expert.down_proj.weight q8_0 2560 640 42926080 1740800
+  mlp.shared_expert.gate_proj.weight q8_0 640 2560 44666880 1740800
+  mlp.shared_expert.up_proj.weight q8_0 640 2560 46407680 1740800
+  mlp.shared_expert_gate.weight bf16 1 2560 48148480 5120
+  mlp_hyper_connection.block_inject_weight.weight bf16 4 10240 48153600 81920
+  mlp_hyper_connection.hc_norm.weight f32 1 10240 48235520 40960
+  mlp_hyper_connection.input_mix_weight_down.weight bf16 320 10240 48276480 6553600
+  mlp_hyper_connection.input_mix_weight_up.weight bf16 10240 320 54830080 6553600
+  self_attn.indexer.index_qk_proj.weight q8_0 640 2560 61383680 1740800
+  self_attn.indexer.k_layernorm.weight f32 1 128 63124480 512
+  self_attn.indexer.q_layernorm.weight f32 1 128 63124992 512
+  self_attn.k_norm.weight f32 1 256 63125504 1024
+  self_attn.k_proj.weight q8_0 512 2560 63126528 1392640
+  self_attn.o_proj.weight q8_0 2560 6144 64519168 16711680
+  self_attn.q_norm.weight f32 1 
+--- mtp-q4_0.gguf.report.json
+{
+ "total_bytes": 1596803072,
+ "tensors": [
+  {
+   "tensor": "mtp.fc_embedding.weight",
+   "format": "BF16",
+   "bytes": 13107200
+  },
+  {
+   "tensor": "mtp.fc_hidden.weight",
+   "format": "BF16",
+   "bytes": 13107200
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.hc_norm.weight",
+   "format": "F32",
+   "bytes": 40960
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.input_mix_weight_down.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.hyper_connection_mixer.input_mix_weight_up.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.block_inject_weight.weight",
+   "format": "BF16",
+   "bytes": 81920
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.hc_norm.weight",
+   "format": "F32",
+   "bytes": 40960
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.input_mix_weight_down.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.attn_hyper_connection.input_mix_weight_up.weight",
+   "format": "BF16",
+   "bytes": 6553600
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.experts.down_proj",
+   "format": "q4_0",
+   "bytes": 471859200,
+   "relative_rms_error_first_experts": 0.0886,
+   "seconds": 6.8
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.experts.gate_up_proj",
+   "format": "q4_0",
+   "bytes": 943718400,
+   "relative_rms_error_first_experts": 0.08942,
+   "seconds": 12.9
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.gate.weight",
+   "format": "BF16",
+   "bytes": 2621440
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.shared_expert.down_proj.weight",
+   "format": "BF16",
+   "bytes": 3276800
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.shared_expert.gate_proj.weight",
+   "format": "BF16",
+   "bytes": 3276800
+  },
+  {
+   "tensor": "mtp.layers.0.mlp.shared_expert.up_proj.weight",
+ 
+format native
+gu_type 2
+d_type 2
+n_expert 512
+n_embd 2560
+n_ff 640
+blob_bytes 2764800
+
+fc_embedding.weight q8_0 2560 2560 0 6963200
+fc_hidden.weight q8_0 2560 2560 6963200 6963200
+hyper_connection_mixer.hc_norm.weight f32 1 10240 13926400 40960
+hyper_connection_mixer.input_mix_weight_down.weight bf16 320 10240 13967360 6553600
+hyper_connection_mixer.input_mix_weight_up.weight bf16 10240 320 20520960 6553600
+attn_hyper_connection.block_inject_weight.weight bf16 4 10240 27074560 81920
+attn_hyper_connection.hc_norm.weight f32 1 10240 27156480 40960
+attn_hyper_connection.input_mix_weight_down.weight bf16 320 10240 27197440 6553600
+attn_hyper_connection.input_mix_weight_up.weight bf1
+=== 6 server log: budget hints
+1062:[strata] thinking: 1577 of budget 2250 (max 3000) tokens, 84.0 tok/s, 84 s
+1063:[strata] thinking: 1681 of budget 2250 (max 3000) tokens, 84.8 tok/s, 85 s
+1064:[strata] thinking: 1774 of budget 2250 (max 3000) tokens, 85.1 tok/s, 86 s
+1065:[strata] thinking: 1877 of budget 2250 (max 3000) tokens, 85.9 tok/s, 87 s
+1066:[strata] thinking: 1976 of budget 2250 (max 3000) tokens, 86.4 tok/s, 88 s
+1067:[strata] thinking: 2075 of budget 2250 (max 3000) tokens, 86.8 tok/s, 89 s
+1068:[strata] thinking: 2169 of budget 2250 (max 3000) tokens, 87.0 tok/s, 90 s
+1069:[strata] thinking budget reached (2250 tokens): wrapping up the thinking
+=== LAB_CLOCK probe2 end 2026-12-09 21:57:18 MSK

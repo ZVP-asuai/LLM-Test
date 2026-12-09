@@ -1,0 +1,44 @@
+# hfcmp.js — сравнение SHA256 локальной модели с указателями LFS (поле oid) репозиториев Hugging Face; выполнено 2026-12-09 22:17:51 на рабочей станции; скачивались только сведения о файлах (JSON API), не модели
+# локальные суммы: shard1 44481862… shard2 6f3e21a5… shard3 bb24c1d9… shard4 3d6a9aee… mmproj b1a82259…
+=== huihui-ai/Huihui-Qwen3.8-Flash-Next-abliterated-v2-GGUF entries=56
+  mmproj-Qwen3.8-Flash-Next-BF16.gguf size=907543008 sha256=b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0 <<< MATCH mmproj
+  mmproj-Swift-Qwen3.8-Flash-Next-BF16.gguf size=907543520 sha256=cd1140f4abba943ce8d9fa92fed8407e389954d26907efde7b72153c75bd8a60
+  unsloth-Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf size=10946624 sha256=2dabcbb53ca537a7947bc7d20414fd464eeaf4d66d43021b5b2556cc87544ad2 <<< SAME SIZE
+  unsloth-UD-IQ4_XS/Qwen3.8-Flash-Next-UD-IQ4_XS-00001-of-00003.gguf size=10946624 sha256=5ce89370720f8bf90890f439361282104c1aa1482d4013bb9a50923e758e71a4 <<< SAME SIZE
+  unsloth-UD-Q4_K_XL-V2/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf size=10946624 sha256=4448186216b3af4cc558bbce2c3213f01608f8f8b2e5267a9767971dd3ec8082 <<< MATCH shard1
+  unsloth-UD-Q4_K_XL-V2/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf size=49859583136 sha256=ab283aba22daee321944dad65b09180810140fc75502c0791200cf01b85f9c75 <<< SAME SIZE
+  unsloth-UD-Q4_K_XL-V2/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf size=49376141504 sha256=2a8d2e69ba47fef6b42c953c07a24b5d4c59c1c2cdc89b2bc17e13e000a62fa0 <<< SAME SIZE
+  unsloth-UD-Q4_K_XL-V2/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf size=12087983520 sha256=0d626450754c554235f93653b8f7c874c7c2d35380b9efab5b0852d616b84702 <<< SAME SIZE
+  unsloth-UD-Q4_K_XL-V2/calibration3.txt size=22079008 sha256=3ff5aa18539d7c0e128a8aa15dbc10974d8edabc647c7e63d24c1f474a4291ac
+  unsloth-UD-Q4_K_XL-V2/imatrix_micro3.gguf size=1159813728 sha256=d4da7e120782a33ecbebbe8a546903e04397131109bf34806da6b950254d4694
+  unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf size=10946624 sha256=4448186216b3af4cc558bbce2c3213f01608f8f8b2e5267a9767971dd3ec8082 <<< MATCH shard1
+  unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf size=49859583136 sha256=6f3e21a5ae10c9124c2405061d89f90b575a0704b2927f059621b7936850b276 <<< MATCH shard2
+  unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf size=49376141504 sha256=bb24c1d9c42c129ad93d427d3be6ca9a8d5ca6bf07ca9a50ddca03328d08c702 <<< MATCH shard3
+  unsloth-UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf size=12087983520 sha256=3d6a9aee4ade5740394da9bcb9fa22ea9343471f246af6914f8fcc8327ceab8e <<< MATCH shard4
+  unsloth-UD-Q5_K_XL/Qwen3.8-Flash-Next-UD-Q5_K_XL-00001-of-00006.gguf size=10946624 sha256=6c537059d79c060aeb9a942f23a2d21a1b56360c8c27b9ab380539fa4c476eb2 <<< SAME SIZE
+  unsloth-UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf size=10946624 sha256=8bdc6bad55b6699f46f60708829932ff4018d7ac9bd309c388534fa31753bdb7 <<< SAME SIZE
+=== ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF entries=28
+  mmproj-Qwen3.8-Flash-Next-BF16.gguf size=907543008 sha256=b1a82259702816a5330d7bd7607cd9676b11780e79ff7348c21103ff3ce49bd0 <<< MATCH mmproj
+=== unsloth/Qwen3.8-Flash-Next-GGUF entries=92
+  MTP/README.md size=5906
+  MTP/mtp-Qwen3.8-Flash-Next-BF16.gguf size=7770760320 sha256=6b6c9988419c7f756888e034e8083053c73c00da4ffc1f6b9c21f9f3ececbec4
+  MTP/mtp-Qwen3.8-Flash-Next-Q4_K_M.gguf size=2786204800 sha256=8087dbb39fc73f79ac069b1debe4069a44b73ada900c8bd761569d43a5a90231
+  MTP/mtp-Qwen3.8-Flash-Next-Q8_0.gguf size=4137429120 sha256=58a47d6a216307e9b97172d5bfdc3436a8994b632f5e436b9bb6edf8951da8d1
+  MTP/mtp-Qwen3.8-Flash-Next-shared-BF16.gguf size=5227963456 sha256=32473fa74e8ed0f0026219b09b43d303f52f328c0f8b0caf4b24bf8834cc596b
+  MTP/mtp-Qwen3.8-Flash-Next-shared-Q4_K_M.gguf size=1907151936 sha256=f521868a9e143718bef513772f6e04d9642551e362cf2439636d2abdbd149dfc
+  MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf size=2786568256 sha256=5ff54097406a905cf3a724c709124ceb0e3e10235ee862298969e91c96fa96e6
+  Q8_0/Qwen3.8-Flash-Next-Q8_0-00001-of-00006.gguf size=10946624 sha256=2dabcbb53ca537a7947bc7d20414fd464eeaf4d66d43021b5b2556cc87544ad2 <<< SAME SIZE
+  UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf size=10946618 sha256=acc44040f74d0e55fb89c3967056cce5dbda1bcc52e909c3ba6fc72b5e9c0858
+  UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf size=49720539552 sha256=45792ae869072d8229384c51c7c73dd959e191505252b41dd71852d9746f5ce4
+  UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf size=32803030176 sha256=8c76e79d444b16a663d9c8db54e585ed3b1da13eebd2619c37b0c355da803c82
+  UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf size=28800138432 sha256=5de8b5dbf89409acc39468decafd4a4a95b13c29d88a14b0356107897829ec36
+  UD-Q6_K_XL/Qwen3.8-Flash-Next-UD-Q6_K_XL-00001-of-00006.gguf size=10946624 sha256=8bdc6bad55b6699f46f60708829932ff4018d7ac9bd309c388534fa31753bdb7 <<< SAME SIZE
+  mmproj-BF16.gguf size=907542944 sha256=2e788f8c511d8093c7b43cb87b2fd7e14228340318057f8fb20c86df2efe2355
+  mmproj-F16.gguf size=904004000 sha256=1f7b7f0b984cf065c604360c29c8098362ed61b290db0ff12c6f360bb1a8a980
+  mtp-Qwen3.8-Flash-Next-Q8_0.gguf size=4137429120 sha256=58a47d6a216307e9b97172d5bfdc3436a8994b632f5e436b9bb6edf8951da8d1
+=== SC117/Qwen3.8-Flash-Next-GSQ-RCO-abliterated-GGUF entries=28
+  mmproj-Qwen3.8-Flash-Next-BF16.gguf size=907542944 sha256=2e788f8c511d8093c7b43cb87b2fd7e14228340318057f8fb20c86df2efe2355
+  mtp-Qwen3.8-Flash-Next-Q4_0.gguf size=2199652672 sha256=70da35359338d15ef5af31f0e0e08998f2a2b3350678be1bbb1a57a376e350c3
+  mtp-Qwen3.8-Flash-Next-Q8_0.gguf size=4137429312 sha256=713b16d7e97246858ebd9a6dec403b1cfc3407d8a539f65401948e20b38b0f91
+  mtp-q2_0.gguf size=889017216 sha256=a22206a4d74eafbf31063a84610292535fb3b49af9a339963817fd04aed81e4d
+rc=0

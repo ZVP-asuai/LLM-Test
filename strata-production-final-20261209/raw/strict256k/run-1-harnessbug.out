@@ -1,0 +1,61 @@
+=== LAB_CLOCK stage3 start 2026-12-09 22:04:17 MSK
+Traceback (most recent call last):
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 358, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 262, in main
+    return selftest()
+           ^^^^^^^^^^
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 235, in selftest
+    r = check(content, facts, finish, error)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 62, in check
+    mv = re.search(Lk("ЗНАЧЕНИЕ") + r"\s*%d\s*[=:]\s*(\d+)|" + Ck("ЧИСЛО") + r"\s*%d\s*[=:]\s*(\d+)" % (k, k), C)
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+TypeError: not all arguments converted during string formatting
+selftest rc=1
+active
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": false, "loaded": true, "service": "strata"}
+0, 18181 MiB, 29.25, 31.35 W
+1, 18093 MiB, 30.06, 28.22 W
+--- smoke (короткий промпт: проверка тракта запроса и разбора)
+STRICT smoke-A: промпт собран, символов 3667, sha256 f60d4fa83ac880f7
+Traceback (most recent call last):
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 358, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 320, in main
+    chk = check(r["content"], facts, r["finish"], r["error"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 62, in check
+    mv = re.search(Lk("ЗНАЧЕНИЕ") + r"\s*%d\s*[=:]\s*(\d+)|" + Ck("ЧИСЛО") + r"\s*%d\s*[=:]\s*(\d+)" % (k, k), C)
+                                                                             ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~
+TypeError: not all arguments converted during string formatting
+smoke rc=1
+--- trial A (испытание 1)
+STRICT A: калибровка по точкам 0.002:1393,0.47471:124503: tokens(frac) = 260434.5 * frac + 872.1; под 255000 токенов frac=0.97578
+STRICT A: промпт собран, символов 1154848, sha256 3446fab4fc7d7242
+A rc=143
+--- trial B (испытание 2, другие данные)
+Terminated
+STRICT B: калибровка по точкам 0.002:1393,0.47471:124503: tokens(frac) = 260434.5 * frac + 872.1; под 255000 токенов frac=0.97578
+STRICT B: промпт собран, символов 1154851, sha256 668ff076a9dab624
+Traceback (most recent call last):
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 358, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 320, in main
+    chk = check(r["content"], facts, r["finish"], r["error"])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/final-20261209/pf/pf-strict.py", line 62, in check
+    mv = re.search((Lk("ЗНАЧЕНИЕ") + r"\s*%d\s*[=:]\s*(\d+)|" + Ck("ЧИСЛО") + r"\s*%d\s*[=:]\s*(\d+)") % (k, k), C)
+                                                                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: not all arguments converted during string formatting
+B rc=1
+--- состояние после испытаний
+active
+NRestarts=0
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": false, "loaded": true, "service": "strata"}
+0, 18181 MiB, 48.31, 195.07 W
+1, 18093 MiB, 46.28, 205.21 W
+=== LAB_CLOCK stage3 end 2026-12-09 22:06:30 MSK

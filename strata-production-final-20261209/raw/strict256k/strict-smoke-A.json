@@ -1,0 +1,197 @@
+{
+ "tag": "smoke-A",
+ "trial": "A",
+ "time": "2026-12-09 22:07:46",
+ "frac": 0.002,
+ "prompt_chars": 3667,
+ "prompt_sha256": "eed89cd64942dd8154c0a07c9933d52597700ad305df778cb1f408ef956a879b",
+ "notes": [
+  {
+   "note": 1,
+   "char_start": 47,
+   "frac_of_doc": 0.0199,
+   "context_before": "МЕТОДИЧКА ПАРТ-А: в тексте спрятаны ЛИСА, МЕДЬ,",
+   "context_after": " ОРБИТА. Запомни их. Далее: кабель уставка кабель кабель очередь напряжение измерение измерение защи"
+  },
+  {
+   "note": 2,
+   "char_start": 1182,
+   "frac_of_doc": 0.5,
+   "context_before": "ежим мощность дискрет кабель очередь обмотка порога TCP линия питание напряжение датчик питание заде",
+   "context_after": "ржка сигнал обмен регистр уставка опрос журнал статус отправка магистраль прием магистраль двигатель"
+  },
+  {
+   "note": 3,
+   "char_start": 2316,
+   "frac_of_doc": 0.9797,
+   "context_before": "та уставка протокол питание питание двигатель очередь очередь обмотка ток шина статус защита датчик ",
+   "context_after": "защита аналог обмен реле Modbus шина протокол ши"
+  }
+ ],
+ "max_tokens": 2048,
+ "think_budget": 256,
+ "prompt_tokens_api": 1119,
+ "prompt_tokens_engine": 1393,
+ "in_255k_range": false,
+ "fits_context": true,
+ "completion_tokens": 406,
+ "ttft_s": 1.24,
+ "tt_first_answer_s": 3.358,
+ "decode_tok_s_api": 124.31,
+ "total_s": 4.442,
+ "engine": {
+  "prompt_tokens": 1393,
+  "reused": 1374,
+  "read": 19,
+  "prefill_ms": 108,
+  "prompt_tok_s": 176.7,
+  "generated": 132,
+  "gen_ms": 1097,
+  "tok_s": 120.4,
+  "drafts_ok": 97,
+  "drafts_n": 102,
+  "checkpoints": 1
+ },
+ "engine_lines": [
+  "strata serve: prompt 1119 tokens = 0 reused + 1119 read in 1221 ms (916.8 tok/s), 256 generated in 2006 ms (127.6 tok/s), drafts accepted 199 of 230, 1 checkpoints",
+  "strata serve: prompt 1393 tokens = 1374 reused + 19 read in 108 ms (176.7 tok/s), 132 generated in 1097 ms (120.4 tok/s), drafts accepted 97 of 102, 1 checkpoints"
+ ],
+ "engine_bad_lines": [],
+ "engine_restarts": [],
+ "gpus_before": [
+  {
+   "index": 0,
+   "used_mib": 18181,
+   "total_mib": 20480,
+   "temp": 33.62,
+   "power_w": 32.12
+  },
+  {
+   "index": 1,
+   "used_mib": 18093,
+   "total_mib": 20480,
+   "temp": 29.94,
+   "power_w": 28.53
+  }
+ ],
+ "gpus_after": [
+  {
+   "index": 0,
+   "used_mib": 18181,
+   "total_mib": 20480,
+   "temp": 36.38,
+   "power_w": 105.09
+  },
+  {
+   "index": 1,
+   "used_mib": 18093,
+   "total_mib": 20480,
+   "temp": 33.22,
+   "power_w": 100.95
+  }
+ ],
+ "gpus_after_followup": [
+  {
+   "index": 0,
+   "used_mib": 18181,
+   "total_mib": 20480,
+   "temp": 40.72,
+   "power_w": 187.3
+  },
+  {
+   "index": 1,
+   "used_mib": 18093,
+   "total_mib": 20480,
+   "temp": 38.06,
+   "power_w": 194.05
+  }
+ ],
+ "gpu_max_during": {
+  "0": {
+   "temp": 41.28,
+   "power_w": 213.81,
+   "used_mib": 18181
+  },
+  "1": {
+   "temp": 39.12,
+   "power_w": 229.18,
+   "used_mib": 18093
+  }
+ },
+ "gpu_samples": 5,
+ "health_before": "{\"status\": \"ok\", \"max_context\": 262144, \"model\": \"qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision\", \"family\": null, \"images\": true, \"api_key\": false, \"image_generation\": false, \"loaded\": true, \"service\": \"strata\"}",
+ "health_after": "{\"status\": \"ok\", \"max_context\": 262144, \"model\": \"qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision\", \"family\": null, \"images\": true, \"api_key\": false, \"image_generation\": false, \"loaded\": true, \"service\": \"strata\"}",
+ "health_after_followup": "{\"status\": \"ok\", \"max_context\": 262144, \"model\": \"qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision\", \"family\": null, \"images\": true, \"api_key\": false, \"image_generation\": false, \"loaded\": true, \"service\": \"strata\"}",
+ "health_code": [
+  200,
+  200,
+  200
+ ],
+ "loaded_after": true,
+ "loaded_after_followup": true,
+ "min_vram_after_mib": 18093,
+ "vram_both_gpus_after": true,
+ "followup": {
+  "finish": "stop",
+  "error": null,
+  "content": "Париж",
+  "completion_tokens": 59
+ },
+ "reasoning_chars": 674,
+ "content_chars": 195,
+ "check": {
+  "finish": "stop",
+  "error": null,
+  "items": [
+   {
+    "k": 1,
+    "code": "KRVT-5027-XQ",
+    "code_got": "KRVT-5027-XQ",
+    "code_exact": true,
+    "code_present": true,
+    "value": 5027,
+    "value_got": "5027",
+    "value_ok": true,
+    "cond": "ЯНТАРНЫЙ",
+    "cond_got": "ЯНТАРНЫЙ",
+    "cond_ok": true
+   },
+   {
+    "k": 2,
+    "code": "MSDN-7318-TP",
+    "code_got": "MSDN-7318-TP",
+    "code_exact": true,
+    "code_present": true,
+    "value": 7318,
+    "value_got": "7318",
+    "value_ok": true,
+    "cond": "СЕВЕР",
+    "cond_got": "СЕВЕР",
+    "cond_ok": true
+   },
+   {
+    "k": 3,
+    "code": "QLZP-2649-RB",
+    "code_got": "QLZP-2649-RB",
+    "code_exact": true,
+    "code_present": true,
+    "value": 2649,
+    "value_got": "2649",
+    "value_ok": true,
+    "cond": "КВАДРАТ",
+    "cond_got": "КВАДРАТ",
+    "cond_ok": true
+   }
+  ],
+  "sum": 14994,
+  "sum_got": "14994",
+  "sum_ok": true,
+  "final_line_ok": true,
+  "not_truncated": true,
+  "all_ok": true,
+  "visible_lines": 5,
+  "format_clean": true
+ },
+ "followup_ok": true,
+ "verdict": "FAIL"
+}

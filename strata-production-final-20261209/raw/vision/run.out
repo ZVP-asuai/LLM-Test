@@ -1,0 +1,42 @@
+=== LAB_CLOCK stage4 start 2026-12-09 22:11:12 MSK
+--- приложения на картах до теста
+210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 18020 MiB
+210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 17932 MiB
+VISION photo-cat  prompt=655 completion=204 finish=stop ttft=2.947s first_answer=4.071s total=5.269s vram_after=[(0, 19465), (1, 18045)] max_during={0: 19465, 1: 18045} loaded=True err=None
+VISION photo-cat  ANSWER: "Главный объект фотографии — рыжая полосатая кошка, снятая крупным планом. Её шерсть имеет тёплый оранжевый оттенок с более тёмными тигровыми полосами на лбу и боках, а на груди виднеется светлое пятно. У кошки внимательный взгляд жёлто-зелёных глаз, розовый нос и длинные белые усы, расходящиеся в стороны. На размытом светлом фоне угадывается красная полоса, но всё внимание сосредоточено на мордочке животного."
+VISION photo-cat  ENGINE LINES: ["strata-vision: own tower (qwen3vl_merger, 27 layers, width 1152) loaded in 0.6 s, on the GPU", "strata-vision: warmed up at 1024 image tokens in 0.7 s, 956 MiB of GPU memory"]
+VISION photo-bridge prompt=510 completion=524 finish=stop ttft=1.067s first_answer=4.93s total=5.999s vram_after=[(0, 19465), (1, 18045)] max_during={0: 19465, 1: 18045} loaded=True err=None
+VISION photo-bridge ANSWER: "На фотографии изображён знаменитый подвесной мост «Золотые Ворота» в Сан-Франциско. Его высокие башни и пролёт окрашены в характерный насыщенный красно-оранжевый цвет. Конструкция перекинута над широкой тёмно-синей водной гладью пролива, по проезжей части моста движутся автомобили, а на воде заметны небольшие суда. На заднем плане виднеются пологие холмы и береговая застройка, а над всем пейзажем расстилается голубое небо с лёгкими облаками."
+VISION ocr        prompt=613 completion=151 finish=stop ttft=1.851s first_answer=3.065s total=3.42s vram_after=[(0, 19465), (1, 18045)] max_during={0: 19465, 1: 18045} loaded=True err=None
+VISION ocr        ANSWER: "STRATA PRODUCTION CHECK\nCODE: VK-4729-QM\nVALUE: 61803\nSTATUS: READY\nLANE: CT-130"
+VISION diagram    prompt=786 completion=148 finish=stop ttft=1.375s first_answer=2.208s total=2.627s vram_after=[(0, 19465), (1, 18045)] max_during={0: 19465, 1: 18045} loaded=True err=None
+VISION diagram    ANSWER: "БЛОКИ: CLIENT, SERVER, DATABASE, CACHE, BACKUP (всего: 5)\nCLIENT -> SERVER, надпись: REQUEST\nSERVER -> DATABASE, надпись: SQL\nSERVER -> CACHE, надпись: READ/WRITE\nDATABASE -> BACKUP, надпись: DAILY COPY"
+VISION text-after prompt=150 completion=85 finish=stop ttft=0.747s first_answer=1.636s total=1.677s vram_after=[(0, 19473), (1, 18053)] max_during={0: 19473, 1: 18053} loaded=True err=None
+VISION text-after ANSWER: "42"
+VISION RESULT photos={'photo-cat': True, 'photo-bridge': True} ocr_tokens=7/7 diagram_blocks=5/5 diagram_relations=4/4 text_after=True min_vram=18045 loaded=True bad=0 vision_warn=0 => PASS
+vision rc=0
+--- приложения на картах после
+210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 18028 MiB
+334749, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision, 1280 MiB
+210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 17892 MiB
+0, 19473 MiB, 20480 MiB, 44.25, 109.64 W
+1, 18053 MiB, 20480 MiB, 39.94, 103.55 W
+active
+NRestarts=0
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": false, "loaded": true, "service":
+
+--- строки журнала движка за время теста: vision / mmproj / image
+2:strata-vision: own tower (qwen3vl_merger, 27 layers, width 1152) loaded in 0.6 s, on the GPU
+3:strata-vision: warmed up at 1024 image tokens in 0.7 s, 956 MiB of GPU memory
+--- ошибки в журнале движка за время теста
+31:strata verify: captured the 3-token window (upload no error, sync no error) in 5.6 ms
+34:strata verify: captured the 3-token window (upload no error, sync no error) in 5.2 ms
+(готово)
+--- журнал сервера за время теста (строки об изображениях)
+77:the vision encoder starts with the first picture (elastic) ...
+78:[strata] images: on a layer split the expert cache cannot make room for the image encoder (the engine turns --vram-elastic off); keep its VRAM free with "--vram-reserve-mib" on the encoder's GPU, or the first picture may not get it
+93:[strata] images: the image encoder starts with the first picture and stops after 120 s without one
+94:ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 262144 tokens, images on)
+376:[strata] images: the expert cache keeps 2048 MiB free for the image encoder (25860 of 25905 MiB left)
+377:[strata] images: the image encoder started in 1.4 s, 1284 MiB of VRAM
+=== LAB_CLOCK stage4 end 2026-12-09 22:11:57 MSK

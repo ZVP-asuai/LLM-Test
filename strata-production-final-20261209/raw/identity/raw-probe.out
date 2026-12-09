@@ -1,0 +1,175 @@
+=== LAB_CLOCK probe start 2026-12-09 21:55:54 MSK
+=== 1 thinking / reasoning budget params in serve code
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/toolformat.py:49:    `enable_thinking` switch."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/toolformat.py:52:            "enable_thinking_switch": "enable_thinking" in src,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:19:Thinking: the template turns thinking ON when `enable_thinking` is not passed, so every render passes it (`template_kwargs`).  Thinking ON ends the generation prompt with `<think>`,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:21:`--thinking on|off` (cfg "thinking"), off unless it says on; a request's `enable_thinking`, `reasoning_effort` (none / off = off, any level = on) or Anthropic `thinking` overrides i
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:161:# ---- thinking: the template defaults to ON when `enable_thinking` is missing, so serve always passes it ----
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:179:    """Does a render with these kwargs think?  enable_thinking wins; then reasoning_effort / thinking_mode (none / off = off, any level = on); else the config's default."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:181:    en = kwargs.get("enable_thinking")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:186:    for key in ("reasoning_effort", "thinking_mode"):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:199:    """The kwargs the Ling template reads, from the ones the frontends build (they say `enable_thinking: false` or `reasoning_effort: <level>`): `enable_thinking` is always set
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:202:    out["enable_thinking"] = wants_thinking(out)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_dialect.py:203:    out.pop("reasoning_effort", None)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:7:    anything else: `medium` and `max` are errors, and `enable_thinking=false` with a level other than `off` (or `enable_thinking=true` with `off`) is an error.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:10:    with `reasoning_effort` off and no reasoning the turn is `<think></think>CONTENT`.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:26:#: a client's word -> the template's `reasoning_effort` (None: thinking off)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:37:    """A client's reasoning effort -> the template kwargs.  Off is `enable_thinking=False` (the template maps it to `off`)."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:41:        return {"enable_thinking": False}
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:46:    return {"enable_thinking": False} if level is None else {"reasoning_effort": level}
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:50:    """Request kwargs (possibly raw `chat_template_kwargs`) made safe for the template: an unknown or conflicting pair would make it raise.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:51:    `reasoning_effort: off` becomes `enable_thinking: False`; `enable_thinking: False` wins over a level; `medium` / `max` are mapped like a client word."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:53:    eff = out.get("reasoning_effort")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:58:            out.pop("reasoning_effort")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:59:            out["enable_thinking"] = False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:61:            out["reasoning_effort"] = level
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:62:    if out.get("enable_thinking") is False:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:63:        out.pop("reasoning_effort", None)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:64:    elif out.get("enable_thinking") is True and out.get("reasoning_effort") == "off":
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:65:        out.pop("reasoning_effort")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:70:    """Does the rendered generation prompt end inside `<think>` (the parser then starts in reasoning)?  Off is `enable_thinking=False` or `reasoning_effort='off'`."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_dialect.py:72:    return kw.get("enable_thinking") is not False and str(kw.get("reasoning_effort")).lower() != "off"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:380:# #6734: what the server writes into the model's hidden thinking when its budget (reasoning_budget_tokens) is spent: a short
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:404:# The model is designed for these levels: 0 = no thinking, then the more the higher.  A request's reasoning_effort / enable_thinking / thinking
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:405:# block reaches the template as the word below (None -> the default level).  Like robertkarl/UnbiasedStrata (MIT): none, 0 or enable_thinking
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:440:    """The level a request's kwargs ask for: (the template's word or number, its number).  enable_thinking false is level 0."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:442:    word = "none" if kwargs.get("enable_thinking") is False else normalize_effort(kwargs.get("reasoning_effort"))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:451:    """Kwargs for Inkling-2-Mini's chat_template.jinja: the request's level (the default when it names none) as reasoning_effort."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:455:    out["reasoning_effort"] = word
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:456:    out["enable_thinking"] = level > 0.0
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_dialect.py:512:    _, base_level = effort_of({"reasoning_effort": base})
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/hy4_dialect.py:171:    """Clamp any client reasoning_effort / thinking_mode into Hy4-Flash's three valid template modes: no_think | high | max."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/hy4_dialect.py:184:    """The kwargs the Hy4 template reads, from the ones the frontends build (they say `enable_thinking: false` or `reasoning_effort: <level>`): thinking off is
+=== 2 image input handling
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:92:    vision = next((args[i + 1] for i, a in enumerate(args) if a == "--vision" and i + 1 < len(args)), None)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:109:        cmd += ["--vision", str(vision)]
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:240:    """Build start args for `strata-inkling`, preserving `--parallel 1..64`, `--max-context`, `--vision`,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:303:    wants_images = "--vision" in args
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:321:        at = args.index("--vision")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:427:def fit_vision_reader(args: list, cfg: dict, info: dict | None, announce: bool = True) -> list:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:428:    """`--vision-reader` for the engine that knows it (`--info` says vision_reader=1), dropped for one that does not (it refuses an option it does not know).
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:429:    A run config with `--vision` and no reader flag (written before the rule, or by the app's Pictures step) gets the reader this machine's rule gives, when the
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:432:    if "--vision" not in args:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:438:            print("[strata] Inkling-2-Mini: this engine does not take --vision-reader (its pictures are read as before); update Strata for the new rule", flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/inkling_kind.py:475:    (`vision_reader=gpu|cpu|off`, the engine that started), else the run config's `--vision-reader gpu|cpu` (Control wrote it for the card; "auto" says nothing)."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/hy4_kind.py:105:    """The arguments of a Hy4-Flash start: the config's (setup wrote --native, --engram, --vision, --max-context, ...), the options the person set by hand over them, `--gpus`
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/hy4_kind.py:143:    wants_images = "--vision" in args
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/hy4_kind.py:152:        at = args.index("--vision")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/hy4_kind.py:153:        del args[at:at + 2]                      # --vision <Vision shard>
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_kind.py:17:Pictures (L32-VISION, the Hy4 form): the engine started with `--vision <Ling-3.2-Air-Vision.strata>` says `images=1 vision=cpu|gpu` in its INFO line (`--info FILE --kv`: images=1).  A
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_kind.py:146:def _vision_args(args: list, exe, cfg, announce: bool) -> list:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_kind.py:147:    """`--vision FILE` (and `--vision-device`) stay in the arguments only when the engine says it reads pictures (`--info FILE --kv`: images=1): an engine that cannot starts
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_kind.py:149:    if "--vision" not in args:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/ling32_kind.py:158:        if args[i] in ("--vision", "--vision-device", "--vision-max-pixels"):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:6:* pictures: `--vision FILE` stays in the arguments only when the engine says it reads them (`--info FILE --kv`: images=1); an engine that does not starts without, with one log line;
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:171:def bare_vision(args: list) -> list:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:172:    """`--vision` as the program `strata` takes it: a switch.  A value after it (a picture file path an older Load wrote) is dropped; the next flag is kept."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:176:        if args[i] == "--vision" and i + 1 < len(args) and not str(args[i + 1]).startswith("--"):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:194:def has_vision_block(cfg: dict) -> bool:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:263:    info = probe(exe, args, cfg) if exe and ("--vision" in args or cfg.get(qwen4_family.MTP_CONFIG_KEY)) else None
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:267:    on_strata = not qwen4_family.uses_standalone_host(build or qwen4_family.build_of_file(qwen4_family.model_arg(args)), be)        # the program `strata` (the GGUF builds of any quant
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:268:    if on_strata and "--vision" in args:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:269:        args = bare_vision(args)                                          # an older Load wrote `--vision <Vision.strata>` (issue 7905): the engine would stop at "unknown argument"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:273:        args = _without(args, ("--vision", "--vision-device", "--vision-max-pixels"))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:276:    if "--vision" in args and ((not qwen4_family.vision_ready(qwen4_family.build_of_model_name(cfg.get("model_name")), be) and not block) or (info is not None and info.get("images") !=
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:277:        args = _without(args, ("--vision", "--vision-device", "--vision-max-pixels"))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:586:    wants_pictures = "--vision" in args
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:598:             or (k in qwen4_family.STRATA_DFLASH2_FLAGS and df2_cap is True)}      # --vision FILE only when the table says so AND the engine says vision=1 to `--features` (an older en
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:729:def _with_vision_reserve(out: list, cfg: dict, build, *, announce: bool = True) -> list:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:730:    """`--vision-reserve-mib 0` where qwen4_fit.VISION_RESERVE_ZERO_BUILDS says so: pictures are in the start (`--vision`), the engine takes the flag (ENGINE_FEATURE_MIN["vision"]), th
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:731:    (not GB10 and the like) that holds less than the build with the picture reader.  Nothing else changes; the person's own `--vision-reserve-mib` and `--vision-device cpu` stay as the
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:734:    if backend != "cuda" or "--vision" not in out or qwen4_family.VISION_RESERVE_FLAG in out or not qwen4_family.engine_has("vision"):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:736:    if "--vision-device" in out[:-1] and out[out.index("--vision-device") + 1] == "cpu":
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/qwen4_kind.py:750:        print("[strata] Qwen4-35B-A3B: this card cannot hold the model and the picture reader together, so nothing is kept free for the reader (--vision-reserve-mib 0): it goes to the 
+=== 3 serve dir
+appendlog.py cache_drop.py chat_template.jinja commit_limit.py cpu_affinity.py expert_heat.py frontend.py hy4_dialect.py hy4_flash_pictures.py hy4_kind.py hytk.py images.py __init__.py inkling_dialect.py inkling_kind.py keepawake.py lastrun.py launch_identity.py lifeline.py ling32_dialect.py ling32_kind.py loader_diag.py logit_bias.py mcp.py nonblocking_out.py oomd_pacer.py owner_guard.py prometheus.py qwen4_dialect.py qwen4_kind.py ready.py replicas.py responses.py runconfig.py server_parts server.py session_save_retry.py split.py structured.py telemetry.py 
+=== 4 bundled python modules
+cut: write error: Broken pipe
+cut: write error: Broken pipe
+PIL OK 13.0.0
+tokenizers NO ModuleNotFoundError
+transformers NO ModuleNotFoundError
+numpy OK 2.5.3
+requests OK 2.34.2
+=== 5 tokenizer files
+total 9632
+drwxrwxr-x 2 strata strata    4096 Oct 31 20:39 .
+drwxrwxr-x 3 strata strata    4096 Nov  6 15:44 ..
+-rw-rw-r-- 1 strata strata    9993 Oct 31 20:39 chat_template.jinja
+-rw-rw-r-- 1 strata strata 3353258 Oct 31 20:39 merges.txt
+-rw-rw-r-- 1 strata strata     541 Oct 31 20:39 tokenizer.json
+-rw-rw-r-- 1 strata strata  744960 Oct 31 20:39 token_type.json
+-rw-rw-r-- 1 strata strata 5737005 Oct 31 20:39 vocab.json
+=== 6 API endpoints (openapi)
+{"error": {"message": "not found"}}
+=== 7 MTP layer dir
+total 2427632
+drwxr-xr-x  5 root root       4096 2026-12-01 17:05:13.562611801 +0300 .
+drwxr-xr-x 32 root root       4096 2026-12-02 00:17:45.312929179 +0300 ..
+drwxr-xr-x  3 root root       4096 2026-12-01 17:01:38.233294054 +0300 bf16
+-rw-r--r--  1 root root       4638 2026-12-01 17:01:38.233294054 +0300 fetch.log
+-rw-r--r--  1 root root       2438 2026-12-01 16:57:49.174907436 +0300 inventory.log
+-rw-r--r--  1 root root  889017216 2026-12-01 17:04:50.364241902 +0300 mtp-q2_0.gguf
+-rw-r--r--  1 root root       3588 2026-12-01 17:04:50.364699699 +0300 mtp-q2_0.gguf.report.json
+-rw-r--r--  1 root root 1596806016 2026-12-01 17:05:10.657802082 +0300 mtp-q4_0.gguf
+-rw-r--r--  1 root root       3588 2026-12-01 17:05:10.658293449 +0300 mtp-q4_0.gguf.report.json
+-rw-r--r--  1 root root       1891 2026-12-01 17:04:50.467259354 +0300 pack-q2_0.log
+-rw-r--r--  1 root root       1891 2026-12-01 17:05:10.852570444 +0300 pack-q4_0.log
+drwxr-xr-x  2 root root       4096 2026-12-01 17:05:13.449610077 +0300 rt-q2_0
+-rw-r--r--  1 root root       2042 2026-12-01 17:05:13.450610092 +0300 rt-q2_0.log
+drwxr-xr-x  2 root root       4096 2026-12-01 17:05:14.845631380 +0300 rt-q4_0
+-rw-r--r--  1 root root       2050 2026-12-01 17:05:14.847631411 +0300 rt-q4_0.log
+-rw-r--r--  1 root root          0 2026-12-01 17:01:38.269294741 +0300 verify.log
+total 1495800
+drwxr-xr-x 2 root root       4096 2026-12-01 17:05:14.845631380 +0300 .
+drwxr-xr-x 5 root root       4096 2026-12-01 17:05:13.562611801 +0300 ..
+-rw-r--r-- 1 root root  116099072 2026-12-01 17:05:14.845631380 +0300 dense.bin
+-rw-r--r-- 1 root root       1851 2026-12-01 17:05:14.846631396 +0300 dense.txt
+-rw-r--r-- 1 root root 1415577600 2026-12-01 17:05:14.201621553 +0300 experts.bin
+-rw-r--r-- 1 root root         86 2026-12-01 17:05:14.203187146 +0300 experts.txt
+c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/dense.bin
+991456cf4eb266eb8a888c349e548d11bc640f5dbd9149439aa9786af0f732fd  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/dense.txt
+cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.bin
+a24a6d4ea19ccc9351f69193b8c08d8890e84360f1e798028d34ccc1fc0ac302  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.txt
+5175c859ea07f6afc299bc16fdc2e8fe4d0f2a77daa7acf2ac665cf95764818c  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/mtp-q4_0.gguf
+=== 8 filler document
+total 6036
+drwxr-xr-x 21 root root    4096 Dec  8 13:19 .
+drwxr-xr-x 55 root root    4096 Dec  8 11:51 ..
+-rw-r--r--  1 root root 1092334 Dec  7 19:10 fill_128k.txt
+-rw-r--r--  1 root root 1640260 Dec  7 19:10 fill_192k.txt
+-rw-r--r--  1 root root 2177628 Dec  7 19:11 fill_255k.txt
+-rw-r--r--  1 root root  272463 Dec  7 19:10 fill_32k.txt
+-rw-r--r--  1 root root  546131 Dec  7 19:10 fill_64k.txt
+-rw-r--r--  1 root root   67794 Dec  7 19:10 fill_8k.txt
+drwxr-xr-x  2 root root    4096 Dec  8 09:31 pl280
+drwxr-xr-x  2 root root    4096 Dec  8 09:51 pl280kv4
+drwxr-xr-x  2 root root    4096 Dec  8 09:57 pl280kv4r2
+drwxr-xr-x  2 root root    4096 Dec  8 09:46 pl280kv4w
+drwxr-xr-x  2 root root    4096 Dec  8 09:26 pl300
+drwxr-xr-x  2 root root    4096 Dec  8 09:20 pl320
+drwxr-xr-x  2 root root    4096 Dec  8 13:14 pl-ladder
+-rw-r--r--  1 root root     248 Dec  7 22:26 q_code.txt
+-rw-r--r--  1 root root  273996 Dec  8 00:11 q_needle_long.txt
+-rw-r--r--  1 root root     263 Dec  7 22:26 q_reason.txt
+-rw-r--r--  1 root root     191 Dec  7 22:26 q_ru.txt
+drwxr-xr-x  2 root root    4096 Dec  8 00:03 quality
+drwxr-xr-x  2 root root    4096 Dec  8 10:20 s8-cold
+drwxr-xr-x  2 root root    4096 Dec  8 10:33 s8-warm
+drwxr-xr-x  2 root root    4096 Dec  8 11:22 s8-warmv
+drwxr-xr-x  2 root root    4096 Dec  8 11:09 soak
+drwxr-xr-x  2 root root    4096 Dec  8 11:47 soak60
+drwxr-xr-x  2 root root    4096 Dec  8 14:33 soak-cont
+drwxr-xr-x  2 root root    4096 Dec  8 10:16 st6-s1
+drwxr-xr-x  2 root root    4096 Dec  8 10:08 st6-s2
+drwxr-xr-x  2 root root    4096 Dec  8 10:13 st6-s4
+2177628 /root/qe-lab/prompts/fill_255k.txt
+=== 9 engine log: vision lines
+1:[strata] 2026-12-09 19:36:06 engine started: /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) 
+1257:[strata] 2026-12-09 19:54:35 engine started: /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q
+=== 10 service state
+active
+0, 18181 MiB, 27.94, 31.42 W
+1, 18093 MiB, 27.31, 27.81 W
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": false, "loaded": true, "service": "strata"}
+=== LAB_CLOCK probe end 2026-12-09 21:55:57 MSK

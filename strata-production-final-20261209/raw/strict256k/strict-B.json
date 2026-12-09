@@ -1,0 +1,196 @@
+{
+ "tag": "B",
+ "trial": "B",
+ "time": "2026-12-09 22:10:56",
+ "frac": 0.9757841358947282,
+ "prompt_chars": 1154851,
+ "prompt_sha256": "e94720696ca1526e36e6247674da61cd658de6e631b1151dd697cd93ef4ddb29",
+ "notes": [
+  {
+   "note": 1,
+   "char_start": 23070,
+   "frac_of_doc": 0.02,
+   "context_before": "редь реле трансформатор пакет сеть шина трансформатор контроллер шина сигнал срабатывание датчик кон",
+   "context_after": "троллер телеметрия статус опрос уставка опрос буфер шина защита контроллер порога ток регистр линия "
+  },
+  {
+   "note": 2,
+   "char_start": 576772,
+   "frac_of_doc": 0.5,
+   "context_before": "ет сигнал режим магистраль пакет защита уставка уставка телеметрия протокол магистраль ток обмен при",
+   "context_after": "ем частота шина дискрет питание двигатель кабель режим сигнал контроллер шина магистраль срабатывани"
+  },
+  {
+   "note": 3,
+   "char_start": 1130474,
+   "frac_of_doc": 0.98,
+   "context_before": " прием задержка аналог регистр защита прием напряжение кабель кабель отправка телеметрия пакет обмен",
+   "context_after": " датчик двигатель уставка прием телеметрия сигнал защита пакет измерение обмотка уставка питание отп"
+  }
+ ],
+ "max_tokens": 2048,
+ "think_budget": 1024,
+ "prompt_tokens_api": 255366,
+ "prompt_tokens_engine": 255366,
+ "in_255k_range": true,
+ "fits_context": true,
+ "completion_tokens": 662,
+ "ttft_s": 70.038,
+ "tt_first_answer_s": 74.86,
+ "decode_tok_s_api": 109.23,
+ "total_s": 76.028,
+ "engine": {
+  "prompt_tokens": 255366,
+  "reused": 0,
+  "read": 255366,
+  "prefill_ms": 69830,
+  "prompt_tok_s": 3656.9,
+  "generated": 662,
+  "gen_ms": 6006,
+  "tok_s": 110.2,
+  "drafts_ok": 504,
+  "drafts_n": 573,
+  "checkpoints": 6
+ },
+ "engine_lines": [
+  "strata serve: prompt 255366 tokens = 0 reused + 255366 read in 69830 ms (3656.9 tok/s), 662 generated in 6006 ms (110.2 tok/s), drafts accepted 504 of 573, 6 checkpoints"
+ ],
+ "engine_bad_lines": [],
+ "engine_restarts": [],
+ "gpus_before": [
+  {
+   "index": 0,
+   "used_mib": 18181,
+   "total_mib": 20480,
+   "temp": 48.47,
+   "power_w": 197.73
+  },
+  {
+   "index": 1,
+   "used_mib": 18093,
+   "total_mib": 20480,
+   "temp": 45.34,
+   "power_w": 207.72
+  }
+ ],
+ "gpus_after": [
+  {
+   "index": 0,
+   "used_mib": 18181,
+   "total_mib": 20480,
+   "temp": 48.0,
+   "power_w": 109.77
+  },
+  {
+   "index": 1,
+   "used_mib": 18093,
+   "total_mib": 20480,
+   "temp": 43.38,
+   "power_w": 104.11
+  }
+ ],
+ "gpus_after_followup": [
+  {
+   "index": 0,
+   "used_mib": 18181,
+   "total_mib": 20480,
+   "temp": 51.69,
+   "power_w": 197.78
+  },
+  {
+   "index": 1,
+   "used_mib": 18093,
+   "total_mib": 20480,
+   "temp": 48.31,
+   "power_w": 195.1
+  }
+ ],
+ "gpu_max_during": {
+  "0": {
+   "temp": 55.38,
+   "power_w": 260.28,
+   "used_mib": 18181
+  },
+  "1": {
+   "temp": 51.75,
+   "power_w": 259.05,
+   "used_mib": 18093
+  }
+ },
+ "gpu_samples": 71,
+ "health_before": "{\"status\": \"ok\", \"max_context\": 262144, \"model\": \"qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision\", \"family\": null, \"images\": true, \"api_key\": false, \"image_generation\": false, \"loaded\": true, \"service\": \"strata\"}",
+ "health_after": "{\"status\": \"ok\", \"max_context\": 262144, \"model\": \"qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision\", \"family\": null, \"images\": true, \"api_key\": false, \"image_generation\": false, \"loaded\": true, \"service\": \"strata\"}",
+ "health_after_followup": "{\"status\": \"ok\", \"max_context\": 262144, \"model\": \"qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision\", \"family\": null, \"images\": true, \"api_key\": false, \"image_generation\": false, \"loaded\": true, \"service\": \"strata\"}",
+ "health_code": [
+  200,
+  200,
+  200
+ ],
+ "loaded_after": true,
+ "loaded_after_followup": true,
+ "min_vram_after_mib": 18093,
+ "vram_both_gpus_after": true,
+ "followup": {
+  "finish": "stop",
+  "error": null,
+  "content": "Париж",
+  "completion_tokens": 57
+ },
+ "reasoning_chars": 1185,
+ "content_chars": 198,
+ "check": {
+  "finish": "stop",
+  "error": null,
+  "items": [
+   {
+    "k": 1,
+    "code": "TWGH-9146-NM",
+    "code_got": "TWGH-9146-NM",
+    "code_exact": true,
+    "code_present": true,
+    "value": 9146,
+    "value_got": "9146",
+    "value_ok": true,
+    "cond": "ИЗУМРУД",
+    "cond_got": "ИЗУМРУД",
+    "cond_ok": true
+   },
+   {
+    "k": 2,
+    "code": "PXRC-3085-VK",
+    "code_got": "PXRC-3085-VK",
+    "code_exact": true,
+    "code_present": true,
+    "value": 3085,
+    "value_got": "3085",
+    "value_ok": true,
+    "cond": "ЗАПАД",
+    "cond_got": "ЗАПАД",
+    "cond_ok": true
+   },
+   {
+    "k": 3,
+    "code": "BJWD-6723-YZ",
+    "code_got": "BJWD-6723-YZ",
+    "code_exact": true,
+    "code_present": true,
+    "value": 6723,
+    "value_got": "6723",
+    "value_ok": true,
+    "cond": "ТРЕУГОЛЬНИК",
+    "cond_got": "ТРЕУГОЛЬНИК",
+    "cond_ok": true
+   }
+  ],
+  "sum": 18954,
+  "sum_got": "18954",
+  "sum_ok": true,
+  "final_line_ok": true,
+  "not_truncated": true,
+  "all_ok": true,
+  "visible_lines": 5,
+  "format_clean": true
+ },
+ "followup_ok": true,
+ "verdict": "PASS"
+}
