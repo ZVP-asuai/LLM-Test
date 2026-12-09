@@ -1,0 +1,242 @@
+=== VISIBLE ===
+Баг в том, что функция возвращает **не дубликат**, а **позицию первого вхождения** этого дубликата, причём в 1-индексации.
+
+Исходный код:
+
+```python
+def find_first_duplicate(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return seen[x]   # <-- возвращается первое вхождение, а не сам x
+        seen[x] = i + 1
+    return None
+```
+
+Для списка:
+
+```python
+[1, 2, 3, 2, 4]
+```
+
+когда встречается второй `2`, в `seen[2]` лежит `1`, потому что первый `2` был на позиции `0`, а записано `i + 1`.
+
+Поэтому:
+
+```python
+print(find_first_duplicate([1, 2, 3, 2, 4]))  # 1
+print(find_first_duplicate([1, 1, 2]))        # 1
+```
+
+То есть функция возвращает `1`, а не ожидаемое значение `2` или позицию `3`.
+
+---
+
+## Если функция должна возвращать значение первого дубликата
+
+Тогда нужно возвращать `x`, а не `seen[x]`. Более того, словарь здесь не обязателен, достаточно множества:
+
+```python
+def find_first_duplicate(nums):
+    seen = set()
+
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+
+    return None
+
+
+print(find_first_duplicate([1, 2, 3, 2, 4]))  # 2
+print(find_first_duplicate([1, 1, 2]))        # 1
+```
+
+---
+
+## Если функция должна возвращать позицию первого дубликата
+
+Если ожидается позиция элемента, который уже встречался ранее, то нужно возвращать текущий индекс `i`:
+
+```python
+def find_first_duplicate_index(nums):
+    seen = set()
+
+    for i, x in enumerate(nums):
+        if x in seen:
+            return i
+        seen.add(x)
+
+    return None
+
+
+print(find_first_duplicate_index([1, 2, 3, 2, 4]))  # 3
+print(find_first_duplicate_index([1, 1, 2]))        # 1
+```
+
+Если нужна позиция в 1-индексации, то:
+
+```python
+return i + 1
+```
+
+Тогда:
+
+```python
+print(find_first_duplicate_index([1, 2, 3, 2, 4]))  # 4
+print(find_first_duplicate_index([1, 1, 2]))        # 2
+```
+
+---
+
+## Итог
+
+Главная ошибка:
+
+```python
+return seen[x]
+```
+
+возвращает сохранённую позицию первого вхождения, а не сам найденный дубликат.
+
+Если нужен дубликат как значение, исправление:
+
+```python
+return x
+```
+
+Если нужна позиция дубликата, исправление:
+
+```python
+return i
+```
+
+=== REASONING ===
+We need answer in Russian. User asks: find bug in code and fix. Explain cause and give corrected version. Code:
+def find_first_duplicate(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return seen[x]
+        seen[x] = i + 1
+    return None
+
+print(find_first_duplicate([1, 2, 3, 2, 4]))   # ожидалось 2 (значение) или 3 (позиция)?
+print(find_first_duplicate([1, 1, 2]))          # ???
+
+Need infer intended behavior. Function name find_first_duplicate. It stores seen[x] = i + 1 (1-based index of first occurrence). When duplicate found returns seen[x], i.e. first occurrence position, not duplicate value. For [1,2,3,2,4], duplicate value is 2, first occurrence position is 1 (1-based) or 0 (0-based). But comment says ожидалось 2 (значение) или 3 (позиция)? Hmm maybe they expect first duplicate by position? Let's parse.
+
+The code returns seen[x] = i+1 for first occurrence. For [1,2,3,2,4], when x=2 at i=3, seen[2]=1, returns 1. If expected 2 (value) or 3 (position)? Wait position of duplicate occurrence? The second 2 is at index 3 (0-based) or 4 (1-based). First occurrence of duplicate value is index 0 (0-based) or 1 (1-based). The comment says "ожидалось 2 (значение) или 3 (позиция)?" Maybe they are confused: for [1,2,3,2,4], first duplicate value is 2; position? If they mean position of first duplicate element in array (the element that is duplicate when scanning left-to-right), that's the second 2 at position 3 if 0-based? Actually enumerate: i=0 x=1, i=1 x=2, i=2 x=3, i=3 x=2 duplicate. If position 0-based, duplicate found at i=3. If 1-based, i+1=4. They wrote 3 (позиция) maybe 0-based index of duplicate occurrence. But code returns seen[x] = first occurrence index+1 = 1. So bug: returns first occurrence position instead of duplicate value or current index. Need decide fix.
+
+Second print [1,1,2] ??? Code: i=0 x=1 seen[1]=1; i=1 x=1 in seen return seen[1]=1. If expected duplicate value 1 or position 1 (0-based) or 2 (1-based). The ??? maybe because returns 1 ambiguous.
+
+Need answer: bug is return seen[x] returns stored first index (1-based) not the duplicate value; also if want first duplicate by value, return x. If want position of first duplicate occurrence, return i (or i+1). Need maybe mention ambiguity and provide variants. The prompt: "Найди баг в коде и исправь его. Объясни причину и дай исправленную версию." It includes comment: "ожидалось 2 (значение) или 3 (позиция)?" So likely they want clarify. We can say function name suggests return first duplicate value, but implementation returns first occurrence index. For [1,2,3,2,4] it returns 1, not 2 or 3. If expected value, fix return x. If expected position of duplicate occurrence, fix return i (0-based) or i+1 (1-based). Provide corrected version maybe returning value. Also maybe bug with seen[x] = i + 1: if x=0? No, dictionary keys can be 0. If seen[x] used as truthiness? They use if x in seen, so fine. If they intended return first duplicate value, storing index unnecessary; use set. But if need position, store index.
+
+Need maybe discuss "first duplicate" definition: first duplicate by value encountered while scanning? For [1,2,3,2,4], first duplicate value is 2 (encountered at second occurrence). For [1,1,2], first duplicate value is 1. If returning position of first duplicate occurrence (the repeated element), [1,2,3,2,4] -> 3 (0-based) or 4 (1-based); [1,1,2] -> 1 (0-based) or 2 (1-based). If returning first occurrence position of duplicate value, [1,2,3,2,4] -> 0/1; [1,1,2] -> 0/1. The code returns first occurrence 1-based.
+
+Need maybe include robust version:
+
+def find_first_duplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
+
+If need index:
+
+def find_first_duplicate_index(nums):
+    seen = set()
+    for i, x in enumerate(nums):
+        if x in seen:
+            return i  # or i+1
+        seen.add(x)
+    return None
+
+If need both:
+
+def find_first_duplicate(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return x, i, seen[x]
+        seen[x] = i
+    return None
+
+But user asks fix bug. Could present main fix returning x. Also mention if expected position, return i. Need maybe answer with corrected code and outputs.
+
+Let's craft in Russian. Need be thorough. Include original behavior:
+- seen[x] = i + 1 stores first occurrence position (1-based).
+- return seen[x] returns that stored position, not x.
+- For [1,2,3,2,4], returns 1 (first occurrence of 2), not 2 value nor 3 index.
+- For [1,1,2], returns 1 (first occurrence position), ambiguous with value 1.
+
+Cause: wrong return expression / mismatched contract. Also storing i+1 may confuse.
+
+Corrected version if function should return first duplicate value:
+```
+def find_first_duplicate(nums):
+    seen = set()
+    for x in nums:
+        if x in seen:
+            return x
+        seen.add(x)
+    return None
+```
+Outputs: 2, 1.
+
+If should return position of first duplicate occurrence (0-based):
+```
+def find_first_duplicate_index(nums):
+    seen = set()
+    for i, x in enumerate(nums):
+        if x in seen:
+            return i
+        seen.add(x)
+    return None
+```
+Outputs: 3, 1. For 1-based return i+1 -> 4,2.
+
+If want keep dict and return both:
+```
+def find_first_duplicate(nums):
+    seen = {}
+    for i, x in enumerate(nums):
+        if x in seen:
+            return x, i, seen[x]
+        seen[x] = i
+    return None
+```
+
+Need maybe mention if "first duplicate" means value whose first occurrence is earliest? For [1,2,3,2,4] same. But for [2,1,2,1], scanning returns 2 (first duplicate encountered at second 2), but value with earliest first occurrence among duplicates is 2 too. For [1,2,1,2], scanning returns 1. If need value with smallest first occurrence among duplicates, need two-pass or track. But likely not needed. Could mention ambiguity.
+
+Need final answer in Russian. Ensure not too terse. Include corrected version. Maybe choose one as main. The prompt asks "Найди баг в коде и исправь его." Could say bug: returns seen[x] instead of x. If expected position, bug is return seen[x] instead of i. Need maybe state "в текущем виде функция не соответствует ни одному из ожидаемых вариантов". Then provide fix depending on expected.
+
+Let's think if there is another subtle bug: `seen = {}` and `seen[x] = i + 1`. If x is unhashable? nums likely ints. If duplicate value is None? `return None` ambiguous if duplicate value None. But not relevant. If expected return position, returning None for no duplicate okay. If duplicate value None, ambiguous. Could mention optional sentinel. But main bug is return value.
+
+Need maybe answer with exact outputs:
+Original:
+```
+print(find_first_duplicate([1, 2, 3, 2, 4])) # 1
+print(find_first_duplicate([1, 1, 2])) # 1
+```
+Because first occurrence positions 1-based.
+
+If fix return x:
+```
+print(find_first_duplicate([1, 2, 3, 2, 4])) # 2
+print(find_first_duplicate([1, 1, 2])) # 1
+```
+
+If fix return i:
+```
+print(find_first_duplicate_index([1, 2, 3, 2, 4])) # 3
+print(find_first_duplicate_index([1, 1, 2])) # 1
+```
+
+Need maybe mention `seen[x] = i + 1` stores first occurrence, so if you want first occurrence position of duplicate value, original returns 1 for both? For [1,1,2] returns 1 (first occurrence position 1-based). If expected 3? no.
+
+Let's craft final with headings: "Баг", "Причина", "Исправление (если нужен дубликат как значение)", "Если нужна позиция". Include code.
+
+Need ensure final answer satisfies. Use Russian.

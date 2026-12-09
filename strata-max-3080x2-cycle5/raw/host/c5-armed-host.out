@@ -1,0 +1,22 @@
+ARMED_HOST_START 07:45:28 args=PIN:240 BASE:180 wait_chain=none
+0, 19547 MiB, 58.25
+1, 18403 MiB, 53.94
+ARM_LAUNCH PIN 07:45:38
+Running as unit: strata-c2.service; invocation ID: a981bcbacd6d4bb6afc9972e86c96c75
+API_8083=000 07:48:51
+07:52:46 ARMS-PIN-075245 load_during=1%  2
+07:52:58 ARMS-PIN-075258 load_during=0%  2
+07:53:11 ARMK-PIN-075310 load_during=1%  2
+07:53:24 ARMS-PIN-075323 load_during=1%  2
+07:53:37 ARMS-PIN-075336 load_during=1%  2
+07:55:31 ARMK-PIN-075349 load_during=2% "agg_decode_correct_tok_s": 79.3 1
+07:56:54 ARMS-PIN-075543 load_during=2% "agg_decode_correct_tok_s": 107.4 1
+ARM_STOP PIN 07:56:54
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)
+strata serve: PCIe share: the CPU pool takes 52 us per missed expert (60.3 GB/s of expert bytes), the link 25.8 GB/s -> pcie_frac 0.20 (was 0.25; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.20
+0, 42.50, 108.27 W, 1 MiB
+1, 35.50, 29.14 W, 1 MiB
+temp_max=51 0 thermal_stops_total
+ARM_STOPPED PIN 07:57:15

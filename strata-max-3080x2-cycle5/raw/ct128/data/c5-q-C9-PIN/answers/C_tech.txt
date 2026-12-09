@@ -1,0 +1,47 @@
+=== VISIBLE ===
+Представь, что ты ведёшь очень длинное совещание.
+
+**Обычный кэш процессора** — это как твой рабочий стол.  
+На нём лежат только те бумаги, которые нужны прямо сейчас: документ, ручка, телефон. Если бумага не нужна, её убирают в шкаф. Кэш процессора маленький, быстрый и нужен просто чтобы не бегать каждый раз в большой шкаф — оперативную память.
+
+**KV-cache в transformer-модели** — это как отдельная папка с записями обо всех, кто уже говорил на совещании.  
+Когда модель читает текст, каждое слово оставляет после себя два вида заметок:
+
+- **K** — «как это слово соотносится с другими»;
+- **V** — «какую информацию это слово несёт».
+
+Эти заметки сохраняются, чтобы при генерации следующего слова модель не перечитывала весь предыдущий диалог заново, а использовала уже сохранённые записи.
+
+Главное отличие:
+
+- **Кэш процессора** хранит копии данных из памяти, чтобы ускорить доступ к ним.
+- **KV-cache** хранит промежуточные результаты работы модели, чтобы не вычислять их заново для каждого нового слова.
+
+Почему при длинном диалоге KV-cache может «съесть» всю память GPU?
+
+Потому что он растёт вместе с длиной разговора.  
+Каждое новое слово добавляет свои K и V заметки. И эти заметки нужны для каждого слоя модели. Если диалог короткий — памяти хватает. Если диалог длинный, а пользователей много, то таких папок с заметками становится очень много.
+
+Простой пример:
+
+Ты ведёшь чат с ассистентом.  
+Сначала он помнит только последние 10 сообщений — это как маленькая записка на стикере.  
+Потом диалог растянулся на 10 000 сообщений. Теперь ассистенту нужно держать в памяти «заметки» обо всех предыдущих словах, чтобы понимать контекст. Эти заметки занимают место на видеокарте. Если их слишком много, память GPU заканчивается — и модель уже не может принять новый запрос.
+
+Коротко:  
+**CPU-кэш — быстрый стол для текущих данных.**  
+**KV-cache — растущая папка с заметками о предыдущих словах.**  
+**Чем длиннее диалог, тем больше заметок, тем больше памяти GPU нужно.**
+
+=== REASONING ===
+We need answer in Russian. User asks: Explain technical topic to part-time student, no jargon, with one life example: difference between KV-cache in transformer models and ordinary CPU cache, and why in long dialogue it can eat all GPU memory. Need likely concise but thorough. Need final only. Need ensure no jargon? Can use terms but explain. One example from life. Need maybe mention KV-cache stores keys and values from previous tokens to avoid recomputing attention; CPU cache stores recently used data/instructions from RAM for CPU speed. Difference: purpose, location, content, size, eviction. Long dialogue: KV-cache grows linearly with sequence length, layers, heads, hidden size, batch; each token's K/V stored for all layers; GPU memory limited; long context + many users can exhaust. Example: conversation like notebook? Need one life example. Maybe "reading a long book and keeping notes". Need no jargon? "attention" maybe explain as "внимание". Could use analogy: assistant preparing for meeting: CPU cache = desk with current papers; KV-cache = dossier on everyone already spoken to. Need one example from life. Let's craft accessible.
+
+Need maybe include formula? For student maybe simple: memory ≈ 2 × layers × hidden_size × sequence_length × bytes × batch. But no jargon? Could include optional. Need answer direct.
+
+Let's produce in Russian, friendly. Ensure one example from life. Maybe: "как стенограмма совещания". CPU cache: quick access to current documents. KV-cache: saved notes about previous speakers. Long dialogue: every new message requires keeping notes for all previous words; if conversation huge, notes fill desk/GPU memory.
+
+Need mention transformer models generate text token by token; without KV-cache recompute all previous words each step; with cache store K/V. CPU cache is hardware small fast memory near CPU, stores copies of RAM data, evicted automatically, not model-specific. KV-cache is software memory allocated on GPU, stores intermediate tensors, can be huge.
+
+Need maybe mention "KV" = key/value from attention mechanism. But no jargon? Explain: each word leaves a "signature" and "content" used to compare with new word.
+
+Let's final with headings maybe.

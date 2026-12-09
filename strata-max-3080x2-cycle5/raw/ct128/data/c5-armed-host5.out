@@ -1,0 +1,34 @@
+ARMED_HOST2_START 08:12:36 args=BASE:120 prev=none
+0, 1 MiB, 31.00
+1, 1 MiB, 31.03
+ARM_LAUNCH BASE 08:12:46
+Running as unit: strata-c2.service; invocation ID: 5365a6eeabd64f00a34a50a0d3e561a8
+SYSTEMD_RUN_RC=0 08:12:52
+API_8083=200 08:12:57
+{"tag": "ARM-BASE-warm", "n": 1, "wall_s": 126.149, "queue_s": 126.147, "gen_window_s": 4.72, "agg_decode_correct_tok_s": 13.6, "agg_sum_of_rates_FORBIDDEN": 13.6, "total_tokens": 64, "overlap_s": 0.0, "ttfts_s": [121.43], "finishes": ["length"], "per_req_decode": [13.6], "errors": []}
+ARM_READY BASE 08:15:03
+08:15:45 ARMS-BASE-081515 load_during=164% "agg_decode_correct_tok_s": 13.6 err=1
+08:16:07 ARMS-BASE-081557 load_during=25% "agg_decode_correct_tok_s": 45.6 err=1
+08:16:33 ARMK-BASE-081619 load_during=143% "agg_decode_correct_tok_s": 22.8 err=1
+08:16:56 ARMS-BASE-081645 load_during=152% "agg_decode_correct_tok_s": 43.7 err=1
+08:17:18 ARMS-BASE-081708 load_during=152% "agg_decode_correct_tok_s": 45.4 err=1
+ARM_STOP BASE 08:17:18
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata serve: PCIe share: the CPU pool takes 549 us per missed expert (5.7 GB/s of expert bytes), the link 25.8 GB/s -> pcie_frac 0.85 (was 0.75; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.6 GB/s) -> pcie_frac 0.85
+0, 38.94, 106.61 W, 1 MiB
+1, 34.03, 28.91 W, 1 MiB
+temp_max=43 0 thermal_stops_total
+ARM_STOPPED BASE 08:17:39
+ARM_RESTORE config-run.json 08:17:40
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: 3f57e0c240664b928b7052e3d2a51955
+API_8080=200 08:17:53
+--config /var/lib/strata-data/strata-restored-20261208/config-run.json
+active
+inactive
+0, 1 MiB, 35.28
+1, 1 MiB, 32.78
+ARM_RESTORED 08:17:53
+ARMED_HOST2_END 08:17:53

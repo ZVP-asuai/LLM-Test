@@ -1,0 +1,62 @@
+=== VISIBLE ===
+```python
+from typing import List, Tuple
+
+
+def merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
+    if not intervals:
+        return []
+
+    normalized = []
+    for start, end in intervals:
+        if start > end:
+            start, end = end, start
+        normalized.append((start, end))
+
+    normalized.sort()
+
+    merged = [normalized[0]]
+
+    for start, end in normalized[1:]:
+        last_start, last_end = merged[-1]
+
+        if start <= last_end:
+            if end > last_end:
+                merged[-1] = (last_start, end)
+        else:
+            merged.append((start, end))
+
+    return merged
+
+
+assert merge_intervals([]) == []
+assert merge_intervals([(3, 5), (1, 2)]) == [(1, 2), (3, 5)]
+assert merge_intervals([(1, 2), (2, 3)]) == [(1, 3)]
+assert merge_intervals([(1, 4), (2, 3), (5, 6), (4, 5)]) == [(1, 6)]
+```
+
+=== REASONING ===
+We need answer user in Russian? User asks: "Напиши на Python функцию merge_intervals(intervals), принимающую список интервалов [(start, end), ...] и возвращающую список непересекающихся интервалов, покрывающие те же точки, что и исходный (слитая версия). Функция должна: обрабатывать пустой список, отсортированные и неотсортированные входы, интервалы с common границами (склеивать (1,2),(2,3) в (1,3)). Приведи 4 теста-assert, покрывающие эти случаи. Только код."
+
+Need output only code. Need likely include function and asserts. Need consider intervals maybe start > end? Not specified. Could normalize? Maybe robust. Need merge overlapping and touching. Return list of tuples. Sort by start then end. For each interval, if start <= current_end then merge (touching included). If start > current_end append. Need handle empty. Tests: empty, unsorted, common boundaries, overlapping maybe. Four asserts. Only code no explanation. Ensure Python code. Could include type hints. Need maybe if intervals contain invalid start>end? Could swap? But not required. If we swap, tests? Maybe keep simple. But if unsorted includes (5,1)? Not specified. Could normalize to be safe: if start > end: start,end=end,start. But if intervals are open? They say points, common boundaries. Usually closed intervals? (1,2),(2,3) -> (1,3) means touching merge. If open intervals, (1,2) and (2,3) don't cover point 2? But they want merge. So treat as closed or continuous coverage. Use <=.
+
+Need only code. Could include:
+from typing import List, Tuple
+
+def merge_intervals(intervals: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
+    if not intervals:
+        return []
+    normalized = []
+    for start, end in intervals:
+        if start > end:
+            start, end = end, start
+        normalized.append((start,end))
+    normalized.sort()
+    merged = [normalized[0]]
+    for start, end in normalized[1:]:
+        last_start, last_end = merged[-1]
+        if start <= last_end:
+            if end > last_end:
+
+
+I have thought about this long enough; time to give my answer.

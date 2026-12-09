@@ -1,0 +1,88 @@
+##### NOW 08:29:24
+##### units
+inactive active  api8080=200
+##### quality table
+task | BASE | PIN
+C_ru | fin=stop ct=871 vis=1134 | fin=stop ct=909 vis=1239
+C_logic | fin=stop ct=376 vis=341 | fin=stop ct=346 vis=288
+C_math | fin=stop ct=153 vis=166 | fin=stop ct=171 vis=216
+C_code | fin=stop ct=793 vis=854 code=PASS | fin=stop ct=788 vis=797 code=PASS
+   exact-name recheck: PASS | PASS
+C_debug | fin=stop ct=3166 vis=2935 code=PASS | fin=stop ct=2803 vis=2126 code=FAIL
+   exact-name recheck: [('PASS', 'DEBUG_HARNESS_OK', ''), ('PASS', '2\n1\n20\nDEBUG_HARNESS_OK', ''), ('PASS', 'DEBUG_HARNESS_OK', '')] | [('PASS', 'DEBUG_HARNESS_OK', ''), ('PASS', '2\n1\nDEBUG_HARNESS_OK', '')]
+C_tech | fin=stop ct=2742 vis=2290 | fin=stop ct=1016 vis=1979
+C_vision | fin=stop ct=228 vis=267 | fin=stop ct=229 vis=267
+C_fc | fin=tool_calls ct=None vis=None tool=get_weather({"city":"Санкт-Петербург"}) | fin=tool_calls ct=None vis=None tool=get_weather({"city":"Saint Petersburg","units":"celsius"})
+needle_64k | fin=stop ct=581 vis=67 needle: codes 3/3, sum NO -> FAIL | fin=stop ct=581 vis=67 needle: codes 3/3, sum yes -> PASS
+needle_192k | fin=stop ct=579 vis=67 needle: codes 3/3, sum yes -> PASS | fin=stop ct=568 vis=48 needle: codes 3/3, sum yes -> PASS
+needle_255k | fin=length ct=600 vis=0 needle: codes 0/3, sum NO -> FAIL | fin=None ct=None vis=0 needle: codes 0/3, sum NO -> FAIL
+PIN retry | needle_255k fin=length ct=600 pt=261452 vis=0 reas=1926 ttft=68.73 total=75.03 {'codes_found': '0/3', 'sum_expected': '13911', 'sum_present': False, 'verdict': 'FAIL'} 
+##### needle engine stats (C9)
+== BASE
+strata serve: prompt 65865 tokens = 0 reused + 65865 read in 19523 ms (3373.8 tok/s), 512 generated in 5660 ms (90.5 tok/s), drafts accepted 264 of 327, 5 checkpoints
+strata serve: prompt 196938 tokens = 0 reused + 196938 read in 51552 ms (3820.2 tok/s), 512 generated in 5936 ms (86.2 tok/s), drafts accepted 305 of 385, 6 checkpoints
+strata serve: prompt 261452 tokens = 0 reused + 261452 read in 70219 ms (3723.4 tok/s), 600 generated in 15263 ms (39.3 tok/s), drafts accepted 364 of 444, 6 checkpoints
+== PIN
+strata serve: prompt 65865 tokens = 0 reused + 65865 read in 17626 ms (3736.8 tok/s), 512 generated in 5616 ms (91.2 tok/s), drafts accepted 293 of 356, 5 checkpoints
+strata serve: prompt 196938 tokens = 0 reused + 196938 read in 51879 ms (3796.1 tok/s), 512 generated in 5316 ms (96.3 tok/s), drafts accepted 327 of 389, 6 checkpoints
+== PIN retry 255k
+strata serve: prompt 261452 tokens = 0 reused + 261452 read in 68772 ms (3801.7 tok/s), 640 generated in 14049 ms (45.6 tok/s), drafts accepted 405 of 481, 6 checkpoints
+strata serve: prompt 261452 tokens = 0 reused + 261452 read in 70219 ms (3723.4 tok/s), 600 generated in 15263 ms (39.3 tok/s), drafts accepted 364 of 444, 6 checkpoints
+strata serve: prompt 261452 tokens = 0 reused + 261452 read in 68475 ms (3818.2 tok/s), 600 generated in 6314 ms (95.0 tok/s), drafts accepted 371 of 435, 6 checkpoints
+##### pool/pcie lines
+== BASE
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata serve: PCIe share: the CPU pool takes 41 us per missed expert (76.2 GB/s of expert bytes), the link 25.6 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+== PIN
+strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)
+strata serve: PCIe share: the CPU pool takes 55 us per missed expert (56.7 GB/s of expert bytes), the link 26.0 GB/s -> pcie_frac 0.20 (was 0.25; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+##### armed probes
+ARMK-PIN-075349 79.3 299 ['stop']
+ARM-PIN-warm 98.0 64 ['length']
+ARMS-PIN-075543 107.4 384 ['length']
+ARMK-PIN-075726 86.8 237 ['stop']
+ARM-BASE-warm 124.0 64 ['length']
+ARMS-PIN-075924 105.7 384 ['length']
+ARMS-PIN-075942 117.5 384 ['length']
+ARMK-PIN-075958 85.6 299 ['stop']
+ARM-PIN-warm 69.7 64 ['length']
+ARMS-PIN-080700 90.6 384 ['length']
+ARMS-PIN-080718 102.7 384 ['length']
+ARMK-PIN-080735 82.1 295 ['stop']
+ARMS-PIN-080751 96.7 384 ['length']
+ARMS-PIN-080809 105.8 384 ['length']
+ARMK-PIN-080826 82.4 295 ['stop']
+ARMS-PIN-080842 97.2 384 ['length']
+ARMS-PIN-080900 109.9 384 ['length']
+ARMK-PIN-080916 81.0 413 ['stop']
+ARMS-PIN-080935 106.3 384 ['length']
+ARMS-PIN-080952 96.3 384 ['length']
+ARM-BASE-warm 13.6 64 ['length']
+ARMS-BASE-081515 13.6 384 ['length']
+ARMS-BASE-081557 45.6 384 ['length']
+ARMK-BASE-081619 22.8 295 ['stop']
+ARMS-BASE-081645 43.7 384 ['length']
+ARMS-BASE-081708 45.4 384 ['length']
+ARM-PIN-warm 74.2 64 ['length']
+ARMS-PIN-082015 100.9 384 ['length']
+ARMS-PIN-082032 100.0 384 ['length']
+ARMK-PIN-082049 77.8 300 ['stop']
+ARMS-PIN-082106 94.8 384 ['length']
+ARMS-PIN-082123 107.1 384 ['length']
+ARMK-PIN-082140 80.1 199 ['stop']
+ARMS-PIN-082155 104.3 384 ['length']
+##### C9 analyzer
+C9-BASE       8k-r2     37.0    295 stop       322  1894/2336  81   1.84   2.49   26.1 |   172    198    39  3
+C9-BASE       8k-r1     30.9    233 stop       131   213/253   84   5.06   5.26   38.2 |   135    271    66  4
+C9-BASE       s4        49.7    384 lengt      345   306/370   83   1.80   2.49   24.5 |   142    262    95  3
+C9-BASE       s3        53.3    384 lengt      242    73/85    86   1.06   1.91   20.5 |   150    220    70  3
+C9-BASE       s2        72.8    384 lengt      219   200/267   75   1.52   2.14   23.5 |   170    208    81  2
+C9-BASE       s1        56.8    384 lengt      134   135/215   63   1.04   1.66   19.9 |   108    200    69  3
+C9-BASE       warm      51.3     64 lengt      199   230/304   76   1.08   1.82   21.2 |   131    176    86  3
+
+correlation of decode tok/s with (all instances, fast state):
+  short s2-s4: 
+  8K r1-r3   : 
+
+medians by variant (s2-s4 / 8K):
+  BASE   short 49.7 53.3 72.8 | median 53.3   8K 30.9 37.0 43.2 | median 37.0

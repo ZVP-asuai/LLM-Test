@@ -1,0 +1,39 @@
+=== PROD_SWITCH 08:23:00
+8f3ac7579b6ac34ea4191789401e7db6cdf000f20b7a33dc9c156006c7892627  /var/lib/strata-data/strata-restored-2026120
+8f3ac7579b6ac34ea4191789401e7db6cdf000f20b7a33dc9c156006c7892627  /var/lib/strata-data/strata-restored-2026120
+63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2  /var/lib/strata-data/strata-restored-2026120
+63eb8ca9016452d8a52cc84614e0543618061148ff22cecf4ad604ac9fa0fea2  /var/lib/strata-data/strata-research-2026120
+ARM_RESTORE config-run-pin.json 08:23:00
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: 0f7555f25cac41bd96fcb69b055329e6
+API_8080=200 08:23:14
+--config /var/lib/strata-data/strata-restored-20261208/config-run-pin.json
+active
+inactive
+0, 1 MiB, 33.09
+1, 1 MiB, 32.16
+ARM_RESTORED 08:23:14
+strata generate: 12 expert-pool workers + the host thread
+strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.15
+strata serve: PCIe share: the CPU pool takes 47 us per missed expert (67.0 GB/s of expert bytes), the link 26.2 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.15
+strata diag-pool (running): calls 38000 batches 38007 phases 38007 experts 141057 entries 169152 workers 12 host_works 1 numa_slices 0 run_ms 6742.272 wp_before_ms 4.755 phase_ms 6704.441 wp_after_ms 10.512 quant_ms 0.000 worker_busy_ms 73973.833 worker_wake_ms 8346.384 worker_tasks 2872190 host_busy_ms 6259.447 host_tasks 182690
+strata diag-pool (running): calls 40000 batches 40007 phases 40007 experts 146940 entries 175571 workers 12 host_works 1 numa_slices 0 run_ms 7019.097 wp_before_ms 5.015 phase_ms 6979.314 wp_after_ms 10.997 quant_ms 0.000 worker_busy_ms 76999.598 worker_wake_ms 8362.973 worker_tasks 3022207 host_busy_ms 6516.380 host_tasks 192033
+PROD-PIN-warm            71.7 tok/s    64 tok  ttft  103.50s  length
+PROD-PIN-s1              93.7 tok/s   384 tok  ttft    0.79s  length
+PROD-PIN-s2             111.5 tok/s   384 tok  ttft    0.09s  length
+PROD-PIN-s3              97.8 tok/s   384 tok  ttft    0.09s  length
+PROD-PIN-s4             100.9 tok/s   384 tok  ttft    0.09s  length
+PROD-PIN-8k-r1           86.8 tok/s   199 tok  ttft    0.14s  stop
+PROD-PIN-8k-r2           97.3 tok/s   314 tok  ttft    0.08s  stop
+PROD-PIN-8k-r3           99.0 tok/s   271 tok  ttft    0.09s  stop
+PROD-PIN-128k-r1         94.0 tok/s   230 tok  ttft   35.63s  stop
+PROD-PIN-255k-r1         89.0 tok/s   229 tok  ttft   65.67s  stop
+temp_max=57 0 thermal_stops
+--config /var/lib/strata-data/strata-restored-20261208/config-run-pin.json
+active
+inactive
+0, 18263 MiB, 56.62, 226.52 W
+1, 18403 MiB, 54.84, 239.15 W
+=== PROD_SWITCH_DONE 08:27:11

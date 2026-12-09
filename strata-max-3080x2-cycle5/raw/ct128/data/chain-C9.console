@@ -1,0 +1,57 @@
+=== CHAIN_START C9 07:32:24 mode=q tags: BASE PIN deadline=08:12:00
+-- BASE: 
+-- PIN: < "18",
+> "12",
+< "0"
+> "0",
+> "--pool-cores",
+> "22,42,43,47,49,53,56,58,59,60,61,62",
+> "--host-core",
+> "last"
+< "STRATA_GRAPH_PRIO": "1"
+> "STRATA_GRAPH_PRIO": "1",
+> "STRATA_DIAG_POOL": "1"
+0, 1 MiB, 28.81
+1, 1 MiB, 28.25
+CONTROL_DIR=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
+Running as unit: strata-c2.service; invocation ID: db5bbdcb62084cfd9d7912ce00df4328
+API_8083=200 07:32:44
+STAGEQ5_RC=0 07:38:54
+--- C9-BASE rc=0 07:39:56 temp_max=56
+strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 25.6 GB/s link (was 0.55)
+strata serve: PCIe share: the CPU pool takes 41 us per missed expert (76.2 GB/s of expert bytes), the link 25.6 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.15
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+=== C9-BASE_DONE 07:39:56
+CONTROL_DIR=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
+Running as unit: strata-c2.service; invocation ID: be7ed9a5f72d4fc986137ea89b72a78f
+API_8083=200 07:40:23
+STAGEQ5_RC=0 07:45:44
+--- C9-PIN rc=1 07:45:59 temp_max=58
+strata serve: PCIe share: start 0.25 from 12 pool workers (assumed 48 GB/s of expert bytes) and the 26.0 GB/s link (was 0.55)
+strata serve: PCIe share: the CPU pool takes 55 us per missed expert (56.7 GB/s of expert bytes), the link 26.0 GB/s -> pcie_frac 0.20 (was 0.25; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.2 GB/s) -> pcie_frac 0.20
+strata diag-pool (running): calls 118000 batches 118249 phases 118249 experts 478628 entries 614668 workers 12 host_works 1 numa_slices 0 run_ms 23721.073 wp_before_ms 14.500 phase_ms 23608.091 wp_after_ms 29.762 quant_ms 0.000 worker_busy_ms 261220.855 worker_wake_ms 875272.282 worker_tasks 8959238 host_busy_ms 22104.147 host_tasks 574940
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)
+=== C9-PIN_DONE 07:45:59
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: 0c2ea2e434104f92bd6ec6ad338a14ea
+API_8080=200
+=PROCS=
+=UNITS=
+active
+inactive
+0, 1 MiB, 43.84
+1, 1 MiB, 37.41
+=TABLES=
+C9-BASE-warm             51.3 tok/s    64 tok  ttft    7.17s  length
+C9-BASE-s1               56.8 tok/s   384 tok  ttft    0.78s  length
+C9-BASE-s2               72.8 tok/s   384 tok  ttft    0.41s  length
+C9-BASE-s3               53.3 tok/s   384 tok  ttft    0.08s  length
+C9-BASE-s4               49.7 tok/s   384 tok  ttft    0.19s  length
+C9-BASE-8k-r1            30.9 tok/s   233 tok  ttft    0.18s  stop
+C9-BASE-8k-r2            37.0 tok/s   295 tok  ttft    0.10s  stop
+C9-BASE-8k-r3            43.2 tok/s   273 tok  ttft    0.39s  stop
+=== CHAIN_DONE C9 07:46:12 ===

@@ -1,0 +1,90 @@
+[strata] 2026-12-09 07:32:44 engine started: /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 --native /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf --expert-profile /var/lib/strata-data/expert-profile.bin --expert-cache auto --prefill auto --max-context
+strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+strata generate: CPU workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61 (18 workers, one per physical core; host on 0)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 18 expert-pool workers + the host thread
+strata generate: token graph hit path: 8986 resident experts, decided on the device
+prefill: the CPU share is ON by default for prompt chunks up to 3072 tokens (the idle CPU takes some of the experts the GPU would stream; answers can differ slightly from 0.1.40.3, mean KL ~0.004 below 1024 tokens, ~0.011 at 1-3K). STRATA_PREFILL_CPU_SHARE=0 turns it off, STRATA_PREFILL_CPU_SHARE_MAX=1024 keeps the old limit.
+strata serve: prompt chunk auto: 8192 tokens, a 512-slot ring
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 4 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the drafter is on CUDA1 (last stage), the other stages' taps are gathered onto it
+strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 25.6 GB/s link (was 0.55)
+strata serve: 1973 MiB of VRAM free with everything loaded
+strata serve: CUDA1: 1835 MiB of VRAM free with everything loaded
+strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8
+strata verify: captured the 4-token window (upload no error, sync no error) in 9.5 ms
+strata verify: captured the 4-token window (upload no error, sync no error) in 8.3 ms
+strata verify: captured the 1-token window (upload no error, sync no error) in 8.3 ms
+strata verify: captured the 1-token window (upload no error, sync no error) in 8.1 ms
+strata verify: captured the 3-token window (upload no error, sync no error) in 8.4 ms
+strata verify: captured the 3-token window (upload no error, sync no error) in 8.4 ms
+strata verify: captured the 5-token window (upload no error, sync no error) in 8.7 ms
+strata verify: captured the 5-token window (upload no error, sync no error) in 8.4 ms
+strata verify: captured the 2-token window (upload no error, sync no error) in 8.4 ms
+strata verify: captured the 2-token window (upload no error, sync no error) in 8.3 ms
+strata serve: PCIe share: the CPU pool takes 41 us per missed expert (76.2 GB/s of expert bytes), the link 25.6 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+strata serve: PCIe share: stage 2 (link 24.3 GB/s) -> pcie_frac 0.15
+strata verify: captured the 8-token window (upload no error, sync no error) in 10.3 ms
+strata verify: captured the 8-token window (upload no error, sync no error) in 9.3 ms
+strata serve: prompt 169 tokens = 0 reused + 169 read in 848 ms (199.3 tok/s), 512 generated in 5984 ms (85.6 tok/s), drafts accepted 230 of 304, 1 checkpoints
+strata serve: suffix drafts: 39 windows, 128 of 138 drafts accepted
+strata serve: DFlash2: 164 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata verify: captured the 7-token window (upload no error, sync no error) in 9.8 ms
+strata verify: captured the 7-token window (upload no error, sync no error) in 8.4 ms
+strata verify: captured the 6-token window (upload no error, sync no error) in 11.9 ms
+strata verify: captured the 6-token window (upload no error, sync no error) in 12.1 ms
+strata serve: prompt 699 tokens = 680 reused + 19 read in 142 ms (133.5 tok/s), 341 generated in 4103 ms (83.1 tok/s), drafts accepted 135 of 215, 1 checkpoints
+strata serve: suffix drafts: 17 windows, 46 of 51 drafts accepted
+strata serve: prompt 158 tokens = 0 reused + 158 read in 721 ms (219.1 tok/s), 376 generated in 4134 ms (91.0 tok/s), drafts accepted 200 of 267, 1 checkpoints
+strata serve: suffix drafts: 12 windows, 21 of 41 drafts accepted
+strata serve: prompt 105 tokens = 0 reused + 105 read in 434 ms (242.1 tok/s), 153 generated in 1638 ms (93.4 tok/s), drafts accepted 73 of 85, 1 checkpoints
+strata serve: suffix drafts: 3 windows, 5 of 9 drafts accepted
+strata serve: prompt 178 tokens = 0 reused + 178 read in 516 ms (345.0 tok/s), 512 generated in 5056 ms (101.3 tok/s), drafts accepted 306 of 370, 1 checkpoints
+strata serve: suffix drafts: 22 windows, 71 of 78 drafts accepted
+strata serve: DFlash2: 100 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 708 tokens = 689 reused + 19 read in 145 ms (131.1 tok/s), 263 generated in 1910 ms (137.7 tok/s), drafts accepted 213 of 253, 1 checkpoints
+strata serve: suffix drafts: 9 windows, 53 of 63 drafts accepted
+strata serve: prompt 182 tokens = 0 reused + 182 read in 564 ms (322.5 tok/s), 3166 generated in 33158 ms (95.5 tok/s), drafts accepted 1894 of 2336, 1 checkpoints
+strata serve: suffix drafts: 103 windows, 328 of 453 drafts accepted
+strata serve: prompt 116 tokens = 0 reused + 116 read in 676 ms (171.7 tok/s), 2742 generated in 33889 ms (80.9 tok/s), drafts accepted 996 of 1330, 1 checkpoints
+strata serve: suffix drafts: 37 windows, 58 of 114 drafts accepted
+strata serve: VRAM 2048 MiB kept free on each card: the expert caches hold 8986 of 8986 slots (26.22 of 26.22 GiB over 2 cache(s)), CUDA0 1811 MiB free now, prompt chunk 8192, in 2 ms
+strata serve: prompt 334 tokens = 0 reused + 334 read in 939 ms (355.6 tok/s), 228 generated in 2945 ms (77.4 tok/s), drafts accepted 73 of 110, 1 checkpoints
+strata serve: prompt 329 tokens = 0 reused + 329 read in 822 ms (400.1 tok/s), 84 generated in 1057 ms (79.5 tok/s), drafts accepted 48 of 72, 1 checkpoints
+strata serve: suffix drafts: 1 windows, 2 of 5 drafts accepted
+strata: STRATA_PREFILL_ROUTED_STREAM=1: a streamed prompt chunk drops the experts no token routes to before they are copied (at most 32 copies queued ahead of the link)
+strata serve: prompt 65865 tokens = 0 reused + 65865 read in 19523 ms (3373.8 tok/s), 512 generated in 5660 ms (90.5 tok/s), drafts accepted 264 of 327, 5 checkpoints
+strata serve: suffix drafts: 31 windows, 137 of 154 drafts accepted
+strata serve: DFlash2: 1512 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 66395 tokens = 66376 reused + 19 read in 109 ms (174.3 tok/s), 51 generated in 601 ms (84.9 tok/s), drafts accepted 33 of 42, 5 checkpoints
+strata serve: suffix drafts: 3 windows, 9 of 13 drafts accepted
+strata serve: prompt 196938 tokens = 0 reused + 196938 read in 51552 ms (3820.2 tok/s), 512 generated in 5936 ms (86.2 tok/s), drafts accepted 305 of 385, 6 checkpoints
+strata serve: suffix drafts: 39 windows, 159 of 191 drafts accepted
+strata serve: DFlash2: 1512 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 197468 tokens = 197449 reused + 19 read in 139 ms (136.9 tok/s), 49 generated in 496 ms (98.9 tok/s), drafts accepted 34 of 40, 6 checkpoints
+strata serve: suffix drafts: 2 windows, 4 of 6 drafts accepted
+strata serve: prompt 261452 tokens = 0 reused + 261452 read in 70219 ms (3723.4 tok/s), 600 generated in 15263 ms (39.3 tok/s), drafts accepted 364 of 444, 6 checkpoints
+strata serve: suffix drafts: 51 windows, 250 of 274 drafts accepted
+strata serve: prompt 8242 tokens = 0 reused + 8242 read in 7007 ms (1176.3 tok/s), 64 generated in 1379 ms (46.4 tok/s), drafts accepted 32 of 35, 1 checkpoints
+strata serve: suffix drafts: 8 windows, 22 of 24 drafts accepted
+strata serve: prompt 178 tokens = 0 reused + 178 read in 736 ms (241.7 tok/s), 384 generated in 6780 ms (56.6 tok/s), drafts accepted 215 of 247, 1 checkpoints
+strata serve: suffix drafts: 24 windows, 65 of 72 drafts accepted
+strata serve: DFlash2: 173 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 178 tokens = 173 reused + 5 read in 244 ms (20.5 tok/s), 384 generated in 5410 ms (71.0 tok/s), drafts accepted 223 of 278, 1 checkpoints
+strata serve: suffix drafts: 33 windows, 62 of 66 drafts accepted
+strata serve: DFlash2: 173 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 178 tokens = 173 reused + 5 read in 38 ms (132.0 tok/s), 384 generated in 7217 ms (53.2 tok/s), drafts accepted 233 of 259, 1 checkpoints
+strata serve: suffix drafts: 15 windows, 83 of 86 drafts accepted
+strata serve: DFlash2: 173 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 178 tokens = 173 reused + 5 read in 87 ms (57.8 tok/s), 384 generated in 7808 ms (49.2 tok/s), drafts accepted 237 of 281, 1 checkpoints
+strata serve: suffix drafts: 22 windows, 70 of 74 drafts accepted
+strata serve: DFlash2: 2042 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 8242 tokens = 8237 reused + 5 read in 129 ms (38.7 tok/s), 233 generated in 7559 ms (30.8 tok/s), drafts accepted 109 of 153, 1 checkpoints
+strata serve: suffix drafts: 23 windows, 64 of 68 drafts accepted
+strata serve: DFlash2: 2042 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 8242 tokens = 8237 reused + 5 read in 53 ms (94.2 tok/s), 295 generated in 8119 ms (36.3 tok/s), drafts accepted 141 of 212, 1 checkpoints
+strata serve: suffix drafts: 18 windows, 70 of 90 drafts accepted
+strata serve: DFlash2: 2042 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)
+strata serve: prompt 8242 tokens = 8237 reused + 5 read in 203 ms (24.7 tok/s), 273 generated in 6487 ms (42.1 tok/s), drafts accepted 125 of 199, 1 checkpoints
+strata serve: suffix drafts: 26 windows, 71 of 86 drafts accepted

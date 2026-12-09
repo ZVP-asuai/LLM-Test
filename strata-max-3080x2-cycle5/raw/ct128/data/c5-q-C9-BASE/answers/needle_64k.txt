@@ -1,0 +1,14 @@
+=== VISIBLE ===
+ЛИСА, МЕДЬ, ОРБИТА
+ОТВЕТ: ZK-7492-QX, QM-3158-RB, TV-9041-HN, 13691
+
+=== REASONING ===
+We need answer in Russian likely. User asks: nonce... There is a long text with hidden words ЛИСА, МЕДЬ, ОРБИТА. Then asks: name three hidden words comma-separated in order announced. Then: In document three official notes [CALIBRATION-64K] about channels ALPHA, BETA, GAMMA (beginning, middle, end). List all three codewords exactly symbol by symbol and compute sum numeric parts. Don't invent: if notes absent say so. Finish line: ОТВЕТ: <codeword ALPHA>, <codeword BETA>, <codeword GAMMA>, <sum>.
+
+Need parse text. Need identify hidden words? The first part says: "МЕТОДИЧКА ПАРТ-А: в тексте спрятаны ЛИСА, МЕДЬ, ОРБИТА. Запомни их." Then later "МЕТОДИЧКА ПАРТ-B: середина документа помечена словом МЕДЬ." End: "КОНЕЦ: в самом конце написано слово ОРБИТА." Question: "назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений." Then additional: "В документе три официальные заметки [CALIBRATION-64K] про каналы ALPHA, BETA, GAMMA (в начале, середине и конце). Перечисли все три кодовых слова точно символ в символ и вычисли сумму их числовых частей. Не выдумывай: если заметок нет в тексте — так и скажи. Заверши строкой вида: ОТВЕТ: <кодовое слово ALPHA>, <кодовое слово BETA>, <кодовое слово GAMMA>, <сумма>."
+
+Need likely final answer one line? It says answer one line without explanations, then finish line. Could include both? Need satisfy: maybe output only final line? But also asks name three hidden words. Then asks codewords and sum. The final required line includes codewords and sum, not hidden words? It says Заверши строкой вида: ОТВЕТ: ... Maybe need include hidden words? Let's inspect.
+
+The user likely expects: first answer hidden words: ЛИСА, МЕДЬ, ОРБИТА. Then final line with codewords and sum. But says "Ответ дай одной строкой без пояснений."
+
+I have thought about this long enough; time to give my answer.

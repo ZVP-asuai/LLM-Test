@@ -1,0 +1,54 @@
+synthetic intervals (valid): [('PIN', '08:08:07', '08:09:17'), ('BASE', '08:15:26', '08:16:36')]
+synthetic intervals (INVALID, excluded): [('BASE', '08:13:01'), ('BASE', '08:13:01')]
+sampler c5-host-sampler.out: 900 samples 07:32:19..08:09:38
+sampler c5-host-sampler2.out: 294 samples 08:17:57..08:30:06
+
+probes before 08:04 (driver v1/v2, mixed instances — see report section on incidents):
+  07:53:49 PIN  8K    tok=299 dec=79.3 fin=['stop']
+  07:55:43 PIN  short tok=384 dec=107.4 fin=['length']
+  07:57:26 PIN  8K    tok=237 dec=86.8 fin=['stop']
+  07:59:24 PIN  short tok=384 dec=105.7 fin=['length']
+  07:59:42 PIN  short tok=384 dec=117.5 fin=['length']
+  07:59:58 PIN  8K    tok=299 dec=85.6 fin=['stop']
+
+clean windows (driver v4 PIN, v5 BASE, v6 PIN):
+start    tag              inst kind    tok     dec finish      syn%  ct131 sampler class
+08:07:00 ARMS-PIN-080700  PIN  short   384    90.6 ['length']     0      1 1%(n=4) IDLE first(cold)
+08:07:18 ARMS-PIN-080718  PIN  short   384   102.7 ['length']     0      3 1%(n=3) IDLE
+08:07:35 ARMK-PIN-080735  PIN  8K      295    82.1 ['stop']       0      3 3%(n=3) IDLE
+08:07:51 ARMS-PIN-080751  PIN  short   384    96.7 ['length']     0      2 1%(n=3) IDLE
+08:08:09 ARMS-PIN-080809  PIN  short   384   105.8 ['length']   100      2 1%(n=3) SYN
+08:08:26 ARMK-PIN-080826  PIN  8K      295    82.4 ['stop']     100      1 1%(n=3) SYN
+08:08:42 ARMS-PIN-080842  PIN  short   384    97.2 ['length']   100      1 1%(n=3) SYN
+08:09:00 ARMS-PIN-080900  PIN  short   384   109.9 ['length']   100      1 1%(n=3) SYN
+08:09:16 ARMK-PIN-080916  PIN  8K      413    81.0 ['stop']      19      1 1%(n=4) IDLE
+08:09:35 ARMS-PIN-080935  PIN  short   384   106.3 ['length']     0      1 1%(n=3) IDLE
+08:09:52 ARMS-PIN-080952  PIN  short   384    96.3 ['length']     0      3 - IDLE
+08:15:15 ARMS-BASE-081515 BASE short   384    13.6 ['length']    63    164 - SYN first(cold)
+08:15:57 ARMS-BASE-081557 BASE short   384    45.6 ['length']   100     25 - SYN
+08:16:19 ARMK-BASE-081619 BASE 8K      295    22.8 ['stop']     100    143 - SYN
+08:16:45 ARMS-BASE-081645 BASE short   384    43.7 ['length']     0    152 - LOAD
+08:17:08 ARMS-BASE-081708 BASE short   384    45.4 ['length']     0    152 - LOAD
+08:20:15 ARMS-PIN-082015  PIN  short   384   100.9 ['length']     0    177 190%(n=4) LOAD first(cold)
+08:20:32 ARMS-PIN-082032  PIN  short   384   100.0 ['length']     0    189 179%(n=3) LOAD
+08:20:49 ARMK-PIN-082049  PIN  8K      300    77.8 ['stop']       0    166 169%(n=3) LOAD
+08:21:06 ARMS-PIN-082106  PIN  short   384    94.8 ['length']     0    202 202%(n=3) LOAD
+08:21:23 ARMS-PIN-082123  PIN  short   384   107.1 ['length']     0    202 202%(n=4) LOAD
+08:21:40 ARMK-PIN-082140  PIN  8K      199    80.1 ['stop']       0    201 191%(n=3) LOAD
+08:21:55 ARMS-PIN-082155  PIN  short   384   104.3 ['length']     0    170 195%(n=4) LOAD
+
+medians (clean windows, without first probes):
+  BASE SYN      short n=1 median=45.6 values=[45.6]
+  BASE SYN      8K    n=1 median=22.8 values=[22.8]
+  BASE LOAD     short n=2 median=44.5 values=[43.7, 45.4]
+  PIN  IDLE     short n=4 median=99.7 values=[102.7, 96.7, 106.3, 96.3]
+  PIN  IDLE     8K    n=2 median=81.5 values=[82.1, 81.0]
+  PIN  SYN      short n=3 median=105.8 values=[105.8, 97.2, 109.9]
+  PIN  SYN      8K    n=1 median=82.4 values=[82.4]
+  PIN  LOAD     short n=4 median=102.2 values=[100.0, 94.8, 107.1, 104.3]
+  PIN  LOAD     8K    n=2 median=78.9 values=[77.8, 80.1]
+
+temperature logs: max per file
+  c5-temp-ARM.log max=51 thermal_stops=0
+  c5-temp-C9.log max=58 thermal_stops=0
+  c5-temp-PROD.log max=57 thermal_stops=0

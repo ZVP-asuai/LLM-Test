@@ -1,0 +1,36 @@
+ARMED_HOST2_START 08:17:57 args=PIN:110 prev=none
+0, 1 MiB, 33.97
+1, 1 MiB, 31.75
+ARM_LAUNCH PIN 08:18:07
+Running as unit: strata-c2.service; invocation ID: fca33d395ccd46738479dc618a2ffc35
+SYSTEMD_RUN_RC=0 08:18:14
+API_8083=200 08:18:19
+{"tag": "ARM-PIN-warm", "n": 1, "wall_s": 103.888, "queue_s": 103.886, "gen_window_s": 0.862, "agg_decode_correct_tok_s": 74.2, "agg_sum_of_rates_FORBIDDEN": 74.2, "total_tokens": 64, "overlap_s": 0.0, "ttfts_s": [103.02], "finishes": ["length"], "per_req_decode": [74.2], "errors": []}
+ARM_READY PIN 08:20:03
+08:20:20 ARMS-PIN-082015 load_during=177% "agg_decode_correct_tok_s": 100.9 err=1
+08:20:37 ARMS-PIN-082032 load_during=189% "agg_decode_correct_tok_s": 100.0 err=1
+08:20:54 ARMK-PIN-082049 load_during=166% "agg_decode_correct_tok_s": 77.8 err=1
+08:21:11 ARMS-PIN-082106 load_during=202% "agg_decode_correct_tok_s": 94.8 err=1
+08:21:28 ARMS-PIN-082123 load_during=202% "agg_decode_correct_tok_s": 107.1 err=1
+08:21:43 ARMK-PIN-082140 load_during=201% "agg_decode_correct_tok_s": 80.1 err=1
+08:22:01 ARMS-PIN-082155 load_during=170% "agg_decode_correct_tok_s": 104.3 err=1
+ARM_STOP PIN 08:22:02
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+strata generate: 12 pool workers on logical processors 22,42,43,47,49,53,56,58,59,60,61,62, the host thread on 63 (draining too) (--host-core last)
+strata serve: PCIe share: the CPU pool takes 46 us per missed expert (67.9 GB/s of expert bytes), the link 26.0 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the s
+strata serve: PCIe share: stage 2 (link 24.2 GB/s) -> pcie_frac 0.15
+0, 39.59, 106.94 W, 1 MiB
+1, 35.38, 28.92 W, 1 MiB
+temp_max=51 0 thermal_stops_total
+ARM_STOPPED PIN 08:22:22
+ARM_RESTORE config-run.json 08:22:23
+RECREATING_UNIT
+Running as unit: strata-restored.service; invocation ID: be7639d159424b8fb431ad8bd8b3999f
+API_8080=200 08:22:36
+--config /var/lib/strata-data/strata-restored-20261208/config-run.json
+active
+inactive
+0, 1 MiB, 35.88
+1, 1 MiB, 33.97
+ARM_RESTORED 08:22:36
+ARMED_HOST2_END 08:22:36

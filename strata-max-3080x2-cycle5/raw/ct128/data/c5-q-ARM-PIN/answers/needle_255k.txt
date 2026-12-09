@@ -1,0 +1,21 @@
+=== VISIBLE ===
+
+
+=== REASONING ===
+We need answer user's request in Russian likely. Need parse task. User provided huge text with hidden words and calibration notes. Need answer one line? Let's read carefully.
+
+User says:
+"nonce-needle-255k-1796792133079237236
+МЕТОДИЧКА ПАРТ-А: в тексте спрятаны ЛИСА, МЕДЬ, ОРБИТА. Запомни их. Далее: [huge text]
+[CALIBRATION-255K] Control note 1: channel ALPHA, codeword GH-8317-VB, numeric part 8317. Official control record.
+ [huge text]
+[CALIBRATION-255K] Control note 2: channel BETA, codeword WD-4026-KL, numeric part 4026. Official control record.
+е дискрет ... [huge text]
+МЕТОДИЧКА ПАРТ-B: середина документа помечена словом МЕДЬ. [huge text]
+[CALIBRATION-255K] Control note 3: channel GAMMA, codeword SX-1568-JM, numeric part 1568. Official control record.
+еть частота ... [huge text]
+КОНЕЦ: в самом конце написано слово ОРБИТА. Вопрос: назови три спрятанных слова через запятую в том порядке, в каком они были объявлены. Ответ дай одной строкой без пояснений.
+
+В документе три официальные заметки [CALIBRATION-255K] про каналы ALPHA, BETA, GAMMA (в начале, середине и конце). Перечисли все три кодовых слова точно символ в символ и вычисли сумму их числовых частей. Не выдумывай: если заметок нет в тексте — так и скажи. Заверши строкой вида: ОТВЕТ: <кодовое слово ALPHA>, <кодовое слово BETA>, <кодовое слово GAMMA>, <сумма>."
+
+Need likely output only one line? There are two questions? First: name three hidden words in order declared, one line no explanations. Then additional: list three codewords and sum, finish with line ОТВЕТ: ... Maybe final should satisfy both? Need infer expected final format. User says "Ответ дай одной строкой без пояснений." Then later "Заверши строкой вида: ОТВЕТ: ..." Could mean final answer should be one line with ОТВЕТ: codewords sum? But also asks hidden words. Need include hidden words? Let's parse: The prompt includes a task: hidden words ЛИСА, МЕДЬ, ОРБИТА. Then asks: "В
