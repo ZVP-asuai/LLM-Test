@@ -1,0 +1,5 @@
+PAIRED tag=plan a=BASE b=PIN pairs=5 seq=short passes=1
+  config BASE sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  config PIN sha256=63eb8ca9016452d8 expect={"workers": ["12", "22,42,43,47,49,53,56,58,59,60,61,62", "63"], "draft": "dflash2", "spec": "8"}
+  order: 1a:BASE 1b:PIN 2a:PIN 2b:BASE 3a:BASE 3b:PIN 4a:PIN 4b:BASE 5a:BASE 5b:PIN
+  vram_free=[1811, 1671] prod=active prod_conf=config-run-pin.json

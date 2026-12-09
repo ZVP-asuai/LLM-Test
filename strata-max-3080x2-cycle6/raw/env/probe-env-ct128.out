@@ -1,0 +1,88 @@
+now 14:19:46 epoch_ms=1796815186322
+Python 3.12.3
+/bin/taskset
+/bin/nvidia-smi
+/bin/curl
+== cpu count / proc/stat head
+24
+cpu  67612637 2736670 17385226 508293609 4978771 0 31353 0 6166832 0
+cpu0 4539494 81538 1004717 18038096 153909 0 4014 0 111442 0
+cpu4 5298493 108263 843915 18625493 222288 0 1543 0 199138 0
+cpuset: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63 | cpu.max: max 100000
+cpu.stat:
+usage_usec 67232402667
+user_usec 58237738179
+system_usec 8994664488
+nice_usec 1490000
+core_sched.force_idle_usec 0
+nr_periods 0
+nr_throttled 0
+throttled_usec 0
+== psi
+cpu: head: cannot open '/sys/pressure/cpu' for reading: No such file or directory
+memory: head: cannot open '/sys/pressure/memory' for reading: No such file or directory
+io: head: cannot open '/sys/pressure/io' for reading: No such file or directory
+== cpufreq
+affected_cpus
+bios_limit
+boost
+cpb
+cpuinfo_avg_freq
+cpuinfo_cur_freq
+cpuinfo_max_freq
+cpuinfo_min_freq
+cpuinfo_transition_latency
+freqdomain_cpus
+related_cpus
+scaling_available_frequencies
+3324637
+== meminfo/memstat
+MemTotal:       209715200 kB;MemAvailable:   117354726 kB;Cached:         14568176 kB;SwapCached:            0 kB;SwapTotal:       8388604 kB;SwapFree:        8388604 kB;Dirty:                 0 kB;Writeback:             0 kB;WritebackTmp:          0 kB;
+memory.current=103553679360 memory.swap.current=0 memory.max=max
+cgroup.controllers cgroup.events cgroup.freeze cgroup.kill cgroup.max.depth cgroup.max.descendants cgroup.pressure cgroup.procs cgroup.stat cgroup.stat.local cgroup.subtree_control cgroup.threads cgroup.type cpu.idle cpu.max cpu.max.burst cpu.pressure cpuset.cpus cpuset.cpus.effective cpuset.cpus.exclusive cpuset.cpus.exclusive.effective cpuset.cpus.partition cpuset.mems cpuset.mems.effective cpu.stat cpu.stat.local cpu.uclamp.max cpu.uclamp.min cpu.weight cpu.weight.nice dmem.current dmem.low dmem.max dmem.min hugetlb.1GB.current hugetlb.1GB.events hugetlb.1GB.events.local hugetlb.1GB.max hugetlb.1GB.numa_stat hugetlb.1GB.rsvd.current hugetlb.1GB.rsvd.max hugetlb.2MB.current hugetlb.2MB.events hugetlb.2MB.events.local hugetlb.2MB.max hugetlb.2MB.numa_stat hugetlb.2MB.rsvd.current hugetlb.2MB.rsvd.max init.scope io.max io.pressure io.prio.class io.stat io.weight memory.current memory.events memory.events.local memory.high memory.low memory.max memory.min memory.numa_stat memory.oom.group memory.peak memory.pressure memory.reclaim memory.stat memory.swap.current memory.swap.events memory.swap.high memory.swap.max memory.swap.peak memory.zswap.current memory.zswap.max memory.zswap.writeback misc.current misc.events misc.events.local misc.max misc.peak pids.current pids.events pids.events.local pids.max pids.peak rdma.current rdma.max system.slice user.slice 
+== io
+dm-0 dm-1 dm-10 dm-11 dm-12 dm-13 dm-14 dm-15 dm-16 dm-17 dm-18 dm-19 dm-2 dm-20 dm-21 dm-22 dm-23 dm-24 dm-25 dm-26 dm-27 dm-28 dm-29 dm-3 dm-30 dm-31 dm-32 dm-33 dm-34 dm-35 dm-36 dm-37 dm-38 dm-39 dm-4 dm-40 dm-41 dm-42 dm-43 dm-44 dm-45 dm-5 dm-6 dm-7 dm-8 dm-9 loop0 loop1 loop2 loop3 loop4 loop5 loop6 loop7 nvme0n1 nvme1n1 nvme2n1 sda sdb sdc 
+252:0 
+8:32 rbytes=24576 wbytes=0 rios=6 wios=0 dbytes=0 dios=0
+252:18 rbytes=3753139855360 wbytes=0 rios=58336084 wios=0 dbytes=0 dios=0
+Filesystem                             Size  Used Avail Use% Mounted on
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  225G  8.3G  97% /
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  225G  8.3G  97% /
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  225G  8.3G  97% /
+== nvidia-smi
+Field "clocks.event_reasons.hw_thermal_slowdown" is not a valid field to query.
+
+== prod pid threads sample
+pid=141800
+141800 python3.12 97 45 49
+141805 python3.12 0 0 63
+141806 python3.12 0 0 18
+141815 cuda00002000009 0 0 62
+141816 python3.12 2038 13033 43
+141817 python3.12 111 77 50
+141818 python3.12 1 1 62
+141852 python3.12 0 1 63
+141854 python3.12 0 0 63
+142394 python3.12 7 3 63
+schedstat: ==> /proc/141800/task/141800/schedstat <==;1428899358 2771666 22719;;==> /proc/141800/task/141805/schedstat <==;
+== prompts
+-rw-r--r--  1 root root  487 Dec  8 19:37 /root/q-strata/q_code_debug.txt
+-rw-r--r--  1 root root  695 Dec  8 19:37 /root/q-strata/q_code_python.txt
+-rw-r--r--  1 root root 1268 Dec  8 19:37 /root/q-strata/q_needle_context.txt
+-rw-r--r--  1 root root  591 Dec  8 19:37 /root/q-strata/q_reason_logic.txt
+-rw-r--r--  1 root root  288 Dec  8 19:37 /root/q-strata/q_reason_math.txt
+-rw-r--r--  1 root root  800 Dec  8 19:37 /root/q-strata/q_ru_grammar.txt
+-rw-r--r--  1 root root  383 Dec  8 19:37 /root/q-strata/q_tech_kv.txt
+
+/root/qe-lab/prompts/:
+total 6036
+drwxr-xr-x 21 root root    4096 Dec  8 13:19 .
+drwxr-xr-x 55 root root    4096 Dec  8 11:51 ..
+-rw-r--r--  1 root root 1092334 Dec  7 19:10 fill_128k.txt
+-rw-r--r--  1 root root 1640260 Dec  7 19:10 fill_192k.txt
+-rw-r--r--  1 root root 2177628 Dec  7 19:11 fill_255k.txt
+-rw-r--r--  1 root root  272463 Dec  7 19:10 fill_32k.txt
+-rw-r--r--  1 root root  546131 Dec  7 19:10 fill_64k.txt
+-rw-r--r--  1 root root   67794 Dec  7 19:10 fill_8k.txt
+drwxr-xr-x  2 root root    4096 Dec  8 09:31 pl280
+drwxr-xr-x  2 root root    4096 Dec  8 09:51 pl280kv4

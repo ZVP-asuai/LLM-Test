@@ -1,0 +1,19 @@
+cold       i=1 tok_s=287.6 ttft=0.045 gen=384/384 finish=length err=None
+warm       i=2 tok_s=287.6 ttft=0.021 gen=384/384 finish=length err=None
+new        i=3 tok_s=288.5 ttft=0.022 gen=384/384 finish=length err=None
+8k_new     i=4 tok_s=288.0 ttft=0.083 gen=307/307 finish=length err=None
+cold       i=1 tok_s=315.5 ttft=0.047 gen=384/384 finish=length err=None
+warm       i=2 tok_s=316.6 ttft=0.021 gen=384/384 finish=length err=None
+new        i=3 tok_s=318.9 ttft=0.022 gen=384/384 finish=length err=None
+8k_new     i=4 tok_s=316.2 ttft=0.083 gen=307/307 finish=length err=None
+DUMMY2_DONE 14:42:52
+== Запросы (окно генерации: первый..последний токен). tok/s — строка движка; ct131/соседи — средняя загрузка
+   контейнеров за окно, %; busy128 — занятость процессоров CT128 по хосту, %; run/wait — потоки экземпляра, %;
+   wsh — доля ожидания в очереди планировщика, %; g0/g1 — загрузка GPU, % / мощность, Вт / частота, МГц / T, C.
+run               cfg   p cat        i tok_s  ttft_ms pref_ms  ptok reused  gen acc% cache% pcie us/exp | ct131  mx nbrs busy128 kk cmt | run wait  wsh cg% | g0 util/W/MHz/C  g1 util/W/MHz/C
+
+== По конфигу и категории: медиана / минимум / максимум tok/s, разброс (max-min)/медиана, n — число запросов
+
+== Пары (внутри экземпляра — медиана по проходам): отношение tok/s SIMB / SIMA
+
+== Ограничения: ошибок/OOM/CUDA в запросах: 0; экземпляров со свёркой стартовых сообщений без расхождений: 2 из 2; тепловых остановок: 0; максимальная температура GPU: 20 C

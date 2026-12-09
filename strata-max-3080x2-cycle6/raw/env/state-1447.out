@@ -1,0 +1,22 @@
+now 14:44:59
+== units
+active inactive inactive 
+prod: pid=141800 since=Wed 2026-12-09 08:23:09 MSK api8080=200
+--config /var/lib/strata-data/strata-restored-20261208/config-run-pin.json
+== my processes (c6/c5/dummy/sampler)
+== gpu
+0, 18263 MiB, 20480 MiB, 20.91, 30.50 W
+1, 18403 MiB, 20480 MiB, 20.50, 27.56 W
+== sha prod configs
+63eb8ca9016452d8  /var/lib/strata-data/strata-restored-20261208/config-run-pin.json
+63eb8ca9016452d8  /var/lib/strata-data/strata-restored-20261208/config-run.json
+8f3ac7579b6ac34e  /var/lib/strata-data/strata-restored-20261208/config-run.json.pre-cycle5-20261209
+== last engine lines of prod
+strata serve: KV streaming: 96.99% of 2018070 block reads hit VRAM, 244.6 MiB read from RAM
+strata serve: suffix drafts: 7 windows, 36 of 38 drafts accepted
+[strata] done: 581 tokens in 44 s (98.5 tok/s) (stop, cancel=False), expert cache 88.8% hit (+0.6% of the routed experts over PCIe)
+request lines since prod start: 12
+== lab dir
+260K	/root/strata-research-20261208/c6
+analyze-DUMMY.txt dummy-req.jsonl host-dummytest.jsonl inst-DUMMY1.json inst-DUMMY2.json lab-DUMMY1.jsonl lab-DUMMY2.jsonl p0123-lab.jsonl p0126-lab.jsonl p0128-lab.jsonl req-DUMMY1.jsonl req-DUMMY2.jsonl 
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  225G  8.3G  97% /

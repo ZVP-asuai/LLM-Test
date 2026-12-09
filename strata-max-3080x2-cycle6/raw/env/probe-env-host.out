@@ -1,0 +1,64 @@
+now 14:19:47 epoch_ms=1796815187101
+Python 3.13.5
+64
+7.0.14-32-pve
+== cpuset lxc
+128: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63 cpu.max=max 100000 usage=67232513232
+130:  cpu.max= usage=
+131: 0,4,18-20,44,46,48 cpu.max=max 100000 usage=93495576307
+132: 22,36,42-43 cpu.max=max 100000 usage=6316210662
+135: 16,33-35 cpu.max=max 100000 usage=6291153382
+136: 37-38,40-41,45,47,49,51 cpu.max=max 100000 usage=15525217436
+137: 50,52-56,58-61 cpu.max=max 100000 usage=7766535650
+138: 1,17,21,62 cpu.max=max 100000 usage=6800740789
+145: 14-15,23-26,28,39,57,63 cpu.max=max 100000 usage=11571417937
+128 131 132 135 136 137 138 140 141 145 146 150 151 152 153 cgroup.controllers cgroup.events cgroup.freeze cgroup.kill cgroup.max.depth cgroup.max.descendants cgroup.pressure cgroup.procs cgroup.stat cgroup.stat.local cgroup.subtree_control cgroup.threads cgroup.type cpu.idle cpu.max cpu.max.burst cpu.pressure cpuset.cpus cpuset.cpus.effective cpuset.cpus.exclusive cpuset.cpus.exclusive.effective cpuset.cpus.partition cpuset.mems cpuset.mems.effective cpu.stat cpu.stat.local cpu.uclamp.max cpu.uclamp.min cpu.weight cpu.weight.nice dmem.current dmem.low dmem.max dmem.min hugetlb.1GB.current hugetlb.1GB.events hugetlb.1GB.events.local hugetlb.1GB.max hugetlb.1GB.numa_stat hugetlb.1GB.rsvd.current hugetlb.1GB.rsvd.max hugetlb.2MB.current hugetlb.2MB.events hugetlb.2MB.events.local hugetlb.2MB.max hugetlb.2MB.numa_stat hugetlb.2MB.rsvd.current hugetlb.2MB.rsvd.max io.max io.pressure io.prio.class io.stat io.weight memory.current memory.events memory.events.local memory.high memory.low memory.max memory.min memory.numa_stat memory.oom.group memory.peak memory.pressure memory.reclaim memory.stat memory.swap.current memory.swap.events memory.swap.high memory.swap.max memory.swap.peak memory.zswap.current memory.zswap.max memory.zswap.writeback misc.current misc.events misc.events.local misc.max misc.peak pids.current pids.events pids.events.local pids.max pids.peak rdma.current rdma.max 
+== cpufreq
+affected_cpus bios_limit boost cpb cpuinfo_avg_freq cpuinfo_cur_freq cpuinfo_max_freq cpuinfo_min_freq cpuinfo_transition_latency freqdomain_cpus related_cpus scaling_available_frequencies scaling_available_governors scaling_boost_frequencies scaling_cur_freq scaling_driver scaling_governor scaling_max_freq scaling_min_freq scaling_setspeed stats 
+acpi-cpufreq performance 3298752 2350000 
+boost policy0 policy1 policy10 policy11 policy12 policy13 policy14 policy15 policy16 policy17 policy18 policy19 policy2 policy20 policy21 policy22 policy23 policy24 policy25 policy26 policy27 policy28 policy29 policy3 policy30 policy31 policy32 policy33 policy34 policy35 policy36 policy37 policy38 policy39 policy4 policy40 policy41 policy42 policy43 policy44 policy45 policy46 policy47 policy48 policy49 policy5 policy50 policy51 policy52 policy53 policy54 policy55 policy56 policy57 policy58 policy59 policy6 policy60 policy61 policy62 policy63 policy7 policy8 policy9 
+2350000
+3299668
+== thp/vm
+/sys/kernel/mm/transparent_hugepage/enabled = always [madvise] never 
+/sys/kernel/mm/transparent_hugepage/defrag = always defer defer+madvise [madvise] never 
+/sys/kernel/mm/transparent_hugepage/khugepaged/scan_sleep_millisecs = 10000 
+/proc/sys/vm/compaction_proactiveness = 20 
+/proc/sys/vm/swappiness = 60 
+/proc/sys/vm/zone_reclaim_mode = 0 
+/proc/sys/vm/min_free_kbytes = 67584 
+/proc/sys/vm/watermark_scale_factor = 10 
+/proc/sys/vm/nr_hugepages = 0 
+== psi
+cpu: cat: /sys/fs/pressure/cpu: No such file or directory;
+memory: cat: /sys/fs/pressure/memory: No such file or directory;
+io: cat: /sys/fs/pressure/io: No such file or directory;
+== kthreads
+103 ksoftirqd/14 0 76
+109 ksoftirqd/15 0 144
+115 ksoftirqd/16 3 46
+122 ksoftirqd/17 3 69
+128 ksoftirqd/18 1 238
+134 ksoftirqd/19 3 119
+14 ksoftirqd/0 0 4011
+140 ksoftirqd/20 0 142
+146 ksoftirqd/21 1 110
+152 ksoftirqd/22 0 77
+158 ksoftirqd/23 0 93
+164 ksoftirqd/24 4 107
+== vmstat keys
+pgpgin 17453439076;pgpgout 753817367;pswpin 1040231;pswpout 2419162;allocstall_normal 18363;allocstall_movable 620590;pgmajfault 75377366;pgsteal_direct 92560112;pgscan_direct 134063776;kswapd_low_wmark_hit_quickly 73017;kswapd_high_wmark_hit_quickly 2505;pageoutrun 88674;oom_kill 0;compact_stall 1111148;compact_fail 746966;compact_success 364182;thp_fault_alloc 5161252;thp_fault_fallback 59286;thp_collapse_alloc 60990;thp_file_fallback 0;
+== mem
+MemTotal:       263756212 kB;MemAvailable:   85402388 kB;Cached:         111705432 kB;SwapCached:       372308 kB;SwapTotal:       8388604 kB;SwapFree:        4282268 kB;Dirty:             27032 kB;Writeback:             0 kB;AnonPages:      130269168 kB;Shmem:           8402972 kB;Slab:            4370336 kB;SReclaimable:    2940156 kB;SUnreclaim:      1430180 kB;WritebackTmp:          0 kB;
+== block
+dm-0 dm-1 dm-10 dm-11 dm-12 dm-13 dm-14 dm-15 dm-16 dm-17 dm-18 dm-19 dm-2 dm-20 dm-21 dm-22 dm-23 dm-24 dm-25 dm-26 dm-27 dm-28 dm-29 dm-3 dm-30 dm-31 dm-32 dm-33 dm-34 dm-35 dm-36 dm-37 dm-38 dm-39 dm-4 dm-40 dm-41 dm-42 dm-43 dm-44 dm-45 dm-5 dm-6 dm-7 dm-8 dm-9 loop0 loop1 loop2 loop3 loop4 loop5 loop6 loop7 nvme0n1 nvme1n1 nvme2n1 sda sdb sdc 
+ 9831558   140776 653560923  1754183  8698218  8049866 212221168  3311820        0  1310448  5291588       12        2     1792        2  1105213   225582
+== gpu
+/usr/bin/nvidia-smi
+0, 0, 30.72, 20.97, 210, 18263
+1, 0, 8.52, 17.16, 210, 4101
+2, 0, 35.74, 34.16, 210, 23996
+3, 0, 27.75, 21.03, 210, 18403
+== load
+6.13 5.28 4.06 9/2829 2700155
+procs_running 6;procs_blocked 0;

@@ -1,0 +1,44 @@
+strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9014 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+         Please wait and don't close this window; the server says when it is ready.
+strata generate: expert arena read through the file cache (buffered (not Windows))
+strata generate: expert cache auto: 16.01 GiB free, 2048 MiB reserved (+0 MiB for the draft head, +256 MiB for what is allocated after the cache) -> 4716 slots
+strata serve: --lookup-max-t 16: a layer split's windows stop at 8 tokens
+strata verify: window up to 8 tokens, 107.9 MiB of device buffers
+strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+strata verify: window up to 8 tokens, 107.9 MiB of device buffers
+strata dflash2: 106299-token draft head (275.7 MiB), drafter 688 MiB of VRAM (Q4_0 weights)
+strata dflash2: selector codebooks: Q4_0 rows (about 174 MiB less than bf16)
+strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 5 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the drafter is on CUDA1 (l
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: after the expert cache was written 2303 MiB were free; 330 MiB were taken since (priced: 0 MiB of draft head and buffers + 256 MiB for the rest), 330 MiB of it for the rest
+strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8
+strata verify: capturing the 4-token window (1879 MiB of VRAM free)
+strata verify: the 4-token window's kernel node priorities (range 0..-5): 60 x prio -5; 794 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 4-token window (upload no error, sync no error) in 9.3 ms
+strata verify: capturing the 4-token window (1741 MiB of VRAM free)
+strata verify: the 4-token window's kernel node priorities (range 0..-5): 60 x prio -5; 754 x prio -2; 168 x prio 0; captured from the streams (48 forks, 48 tails noted)
+strata verify: captured the 4-token window (upload no error, sync no error) in 8.5 ms
+== systemd cat
+# /run/systemd/transient/strata-restored.service
+# This is a transient unit file, created programmatically via the systemd API. Do not edit.
+[Unit]
+Description=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/strata-restored-20261208/config-run-pin.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 127.0.0.1 --port 8080 --parallel 1 --lazy --offline --no-fit-max-tokens
+CollectMode=inactive-or-failed
+
+[Service]
+User=strata
+Group=strata
+LimitMEMLOCK=infinity
+LimitMEMLOCK=infinity
+RuntimeMaxSec=12h
+TimeoutStopSec=6s
+WorkingDirectory=/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64
+StandardOutput=append:/var/lib/strata-data/strata-restored-20261208/server.log
+StandardError=append:/var/lib/strata-data/strata-restored-20261208/server.log
+Environment="HOME=/opt/strata-0221" "CUDA_DEVICE_ORDER=PCI_BUS_ID"
+ExecStart=
+ExecStart="/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12" "-m" "serve.server" "--engine" "strata" "--config" "/var/lib/strata-data/strata-restored-20261208/config-run-pin.json" "--tokenizer" "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer" "--host" "127.0.0.1" "--port" "8080" "--parallel" "1" "--lazy" "--offline" "--no-fit-
+== unit files
+-rw-r--r--  1 root root 1664 Nov  5 21:33 strata@.service
+-rw-r--r--  1 root root 1654 Nov  5 21:33 strata@.service.bak-20261105-visionB
+-rw-r--r--  1 root root 1460 Nov 18 16:02 test-strata-0215.service
