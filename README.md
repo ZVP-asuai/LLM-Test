@@ -60,6 +60,7 @@ GitHub Settings → Pages → Build and deployment → Source: GitHub Actions. W
 7. Не коммитить секреты, токены, приватные дампы и веса моделей.
 
 ## Последние отчёты
+- [Strata 0.2.29 — финальная конфигурация Qwen3.8 Flash Next на 2× RTX 3080, 09.12.2026](strata-final-0229-20261209/report.md) ([оглавление](strata-final-0229-20261209/README.md), тег `strata-final-0.2.29-20261209`)
 - [Qwen3.8 — контрольная квалификация 30.11.2026](benchmarks/results/2026/ct128-20261201/baseline/REPORT-RU.md)
 - [Архив экспериментов 30.11–01.12.2026](benchmarks/results/2026/ct128-20261201/README.md)
 - [QSA Select — TP1 CUDA-патчи и результаты](benchmarks/results/2026/ct128-20261201/qsa-tp1/README.md)
