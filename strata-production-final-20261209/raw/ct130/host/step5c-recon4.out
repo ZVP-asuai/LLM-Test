@@ -1,0 +1,90 @@
+=== РАЗВЕДКА 4 CT130: что ещё работает 2026-12-09 23:40:13 MSK
+--- карты:
+0, GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2, NVIDIA GeForce RTX 3080, 1 MiB, 20480 MiB
+1, GPU-b7699725-1a85-e056-dfc3-74c6495187b6, NVIDIA GeForce RTX 3080, 1 MiB, 20480 MiB
+--- включённые юниты:
+apparmor.service console-setup.service cron.service dmesg.service e2scrub_reap.service engine-agent.service keyboard-setup.service networkd-dispatcher.service nftables.service node-exporter.service po
+stfix-resolvconf.service proxmox-regenerate-snakeoil.service qwen-3.8v-flash-u-256k.service rsync.service rsyslog.service setvtrgb.service ssh.service ssl-cert.service sysstat.service systemd-confext.
+service systemd-network-generator.service systemd-networkd-wait-online.service systemd-networkd.service systemd-pcrlock-file-system.service systemd-pcrlock-firmware-code.service systemd-pcrlock-firmwa
+re-config.service systemd-pcrlock-machine-id.service systemd-pcrlock-make-policy.service systemd-pcrlock-secureboot-authority.service systemd-pcrlock-secureboot-policy.service systemd-pstore.service s
+ystemd-resolved.service systemd-sysext.service systemd-timesyncd.service ua-reboot-cmds.service ubuntu-advantage.service ufw.service ssh.socket systemd-networkd.socket systemd-pcrextend.socket systemd
+-sysext.socket uuidd.socket 
+--- включённые таймеры:
+apt-daily-upgrade.timer apt-daily.timer dpkg-db-backup.timer e2scrub_all.timer fstrim.timer logrotate.timer man-db.timer motd-news.timer sysstat-collect.timer sysstat-summary.timer systemd-sysupdate-reboot.timer systemd-sysupdate.timer ua-timer.timer 
+--- слушающие порты (адрес, процесс):
+0.0.0.0:22 sshd
+0.0.0.0:8080 python3.12
+127.0.0.53%lo:53 systemd-resolve
+127.0.0.54:53 systemd-resolve
+192.168.1.130:8100 uvicorn
+192.168.1.130:9100 node_exporter
+[::]:22 sshd
+--- docker:
+нет docker
+--- когда созданы прежние файлы:
+-rw-r--r-- 1 root   root   1192 2026-11-25 18:24 /etc/systemd/system/qwen-3.8v-flash-u-256k.service
+-rw-r--r-- 1 root   root   1071 2026-11-18 17:59 /etc/systemd/system/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215
+drwxr-xr-x 6 strata strata 4096 2026-11-25 17:10 /opt/strata-0221
+drwxr-xr-x 2 root   root   4096 2026-11-25 17:10 /opt/strata-ab-lookup7015-92vv1b8g
+drwxr-xr-x 5 strata strata 4096 2026-11-18 12:39 /opt/strata-latest
+-rwxr-xr-x 1 root   root    615 2026-11-18 17:59 /usr/local/sbin/vram-reserve-apply.sh
+--- журнал движка прежнего экземпляра: 174386 строк, изменён 2026-12-08 19:07:49
+174297:strata serve: KV streaming: 99.55% of 48399294 block reads hit VRAM, 878.3 MiB read from RAM
+174305:strata serve: KV streaming: 99.49% of 53905014 block reads hit VRAM, 1109.1 MiB read from RAM
+174312:strata serve: KV streaming: 99.40% of 59142702 block reads hit VRAM, 1428.5 MiB read from RAM
+174321:strata serve: KV streaming: 99.35% of 61388742 block reads hit VRAM, 1598.4 MiB read from RAM
+174326:strata serve: KV streaming: 99.34% of 62870700 block reads hit VRAM, 1681.5 MiB read from RAM
+174333:strata serve: KV streaming: 99.33% of 63884334 block reads hit VRAM, 1728.5 MiB read from RAM
+174342:strata serve: KV streaming: 99.32% of 64981140 block reads hit VRAM, 1790.3 MiB read from RAM
+174349:strata serve: KV streaming: 99.29% of 67861878 block reads hit VRAM, 1947.8 MiB read from RAM
+174357:strata serve: KV streaming: 99.28% of 69115860 block reads hit VRAM, 2008.7 MiB read from RAM
+174365:strata serve: KV streaming: 99.27% of 70764204 block reads hit VRAM, 2080.0 MiB read from RAM
+174371:strata serve: KV streaming: 99.26% of 71780916 block reads hit VRAM, 2126.0 MiB read from RAM
+174377:strata serve: KV streaming: 99.27% of 72923970 block reads hit VRAM, 2158.5 MiB read from RAM
+174384:strata serve: KV streaming: 99.22% of 76593450 block reads hit VRAM, 2392.1 MiB read from RAM
+174386:strata serve: VRAM 2048 MiB kept free on each card: the expert caches hold 8736 of 8858 slots (25.50 of 25.85 GiB over 2 cache(s)), CUDA0 2083 MiB free now, prompt chunk 8192, in 137 ms
+--- последние строки журнала движка:
+strata draft: request 153 drafter=dflash2 window<=8 tokens=1014 rounds=699 decode_ms=14953.0 keep_ms=0.0 (0.000 per round)
+strata serve: prompt 65707 tokens = 64534 reused + 1173 read in 1642 ms (714.4 tok/s), 1014 generated in 14953 ms (67.8 tok/s), drafts accepted 315 of 488, 6 checkpoints
+strata serve: decode expert cache hit rate: 89.1% (493864 hits / 554052 lookups); 15708 more read by the GPU over PCIe or from another GPU (2.8% of all 569760 routed)
+strata serve: KV streaming: 99.22% of 76593450 block reads hit VRAM, 2392.1 MiB read from RAM
+strata serve: suffix drafts: 19 windows, 22 of 38 drafts accepted
+strata serve: VRAM 2048 MiB kept free on each card: the expert caches hold 8736 of 8858 slots (25.50 of 25.85 GiB over 2 cache(s)), CUDA0 2083 MiB free now, prompt chunk 8192, in 137 ms
+--- vram-reserve-apply.sh (что делает):
+#!/bin/bash
+# Ждёт порт 8080 и задаёт постоянный резерв VRAM движка (аналог --vram-reserve-mib 2048).
+# Сервер отвечает "not loaded, applied when the model loads" и применяет резерв при загрузке.
+set -u
+for i in $(seq 1 30); do
+  out=$(curl -s -m 5 -X POST http://127.0.0.1:8080/v1/vram \
+    -H "Content-Type: application/json" -d '{"reserve_mib": 2048}' 2>/dev/null)
+  if [ -n "$out" ]; then
+    echo "vram reserve applied: $out"
+    exit 0
+  fi
+  sleep 2
+done
+echo "vram reserve FAILED: server did not answer in 60s" >&2
+exit 1
+--- /var/lib/strata-data, размеры:
+6.5G	/var/lib/strata-data/mtp
+4.1G	/var/lib/strata-data/final-20261209
+1.4G	/var/lib/strata-data/packs
+823M	/var/lib/strata-data/dflash2
+324M	/var/lib/strata-data/ct128-tuned-lab
+22M	/var/lib/strata-data/prod-qwen-3.8v-flash-u-256k
+700K	/var/lib/strata-data/longctx-xhigh-nearfull-KRjQLL
+512K	/var/lib/strata-data/qwen-rewrite-prod-d04n4i
+504K	/var/lib/strata-data/qwen-rewrite-control16-P4EHi6
+340K	/var/lib/strata-data/qwen-quality-df-base-b-ESdyYw
+196K	/var/lib/strata-data/expert-profile.bin
+8.0K	/var/lib/strata-data/qwen-routeexact-cJ3dkN
+8.0K	/var/lib/strata-data/conversation-spill
+8.0K	/var/lib/strata-data/bench_ttft.py
+8.0K	/var/lib/strata-data/bench_needle.py
+4.0K	/var/lib/strata-data/models
+4.0K	/var/lib/strata-data/launch-2.log
+4.0K	/var/lib/strata-data/launch-256k.log
+4.0K	/var/lib/strata-data/launch-1.log
+4.0K	/var/lib/strata-data/launch-128k.log
+=== конец 23:40:14

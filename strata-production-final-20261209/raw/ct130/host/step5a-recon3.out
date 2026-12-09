@@ -1,0 +1,74 @@
+=== РАЗВЕДКА 3 CT130 2026-12-09 23:37:46 MSK
+--- состояние юнита qwen-3.8v-flash-u-256k.service:
+Restart=no
+Result=success
+NRestarts=0
+ExecMainStartTimestamp=Wed 2026-12-09 23:32:26 MSK
+ExecMainPID=332
+Id=qwen-3.8v-flash-u-256k.service
+Description=Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16)
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+--- файл юнита (systemctl cat), секреты скрыты:
+# /etc/systemd/system/qwen-3.8v-flash-u-256k.service
+[Unit]
+Description=Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=strata
+Group=strata
+Environment=HOME=/opt/strata-0221
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+Environment=CUDA_VISIBLE_DEVICES=GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2
+Environment=STRATA_ALLOWED_HOSTS=192.168.1.130
+LimitMEMLOCK=infinity
+TimeoutStartSec=600
+TimeoutStopSec=300
+WorkingDirectory=/opt/strata-0221/.local/share/strata/terminal/0.1.67
+ExecStart=/opt/strata-0221/.local/share/strata/terminal/0.1.67/python/bin/python3.12 -m serve.server --engine strata --config /opt/strata-0221/.local/state/strata/launch/qwen-3.8v-flash-u-256k.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --port 8080 --idle-unload 1800 --lazy --min-free-vram-mib 1000
+ExecStartPost=/usr/local/sbin/vram-reserve-apply.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/var/lib/strata-data /opt/strata-0221/.local /opt/strata-0221/.config /opt/strata-0221/.cache
+SupplementaryGroups=render
+
+[Install]
+WantedBy=multi-user.target
+--- хвост командной строки после --port 8080:
+ --idle-unload 1800 --lazy --min-free-vram-mib 1000 
+--- поле no_key конфигурации: True
+--- /v1/models без ключа:
+{"object": "list", "data": [{"id": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "object": "model", "created": 1796848348, "owned_by": "strata", "status": {"value": "unloaded"}, "max_model_len": 262144, "context_length": 262144, "max_context_length": 262144, "limit": {"context": 262144, "output": 262136}, "meta": {"n_ctx": 262144, "llamaswap": {"max_output_tokens": 262136}}, "architecture": {"input_modalities": ["text", "image"], "output_modalities": ["text"]}}]}
+
+--- /health без ключа:
+{"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "family": null, "images": true, "api_key": false, "image_generation": false, "loaded": false, "service": "strata"} [HTTP 200]
+
+--- /mnt/models:
+/mnt/models-store
+ls: cannot access '/mnt/models-store/models': No such file or directory
+lrwxrwxrwx  1 root   root      17 Nov  4 16:30 /mnt/models -> /mnt/models-store
+drwxr-xr-x 14 nobody nogroup 4096 Dec  7 14:26 /mnt/models-store
+--- юниты в системе (qwen|strata|llm|serve):
+qwen-3.8v-flash-u-256k.service               enabled         enabled
+strata-night-unload.service                  static          -
+strata-night-unload.timer                    disabled        enabled
+--- journal юнита, последние строки:
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: [strata] drafting: DFlash2 alone (--draft dflash2, --draft-conf 0.85)
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: [strata] drafting: draft vocabulary: draft_vocab.bin (set by you)
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: [strata] thinking level: medium (reasoning_effort in the config; a request, or the Chat settings shared with other apps, can set its own)
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: [strata] also answers to the host names 192.168.1.130 (allowed_hosts)
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: [strata] the model unloads after 1800.0 s without requests
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: [strata] images: the image encoder starts with the first picture and stops after 120 s without one
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 262144 tokens, images on)
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]:        open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]:        from other devices: http://192.168.1.130:8080/   (API: http://192.168.1.130:8080/v1)
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]:        WARNING: no API key: anyone who can reach port 8080 can use the model. Add an API key to keep others out.
+Dec 09 23:32:28 Qwen-FlashNext vram-reserve-apply.sh[333]: vram reserve applied: {"status": "not loaded", "reserve_mib": 2048, "note": "applied when the model loads"}
+Dec 09 23:32:28 Qwen-FlashNext systemd[1]: Started qwen-3.8v-flash-u-256k.service - Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16).
+=== конец 23:37:47

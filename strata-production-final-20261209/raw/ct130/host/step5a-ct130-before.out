@@ -1,0 +1,40 @@
+=== ШАГ 5a, внутри CT130 2026-12-09 23:32:50 MSK host=Qwen-FlashNext
+--- место до доставки:
+Filesystem                             Size  Used Avail Use% Mounted on
+/dev/mapper/nvme--ai-vm--130--disk--0  256G   17G  227G   7% /
+/dev/mapper/nvme--ai-vm--130--disk--0  256G   17G  227G   7% /
+/dev/mapper/nvme--ai-vm--130--disk--0  256G   17G  227G   7% /
+--- юниты Strata:
+strata-night-unload.service static -
+--- память карт:
+0, 1 MiB
+1, 1 MiB
+--- пользователь, ключ, порт 8080:
+uid=999(strata) gid=990(strata) groups=990(strata)
+total 0
+LISTEN 0      256    0.0.0.0:8080 0.0.0.0:*
+--- /var/lib/strata-data и смонтированное хранилище:
+total 284
+drwxr-xr-x 14 strata strata   4096 Nov 25 18:24 .
+drwxr-xr-x 26 root   root     4096 Nov  6 17:32 ..
+-rw-r--r--  1 strata strata   5196 Oct 30 23:29 bench_needle.py
+-rw-r--r--  1 strata strata   4821 Oct 30 22:41 bench_ttft.py
+drwxr-xr-x  3 strata strata   4096 Dec  6 09:34 conversation-spill
+drwxr-x---  2 strata strata   4096 Nov 24 23:38 ct128-tuned-lab
+drwxr-xr-x  2 strata strata   4096 Nov  6 18:03 dflash2
+-rw-r--r--  1 strata strata 196632 Nov 18 17:59 expert-profile.bin
+-rw-rw-r--  1 strata strata   1444 Oct 30 23:30 launch-128k.log
+-rw-rw-r--  1 strata strata   3083 Oct 30 22:38 launch-1.log
+-rw-rw-r--  1 strata strata   1453 Oct 30 23:34 launch-256k.log
+-rw-rw-r--  1 strata strata   1098 Oct 30 22:54 launch-2.log
+drwxr-x---  2 strata strata   4096 Nov 25 17:26 longctx-xhigh-nearfull-KRjQLL
+drwxrwxr-x  2 strata strata   4096 Nov  6 22:49 models
+drwxrwxr-x  4 strata strata   4096 Nov  6 17:18 mtp
+drwxrwxr-x  3 strata strata   4096 Nov  9 14:46 packs
+drwxr-x---  2 strata strata   4096 Nov 25 18:24 prod-qwen-3.8v-flash-u-256k
+drwxr-x---  2 strata strata   4096 Nov 25 17:16 qwen-quality-df-base-b-ESdyYw
+drwxr-x---  2 strata strata   4096 Nov 25 17:23 qwen-rewrite-control16-P4EHi6
+drwxr-x---  2 strata strata   4096 Nov 25 17:32 qwen-rewrite-prod-d04n4i
+drwxr-x---  2 strata strata   4096 Nov 25 17:10 qwen-routeexact-cJ3dkN
+/mnt/models-store /dev/mapper/nvme--ai-ai--models[/models] ext4   ro,relatime,stripe=16
+=== конец 23:32:50

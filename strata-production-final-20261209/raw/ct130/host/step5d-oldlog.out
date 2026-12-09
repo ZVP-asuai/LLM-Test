@@ -1,0 +1,60 @@
+=== РАЗВЕДКА 5 CT130: на каких картах работал прежний сервер 2026-12-09 23:41:46 MSK
+--- журнал движка: строки о картах и загрузке (последние 30 совпадений):
+172824:strata serve: VRAM 2048 MiB kept free on each card: the expert caches hold 8858 of 8858 slots (25.85 of 25.85 GiB over 2 cache(s)), CUDA0 2131 MiB free now, prompt chunk 8192, in 3 ms
+173118:strata generate: layer split across 2 GPUs: CUDA0, then CUDA1 (split auto)
+173127:strata generate: layer split: CUDA1 PCIe probe 25.0 GB/s (best of 24.9 24.9 24.9 25.0) -> pcie_frac 0.55
+173129:strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.12 GiB free before its session carve
+173130:strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.70 GiB free before its session carve
+173131:strata generate: layer split auto: CUDA0 link 25.6 GB/s -> miss cost x1.00
+173132:strata generate: layer split auto: CUDA1 link 25.1 GB/s -> miss cost x1.00
+173133:strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9014 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+173135:strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+173136:strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+173138:strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+173141:strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.53 GiB free
+173142:strata generate: GPU 0: NVIDIA GeForce RTX 3080, compute capability 8.6
+173160:strata generate: layer split, CUDA1: 14.78 GiB free of 19.60, room for experts 12.27 GiB
+173161:strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4208 slots (12.27 GiB), 4208 of its 12288 profiled pairs; slot 0 verified
+173162:strata generate: layer split: CUDA0 runs layers 0-23
+173163:strata generate: layer split auto: L2 probe: the split is startable on the live free figures
+173170:strata serve: layer split of two cards: the CPU prefill share is armed by default, as on one card (STRATA_SPLIT_CPU_SHARE=0 turns it off)
+173172:strata serve: the prompt path borrows 1701 CUDA0 cache slots (4.98 GiB)
+173173:strata serve:   CUDA1 prompt path borrows 1708 of its 4208 slots (4.98 GiB)
+173175:strata serve: --lookup-max-t 16: a layer split's windows stop at 8 tokens
+173178:strata serve: layer split: layers 0-23 (CUDA0), 24-47 (CUDA1), one hand-off per window
+173183:strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 5 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the draft
+173186:strata serve: STRATA_ADAPT_FETCH is off (a layer split)
+173187:strata serve: adaptive overlap: off: not on a layer split
+173193:strata serve: VRAM 2048 MiB kept free on each card: the expert caches hold 8858 of 8858 slots (25.85 of 25.85 GiB over 2 cache(s)), CUDA0 2131 MiB free now, prompt chunk 8192, in 2 ms
+173194:strata serve: VRAM 4096 MiB kept free on each card: the expert caches hold 7708 of 8858 slots (22.50 of 25.85 GiB over 2 cache(s)), CUDA0 3745 MiB free now, prompt chunk 8192, in 19 ms
+174061:strata serve: VRAM 2048 MiB kept free on each card: the expert caches hold 8736 of 8858 slots (25.50 of 25.85 GiB over 2 cache(s)), CUDA0 2083 MiB free now, prompt chunk 8192, in 136 ms
+174112:strata serve: VRAM 4096 MiB kept free on each card: the expert caches hold 7708 of 8858 slots (22.50 of 25.85 GiB over 2 cache(s)), CUDA0 3619 MiB free now, prompt chunk 8192, in 14 ms
+174386:strata serve: VRAM 2048 MiB kept free on each card: the expert caches hold 8736 of 8858 slots (25.50 of 25.85 GiB over 2 cache(s)), CUDA0 2083 MiB free now, prompt chunk 8192, in 137 ms
+--- журнал юнита, ошибки и загрузки (с 1 декабря):
+Dec 07 14:13:05 Qwen-FlashNext python3.12[355]: [strata] model unloaded; the next request loads it again
+Dec 07 14:18:36 Qwen-FlashNext python3.12[355]: [strata] loading the model again (it was unloaded) ...
+Dec 07 14:19:41 Qwen-FlashNext python3.12[355]: [strata] experts loaded: 71.73 GiB at 13.98 GiB/s (65 s so far)
+Dec 07 16:28:02 Qwen-FlashNext python3.12[355]: [strata] model unloaded; the next request loads it again
+Dec 07 16:38:48 Qwen-FlashNext python3.12[355]: [strata] loading the model again (it was unloaded) ...
+Dec 07 16:40:16 Qwen-FlashNext python3.12[355]: [strata] experts loaded: 71.73 GiB at 2.21 GiB/s (88 s so far)
+Dec 07 17:28:50 Qwen-FlashNext python3.12[355]: [strata] model unloaded; the next request loads it again
+Dec 07 18:18:29 Qwen-FlashNext python3.12[355]: [strata] stopped
+Dec 07 18:18:30 Qwen-FlashNext systemd[1]: Stopped qwen-3.8v-flash-u-256k.service - Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16).
+Dec 08 18:09:48 Qwen-FlashNext python3.12[332]: model unloaded; the first request loads it ...
+Dec 08 18:09:48 Qwen-FlashNext python3.12[332]: [strata] the model unloads after 1800.0 s without requests
+Dec 08 18:09:48 Qwen-FlashNext vram-reserve-apply.sh[333]: vram reserve applied: {"status": "not loaded", "reserve_mib": 2048, "note": "applied when the model loads"}
+Dec 08 18:09:48 Qwen-FlashNext systemd[1]: Started qwen-3.8v-flash-u-256k.service - Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16).
+Dec 08 18:12:34 Qwen-FlashNext python3.12[332]: [strata] loading the model again (it was unloaded) ...
+Dec 08 18:14:25 Qwen-FlashNext python3.12[332]: [strata] experts loaded: 71.73 GiB at 1.78 GiB/s (111 s so far)
+Dec 08 18:14:34 Qwen-FlashNext python3.12[332]: [strata] images: the image encoder started in 2.0 s, 1284 MiB of VRAM
+Dec 08 18:55:49 Qwen-FlashNext python3.12[332]: [strata] images: the image encoder stopped after 120 s without a picture; the expert cache took its VRAM back (26112 of 26468 MiB)
+Dec 08 18:57:37 Qwen-FlashNext python3.12[332]: [strata] images: the image encoder started in 1.4 s, 1284 MiB of VRAM
+Dec 08 19:07:49 Qwen-FlashNext python3.12[332]: [strata] images: the image encoder stopped after 120 s without a picture; the expert cache took its VRAM back (26112 of 26468 MiB)
+Dec 08 19:08:58 Qwen-FlashNext python3.12[332]: [strata] stopped
+Dec 08 19:08:58 Qwen-FlashNext systemd[1]: Stopped qwen-3.8v-flash-u-256k.service - Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16).
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: model unloaded; the first request loads it ...
+Dec 09 23:32:28 Qwen-FlashNext python3.12[332]: [strata] the model unloads after 1800.0 s without requests
+Dec 09 23:32:28 Qwen-FlashNext vram-reserve-apply.sh[333]: vram reserve applied: {"status": "not loaded", "reserve_mib": 2048, "note": "applied when the model loads"}
+Dec 09 23:32:28 Qwen-FlashNext systemd[1]: Started qwen-3.8v-flash-u-256k.service - Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16).
+--- journal: всего строк с 1 декабря: 100488; первая строка: Nov 26 20:14:35 LLM python3.12[6697]: [strata] thinking: 1464 of budget 98304 (max 131072) tokens, 84.5 tok/s, 18 s
+=== конец 23:43:46

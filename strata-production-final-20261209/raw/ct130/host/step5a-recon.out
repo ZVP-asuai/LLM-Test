@@ -1,0 +1,65 @@
+=== РАЗВЕДКА CT130 2026-12-09 23:33:22 MSK host=Qwen-FlashNext
+--- кто слушает 8080:
+LISTEN 0      256    0.0.0.0:8080 0.0.0.0:* users:(("python3.12",pid=332,fd=17))
+--- процессы strata/serve (по памяти):
+    332 strata   4122883328 215956 /opt/strata-0221/.local/share/strata/terminal/0.1.67/python/bin/python3.12 -m serve.server --engine strata --config /opt/strata-0221/.local/state/strata/launch/qwen-3.8v-flash-u-256k.json --tokenizer /var/lib/strata-data/pack
+    407 root     4122883264 2560 sed -u -E s/((STRATA_)?API_?KEY|TOKEN|PASSWORD|SECRET)=[^ "]*/\1=***/Ig; s/(Bearer)[[:space:]]+[A-Za-z0-9._~+\/=-]+/\1 ***/g; s/(--?(api-?)?key[= ])[^ ]+/\1***/Ig
+--- юниты и файлы юнитов со strata:
+strata-night-unload.service static   -
+strata-night-unload.timer   disabled enabled
+-rw-r--r--  1 root root  492 Nov  9 14:58 strata-night-unload.service
+-rw-r--r--  1 root root  176 Nov  9 14:58 strata-night-unload.timer
+--- таймеры:
+NEXT                            LEFT LAST                         PASSED UNIT                           ACTIVATES
+--- тексты юнитов (секреты скрыты):
+##### /etc/systemd/system/strata-night-unload.service
+[Unit]
+Description=Night unload of the Strata model (free the GPU before morning)
+
+[Service]
+Type=oneshot
+# Штатный unload serve.server: ждёт активный ход до 300 с, затем выгружает веса.
+# Юнит модели остаётся active (lazy): первый утренний запрос загрузит её сам (~1 мин).
+ExecStart=/usr/bin/curl -sS -m 330 -X POST -H Content-Type:application/json -d {} http://127.0.0.1:8080/v1/unload?wait=1
+##### /etc/systemd/system/strata-night-unload.timer
+[Unit]
+Description=Run strata-night-unload daily at 04:10
+
+[Timer]
+OnCalendar=*-*-* 04:10:00
+Persistent=true
+Unit=strata-night-unload.service
+
+[Install]
+WantedBy=timers.target
+--- /etc/strata:
+total 8
+drwx------  2 root root 4096 Nov  4 18:46 .
+drwxr-xr-x 95 root root 4096 Dec  9 23:32 ..
+--- файлы, где упоминается STRATA_API_KEY (только имена):
+--- старые данные (МиБ):
+6607	/var/lib/strata-data/mtp
+1427	/var/lib/strata-data/packs
+823	/var/lib/strata-data/dflash2
+324	/var/lib/strata-data/ct128-tuned-lab
+22	/var/lib/strata-data/prod-qwen-3.8v-flash-u-256k
+1	/var/lib/strata-data/qwen-routeexact-cJ3dkN
+1	/var/lib/strata-data/qwen-rewrite-prod-d04n4i
+1	/var/lib/strata-data/qwen-rewrite-control16-P4EHi6
+1	/var/lib/strata-data/qwen-quality-df-base-b-ESdyYw
+1	/var/lib/strata-data/models
+1	/var/lib/strata-data/longctx-xhigh-nearfull-KRjQLL
+1	/var/lib/strata-data/launch-2.log
+1	/var/lib/strata-data/launch-256k.log
+1	/var/lib/strata-data/launch-1.log
+1	/var/lib/strata-data/launch-128k.log
+1	/var/lib/strata-data/expert-profile.bin
+1	/var/lib/strata-data/conversation-spill
+1	/var/lib/strata-data/bench_ttft.py
+1	/var/lib/strata-data/bench_needle.py
+--- память, загрузка:
+               total        used        free      shared  buff/cache   available
+Mem:             195           0         194           0           0         195
+Swap:              7           0           7
+ 23:33:22 up 0 min,  0 user,  load average: 5.78, 6.21, 6.07
+=== конец разведки 23:33:22

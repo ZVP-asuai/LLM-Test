@@ -1,0 +1,142 @@
+=== РАЗВЕДКА 2 CT130 2026-12-09 23:34:29 MSK
+pid слушателя 8080: 332
+--- процесс:
+    PID    PPID USER                      STARTED CMD
+    332       1 strata   Wed Dec  9 23:32:25 2026 /opt/strata-0221/.local/share/strata/terminal/0.1.67/python/bin/python3.12 -m serve.server --engine strata --config /opt/strata-0221/.local/state/strata/launch/qwen-3.8v-flash-u-256k.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --port 8080 --idle-unload 1800 --lazy --min-free-vram-mib 1000
+--- cwd: /opt/strata-0221/.local/share/strata/terminal/0.1.67
+--- имена переменных окружения процесса (без значений):
+CUDA_DEVICE_ORDER CUDA_VISIBLE_DEVICES HOME INVOCATION_ID JOURNAL_STREAM LANG LOGNAME MEMORY_PRESSURE_WATCH MEMORY_PRESSURE_WRITE PATH STRATA_ALLOWED_HOSTS SYSTEMD_EXEC_PID USER 
+--- STRATA_API_KEY в окружении процесса задан: 0
+--- ответ API без ключа (изнутри CT130):
+HTTP 200
+--- конфигурация старого сервера: /opt/strata-0221/.local/state/strata/launch/qwen-3.8v-flash-u-256k.json (значения полей key/token/secret скрыты)
+{
+ "args": [
+  "--pack",
+  "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06",
+  "--native",
+  "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+  "--expert-profile",
+  "/var/lib/strata-data/expert-profile.bin",
+  "--expert-cache",
+  "auto",
+  "--prefill",
+  "auto",
+  "--max-context",
+  "262144",
+  "--kv",
+  "int8",
+  "--ple-io",
+  "ram",
+  "--kv-resident",
+  "32768",
+  "--vision",
+  "--vram-elastic",
+  "--conversation-cache-slots",
+  "12",
+  "--conversation-cache-mib",
+  "16384",
+  "--draft",
+  "dflash2",
+  "--draft-model",
+  "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+  "--draft-fallback",
+  "none",
+  "--mtp-draft-vocab",
+  "/var/lib/strata-data/dflash2/draft_vocab.bin",
+  "--spec",
+  "8",
+  "--draft-cap",
+  16,
+  "--draft-conf",
+  0.85,
+  "--aux-cpus",
+  "auto",
+  "--lookup-max-t",
+  16,
+  "--lookup-sizes",
+  "7,8,12,16",
+  "--vram-reserve-mib",
+  2048
+ ],
+ "model_name": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision",
+ "env": {
+  "STRATA_HC_Q8": "1",
+  "STRATA_ROUTE_TAIL_SKIP": "0",
+  "STRATA_SELECT_TWO_PASS": "1",
+  "STRATA_PREFILL_ROUTED_STREAM": "1",
+  "STRATA_ADAPT_FETCH": "2",
+  "STRATA_READ_AHEAD": 8,
+  "STRATA_ROUTE_RESIDENT": "0",
+  "STRATA_NO_ARENA_THP": "1",
+  "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+  "STRATA_FUSE_WAIT": "0",
+  "STRATA_CACHE_PIN_FRAC": "0",
+  "STRATA_DF2_LOOKUP_SKIP": "0",
+  "STRATA_DRAFT_LOG": "1",
+  "STRATA_ROW_PF": "0"
+ },
+ "gpu": [
+  0,
+  1
+ ],
+ "vision": {
+  "exe": "/opt/strata-0221/.local/share/strata/components/engine/0.1.67-linux-x86_64-cuda-cuda13/strata-vision",
+  "mmproj": "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf",
+  "model": "/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf",
+  "gpu": true,
+  "elastic": true,
+  "max_tokens": "***"
+ },
+ "drafting": "dflash2",
+ "user_args": [
+  "--spec",
+  "8",
+  "--draft-cap",
+  "16",
+  "--lookup-max-t",
+  "16",
+  "--lookup-sizes",
+  "7,8,12,16",
+  "--draft-model",
+  "/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack",
+  "--draft-conf",
+  "0.85"
+ ],
+ "exe": "/opt/strata-ab-lookup7015-92vv1b8g/strata",
+ "cwd": "/opt/strata-0221/.local/share/strata/terminal/0.1.67",
+ "log": "/var/lib/strata-data/prod-qwen-3.8v-flash-u-256k/engine.log",
+ "host": "0.0.0.0",
+ "port": 8080,
+ "no_key": "***",
+ "open_browser": false,
+ "lib_dirs": [
+  "/opt/strata-ab-lookup7015-92vv1b8g"
+ ],
+ "parallel": 1,
+ "layer_split": "auto",
+ "reasoning_effort": "medium"
+}
+--- чем запускается при старте контейнера (только имена файлов):
+/etc/systemd/system/strata-night-unload.service
+/etc/systemd/system/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215
+/etc/systemd/system/qwen-3.8v-flash-u-256k.service
+root crontab (strata/serve/reboot):
+crontab strata:
+rc.local:
+ls: cannot access '/etc/rc.local': No such file or directory
+--- сценарии запуска в /opt и данных (имена):
+total 24
+drwxr-xr-x 6 strata strata 4096 Nov 25 17:10 .
+drwxr-xr-x 8 root   root   4096 Dec  6 09:50 ..
+drwxr-x--- 2 strata strata 4096 Nov 25 17:10 .cache
+drwxr-x--- 2 strata strata 4096 Nov 25 17:10 .config
+drwxr-xr-x 5 strata strata 4096 Nov 25 17:10 .local
+drwx------ 3 strata strata 4096 Nov 25 17:10 .nv
+total 12
+drwxr-x--- 2 strata strata 4096 Dec  6 09:35 .
+drwxr-xr-x 3 root   root   4096 Nov 25 17:10 ..
+-rw-r--r-- 1 strata strata 2801 Dec  6 09:35 qwen-3.8v-flash-u-256k.json
+--- обращения к порту 8080 сейчас (адрес клиента, число соединений):
+--- таймер ночной выгрузки: enabled=disabled active=inactive
+=== конец 23:34:30

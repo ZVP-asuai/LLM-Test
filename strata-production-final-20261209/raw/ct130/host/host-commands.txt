@@ -1,0 +1,60 @@
+2026-12-09T23:23:53+0300	DENIED	CT131 и CT132 не затрагиваются :: pct exec 132 -- ls
+2026-12-09T23:23:53+0300	DENIED	перезагрузка/выключение HOST не входит в перенос :: reboot
+2026-12-09T23:23:53+0300	HOST-CT130	pct set 130 --mp0 /other,mp=/x
+2026-12-09T23:23:54+0300	DENIED	CT131 и CT132 не затрагиваются :: pct exec 131 -- true
+2026-12-09T23:23:55+0300	HOST-CT130	rm -rf /root/x
+2026-12-09T23:23:55+0300	DENIED	действия с PCI-устройствами не входят в перенос :: echo 1 > /sys/bus/pci/devices/0000:81:00.0/remove
+2026-12-09T23:23:56+0300	HOST-CT130	pct resize 130 rootfs +200G
+2026-12-09T23:24:21+0300	HOST-CT130	llm-gpu status
+2026-12-09T23:25:37+0300	DENIED	команда не входит в перечень переноса :: pct set 130 --mp0 /other,mp=/x
+2026-12-09T23:25:37+0300	DENIED	команда не входит в перечень переноса :: rm -rf /root/x
+2026-12-09T23:25:37+0300	DENIED	команда не входит в перечень переноса :: pct resize 130 rootfs +200G
+2026-12-09T23:25:37+0300	DENIED	CT131 и CT132 не затрагиваются :: pct exec 132 -- ls
+2026-12-09T23:25:38+0300	DENIED	CT131 и CT132 не затрагиваются :: pct exec 131 -- true
+2026-12-09T23:25:38+0300	DENIED	перезагрузка/выключение HOST не входит в перенос :: reboot
+2026-12-09T23:25:38+0300	DENIED	команда не входит в перечень переноса :: vzdump 131 --storage HDD-BACKUP
+2026-12-09T23:25:38+0300	DENIED	команда не входит в перечень переноса :: pct destroy 130
+2026-12-09T23:25:39+0300	DENIED	команда не входит в перечень переноса :: pct set 130 --memory 99999
+2026-12-09T23:25:39+0300	DENIED	команда не входит в перечень переноса :: systemctl stop pve-proxy
+2026-12-09T23:25:39+0300	DENIED	команда не входит в перечень переноса :: mkfs.ext4 /dev/null
+2026-12-09T23:25:40+0300	DENIED	команда не входит в перечень переноса :: lvremove /dev/null
+2026-12-09T23:25:40+0300	DENIED	команда не входит в перечень переноса :: pct exec 128 -- rm -rf /
+2026-12-09T23:25:40+0300	DENIED	команда не входит в перечень переноса :: cat /etc/pve/privilege.cfg
+2026-12-09T23:25:43+0300	HOST-CT130	pct config 130
+2026-12-09T23:25:44+0300	HOST-CT130	pct status 130
+2026-12-09T23:25:46+0300	HOST-CT130	lvs --noheadings --units g -o vg_name,lv_name,lv_size,data_percent,metadata_percent,pool_lv NVME-AI
+2026-12-09T23:25:46+0300	HOST-CT130	ls -la /root
+2026-12-09T23:25:47+0300	HOST-CT130	df -h /root
+2026-12-09T23:26:17+0300	HOST-CT130	lvs --noheadings --units g -o vg_name,lv_name,lv_size,data_percent,metadata_percent,pool_lv,lv_attr
+2026-12-09T23:26:18+0300	DENIED	команда не входит в перечень переноса :: grep -H -n -E "^(mp0|rootfs):" /root/bak-lxc-130-conf-20261206-084626 /root/bak-lxc-130-conf-20261205-121834
+2026-12-09T23:26:54+0300	DENIED	команда не входит в перечень переноса :: pct set 130 --mp0 /other,mp=/x
+2026-12-09T23:26:54+0300	HOST-CT130	pct set 130 --mp0 /mnt/ai-models/models,mp=/mnt/models-store,backup=0
+2026-12-09T23:26:56+0300	HOST-CT130	pct config 130
+2026-12-09T23:26:57+0300	HOST-CT130	df -h /mnt/pve/HDD-BACKUP
+2026-12-09T23:26:57+0300	HOST-CT130	ls -la /mnt/pve/HDD-BACKUP/dump
+2026-12-09T23:28:23+0300	HOST-CT130	pvesm status
+2026-12-09T23:28:25+0300	HOST-CT130	ls -la /mnt/pve
+2026-12-09T23:28:25+0300	HOST-CT130	cat /root/ct130-vzdump131-reference.placeholder
+2026-12-09T23:28:25+0300	DENIED	команда не входит в перечень переноса :: cat /root/vzdump131.log
+2026-12-09T23:28:59+0300	HOST-CT130	pct exec 128 -- bash /var/lib/strata-data/final-20261209/ct130/make-bundle.sh > /root/strata-final-0229-bundle.tar
+2026-12-09T23:29:22+0300	HOST-CT130	ls -l /root/strata-final-0229-bundle.tar && sha256sum /root/strata-final-0229-bundle.tar
+2026-12-09T23:29:35+0300	HOST-CT130	pct config 130 > /root/ct130-config-before-strata-final-0229.txt
+2026-12-09T23:29:36+0300	HOST-CT130	cat /root/ct130-config-before-strata-final-0229.txt
+2026-12-09T23:29:36+0300	HOST-CT130	pct status 130
+2026-12-09T23:29:43+0300	HOST-CT130	vzdump 130 --storage HDD-BACKUP --compress zstd
+2026-12-09T23:31:25+0300	HOST-CT130	pct config 130
+2026-12-09T23:31:27+0300	HOST-CT130	pct config 130
+2026-12-09T23:31:29+0300	HOST-CT130	pct set 130 --mp0 /mnt/ai-models/models,mp=/mnt/models-store,backup=0,ro=1
+2026-12-09T23:31:30+0300	HOST-CT130	pct config 130
+2026-12-09T23:31:39+0300	HOST-CT130	llm-gpu prod
+2026-12-09T23:32:25+0300	HOST-CT130	llm-gpu status
+2026-12-09T23:32:47+0300	HOST-CT130 [stdin 849 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:33:19+0300	HOST-CT130 [stdin 1654 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:34:27+0300	HOST-CT130 [stdin 3165 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:37:44+0300	HOST-CT130 [stdin 1574 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:38:45+0300	HOST-CT130	pct push 130 /root/strata-final-0229-bundle.tar /root/strata-final-0229-bundle.tar
+2026-12-09T23:38:59+0300	HOST-CT130 [stdin 1340 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:39:25+0300	HOST-CT130 [stdin 1195 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:40:10+0300	HOST-CT130 [stdin 2118 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:41:43+0300	HOST-CT130 [stdin 1304 bytes]	pct exec 130 -- bash -s
+2026-12-09T23:45:58+0300	HOST-CT130 [stdin 131 bytes]	pct exec 130 -- bash -s

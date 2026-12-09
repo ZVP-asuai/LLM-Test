@@ -1,0 +1,157 @@
+=== ШАГ 5b 2026-12-09 23:39:28 MSK
+--- файлы комплекта, которых нет в манифесте:
+final-20261209/ct130/SHA256SUMS.bundle
+comm: file 1 is not in sorted order
+final-20261209/ct130/ct130-apply.sh
+final-20261209/ct130/ct130-cleanup.sh
+final-20261209/ct130/ct130-precheck.sh
+final-20261209/ct130/ct130-ready.py
+final-20261209/ct130/ct130-rollback.sh
+final-20261209/ct130/ct130-verify.py
+final-20261209/ct130/ct130-verify.sh
+final-20261209/ct130/make-bundle.sh
+final-20261209/ct130/make-ct130-config.py
+comm: file 2 is not in sorted order
+comm: input is not in sorted order
+--- строк в манифесте: 5480
+--- server.py 0.1.78: /var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/python/lib/python3.12/xmlrpc/server.py
+/var/lib/strata-data/final-20261209/terminal/0.1.78/python/lib/python3.12/http/server.py
+  совпадений: 17
+  совпадений: 0
+  совпадений: 0
+/var/lib/strata-data/final-20261209/terminal/0.1.78/setup.py:8004:# "sampling" or "mcp_servers" block, "allowed_hosts", "cors_origins", "open_browser" - and is kept when setup runs again
+/var/lib/strata-data/final-20261209/terminal/0.1.78/strata_control/offline.py:151:            for field in ("remote_sources", "allowed_hosts", "url"):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:280:    allowed_hosts_of,
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4644:        # DNS rebinding: extra Host names this server answers to (the config's allowed_hosts, $STRATA_ALLOWED_HOSTS;
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4646:        self.allowed_hosts: list[str] = []
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7783:            if svc.api_key or host_allowed(host, svc.host_names, "*" in svc.allowed_hosts):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7786:                  f"answers to (add it to \"allowed_hosts\" in the config or STRATA_ALLOWED_HOSTS, or set an API key)",
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7790:                             f"name on purpose? Add it to \"allowed_hosts\" in the config (strata-<model>.json) or to "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7791:                             f"the STRATA_ALLOWED_HOSTS environment variable, or set an API key (\"api_key\"), which "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7808:                      f"\"allowed_hosts\" or its origin to \"cors_origins\" in the config)", flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7811:                                 f"or add the page's host to \"allowed_hosts\" (or its origin to \"cors_origins\") "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9331:def host_names_for(bind_host: str, allowed_hosts=(), trusted_origins=()) -> set[str]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9333:    allowed_hosts and trusted_origins' hosts, and - listening beyond this PC (0.0.0.0 or a LAN address) - this PC's
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9346:    names.update(x for x in allowed_hosts if x != "*")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9489:    svc.host_names = host_names_for(host, svc.allowed_hosts, svc.trusted_origins)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10389:        svc.allowed_hosts = allowed_hosts_of(cfg.get("allowed_hosts"), os.environ.get("STRATA_ALLOWED_HOSTS", ""))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10392:    if svc.allowed_hosts:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10393:        print("[strata] Host check off: any name reaches this server (allowed_hosts \"*\")" if "*" in svc.allowed_hosts
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10394:              else f"[strata] also answers to the host names {', '.join(svc.allowed_hosts)} (allowed_hosts)", flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:177:def allowed_hosts_of(value, env: str = "") -> list[str]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:178:    """The config's allowed_hosts (a name or a list) plus $STRATA_ALLOWED_HOSTS (comma-separated): host names, "*" or
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:183:        raise ValueError("allowed_hosts: expected a host name or a list of them")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:194:            raise ValueError(f"allowed_hosts: {raw!r} is not a host name like strata.example.com")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/runconfig.py:5:trusted_origins, allowed_hosts), the MCP servers and before_load (which run programs), sampling keys not listed
+--- контекст (0.1.78):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4644-        # DNS rebinding: extra Host names this server answers to (the config's allowed_hosts, $STRATA_ALLOWED_HOSTS;
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4645-        # "*" = any), and every name it answers to, which serve() works out from the address it listens on
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:4646:        self.allowed_hosts: list[str] = []
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4647-        self.host_names: set[str] = set(LOOPBACK_NAMES)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4648-        self.status = {"busy": False, "queued": 0}      # GET /status: what the model is doing right now
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4649-        self.rate = collections.deque(maxlen=32)        # (time, generated) samples for the live tok/s window
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4650-        # "parallel" (the engine's batch slots): every running request's own status and rate window; self.status
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4651-        # then says busy while any runs and shows the newest one
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4652-        self.live_reqs: dict[int, tuple[dict, collections.deque]] = {}
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4653-        # Privacy-safe correlation for terminal telemetry. No prompts, client identity or tool text is stored.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4654-        self.terminal_requests: dict[str, dict] = {}
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4655-        self.terminal_events = collections.deque(maxlen=128)  # fixed-shape request transitions only
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-4656-        self.terminal_event_seq = 0
+--
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7784-                return True
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7785-            print(f"[strata] refused a request for Host {host!r} from {self.client_address[0]}: not a name this server "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7786:                  f"answers to (add it to \"allowed_hosts\" in the config or STRATA_ALLOWED_HOSTS, or set an API key)",
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7787-                  flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7788-            self._json(403, {"error": {"type": "forbidden", "message":
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7789-                             f"Host {host!r} is not allowed (DNS rebinding protection). Reaching Strata under this "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7790:                             f"name on purpose? Add it to \"allowed_hosts\" in the config (strata-<model>.json) or to "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7791-                             f"the STRATA_ALLOWED_HOSTS environment variable, or set an API key (\"api_key\"), which "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7792-                             f"turns this check off"}})
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7793-            return False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7794-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7795-        def _foreign_page(self, body: bool = True) -> bool:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7796-            """Without an API key, a /v1 POST from a browser page of another site (any site can POST text/plain
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7797-            there without a CORS preflight) would burn GPU time: an Origin header must name an allowed page, and
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7798-            then the body must be JSON.  No Origin (curl, the SDKs, other servers): any content type, as before.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7799-            The /v1 foreign-Origin rule (owner 11-16, the same contract as the app host's /v1): an Origin header
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7800-            that is present but empty is another site too, and GET /v1 goes through the same check (body=False:
+--
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7806-                                  [*svc.trusted_origins, *svc.cors_origins]):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7807-                print(f"[strata] refused an API request from the web page {origin!r} (no API key; add its host to "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7808:                      f"\"allowed_hosts\" or its origin to \"cors_origins\" in the config)", flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7809-                self._json(403, {"error": {"type": "forbidden", "message":
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7810-                                 f"web pages of {origin} may not use this server without an API key; set \"api_key\", "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:7811:                                 f"or add the page's host to \"allowed_hosts\" (or its origin to \"cors_origins\") "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7812-                                 f"in the config"}})
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7813-                return True
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7814-            if body and not self.headers.get("Content-Type", "").startswith("application/json"):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7815-                self._json(415, {"error": {"message": "send application/json"}})
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7816-                return True
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7817-            return False
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7818-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7819-        def end_headers(self):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7820-            # HTTP/1.0 without keep-alive: the server closes the connection after every response.  Say so, or a
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-7821-            # client that pools connections (.NET's SocketsHttpHandler) can put its next request on this socket
+--
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9329-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9330-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9331:def host_names_for(bind_host: str, allowed_hosts=(), trusted_origins=()) -> set[str]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9332-    """Every name this server answers to besides an IP address: localhost, the address it listens on, the config's
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9333-    allowed_hosts and trusted_origins' hosts, and - listening beyond this PC (0.0.0.0 or a LAN address) - this PC's
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9334-    name and LAN addresses (the LAN addresses matter for the Origin check, which takes no IP on trust)."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9335-    names = set(LOOPBACK_NAMES)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9336-    bind = host_name(bind_host)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9337-    if bind and bind not in ("0.0.0.0", "::"):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9338-        names.add(bind)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9339-    if bind not in LOOPBACK_NAMES:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9340-        try:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9341-            pc = socket.gethostname().lower()
+--
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9344-            pass
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9345-        names.update(("host.docker.internal", *lan_addresses()))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:9346:    names.update(x for x in allowed_hosts if x != "*")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9347-    names.update(filter(None, (host_name(o.split("://", 1)[-1]) for o in trusted_origins)))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9348-    return names
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9349-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9350-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9351-class KeyLimits:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9352-    """#5004 (the config's "api_keys"): what each key may have in flight, and what that leaves the others.
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9353-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9354-    A request counts against the key it arrived with from the moment it enters `Service.run()` to the moment it
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9355-    ends: the queue wait, the prompt read and the generation all count.  While its key is at a limit the request
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-9356-    waits - the queue's own kind of wait: `queue_timeout` bounds it and the same 429 answers its expiry, and a
+--
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10387-    svc.trusted_origins = origins_of(cfg.get("trusted_origins"), "trusted_origins", wildcard=False)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10388-    try:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10389:        svc.allowed_hosts = allowed_hosts_of(cfg.get("allowed_hosts"), os.environ.get("STRATA_ALLOWED_HOSTS", ""))
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10390-    except ValueError as e:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10391-        raise SystemExit(f"[strata] config {e}")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10392-    if svc.allowed_hosts:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10393:        print("[strata] Host check off: any name reaches this server (allowed_hosts \"*\")" if "*" in svc.allowed_hosts
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py:10394:              else f"[strata] also answers to the host names {', '.join(svc.allowed_hosts)} (allowed_hosts)", flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10395-    svc.api_monitor = a.api_monitor or cfg.get("api_monitor") is True
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10396-    if svc.api_monitor:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10397-        print("[strata] API request monitor on (/api-monitor): the last 100 requests' prompts and answers are kept in "
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10398-              "memory" + ("" if svc.api_key else "; anyone who can reach this server can read them (no API key)"),
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10399-              flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10400-    if svc.cors_origins:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10401-        print(f"[strata] CORS on /v1/* for {', '.join(svc.cors_origins)}"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10402-              + ("" if svc.api_key or "*" not in svc.cors_origins else
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10403-                 " - WARNING: any web page may use the model (no API key)"), flush=True)
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py-10404-    svc.idle_unload_s = a.idle_unload if a.idle_unload is not None else float(cfg.get("idle_unload_s") or 0)
+--
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-175-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-176-
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py:177:def allowed_hosts_of(value, env: str = "") -> list[str]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-178-    """The config's allowed_hosts (a name or a list) plus $STRATA_ALLOWED_HOSTS (comma-separated): host names, "*" or
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-179-    ".example.com" (it and every name below it).  A scheme, port or path is dropped ("https://a.example.com:8443/"
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-180-    -> "a.example.com"); a wrong entry stops the start (ValueError)."""
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-181-    items = [] if value in (None, "") else [value] if isinstance(value, str) else value
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-182-    if not isinstance(items, list) or not all(isinstance(x, str) for x in items):
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-183-        raise ValueError("allowed_hosts: expected a host name or a list of them")
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-184-    out = []
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-185-    for raw in items + [x for x in env.split(",") if x.strip()]:
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-186-        x = raw.strip().lower()
+/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server_parts/http_api.py-187-        if x == "*":
+=== конец 23:39:28
