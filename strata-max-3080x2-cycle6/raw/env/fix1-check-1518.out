@@ -1,0 +1,28 @@
+15:18:09
+--- previous controller finished?
+  vram_free=[1811, 1671] prod=active prod_conf=config-run-pin.json
+  vram_free after prod stop=[20073, 20073]
+INSTANCE base5-p10-BASE ok=False startup_bad=['no startup check'] thermal=0 API not ready: rc=0 Running as unit: strata-c6.service; invocation ID: 40d6490a716d460ca90b14696a174aff; engine tail: 
+PROD_RESTORE rc=0 14.72 ARM_RESTORED 15:16:28
+ 148056       1 root     4122985664 sleep 1110
+ 148309       1 strata   4122985440 /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.
+--- archive failed attempt
+mv: cannot stat '/root/strata-research-20261208/c6/data/.deadman.pid': No such file or directory
+cfg-base5-p10-BASE.json
+deadman.log
+engine-base5-p10-BASE.log
+inst-base5-p10-BASE.json
+run-all.log
+server-base5-p10-BASE.log
+COMPILE_OK
+ls: cannot access '/var/lib/strata-data/strata-research-20261208/c6runs': No such file or directory
+Traceback (most recent call last):
+  File "/root/strata-research-20261208/c6/c6-paired.py", line 13, in <module>
+    DD = D2 + "/c6runs"  # рабочие файлы запусков: сюда пишет и движок (пользователь strata), под /root ему хода нет
+         ^^
+NameError: name 'D2' is not defined. Did you mean: 'D'?
+BASE keys: ['args', 'cwd', 'drafting', 'env', 'exe', 'gpu', 'host', 'lib_dirs', 'log', 'model_name', 'no_key', 'open_browser', 'parallel', 'port', 'user_args', 'vision']
+BASE log: /var/lib/strata-data/strata-restored-20261208/server.log | cwd: /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64 | exe: /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata
+BASE env: {'STRATA_HC_Q8': '1', 'STRATA_ROUTE_TAIL_SKIP': '0', 'STRATA_SELECT_TWO_PASS': '1', 'STRATA_PREFILL_ROUTED_STREAM': '1', 'STRATA_ADAPT_FETCH': '2', 'STRATA_READ_AHEAD': 8, 'STRATA_ROUTE_RESIDENT': '0', 'STRATA_NO_ARENA_THP': '1', 'STRATA_PREFILL_ROUTED_STREAM_DEPTH': '32', 'STRATA_DOT_X4': '0', 'STRATA_PREFILL_WARM': '0', 'STRATA_GRAPH_PRIO': '1'}
+strata CANNOT read configs
+strata cannot write c6runs dir (files are created by root with 666 — ок)

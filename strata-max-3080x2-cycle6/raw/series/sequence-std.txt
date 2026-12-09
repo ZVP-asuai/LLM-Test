@@ -1,0 +1,56 @@
+== std-p10-BASE  cfg=BASE  pair=1  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       873 |  98.55 |    384    4211 |       91.2  92.3 |  228/285  |      84.9          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        38 |   0.06 |    384    3247 |      118.2 118.8 |  261/299  |      88.6          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       553 |   0.57 |    384    3343 |      114.9 115.4 |  266/305  |      85.9          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  short      new        |     60 =     0 +    60      1155 |   1.18 |     64     813 |       78.7  80.8 |   33/38   |      80.1          - |      None         - |       98.5 | skip parking (123 tokens, below the 1024 minimum; parked=0)
+1  5  8k_new     short      |   8273 =     0 +  8273      3893 |   3.92 |    356    3899 |       91.3  91.6 |  195/275  |      86.5          - |      None         - |       99.1 | parked 8628 tokens in 159.5 ms; parked=1 bytes=359596368 evictions=0 s
+1  6  8k_reuse   8k_new     |   8242 =     0 +  8242      4002 |   4.03 |    299    3143 |       95.1  95.6 |  159/256  |      93.3          - |      None         - |       99.0 | parked 8540 tokens in 158.0 ms; parked=2 bytes=717941480 evictions=0 s
+1  7  after_long 8k_reuse   |    178 =     0 +   178       683 |   0.70 |    384    3589 |      107.0 107.8 |  249/287  |      85.7          - |      None         - |       99.6 | skip parking (561 tokens, below the 1024 minimum; parked=2)
+1  8  longgen    after_long |    209 =     0 +   209       524 |   0.55 |    959    8615 |      111.3 111.5 |  664/757  |      83.1          - |      None         - |       99.8 | parked 1167 tokens in 145.4 ms; parked=3 bytes=971415824 evictions=0 s
+1  9  image      longgen    |    334 =     0 +   334      1318 |   3.97 |    212    3093 |       68.5  68.9 |   65/102  |      82.1          - |      None         - |       99.5 | skip parking (545 tokens, below the 1024 minimum; parked=3)
+1 10  warm_end   image      |    178 =     0 +   178       515 |   0.54 |    384    3817 |      100.6 101.1 |  234/294  |      85.5          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+2  1  warm       None       |    178 =   173 +     5        39 |   0.06 |    384    3458 |      111.1 111.9 |  248/306  |      88.1          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=3)
+2  2  new        warm       |    209 =     0 +   209       543 |   0.56 |    384    3271 |      117.4 118.0 |  265/298  |      85.9          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=3)
+2  3  short      new        |     60 =     0 +    60       522 |   0.54 |     70     910 |       76.9  78.8 |   33/44   |      80.4          - |      None         - |       98.6 | skip parking (129 tokens, below the 1024 minimum; parked=3)
+2  4  8k_new     short      |   8273 =     0 +  8273      4567 |   4.59 |    430    4830 |       89.0  89.5 |  216/311  |      87.9          - |      None         - |       99.2 | restored 8237 tokens (checkpoint) in 46.2 ms; parked=3 bytes=109512236
+2  5  8k_reuse   8k_new     |   8242 =  8237 +     5       241 |   0.26 |    299    3387 |       88.3  89.8 |  136/227  |      93.0          - |      None         - |       99.0 | parked 8540 tokens in 145.6 ms; parked=4 bytes=1332086448 evictions=0 
+2  6  after_long 8k_reuse   |    178 =     0 +   178       642 |   0.66 |    384    3507 |      109.5 110.0 |  256/308  |      85.6          - |      None         - |       99.7 | skip parking (561 tokens, below the 1024 minimum; parked=4)
+2  7  longgen    after_long |    209 =     0 +   209       530 |   0.55 |    832    7464 |      111.5 111.9 |  589/676  |      84.3          - |      None         - |       99.8 | parked 1040 tokens in 143.1 ms; parked=5 bytes=1583747296 evictions=0 
+2  8  image      longgen    |    334 =     0 +   334       942 |   0.97 |    224    3229 |       69.4  69.7 |   68/108  |      82.7          - |      None         - |       99.5 | skip parking (557 tokens, below the 1024 minimum; parked=5)
+2  9  warm_end   image      |    178 =     0 +   178       520 |   0.54 |    384    3548 |      108.2 108.7 |  259/318  |      85.4          - |      None         - |       99.7 | 
+
+== std-p11-PIN  cfg=PIN  pair=1  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       924 | 118.27 |    384    4380 |       87.7  88.5 |  214/253  |      85.7          - |      None         - |       99.6 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        39 |   0.06 |    384    3982 |       96.4  97.0 |  208/246  |      88.5          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       562 |   0.58 |    384    3370 |      114.0 114.8 |  268/293  |      86.4          - |      None         - |       99.6 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  short      new        |     60 =     0 +    60       590 |   0.61 |     64     880 |       72.8  77.3 |   33/44   |      80.8          - |      None         - |       98.6 | skip parking (123 tokens, below the 1024 minimum; parked=0)
+1  5  8k_new     short      |   8273 =     0 +  8273      3906 |   3.93 |    354    4013 |       88.2  88.5 |  192/267  |      87.3          - |      None         - |       99.1 | parked 8626 tokens in 160.9 ms; parked=1 bytes=359590208 evictions=0 s
+1  6  8k_reuse   8k_new     |   8242 =     0 +  8242      4018 |   4.04 |    237    2463 |       96.2  96.9 |  130/197  |      93.3          - |      None         - |       98.8 | parked 8478 tokens in 159.8 ms; parked=2 bytes=717076200 evictions=0 s
+1  7  after_long 8k_reuse   |    178 =     0 +   178       700 |   0.72 |    384    3591 |      106.9 107.5 |  264/317  |      86.0          - |      None         - |       99.7 | skip parking (561 tokens, below the 1024 minimum; parked=2)
+1  8  longgen    after_long |    209 =     0 +   209       551 |   0.57 |   1004    9921 |      101.2 101.5 |  662/776  |      84.7          - |      None         - |       99.8 | parked 1212 tokens in 148.3 ms; parked=3 bytes=971182200 evictions=0 s
+1  9  image      longgen    |    334 =     0 +   334      1007 |   3.59 |    256    4003 |       64.0  64.2 |   61/99   |      84.2          - |      None         - |       99.6 | skip parking (589 tokens, below the 1024 minimum; parked=3)
+1 10  warm_end   image      |    178 =     0 +   178       545 |   0.57 |    384    3764 |      102.0 102.5 |  248/291  |      85.5          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+2  1  warm       None       |    178 =   173 +     5        49 |   0.07 |    384    3785 |      101.5 102.2 |  235/284  |      88.2          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=3)
+2  2  new        warm       |    209 =     0 +   209       560 |   0.58 |    384    3427 |      112.1 112.9 |  264/291  |      87.0          - |      None         - |       99.6 | skip parking (592 tokens, below the 1024 minimum; parked=3)
+2  3  short      new        |     60 =     0 +    60       591 |   0.61 |     64     864 |       74.1  75.7 |   31/38   |      80.8          - |      None         - |       98.5 | skip parking (123 tokens, below the 1024 minimum; parked=3)
+2  4  8k_new     short      |   8273 =     0 +  8273      3915 |   3.94 |    344    4029 |       85.4  85.7 |  174/235  |      86.8          - |      None         - |       99.1 | restored 8237 tokens (checkpoint) in 43.9 ms; parked=3 bytes=109364414
+2  5  8k_reuse   8k_new     |   8242 =  8237 +     5       242 |   0.26 |    266    2906 |       91.5  93.5 |  127/178  |      92.8          - |      None         - |       98.8 | parked 8507 tokens in 141.8 ms; parked=4 bytes=1346835952 evictions=0 
+2  6  after_long 8k_reuse   |    178 =     0 +   178       673 |   0.69 |    384    3670 |      104.6 105.1 |  256/302  |      85.8          - |      None         - |       99.7 | skip parking (561 tokens, below the 1024 minimum; parked=4)
+2  7  longgen    after_long |    209 =     0 +   209       555 |   0.58 |    854    8138 |      104.9 105.2 |  591/693  |      84.3          - |      None         - |       99.8 | parked 1062 tokens in 149.3 ms; parked=5 bytes=1598831824 evictions=0 
+2  8  image      longgen    |    334 =     0 +   334      1342 |   1.37 |    228    3385 |       67.3  67.7 |   72/114  |      83.8          - |      None         - |       99.5 | skip parking (561 tokens, below the 1024 minimum; parked=5)
+2  9  warm_end   image      |    178 =     0 +   178       538 |   0.56 |    384    3858 |       99.5  99.9 |  240/285  |      85.6          - |      None         - |       99.7 | 
+
+== Сводка по категориям (медианы; в скобках число запросов)
+cat        |             BASE ток/с  TTFT с  prefill мс |              PIN ток/с  TTFT с  prefill мс | BASE/PIN
+cold       | 91.2 (1)              98.55        873 | 87.7 (1)             118.27        924   ×0.962
+warm       | 114.7 (2)              0.06         38 | 99.0 (2)               0.07         44   ×0.863
+new        | 116.2 (2)              0.57        548 | 113.0 (2)              0.58        561   ×0.973
+short      | 77.8 (2)               0.86        838 | 73.4 (2)               0.61        590   ×0.944
+8k_new     | 90.2 (2)               4.26       4230 | 86.8 (2)               3.94       3910   ×0.963
+8k_reuse   | 91.7 (2)               2.14       2122 | 93.8 (2)               2.15       2130   ×1.023
+after_long | 108.2 (2)              0.68        662 | 105.8 (2)              0.71        686   ×0.977
+longgen    | 111.4 (2)              0.55        527 | 103.1 (2)              0.57        553   ×0.925
+image      | 69.0 (2)               2.47       1130 | 65.7 (2)               2.48       1174   ×0.952
+warm_end   | 104.4 (2)              0.54        518 | 100.8 (2)              0.56        542   ×0.965

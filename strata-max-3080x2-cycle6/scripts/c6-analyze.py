@@ -111,6 +111,7 @@ def main():
     ap.add_argument("--a", required=True)
     ap.add_argument("--b", required=True)
     ap.add_argument("--out")
+    ap.add_argument("--prefix", default="")
     a = ap.parse_args()
     L = []
     lab, host, hdr = [], [], None
@@ -130,7 +131,7 @@ def main():
     lab.sort(key=lambda r: r["t"])
     host.sort(key=lambda r: r["t"])
     recs = []
-    for p in glob.glob(a.data + "/req-*.jsonl"):
+    for p in glob.glob(a.data + "/req-%s*.jsonl" % (a.prefix + "-" if a.prefix else "")):
         run = os.path.basename(p)[4:-6]
         try:
             inst = json.load(open(a.data + "/inst-%s.json" % run))
@@ -168,7 +169,7 @@ def main():
     cats = sorted({r.get("cat") for r in recs}, key=lambda c: ["cold", "warm", "new", "short", "8k_new", "8k_reuse", "after_long",
                                                                   "longgen", "image", "warm_end"].index(c) if c in (
         "cold", "warm", "new", "short", "8k_new", "8k_reuse", "after_long", "longgen", "image", "warm_end") else 99)
-    good = [r for r in recs if r.get("tok_s") and not r.get("error")]
+    good = [r for r in recs if r.get("tok_s") and not r.get("error") and r["_inst"].get("startup_bad") == []]
     L.append("")
     L.append("== По конфигу и категории: медиана / минимум / максимум tok/s, разброс (max-min)/медиана, n — число запросов")
     for cfg in (a.a, a.b, "все"):

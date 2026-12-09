@@ -127,6 +127,44 @@ def parse_engine(lines):
     return e
 
 
+def blocks(text):
+    """Полный журнал движка -> блоки строк по запросам. Блок начинается строкой «prompt N tokens = ...», которую движок
+    печатает уже после генерации, поэтому порядок блоков = порядок завершения запросов."""
+    out, cur = [], None
+    for ln in text.splitlines():
+        if RE_PROMPT.search(ln):
+            cur = [ln]
+            out.append(cur)
+        elif cur is not None:
+            cur.append(ln)
+    return out
+
+
+def reconcile(path, elog):
+    """После остановки экземпляра дополнить записи запросов строками движка из полного журнала: журнал пишется
+    с запаздыванием, и «живой» съём сразу после ответа может ничего не увидеть. Блоки сопоставляются запросам по
+    порядку (курсор не даёт поменять местами одинаковые соседние запросы) и сверяются по числу сгенерированных
+    токенов (строка движка против usage API). Возвращает (число сопоставленных записей, число записей)."""
+    rows = [json.loads(x) for x in open(path, encoding="utf-8")]
+    bl = blocks(open(elog, errors="replace").read()) if os.path.exists(elog) else []
+    k = n = 0
+    for row in rows:
+        want = (row.get("usage") or {}).get("completion_tokens")
+        j = k
+        while j < len(bl) and parse_engine(bl[j]).get("generated") != want:
+            j += 1
+        if j >= len(bl):
+            continue
+        row.update(parse_engine(bl[j]))
+        row["eng_src"] = "full log, block %d" % j
+        row["eng_lines"] = [x[:420] for x in bl[j] if RE_PROMPT.search(x) or RE_DONE.search(x) or RE_BAD.search(x)][:6]
+        k, n = j + 1, n + 1
+    with open(path, "w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return n, len(rows)
+
+
 class Rec:
     def __init__(self, a):
         self.a = a
@@ -134,7 +172,7 @@ class Rec:
 
     def engine(self):
         """Строки движка, появившиеся с прошлой выборки; ждёт строку done не дольше 4 с."""
-        end = time.time() + 4
+        end = time.time() + getattr(self.a, "eng_wait", 4)
         while True:
             with open(self.a.elog, "rb") as f:
                 f.seek(self.off)
@@ -151,7 +189,8 @@ class Rec:
         req = urllib.request.Request("http://127.0.0.1:%d/v1/chat/completions" % self.a.port, data=json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"})
         r = {"t_send": now(), "t_first": None, "t_last": None, "usage": {}, "chunks": 0, "finish": None,
-             "reasoning_chars": 0, "content_chars": 0, "text": "", "error": None}
+             "reasoning_chars": 0, "content_chars": 0, "text": "", "error": None, "chunk_dt": []}
+        # chunk_dt — моменты прихода кусочков ответа (с, от первого токена): посекундная шкала хода генерации
         try:
             with urllib.request.urlopen(req, timeout=3600) as resp:
                 for raw in resp:
@@ -176,6 +215,7 @@ class Rec:
                             if r["t_first"] is None:
                                 r["t_first"] = t
                             r["t_last"] = t
+                            r["chunk_dt"].append(round(t - r["t_first"], 4))
                             r["reasoning_chars"] += len(rc or "")
                             r["content_chars"] += len(cc or "")
                             if cc and len(r["text"]) < 240:
@@ -200,7 +240,11 @@ def run_sequence(rec, a, pas, out):
         lines = rec.engine()
         row = {"run": a.run, "cfg": a.cfg, "pass": pas, "i": i, "cat": cat, "prev": prev,
                "max_tokens": mt, "prompt_kind": kind, **r, **read_pid(a.pid)}
-        row.update(parse_engine(lines))
+        e = parse_engine(lines)
+        if e.get("generated") != r["usage"].get("completion_tokens"):
+            e = {}  # строки чужого запроса (журнал пишется с запаздыванием) либо ничего; дополнит reconcile()
+        row.update(e)
+        row["eng_src"] = "live" if e else None
         row["eng_lines"] = [x[:420] for x in lines if RE_PROMPT.search(x) or RE_DONE.search(x) or RE_BAD.search(x)][:6]
         if a.t_launch:
             row["pid_uptime_s"] = round(r["t_send"] - a.t_launch, 1)

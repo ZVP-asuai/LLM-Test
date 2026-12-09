@@ -1,0 +1,37 @@
+15:15:23
+15:13:32 2723 cfg-base5-p10-BASE.json
+15:13:32 0 engine-base5-p10-BASE.log
+15:13:32 605 run-all.log
+15:13:35 1749 server-base5-p10-BASE.log
+--- server log
+ again.
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/server.py", line 10100, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/server.py", line 9258, in main
+    return _main(argv, lifecycle_event=lifecycle_event, interrupt_exit_code=interrupt_exit_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/serve/server.py", line 9526, in _main
+    config_bytes = Path(a.config).read_bytes() if a.config else b""
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: '/root/strata-research-20261208/c6/data/cfg-base5-p10-BASE.json'
+--- engine log
+--- status
+Unit strata-c6.service could not be found.
+--- journal
+Dec 09 15:13:35 llm-test-128 systemd[1]: Started strata-c6.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --config /root/strata-research-20261208/c6/data/cfg-base5-p10-BASE.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 127.0.0.1 --port 8084 --parallel 1 --lazy --offline --no-fit-max-tokens.
+Dec 09 15:13:35 llm-test-128 systemd[1]: strata-c6.service: Main process exited, code=exited, status=1/FAILURE
+Dec 09 15:13:35 llm-test-128 systemd[1]: strata-c6.service: Failed with result 'exit-code'.
+--- procs
+ 148036 4122985504 root  bash -lc cd /root/strata-research-20261208/c6/data && setsid nohup bash ../c6-run-all.sh > run-all.log 2>&1 < /dev/null & sleep 2; echo LAUNCHED; date +%T
+ 148038 4122985504 root  bash ../c6-run-all.sh
+ 148040 4122985504 root  python3 /root/strata-research-20261208/c6/c6-paired.py --a BASE --b BASEB --pairs 5 --seq short --tag base5 --allow-stop-prod

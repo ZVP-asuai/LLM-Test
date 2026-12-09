@@ -1,0 +1,82 @@
+== pin5-p10-BASE  cfg=BASE  pair=1  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       879 |  96.80 |    384    4028 |       95.3  96.3 |  227/270  |      85.9          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        41 |   0.06 |    384    3505 |      109.6 110.1 |  237/274  |      88.8          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       529 |   0.55 |    384    3534 |      108.7 109.3 |  264/304  |      86.2          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3867 |   3.90 |    372    4194 |       88.7  89.3 |  206/298  |      86.2          - |      None         - |       99.2 | 
+
+== pin5-p11-PIN  cfg=PIN  pair=1  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       850 | 124.14 |    384    4460 |       86.1  87.0 |  194/235  |      86.3          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        51 |   0.07 |    384    4040 |       95.0  95.5 |  201/255  |      89.2          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       564 |   0.59 |    384    4041 |       95.0  95.5 |  218/255  |      86.6          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3888 |   3.92 |    266    3159 |       84.2  86.1 |  146/200  |      84.8          - |      None         - |       98.8 | 
+
+== pin5-p20-PIN  cfg=PIN  pair=2  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       861 |  98.38 |    384    6274 |       61.2  61.6 |  215/255  |      85.7          - |      None         - |       99.6 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        45 |   0.07 |    384    3849 |       99.8 100.4 |  231/275  |      87.7          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       558 |   0.58 |    384    3395 |      113.1 114.1 |  270/296  |      86.8          - |      None         - |       99.6 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3910 |   3.94 |    367    4325 |       84.9  85.2 |  202/287  |      86.3          - |      None         - |       99.1 | 
+
+== pin5-p21-BASE  cfg=BASE  pair=2  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       854 |  98.86 |    384    4337 |       88.5  89.3 |  203/250  |      85.7          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        41 |   0.06 |    384    3474 |      110.5 111.0 |  248/300  |      88.8          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       575 |   0.60 |    384    3488 |      110.1 110.7 |  251/281  |      86.0          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3903 |   3.93 |    340    3619 |       93.9  94.8 |  198/270  |      86.7          - |      None         - |       99.1 | 
+
+== pin5-p30-BASE  cfg=BASE  pair=3  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       849 |  98.04 |    384    4134 |       92.9  93.7 |  228/286  |      85.1          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        42 |   0.06 |    384    3284 |      116.9 117.5 |  269/319  |      88.4          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       548 |   0.57 |    384    3362 |      114.2 114.8 |  267/307  |      85.2          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      4613 |   4.64 |    252    2834 |       88.9  90.8 |  143/199  |      83.0          - |      None         - |       98.8 | 
+
+== pin5-p31-PIN  cfg=PIN  pair=3  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       848 |  97.74 |    384    4356 |       88.2  89.2 |  212/246  |      85.8          - |      None         - |       99.6 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        39 |   0.06 |    384    3885 |       98.8  99.4 |  220/259  |      88.6          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       558 |   0.58 |    384    3630 |      105.8 106.3 |  247/280  |      87.3          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3914 |   3.94 |    270    3128 |       86.3  88.1 |  157/209  |      83.9          - |      None         - |       98.8 | 
+
+== pin5-p40-PIN  cfg=PIN  pair=4  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       846 |  99.44 |    384    4218 |       91.0  91.9 |  225/250  |      85.2          - |      None         - |       99.6 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        46 |   0.07 |    384    3719 |      103.3 103.9 |  247/302  |      87.8          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       617 |   0.64 |    384    3999 |       96.0  96.4 |  233/280  |      86.9          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3932 |   3.97 |    349    4195 |       83.2  84.6 |  187/267  |      85.8          - |      None         - |       99.1 | 
+
+== pin5-p41-BASE  cfg=BASE  pair=4  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       894 |  98.79 |    384    4177 |       91.9  92.8 |  211/253  |      85.2          - |      None         - |       99.6 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        40 |   0.06 |    384    3803 |      101.0 101.4 |  200/239  |      89.0          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209      2438 |   2.46 |    384    3760 |      102.1 102.7 |  234/285  |      86.1          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3918 |   3.95 |    512    5772 |       88.7  89.0 |  253/374  |      88.7          - |      None         - |       99.4 | 
+
+== pin5-p50-BASE  cfg=BASE  pair=5  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       847 | 132.12 |    384    3690 |      104.1 105.2 |  263/317  |      84.8          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        42 |   0.06 |    384    3693 |      104.0 104.8 |  223/263  |      87.7          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       528 |   0.55 |    384    3510 |      109.4 110.0 |  253/291  |      86.2          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      4648 |   5.17 |    302    3347 |       90.2  90.7 |  174/241  |      84.7          - |      None         - |       99.0 | 
+
+== pin5-p51-PIN  cfg=PIN  pair=5  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       854 |  99.29 |    384    4079 |       94.2  95.0 |  245/290  |      85.1          - |      None         - |       99.7 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        50 |   0.07 |    384    3770 |      101.9 102.4 |  246/315  |      88.2          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       601 |   0.62 |    384    3453 |      111.2 111.7 |  276/330  |      86.8          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3939 |   3.97 |    383    4727 |       81.0  81.3 |  187/329  |      89.0          - |      None         - |       99.3 | 
+
+== Сводка по категориям (медианы; в скобках число запросов)
+cat        |             BASE ток/с  TTFT с  prefill мс |              PIN ток/с  TTFT с  prefill мс | BASE/PIN
+cold       | 92.9 (5)              98.79        854 | 88.2 (5)              99.29        850   ×0.949
+warm       | 109.6 (5)              0.06         41 | 99.8 (5)               0.07         46   ×0.911
+new        | 109.4 (5)              0.57        548 | 105.8 (5)              0.59        564   ×0.967
+short      |                        -       -          - |                        -       -          -
+8k_new     | 88.9 (5)               3.95       3918 | 84.2 (5)               3.94       3914   ×0.947
+8k_reuse   |                        -       -          - |                        -       -          -
+after_long |                        -       -          - |                        -       -          -
+longgen    |                        -       -          - |                        -       -          -
+image      |                        -       -          - |                        -       -          -
+warm_end   |                        -       -          - |                        -       -          -

@@ -1,0 +1,26 @@
+now 16:54:54
+== process 147657
+cmdline: bash -lc for f in /root/strata-research-20261208/c6/data/p0123-lab.jsonl /root/strata-research-20261208/c6/data/p0126-lab.jsonl /root/strata-research-20261208/c6/data/p0128-lab.jsonl; do echo FILE=; head -c 1500 ; echo; done 
+stat (state ppid): S 0
+cwd: /root
+wchan: do_wait
+    PID    PPID STAT                  STARTED CMD
+ 147657       0 S    Wed Dec  9 14:46:42 2026 bash -lc for f in /root/strata-research-20261208/c6/data/p0123-lab.jsonl /root/strata-research-20261208/c6/data/p0126-lab.jsonl /root/strata-research-20261208/c6/data/p0128-lab.jsonl; do echo FILE=; head -c 1500 ; 
+children:
+    PID    PPID STAT CMD
+ 147660  147657 S    head -c 1500
+parent chain:
+bash: line 17: /proc/0/cmdline: No such file or directory
+  pid 147657 -> ppid 0 : 
+fds:
+  
+0 -> pipe:[54841832]
+1 -> pipe:[54841833]
+2 -> pipe:[54841834]
+== all processes with bash -lc / strata-research / c6runs in cmdline (without grep and this check)
+ 147657       0 S    bash -lc for f in /root/strata-research-20261208/c6/data/p0123-lab.jsonl /root/strata-research-20261208/c6/data/p0126-lab.jsonl /root/strata-research-20261208/c6/data/p0128-lab.jsonl; do echo FILE=; head -c 1500 ; echo; done
+(end)
+== docs mentioning STRATA_WINDOW_WARM / window warm-up
+DOCS_DONE
+== 'draft costs' lines in engine logs of runs: 0 logs
+CHK6_DONE

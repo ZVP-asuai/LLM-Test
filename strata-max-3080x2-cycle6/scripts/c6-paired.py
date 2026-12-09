@@ -5,12 +5,15 @@
 # сверка стартовых сообщений движка с конфигом, секундная телеметрия, серия запросов регистратора, остановка.
 # Прод :8080 не трогает, пока нет --allow-stop-prod; без этого ключа экземпляр не стартует, если на карте меньше --min-free МиБ.
 # usage: c6-paired.py --a BASE --b PIN --pairs 5 --seq short [--passes 1] [--tag T] [--allow-stop-prod] [--dry-run]
-# Итоги в /root/strata-research-20261208/c6/data: req-<run>.jsonl, lab-<run>.jsonl, inst-<run>.json, engine-<run>.log, pairs-<tag>.json
+# Итоги в /var/lib/strata-data/strata-research-20261208/c6runs: req-<run>.jsonl, lab-<run>.jsonl, inst-<run>.json, engine-<run>.log, pairs-<tag>.json
 import argparse, hashlib, importlib.util, json, os, signal, subprocess, sys, threading, time
 
 D = "/root/strata-research-20261208"
 D6 = D + "/c6"
 D2 = "/var/lib/strata-data/strata-research-20261208"
+DD = D2 + "/c6runs"  # рабочие файлы запусков: сюда пишет и движок (пользователь strata), под /root ему хода нет
+os.makedirs(DD, exist_ok=True)
+subprocess.run(["chown", "strata:strata", DD]); os.chmod(DD, 0o775)
 C = "/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64"
 TOK = "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer"
 UNIT, PORT, PROD = "strata-c6", 8084, "strata-restored"
@@ -99,13 +102,13 @@ def deadman_kill():
 def launch(run, label):
     src = "%s/c2-%s.json" % (D2, label)
     cfg = json.load(open(src))
-    elog = "%s/data/engine-%s.log" % (D6, run)
-    slog = "%s/data/server-%s.log" % (D6, run)
+    elog = "%s/engine-%s.log" % (DD, run)
+    slog = "%s/server-%s.log" % (DD, run)
     for p in (elog, slog):
         open(p, "w").close()
         os.chmod(p, 0o666)
     cfg["port"], cfg["log"], cfg["host"] = PORT, elog, "127.0.0.1"
-    path = "%s/data/cfg-%s.json" % (D6, run)
+    path = "%s/cfg-%s.json" % (DD, run)
     json.dump(cfg, open(path, "w"), indent=1, ensure_ascii=False)
     sh("systemctl reset-failed %s; systemctl stop %s" % (UNIT, UNIT))
     time.sleep(3)
@@ -125,6 +128,8 @@ def wait_api(secs=150):
     while now() < end:
         if sh("curl -s -m 5 -o /dev/null -w %%{http_code} http://127.0.0.1:%d/v1/models" % PORT).stdout.strip() == "200":
             return now()
+        if sh("systemctl is-active " + UNIT).stdout.strip() in ("inactive", "failed"):
+            return None  # процесс умер — ждать нечего
         time.sleep(2)
     return None
 
@@ -139,10 +144,8 @@ def instance(a, probe, p, k, label):
         info["fail"] = "API not ready: rc=%s %s; engine tail: %s" % (rc, err, tail(elog))
         return finish(a, probe, info, None, None)
     pid = int(sh("systemctl show -p MainPID --value " + UNIT).stdout or 0)
-    time.sleep(1)
-    got = probe.startup(open(elog, errors="replace").read())
-    info["startup_got"], info["startup_bad"] = got, verify(got, expect(label))
-    info["vram_free_after_load"] = vram_free()
+    time.sleep(2)
+    info["vram_free_before_cold"] = vram_free()  # --lazy: модель грузится первым запросом
     return finish(a, probe, info, pid, elog)
 
 
@@ -157,6 +160,16 @@ def sha(label):
     return hashlib.sha256(open("%s/c2-%s.json" % (D2, label), "rb").read()).hexdigest()[:16]
 
 
+def fix_tail(path):
+    """Оборванная последняя строка (сборщик остановлен) — убрать, чтобы файл читался построчно."""
+    try:
+        b = open(path, "rb").read()
+        if b and not b.endswith(b"\n"):
+            open(path, "wb").write(b[:b.rfind(b"\n") + 1])
+    except Exception:
+        pass
+
+
 def finish(a, probe, info, pid, elog):
     lab, th = None, {"max": 0, "stop": False}
     stop = threading.Event()
@@ -166,29 +179,40 @@ def finish(a, probe, info, pid, elog):
             out = sh("nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits").stdout
             t = max([float(x) for x in out.split()] or [0])
             th["max"] = max(th["max"], t)
-            if t >= 70:
+            if t >= 80:  # максимум работы карты 93 °C, замедление 95 °C
                 th["stop"] = True
                 sh("systemctl stop " + UNIT)
     try:
         if pid:
-            lab = subprocess.Popen(["taskset", "-c", "36", "python3", D6 + "/c6-sample.py", "--role", "lab", "--pid-parent",
-                                    str(pid), "--out", "%s/data/lab-%s.jsonl" % (D6, info["run"])])
+            lab = subprocess.Popen(["taskset", "-c", "36", "python3", D6 + "/c6-sample.py", "--role", "lab", "--secs", "0", "--pid-parent",
+                                    str(pid), "--out", "%s/lab-%s.jsonl" % (DD, info["run"])])
             threading.Thread(target=watch, daemon=True).start()
-            ns = argparse.Namespace(port=PORT, elog=elog, out="%s/data/req-%s.jsonl" % (D6, info["run"]), run=info["run"],
+            ns = argparse.Namespace(port=PORT, elog=elog, out="%s/req-%s.jsonl" % (DD, info["run"]), run=info["run"],
                                     cfg=info["cfg"], seq=a.seq, passes=a.passes, pid=pid, t_launch=info["t_launch"],
-                                    model="qwen3.8", skip_cold=False)
+                                    model="qwen3.8", skip_cold=False, eng_wait=1.0)
             for pas in range(1, a.passes + 1):
                 probe.run_sequence(probe.Rec(ns), ns, pas, ns.out)
-            info["ok"] = not info["startup_bad"]
+            info["ok"] = True
     finally:
         stop.set()
         if lab:
             lab.terminate()
+            try:
+                lab.wait(timeout=5)
+            except Exception:
+                lab.kill()
+            fix_tail("%s/lab-%s.jsonl" % (DD, info["run"]))
         sh("systemctl stop " + UNIT)
         time.sleep(6)
+    if elog:
+        got = probe.startup(open(elog, errors="replace").read())
+        info["startup_got"], info["startup_bad"] = got, verify(got, expect(info["cfg"]))
+        info["ok"] = info["ok"] and not info["startup_bad"]
+    info["reconciled"] = list(probe.reconcile("%s/req-%s.jsonl" % (DD, info["run"]), elog)) if pid else [0, 0]
+    info["n_ok"] = sum(1 for line in open("%s/req-%s.jsonl" % (DD, info["run"])) if (lambda q: q.get("tok_s") and not q.get("error"))(json.loads(line))) if os.path.exists("%s/req-%s.jsonl" % (DD, info["run"])) else 0
     info["t_stop"], info["thermal_max"], info["thermal_stop"] = now(), th["max"], th["stop"]
     info["vram_free_after_stop"] = vram_free()
-    json.dump(info, open("%s/data/inst-%s.json" % (D6, info["run"]), "w"), ensure_ascii=False, indent=1)
+    json.dump(info, open("%s/inst-%s.json" % (DD, info["run"]), "w"), ensure_ascii=False, indent=1)
     print("INSTANCE %s ok=%s startup_bad=%s thermal=%s %s" % (info["run"], info["ok"], info["startup_bad"], th["max"],
           info.get("fail", "")), flush=True)
     return info
@@ -221,9 +245,13 @@ def main():
     results, conf = [], None
     if a.allow_stop_prod:
         conf = prod_conf()
-        deadman_start(60 * (a.pairs * 2) + 900, conf)
+        deadman_start(2700 if a.pairs >= 5 else 1200, conf)  # потолок простоя прода, если контроллер завис
         sh("systemctl stop " + PROD)
-        time.sleep(8)
+        for _ in range(30):  # подождать, пока карта действительно освободится
+            time.sleep(2)
+            if min(vram_free()) >= a.min_free:
+                break
+        print("  vram_free after prod stop=%s" % vram_free(), flush=True)
     signal.signal(signal.SIGTERM, lambda *x: sys.exit(143))
     try:
         for p, k, lab in plan:
@@ -233,13 +261,16 @@ def main():
                 print("SKIP pair %d %s: free VRAM %s < %d" % (p, lab, free, a.min_free), flush=True)
                 break
             results.append(instance(a, probe, p, k, lab))
+            if "fail" in results[-1] or not results[-1]["ok"] or not results[-1].get("n_ok"):
+                print("ABORT: экземпляр %s не отработал (fail=%s startup_bad=%s n_ok=%s) — серия прекращена" % (results[-1]["run"], results[-1].get("fail", ""), results[-1]["startup_bad"], results[-1].get("n_ok")), flush=True)
+                break
     finally:
         sh("systemctl stop " + UNIT)
         if a.allow_stop_prod:
             deadman_kill()
             r = sh("bash %s/c5-arm-restore.sh %s" % (D, conf))
             print("PROD_RESTORE rc=%s %s" % (r.returncode, " ".join(r.stdout.split()[-3:])), flush=True)
-    json.dump(results, open("%s/data/pairs-%s.json" % (D6, a.tag), "w"), ensure_ascii=False, indent=1)
+    json.dump(results, open("%s/pairs-%s.json" % (DD, a.tag), "w"), ensure_ascii=False, indent=1)
     print("PAIRED_END %s" % time.strftime("%H:%M:%S"))
 
 

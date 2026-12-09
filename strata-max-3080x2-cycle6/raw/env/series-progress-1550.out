@@ -1,0 +1,16 @@
+15:50:35
+RUN_ALL_START 15:31:59
+PAIRED tag=pin5 a=BASE b=PIN pairs=5 seq=short passes=1
+INSTANCE pin5-p10-BASE ok=True startup_bad=[] thermal=27.84 
+INSTANCE pin5-p11-PIN ok=True startup_bad=[] thermal=29.72 
+INSTANCE pin5-p20-PIN ok=True startup_bad=[] thermal=31.41 
+INSTANCE pin5-p21-BASE ok=True startup_bad=[] thermal=32.16 
+INSTANCE pin5-p30-BASE ok=True startup_bad=[] thermal=31.72 
+INSTANCE pin5-p31-PIN ok=True startup_bad=[] thermal=33.12 
+INSTANCE pin5-p40-PIN ok=True startup_bad=[] thermal=33.75 
+inactive
+active
+MainPID=0 ActiveEnterTimestamp= 
+151538 bash /root/strata-research-20261208/c6/c6-run-pin-std.sh
+151541 python3 /root/strata-research-20261208/c6/c6-paired.py --a BASE --b PIN --pairs 5 --seq short --tag pin5 --allow-stop-prod
+158957 python3 /root/strata-research-20261208/c6/c6-sample.py --role lab --secs 0 --pid-parent 158928 --out /var/lib/strata-data/strata-research-20261208/c6runs/lab-pin5-p41-BASE.jsonl

@@ -1,0 +1,150 @@
+now 16:53:21
+strings lines=318367
+--- lines with [window warm-up]: 1
+23644:strata serve: window warm-up: ms per width %s, total %.0f ms%s%s
+--- lines with [no-warmup]: 1
+26307:--no-warmup
+--- lines with [warm-up]: 1
+23644:strata serve: window warm-up: ms per width %s, total %.0f ms%s%s
+--- lines with [WARM]: 70
+19819:STRATA_WINDOW_WARM
+20426:STRATA_SPEC_ADAPT_WARM
+20488:STRATA_ADAPT_CALLBACK_WARMUP
+21928:STRATA_PREFILL_WARM
+23122:                       34 GB, and measured 71.97 vs 34.78 ms/token cold vs warm.
+23392:strata generate: could not warm up the GPU host-callback thread (continuing)
+23496:strata generate: session_replay warm: %s
+23497:strata generate: session_replay warm faulted
+23644:strata serve: window warm-up: ms per width %s, total %.0f ms%s%s
+23872:%-24s %lld experts warmed, %lld of the file tier's %lld blob reads had been warmed (%.1f%%); predictor %.1f ms/round on its thread, %lld layers skipped (still busy)
+24130:RouterLookahead: the expert source does not warm
+24864:strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU %d in %.0f ms (STRATA_PREFILL_WARM=0 skips)
+24948:prefill: STRATA_PREFILL_WARM=1: the per-layer walk warms this layer's and the next layer's file-tier experts
+24957:init: warm_gemm_libraries (BLAS handles, workspaces)
+25502:NSt6thread11_State_implINS_8_InvokerISt5tupleIJZN6strata7prefill13PrefillWarmerC4EPNS3_4core12ExpertSourceEEUlvE_EEEEEE
+26144:strata-q36: warmed up in %.1f s (one prompt chunk, a decode step%s)
+26307:--no-warmup
+--- context -30..+30 around line 23644
+strata serve: STRATA_ROUTE_TAIL_SKIP=%d is ON: a missed expert that every token of a verify window routes at rank %d or lower is skipped (answers differ slightly); it is off when STRATA_ROUTE_TAIL_SKIP is not set or is 0
+strata serve: #4870 mid-coverage expert cache (%lld of %lld slots, %.1f%%): adaptive defaults every %d -> %d, swaps %d -> %d, decay %.2f -> %.2f
+strata serve: tiny expert cache (%lld of %lld slots, %.1f%%): dampening adaptive swaps %d -> %d to avoid PCIe thrashing (--adapt-swaps N overrides)
+strata serve: tiny expert cache: pinned top %lld of %lld profile experts against eviction (STRATA_CACHE_PIN_FRAC=0 turns it off)
+strata serve: STRATA_VERIFY_DEVICE_HITS=1: planning VRAM expert hits on-device (--pcie-frac 0: no plan/PCIe flag waits)
+strata serve: STRATA_ADAPT_FETCH=2 (the default for this card) is not used in this run (%s)
+strata serve: STRATA_ADAPT_FETCH is off (%s)
+strata serve: STRATA_ADAPT_FETCH=%d: the PCIe share takes each layer's most-routed misses and admits those routed >= %.2f and %.2f more than a resident one%s
+strata serve: --expert-profile-save needs the adaptive tier (--adapt-every and --adapt-swaps above 0) and --expert-profile: nothing will be saved
+strata serve: cannot create the refill stream
+strata serve: adaptive overlap signal: host functions%s
+strata serve: adaptive overlap signal: stream-ordered copies (STRATA_ADAPT_SIGNAL=host: a host function)
+strata serve: adaptive overlap (STRATA_ADAPT_OVERLAP=0 turns it off): the adaptive tier's copies land while the next window runs (same tokens, a layer waits for its own copies)%s
+strata serve: STRATA_ADAPT_OVERLAP=1 is off: %s
+strata serve: adaptive overlap: off%s%s
+strata serve: the adaptive tier's evictions reach the device's table before the next window (STRATA_ADAPT_EVICT_SYNC=0: when its copies land)
+strata serve: adaptive tier asynchronous (--adapt-async 1): up to %lld swaps per round, a round every %d windows%s
+strata serve: adaptive tier: blocking, and the asynchronous tier is tried once the session shows the swaps hold the windows up (--adapt-async 0 or STRATA_ADAPT_ASYNC=0: never)
+strata serve: %lld MiB of VRAM free with everything loaded
+strata serve: after the expert cache was written %lld MiB were free; %lld MiB were taken since (priced: %lld MiB of draft head and buffers + %lld MiB for the rest), %lld MiB of it for the rest
+strata serve: WARNING: %lld MiB of VRAM free with everything loaded - this card only just fits the model (the VRAM reserve was lowered to %d MiB so the expert cache fits): requests may stall. Close other programs that use the GPU, or lower --max-context
+strata serve: %lld MiB of graphics memory reported free. On this PC the graphics chip shares the system memory, so this figure reads low, and a larger --vram-reserve-mib won't raise it. If decode drops to a few tok/s, lower --max-context.
+strata serve: %lld MiB of VRAM free with everything loaded - LOW: requests may stall; add --vram-reserve-mib %lld to the config's args (or lower --max-context)
+strata serve: the expert cache was set with --expert-cache (%lld slots): a smaller one - or --expert-cache auto, which checks the free VRAM once the slots are written - leaves room; decode can be several times slower with the card this full
+strata serve: CUDA%d: %lld MiB of VRAM free with everything loaded
+a full card can stall a request
+strata serve: CUDA%d: %lld MiB of VRAM free with everything loaded - LOW: its window graphs are captured on first use and need room too, and %s; add --vram-reserve-later-mib %lld to the config's args (or lower --max-context)
+INFO logit_bias=1 context=%lld kv=%s kv_resident=%lld expert_slots=%lld experts=%lld expert_cache_mib=%lld expert_slots_primary=%lld expert_cache_primary_mib=%lld spec=%d mtp_max=%d lookup=%d vram_free_mib=%lld cvec=%s arena_mib=%lld pool_workers=%d pcie_frac=%.2f spec_min_p=%.2f conversation_cache_
+STRATA_ROUTE_TAIL_SKIP not set: off (the default since 0.1.63)
+strata serve: %s%s is not a whole number of seconds (0 to 604800): using %d s%s
+strata serve: window warm-up: ms per width %s, total %.0f ms%s%s
+strata serve: draft costs: this machine's table is being built from real requests (%s; %d requests so far): live costs decide until every window size has %d own rounds or %d requests have run
+strata serve: draft costs: no table for this machine yet (%s: %s): it is built from real requests, live costs decide until every window size has %d own rounds or %d requests have run
+; PCIe share: refined in this run, then stored
+strata serve: draft costs: this machine's table is loaded (%s; window sizes %s%s), not used yet: the windows follow live costs until every size is calibrated against real requests (or 100 requests have run)
+strata serve: draft costs: this machine's table is used (%s; window sizes %s%s); sizes real requests have not reached yet keep collecting rounds and change the table once when they have their own
+strata serve: draft costs: this machine's table is used (%s; window sizes %s%s): the same request gives the same tokens on every start
+strata serve: draft costs: learning this machine's table (%s: %s); it is written after about %lld timed rounds and used from then on
+strata serve: --lookup-max-t %d: %s windows up to %d tokens, window sizes %s%s
+strata generate: WARNING: --batch-groups %d runs the pipelined path, which builds one row per slot: --batch-mtp's per-slot MTP drafts do not run there (their drafters still hold VRAM, about 0.9 GB per slot). Drop --batch-mtp, or use --batch-groups 1.
+ while it is the only slot of its group that runs (STRATA_SLOT_READ_WIDE)
+strata generate: STRATA_SLOT_READ: an idle slot reads the next turn of the conversation it holds in its own windows, %d tokens a window%s, beside the other slots (turns of up to %lld new tokens, where the server asks: slot_read=1)
+strata generate: --batch %d in %d group%s: more than %d rows per window
+strata serve: STRATA_PIPED_MTP: event creation failed
+strata generate: STRATA_PIPED_LOOKUP: a slot's window in the pipelined groups takes up to %d rows, the prompt lookup's drafts where they promise more than the draft layer's
+strata trace: drain for %.*s: %d groups in flight, %.1f ms
+strata trace: BYIELD dropped, %d groups in flight
+ERR BGEN: no such free slot (--batch %d) or a bad max_new
+strata serve: Only %lld MiB of graphics memory reported free at the start of this request. On this PC the figure reads low because the graphics chip shares the system memory. If decode drops to a few tok/s, lower --max-context.
+strata serve: %lld MiB of the card's memory are free at the start of this request. The model and its cache use most of the card on purpose, and the display and other programs use some. Below %lld MiB %s can move GPU memory to system RAM, and decode can then fall to a few tokens a second. If decode s
+session files do not support --layer-split
+session files do not support --peer-device
+session files do not support --batch (parallel requests)
+session files need --prompt-cache > 0
+strata serve: save reclaimed %zu checkpoints, %zu parked, %zu host bytes; checking RAM again
+strata serve: session saved to %s; this filesystem cannot flush a folder, so the new name is not flushed
+strata serve: session saved %zu tokens, %zu of %zu checkpoints, %zu bytes to %s in %.1f ms (state %.1f ms)
+the K/V cannot grow to the saved conversation: no VRAM is left
+strata serve: session restore %s: transfer failed: %s
+FATAL restoring the session file failed after the device state was changed: %s
+strata serve: after non-finite logits (#879): the restored session replaces the live one; dropped %zu parked conversation%s
+--- context -25..+25 around --no-warmup line 26307
+strata-q36 VERIFY   %s: %lld mismatches
+strata-q36: hybrid experts: %lld of %lld batch entries on the GPU (%.1f%%), %lld on the CPU pool in %.0f ms, %lld slot replacements
+strata-q36: peer share: %lld batch entries on card %d in %lld layer launches (%.1f per launch)
+strata-q36: prompt path: %lld chunk(s) ran on card 0 with the tier on CUDA%d, which took no prompt row
+ summary
+strata-q36: peer tier motion: %lld swap(s), %.1f MiB of expert blobs copied to card %d
+--model
+--native
+--max-new
+--no-token-graph
+--pool-workers
+--gpu
+--greedy
+--serve
+--max-context
+--ctx
+--chunk
+--prefill
+--tokens
+--force
+--emb
+--dump-full-logits
+--bench-pp
+--bench-tg
+--no-graph
+--no-warmup
+--mtp
+strata-q36: ignoring --mtp %s (this family's MTP is the GGUF's own block: --mtp N drafts)
+--draft-vocab
+--vision
+--batch
+--slots
+--batch-mtp
+--expert-vram
+--cpu-threads
+--expert-slots
+--dump-expert-profile
+--peer-device
+--peer-slots
+--peer-reserve-mib
+--peer-reserve
+--expert-profile
+--hybrid-rows
+--kv=
+strata-q36: --kv takes fp32, fp16, fp8 or fp4 (not %s)
+strata-q36: ignoring %s%s%s (not an option of this engine)
+usage: strata-q36 --model GGUF [--max-context 32768] [--chunk 512] [--no-graph]
+       (--serve | --tokens IDS [--n 64] [--force IDS] [--dump-full-logits F] | --bench-pp N --bench-tg N)
+strata-q36: --model is required
+strata-q36: volta-forever detected: setting CUDA_MODULE_LOADING=LAZY
+STRATA_Q8_PACKED
+--- control server.py: warm
+3642:        stderr has the warm-up line).  A reader built before the limit was enforced inside it (strata-vision refuses these now) still lets them by."""
+3646:                  "the picture reader is not applying its limit. Update the engine, and send the line 'strata-vision: warmed up at N image "
+4870:        warm-up, a few seconds).  If the cache cannot shrink (an engine without --vram-elastic, the resident low-RAM mode)
+--- own processes (explicit)
+ 147657 4122992960 bash -lc for f in /root/strata-research-20261208/c6/data/p0123-lab.jsonl /root/strata-research-20261208/c6/data/p0126-lab.jsonl /root/strata-research-20261208/c6/data/p0128-lab.json
+(end)
+--- prod log: warm-up lines
+0
+CHK5_DONE

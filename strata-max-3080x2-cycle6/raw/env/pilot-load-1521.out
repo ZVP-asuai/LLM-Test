@@ -1,0 +1,36 @@
+15:21:32
+--- engine log (29 lines)
+strata generate: layer split auto: CUDA0 68 SMs at 1.71 GHz -> 0.62 ms per layer, 12.12 GiB free before its session carve
+strata generate: layer split auto: CUDA1 68 SMs at 1.71 GHz -> 0.62 ms per layer, 15.70 GiB free before its session carve
+strata generate: layer split auto: CUDA0 link 25.8 GB/s -> miss cost x1.00
+strata generate: layer split auto: CUDA1 link 24.5 GB/s -> miss cost x1.00
+strata generate: layer split auto: K=24 - predicted 35.6 ms per decode window; the caches hold 9014 of 24576 profiled pairs (~97.0% of the routed mass), best of 46 placements
+strata: STRATA_HC_Q8=1: 0.32 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: layer split: CUDA0 keeps only its own layers' dense weights (4.26 GiB in all): CUDA0 0-23 (2169 MiB freed) (the later cards trim in late_weights)
+strata generate: layer split: CUDA1 loads the dense weights of layers 24-47 only
+strata: STRATA_HC_Q8=1: 0.32 GiB of Q8_0 hyper-connection projections for the verify read
+strata generate: layer split: CUDA1 holds its weights; 16.67 GiB free (its session follows)
+strata generate: KV streaming: 32768 of 262144 cells per QSA layer in VRAM, the K/V in 1.55 GiB of pinned RAM
+strata generate: PLE on, table 320001536 rows of /mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf
+strata generate: layer split: CUDA1 holds its weights, session [24, 48) and the head; 15.53 GiB free
+strata generate: GPU 0: NVIDIA GeForce RTX 3080, compute capability 8.6
+--- server log tail
+         YOUR PC CAN BE SLOW OR STOP RESPONDING FOR 1-3 MINUTES NOW - this is normal.
+         Please wait and don't close this window; the server says when it is ready.
+[strata] still starting (35 s) - please wait ...
+[strata] still starting (55 s) - please wait ...
+[strata] still starting (75 s) - please wait ...
+--- files
+15:20:13 4096 .
+15:19:30 4096 ..
+15:20:06 2737 cfg-base5-p10-BASE.json
+15:20:30 4327 engine-base5-p10-BASE.log
+15:21:31 72801 lab-base5-p10-BASE.jsonl
+15:20:06 607 run-all.log
+15:21:28 1363 server-base5-p10-BASE.log
+--- req
+
+--- gpu
+0, 0 %, 3675 MiB, 30.24 W, 14.31;1, 0 %, 4747 MiB, 27.50 W, 14.00;
+--- lab rows: 79
+{"gpu":[[0.0,0.0,0.0,30.24,14.31,210.0,405.0,4,3675.0],[1.0,0.0,0.0,27.47,13.94,210.0,405.0,1,4747.0]],"cg":{"cpu":146.6,"thr":[0,0],"psi":{"cpu":[0.631,0.585],"memory":[0.545,0.545],"io":[51.361,51.344]},"mem_mb":102162,"swap_mb":0,"ev":{},"pg":{"workingset_refault_file":582416,"pgscan":598326,"pgsteal":598326,"pgfault":9524},"io_mb":[9101.3,0.0,145624,0]},"th":{"run":135.9,"wait":0.3,"cpu":{"0":22.3,"4":25.1,"18":0.8,"19":0.0,"20":0.0,"46":21.6,"47":21.6,"48":0.1,"49":0.0,"50":0.1,"52":22.3,"56":21.9,"60":0.0,"61":0.0,"62":0.0,"63":0.0},"rows":[[148595,"python3.12",18,0.8,0.0],[148613,"strata",46,21.6,0.0],[148841,"strata",47,21.6,0.0],[148842,"strata",4,25.1,0.0],[148843,"strata",52,22.3,0.0],[148844,"strata",56,21.9,0.0],[148845,"strata",0,22.3,0.2]]},"pid_cpu":1.0,"cs":[24,20,4,29,12,14,33,1,1,11,15,19,26,3,0,14,8,8,69,9,22,3,3,1],"freq":[3273,3268,3274,3277,3273,3274,3274,3272,2350

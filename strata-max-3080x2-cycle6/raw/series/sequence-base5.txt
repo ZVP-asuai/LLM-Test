@@ -1,0 +1,19 @@
+== base5-p10-BASE  cfg=BASE  pair=1  startup_bad=[]  загрузка до готовности API: ? с
+п  i  cat        prev       | prompt = reuse + read  prefill мс | TTFT с | токенов  gen мс | ток/с движок  API | черновики | кэш эксп. %  PCIe доп. % | мкс/эксперт  pcie_frac | KV в VRAM % | заметки
+1  1  cold       None       |    178 =     0 +   178       855 |  99.31 |    384    4149 |       92.5  93.4 |  210/246  |      85.8          - |      None         - |       99.6 | the reply this request replaces is not parked (388 tokens past the tur
+1  2  warm       cold       |    178 =   173 +     5        44 |   0.06 |    384    3741 |      102.7 103.3 |  202/235  |      89.9          - |      None         - |       99.8 | skip parking (561 tokens, below the 1024 minimum; parked=0)
+1  3  new        warm       |    209 =     0 +   209       525 |   0.55 |    384    3944 |       97.4  98.0 |  208/252  |      87.2          - |      None         - |       99.7 | skip parking (592 tokens, below the 1024 minimum; parked=0)
+1  4  8k_new     new        |   8273 =     0 +  8273      3898 |   3.93 |    292    3046 |       95.9  97.9 |  173/225  |      85.1          - |      None         - |       98.9 | 
+
+== Сводка по категориям (медианы; в скобках число запросов)
+cat        |             BASE ток/с  TTFT с  prefill мс |              PIN ток/с  TTFT с  prefill мс | BASE/PIN
+cold       | 92.5 (1)              99.31        855 |                        -       -          -
+warm       | 102.7 (1)              0.06         44 |                        -       -          -
+new        | 97.4 (1)               0.55        525 |                        -       -          -
+short      |                        -       -          - |                        -       -          -
+8k_new     | 95.9 (1)               3.93       3898 |                        -       -          -
+8k_reuse   |                        -       -          - |                        -       -          -
+after_long |                        -       -          - |                        -       -          -
+longgen    |                        -       -          - |                        -       -          -
+image      |                        -       -          - |                        -       -          -
+warm_end   |                        -       -          - |                        -       -          -

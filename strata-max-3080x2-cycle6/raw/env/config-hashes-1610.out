@@ -1,0 +1,86 @@
+16:10:51
+8f3ac7579b6ac34e  /var/lib/strata-data/strata-research-20261208/c2-BASEB.json
+8f3ac7579b6ac34e  /var/lib/strata-data/strata-research-20261208/c2-BASE.json
+63eb8ca9016452d8  /var/lib/strata-data/strata-research-20261208/c2-PIN.json
+/var/lib/strata-data/strata-research-20261208/c2-BASEB.json 2715 2026-12-09 00:56:03.816122342 +0300
+/var/lib/strata-data/strata-research-20261208/c2-BASE.json 2715 2026-12-09 00:56:03.816122342 +0300
+--- cfg-base5-p11-BASEB vs sources
+cfg-base5-p10-BASE.json 2737
+   /args[32] = --spec
+   /user_args[0] = --spec
+cfg-base5-p11-BASEB.json 2738
+   /args[32] = --spec
+   /user_args[0] = --spec
+cfg-pin5-p10-BASE.json 2736
+   /args[32] = --spec
+   /user_args[0] = --spec
+cfg-pin5-p11-PIN.json 2848
+   /args[32] = --spec
+   /args[50] = --pool-cores
+   /args[52] = --host-core
+   /user_args[0] = --spec
+cfg-std-p10-BASE.json 2735
+   /args[32] = --spec
+   /user_args[0] = --spec
+cfg-std-p11-PIN.json 2847
+   /args[32] = --spec
+   /args[50] = --pool-cores
+   /args[52] = --host-core
+   /user_args[0] = --spec
+== c2-BASE.json
+27:  "--draft",
+29:  "--draft-model",
+31:  "--draft-fallback",
+33:  "--mtp-draft-vocab",
+34:  "/var/lib/strata-data/dflash2/draft_vocab.bin",
+35:  "--spec",
+37:  "--draft-cap",
+39:  "--draft-conf",
+41:  "--aux-cpus",
+56:  "STRATA_HC_Q8": "1",
+57:  "STRATA_ROUTE_TAIL_SKIP": "0",
+58:  "STRATA_SELECT_TWO_PASS": "1",
+59:  "STRATA_PREFILL_ROUTED_STREAM": "1",
+60:  "STRATA_ADAPT_FETCH": "2",
+61:  "STRATA_READ_AHEAD": 8,
+62:  "STRATA_ROUTE_RESIDENT": "0",
+63:  "STRATA_NO_ARENA_THP": "1",
+64:  "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+65:  "STRATA_DOT_X4": "0",
+66:  "STRATA_PREFILL_WARM": "0",
+67:  "STRATA_GRAPH_PRIO": "1"
+81: "drafting": "dflash2",
+83:  "--spec",
+85:  "--draft-cap",
+91:  "--draft-model",
+93:  "--draft-conf",
+== c2-PIN.json
+27:  "--draft",
+29:  "--draft-model",
+31:  "--draft-fallback",
+33:  "--mtp-draft-vocab",
+34:  "/var/lib/strata-data/dflash2/draft_vocab.bin",
+35:  "--spec",
+37:  "--draft-cap",
+39:  "--draft-conf",
+41:  "--aux-cpus",
+53:  "--pool-cores",
+55:  "--host-core",
+60:  "STRATA_HC_Q8": "1",
+61:  "STRATA_ROUTE_TAIL_SKIP": "0",
+62:  "STRATA_SELECT_TWO_PASS": "1",
+63:  "STRATA_PREFILL_ROUTED_STREAM": "1",
+64:  "STRATA_ADAPT_FETCH": "2",
+65:  "STRATA_READ_AHEAD": 8,
+66:  "STRATA_ROUTE_RESIDENT": "0",
+67:  "STRATA_NO_ARENA_THP": "1",
+68:  "STRATA_PREFILL_ROUTED_STREAM_DEPTH": "32",
+69:  "STRATA_DOT_X4": "0",
+70:  "STRATA_PREFILL_WARM": "0",
+71:  "STRATA_GRAPH_PRIO": "1",
+72:  "STRATA_DIAG_POOL": "1"
+86: "drafting": "dflash2",
+88:  "--spec",
+90:  "--draft-cap",
+96:  "--draft-model",
+98:  "--draft-conf",

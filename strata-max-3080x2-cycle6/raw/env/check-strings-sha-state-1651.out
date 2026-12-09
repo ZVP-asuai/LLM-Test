@@ -1,0 +1,219 @@
+now 16:51:51
+== binary
+-rwxr-xr-x 1 strata strata 82677136 2026-11-30 14:45 /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-
+b8f63e4dabc4b7e9
+== strings: warm/capture env names with context (lines containing the name)
+strings lines=318367
+--- STRATA_WINDOW_WARM: 1 lines
+STRATA_WINDOW_WARM
+--- STRATA_SPEC_ADAPT_WARM: 1 lines
+STRATA_SPEC_ADAPT_WARM
+--- STRATA_ADAPT_CALLBACK_WARMUP: 1 lines
+STRATA_ADAPT_CALLBACK_WARMUP
+--- STRATA_SNAPSHOT_FULL_CAPTURE: 1 lines
+STRATA_SNAPSHOT_FULL_CAPTURE
+--- STRATA_PREFILL_WARM: 3 lines
+STRATA_PREFILL_WARM
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU %d in %.0f ms (STRATA_PREFILL_WARM=0 skips)
+prefill: STRATA_PREFILL_WARM=1: the per-layer walk warms this layer's and the next layer's file-tier experts
+--- lines mentioning capture/warm (case-insens), unique, first 40
+%-24s %lld experts warmed, %lld of the file tier's %lld blob reads had been warmed (%.1f%%); predictor %.1f ms/round on its thread, %lld layers skipped (still busy)
+                       34 GB, and measured 71.97 vs 34.78 ms/token cold vs warm.
+init: warm_gemm_libraries (BLAS handles, workspaces)
+--no-warmup
+NSt6thread11_State_implINS_8_InvokerISt5tupleIJZN6strata7prefill13PrefillWarmerC4EPNS3_4core12ExpertSourceEEUlvE_EEEEEE
+prefill: STRATA_PREFILL_WARM=1: the per-layer walk warms this layer's and the next layer's file-tier experts
+RouterLookahead: the expert source does not warm
+strata generate: could not warm up the GPU host-callback thread (continuing)
+strata generate: session_replay warm faulted
+strata generate: session_replay warm: %s
+strata prefill: warmed the BF16 and FP16 GEMM libraries on GPU %d in %.0f ms (STRATA_PREFILL_WARM=0 skips)
+strata-q36: warmed up in %.1f s (one prompt chunk, a decode step%s)
+strata serve: window warm-up: ms per width %s, total %.0f ms%s%s
+_ZGVZ4mainE8warm_off
+_ZGVZN6strata7prefill19warm_gemm_librariesEiE3off
+_ZN12_GLOBAL__N_110g_warm_thrE
+_ZN12_GLOBAL__N_111g_warm_joinE
+_ZN12_GLOBAL__N_18WarmJoinD1Ev
+_ZN12_GLOBAL__N_18WarmJoinD2Ev
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine6warmupEv
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine7processIZNS0_6warmupEvEUllE0_EElPKilT_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine7processIZNS0_6warmupEvEUllE1_EElPKilT_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine7processIZNS0_6warmupEvEUllE_EElPKilT_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine9graph_runIZNS0_7processIZNS0_6warmupEvEUllE0_EElPKilT_EUlvE0_EEvRP14CUgraphExec_stS6_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine9graph_runIZNS0_7processIZNS0_6warmupEvEUllE0_EElPKilT_EUlvE_EEvRP14CUgraphExec_stS6_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine9graph_runIZNS0_7processIZNS0_6warmupEvEUllE1_EElPKilT_EUlvE0_EEvRP14CUgraphExec_stS6_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine9graph_runIZNS0_7processIZNS0_6warmupEvEUllE1_EElPKilT_EUlvE_EEvRP14CUgraphExec_stS6_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine9graph_runIZNS0_7processIZNS0_6warmupEvEUllE_EElPKilT_EUlvE0_EEvRP14CUgraphExec_stS6_
+_ZN46_GLOBAL__N__200887aa_13_q36_engine_cu_19c1e9e66Engine9graph_runIZNS0_7processIZNS0_6warmupEvEUllE_EElPKilT_EUlvE_EEvRP14CUgraphExec_stS6_
+_ZN6strata4core12ExpertSource11warm_scoredElPKlPKfli
+_ZN6strata4core12ExpertSource4warmElPKll
+_ZN6strata4core16FileExpertSource11warm_scoredElPKlPKfli
+_ZN6strata4core16FileExpertSource11warm_scoredElPKlPKfli.cold
+_ZN6strata4core16FileExpertSource4warmElPKll
+_ZN6strata4core19RemotePrefillSource4warmElPKll
+_ZN6strata7prefill13PrefillWarmer6submitElSt6vectorIlSaIlEE
+_ZN6strata7prefill19warm_gemm_librariesEi
+_ZN6strata7prefill19warm_gemm_librariesEi.cold
+_ZNK6strata4core12ExpertSource5warmsEv
+_ZNK6strata4core16FileExpertSource5warmsEv
+== sha256 of run files (relative names)
+131
+8c5ae28099e52d39  analyze-base5-partial.txt
+f29ab1b6a2985308  analyze-base5.txt
+deea6585a28b1b91  analyze-pin5.txt
+1dd5328331962983  analyze-std.txt
+2e6b28c1cfc0cb4b  captures.txt
+58738aeb1756a8df  cfg-base5-p10-BASE.json
+7fac121b6d0db08c  cfg-base5-p11-BASEB.json
+685222f7321e3420  cfg-pin5-p10-BASE.json
+205f0bd9ab2d7dc3  cfg-pin5-p11-PIN.json
+a4ba581183499f53  cfg-pin5-p20-PIN.json
+9a45b5861d090132  cfg-pin5-p21-BASE.json
+1fae7dbaec01268e  cfg-pin5-p30-BASE.json
+11dfa41953ff5d59  cfg-pin5-p31-PIN.json
+a2b4bdaacadf6487  cfg-pin5-p40-PIN.json
+f3cb8ab43fe1e76e  cfg-pin5-p41-BASE.json
+1b155420583f6917  cfg-pin5-p50-BASE.json
+b04f79f946cc48d0  cfg-pin5-p51-PIN.json
+ab4c57ca04b4a059  cfg-std-p10-BASE.json
+ff1a1717ca668f0d  cfg-std-p11-PIN.json
+a675fbe6fdba2bfa  correlate-all.txt
+277e32a36a11178f  correlate-base5-partial.txt
+4eb16a0abf97cdfa  correlate-base5-table.txt
+86e31fe070841572  correlate-base5.txt
+e27ab9458d8cad17  correlate-pin5-draft.txt
+52fd089c3a4d36f1  correlate-pin5-table.txt
+a6f06b746da08e92  correlate-pin5.txt
+53b5dda4e4cb3412  correlate-std-table.txt
+881f1a41c6e14ca6  correlate-std.txt
+7aab2a235ff3ad8a  engine-base5-p10-BASE.log
+03c8770c4045e024  engine-base5-p11-BASEB.log
+bbde341864ff712c  engine-pin5-p10-BASE.log
+d87cb7d9e116c23b  engine-pin5-p11-PIN.log
+76145fcc3bfa4288  engine-pin5-p20-PIN.log
+6a2eaa70ef9b32e8  engine-pin5-p21-BASE.log
+5ef75fca335e2291  engine-pin5-p30-BASE.log
+78977f18a5cd1bb6  engine-pin5-p31-PIN.log
+ee6b7bdbbede8cc1  engine-pin5-p40-PIN.log
+999264dc1ec4221e  engine-pin5-p41-BASE.log
+4edf2cc23c09a586  engine-pin5-p50-BASE.log
+b6b677ec8b30f911  engine-pin5-p51-PIN.log
+ed628212c22607b0  engine-std-p10-BASE.log
+7c400bd1d77cc054  engine-std-p11-PIN.log
+d7f4e97f723f0052  inst-base5-p10-BASE.json
+0419179875c43a0c  inst-pin5-p10-BASE.json
+8db30922d85e2b6c  inst-pin5-p11-PIN.json
+3263b6c921a54919  inst-pin5-p20-PIN.json
+85abb8c3d47d49fd  inst-pin5-p21-BASE.json
+f583746a04a4fa22  inst-pin5-p30-BASE.json
+b09684d9d64e4799  inst-pin5-p31-PIN.json
+399599be26be1f00  inst-pin5-p40-PIN.json
+508fc26fb92f8d45  inst-pin5-p41-BASE.json
+84caaf60ef726be7  inst-pin5-p50-BASE.json
+fbcc80e3541c8ea3  inst-pin5-p51-PIN.json
+84b51be0674ba030  inst-std-p10-BASE.json
+946054d5fa99b022  inst-std-p11-PIN.json
+da5d73fb6d555085  lab-base5-p10-BASE.jsonl
+32785877ed7ff3db  lab-base5-p11-BASEB.jsonl
+eed330f7598ee6ba  lab-pin5-p10-BASE.jsonl
+5edb0196cf6cc50d  lab-pin5-p11-PIN.jsonl
+4f61b6c4ef6f0844  lab-pin5-p20-PIN.jsonl
+60821a4e572ea051  lab-pin5-p21-BASE.jsonl
+1f9fdff5448d1678  lab-pin5-p30-BASE.jsonl
+7167f478006ea5ab  lab-pin5-p31-PIN.jsonl
+a501fdce31fb4b38  lab-pin5-p40-PIN.jsonl
+1583a7d075ae53d8  lab-pin5-p41-BASE.jsonl
+e865d35985cf55a3  lab-pin5-p50-BASE.jsonl
+3bb1a1dea55046ea  lab-pin5-p51-PIN.jsonl
+10f365930e196581  lab-std-p10-BASE.jsonl
+e87ee03f96993107  lab-std-p11-PIN.jsonl
+61405b27ff63fbcd  pairs-pin5.json
+083865caa396e781  pairs-std.json
+3ca43c0f7d0aedfe  pilot-1520/analyze-base5.txt
+58738aeb1756a8df  pilot-1520/cfg-base5-p10-BASE.json
+d52c16c4082c8eb1  pilot-1520/engine-base5-p10-BASE.log
+79d794e73855dcb9  pilot-1520/inst-base5-p10-BASE.json
+77f491599a56ef9b  pilot-1520/lab-base5-p10-BASE.jsonl
+cc57248d97ccedb8  pilot-1520/pairs-base5.json
+7d94997eb23add2e  pilot-1520/req-base5-p10-BASE.jsonl
+6acaa8457d783187  pilot-1520/run-all.log
+6a408b856ac459b3  pilot-1520/server-base5-p10-BASE.log
+b8b3011d28da709c  repro-draft.txt
+518170176a403a2f  repro.txt
+fc5832e6edbda111  req-base5-p10-BASE.jsonl
+9ee0cee29a9e2e85  req-pin5-p10-BASE.jsonl
+03a74fb4a93aeab0  req-pin5-p11-PIN.jsonl
+f2ea9246dfaab092  req-pin5-p20-PIN.jsonl
+ad2f0a76e342f110  req-pin5-p21-BASE.jsonl
+f7efa1f59c947235  req-pin5-p30-BASE.jsonl
+1353d84789021c2f  req-pin5-p31-PIN.jsonl
+cf7c755201ba2202  req-pin5-p40-PIN.jsonl
+2d7c067d1c3bb6cc  req-pin5-p41-BASE.jsonl
+fc33775a369b6a6b  req-pin5-p50-BASE.jsonl
+c675ebd68de963e7  req-pin5-p51-PIN.jsonl
+8a04bc7ce1bfe398  req-std-p10-BASE.jsonl
+f122bf6c22ce83fc  req-std-p11-PIN.jsonl
+82657571c5693484  run-all-base5-partial.log
+605b62bf17f885e8  run-all.log
+9ecb68f367c12b72  sequence-base5.txt
+dd6cd8f39c82136d  sequence-pin5.txt
+4b1936023bb51615  sequence-std.txt
+09d51c2d7b270d70  server-base5-p10-BASE.log
+7dd64b278328d564  server-base5-p11-BASEB.log
+ce1fa19ed96b18a6  server-pin5-p10-BASE.log
+17c351413650efdf  server-pin5-p11-PIN.log
+dd12c4b6aa39128a  server-pin5-p20-PIN.log
+456ce7932cec52e5  server-pin5-p21-BASE.log
+2f9c752c5d87b6e9  server-pin5-p30-BASE.log
+23fd10632fbfcc03  server-pin5-p31-PIN.log
+dac389dca47105c4  server-pin5-p40-PIN.log
+e24a527f1b495b5c  server-pin5-p41-BASE.log
+bd7b8360e991d9b7  server-pin5-p50-BASE.log
+d0ef456147229a22  server-pin5-p51-PIN.log
+3dfcf32fc5c2e5b8  server-std-p10-BASE.log
+815c4af02beb1e24  server-std-p11-PIN.log
+cbe4598a390b8fe9  stallview-base5-p10-BASE.txt
+6294b77370d8b9dd  stallview-pin5-p10-BASE.txt
+2839c70c47025a19  stallview-pin5-p11-PIN.txt
+bee5b64c3035d03b  stallview-pin5-p20-PIN.txt
+a635eadbfca58783  stallview-pin5-p21-BASE.txt
+103e85907403f73b  stallview-pin5-p30-BASE.txt
+16bd6d644a04680f  stallview-pin5-p31-PIN.txt
+95293615da06c064  stallview-pin5-p40-PIN.txt
+83af7a8d60e7efd6  stallview-pin5-p41-BASE.txt
+ebed0615b05b6807  stallview-pin5-p50-BASE.txt
+c43eca051983d4f6  stallview-pin5-p51-PIN.txt
+7b922ae451a47720  stallview-std-p10-BASE.txt
+20df387c0aab7197  stallview-std-p11-PIN.txt
+c2151869137b898f  steps-all.txt
+1052e3ee8cdb2881  steps-base5.txt
+1ac4921bfbc0efec  steps-pin5.txt
+92ee38acaa2519f0  steps-std.txt
+== host telemetry sha
+1a204415c347b7b1  /root/strata-research-20261208/c6/data/host-1520.jsonl
+273eb2917c723f4f  /root/strata-research-20261208/c6/data/host-1533.jsonl
+== state
+prod: MainPID=168545 NRestarts=0 ActiveState=active ActiveEnterTimestamp=Wed 2026-12-09 16:06:56 MSK 
+lab:  MainPID=0 ActiveState=inactive 
+TimeoutStopSec=6s
+ExecStart=
+ExecStart="/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12" "-m" "serve.server" "--engine" "strata" "--config" "/var/lib/strata-data/strata-restored-20261208/config-run-pin.json" "--tokenizer" "/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer" "--host" "127.0
+63eb8ca9016452d8
+-rw-r--r-- 1 root root 2828 2026-12-09 08:23 /var/lib/strata-data/strata-restored-20261208/config-run-pin.json
+api http=200
+sort: fflush failed: 'standard output': Broken pipe
+sort: write error
+0, 1 MiB, 24.03, 31.00 W, 210 MHz
+1, 1 MiB, 23.28, 27.72 W, 210 MHz
+prod engine log: -rw-rw-rw- 1 strata strata 1715426 2026-12-09 16:06 /var/lib/strata-data/strata-restored-20261208/server.log
+571
+strata serve: prompt 131405 tokens = 0 reused + 131405 read in 37975 ms (3460.3 tok/s), 512 generated in 5190 ms (98.7 tok/s), drafts accepted 324 of 390, 6 checkpoints
+strata serve: prompt 131935 tokens = 131916 reused + 19 read in 132 ms (143.9 tok/s), 51 generated in 524 ms (97.3 tok/s), drafts accepted 37 of 41, 6 checkpoints
+    PID ELAPSED   RSS CMD
+ 168545 4122988064 216216 /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/
+own: 1
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  225G  8.3G  97% /
+swap: 1 used: 0 MB
+low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0 ls: cannot access '/root/strata-research-20261208/c6/.deadman.pid': No such file
+CHK4_DONE

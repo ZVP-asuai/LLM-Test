@@ -1,0 +1,112 @@
+15:23:36
+--- run-all.log
+RUN_ALL_START 15:20:03
+PAIRED tag=base5 a=BASE b=BASEB pairs=5 seq=short passes=1
+  config BASE sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  config BASEB sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  order: 1a:BASE 1b:BASEB 2a:BASEB 2b:BASE 3a:BASE 3b:BASEB 4a:BASEB 4b:BASE 5a:BASE 5b:BASEB
+  vram_free=[20073, 20073] prod=active prod_conf=config-run-pin.json
+  vram_free after prod stop=[20073, 20073]
+cold       i=1 tok_s=None ttft=99.533 gen=None/384 finish=length err=None
+warm       i=2 tok_s=None ttft=0.064 gen=None/384 finish=length err=None
+new        i=3 tok_s=None ttft=0.591 gen=None/384 finish=length err=None
+8k_new     i=4 tok_s=None ttft=3.915 gen=None/298 finish=stop err=None
+INSTANCE base5-p10-BASE ok=True startup_bad=[] thermal=27.28 
+ABORT: экземпляр base5-p10-BASE не отработал (fail= startup_bad=[] n_ok=0) — серия прекращена
+PROD_RESTORE rc=0 15.31 ARM_RESTORED 15:23:02
+PAIRED_END 15:23:02
+RUN_ALL_ABORT 15:23:02
+--- inst
+{
+ "run": "base5-p10-BASE",
+ "cfg": "BASE",
+ "pair": 1,
+ "order": 0,
+ "t_launch": 1796818809.5999758,
+ "sha_src": "8f3ac7579b6ac34e",
+ "ok": true,
+ "startup_bad": [],
+ "t_ready": 1796818811.6578734,
+ "vram_free_before_cold": [
+  20073,
+  20073
+ ],
+ "startup_got": {
+  "workers": [
+   "18",
+   "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61",
+   "0"
+  ],
+  "aux": [
+   "threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)"
+  ],
+  "draft": "DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 4 ms); windows up to 8 tokens",
+  "slots": [
+   "4714",
+   "13.76"
+  ],
+  "split": [
+   "CUDA1 PCIe probe 24.1 GB/s (best of 23.5 24.0 24.1 24.1) -> pcie_frac 0.55"
+  ],
+  "chunk": [
+   "auto: ",
+   "8192"
+  ],
+  "pcie": [
+   "0.20",
+   "18"
+  ],
+  "free": 1973,
+  "spec": [
+   "8"
+  ]
+ },
+ "n_ok": 0,
+ "t_stop": 1796818960.7124317,
+ "thermal_max": 27.28,
+ "thermal_stop": false,
+ "vram_free_after_stop": [
+  20073,
+  20073
+ ]
+}
+--- req (fields)
+{'cat': 'cold', 'tok_s': None, 'error': None, 'prompt_tokens': None, 'reused': None, 'read': None, 'prefill_ms': None, 'generated': None, 'gen_ms': None, 'done_tok_s': None, 't_send': 1796818813.73501, 't_first': 1796818913.2676976, 't_last': 1796818917.3079531, 'pid_uptime_s': 4.1, 'usage': {'prompt_tokens': 178, 'completion_tokens': 384, 'total_tokens': 562, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 384}}}
+{'cat': 'warm', 'tok_s': None, 'error': None, 'prompt_tokens': None, 'reused': None, 'read': None, 'prefill_ms': None, 'generated': None, 'gen_ms': None, 'done_tok_s': None, 't_send': 1796818921.3213716, 't_first': 1796818921.3850706, 't_last': 1796818924.9072578, 'pid_uptime_s': 111.7, 'usage': {'prompt_tokens': 178, 'completion_tokens': 384, 'total_tokens': 562, 'prompt_tokens_details': {'cached_tokens': 173}, 'completion_tokens_details': {'reasoning_tokens': 384}}}
+{'cat': 'new', 'tok_s': None, 'error': None, 'prompt_tokens': None, 'reused': None, 'read': None, 'prefill_ms': None, 'generated': None, 'gen_ms': None, 'done_tok_s': None, 't_send': 1796818928.91307, 't_first': 1796818929.504395, 't_last': 1796818933.0724032, 'pid_uptime_s': 119.3, 'usage': {'prompt_tokens': 209, 'completion_tokens': 384, 'total_tokens': 593, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 384}}}
+{'cat': '8k_new', 'tok_s': None, 'error': None, 'prompt_tokens': None, 'reused': None, 'read': None, 'prefill_ms': None, 'generated': None, 'gen_ms': None, 'done_tok_s': None, 't_send': 1796818937.079715, 't_first': 1796818940.9945588, 't_last': 1796818944.3265905, 'pid_uptime_s': 127.5, 'usage': {'prompt_tokens': 8273, 'completion_tokens': 298, 'total_tokens': 8571, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 286}}}
+--- units: inactive active 
+149660 Wed 2026-12-09 15:22:57 MSK 
+config-run-pin.json
+ 148056 root     4122985984 sleep 1110
+ 148563 root     4122985568 sleep 1110
+--- startup lines
+35:strata generate: 18 pool workers on logical processors 4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61, the host thread on 0 (draining too) (--host-core first)
+37:strata aux cpus: threads that are neither pool workers nor the host go to CPUs none spare (every CPU is the host's, a worker's or shares a core with a worker or has no known core) (nothing to do)
+39:strata generate: expert cache 4714 slots, 13.76 GiB of VRAM; policy is
+46:strata generate: layer split: CUDA1 runs layers 24-47, expert cache 4272 slots (12.46 GiB), 4272 of its 12288 profiled pairs; slot 0 verified
+50:strata generate: 18 expert-pool workers + the host thread
+69:strata serve: DFlash2 drafter on (/var/lib/strata-data/ct128-tuned-lab/qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack, graphs captured in 4 ms); windows up to 8 tokens; no MTP layer is loaded (--draft-fallback none); layer split: the drafter is on CUDA1 (last stage), the other stages' taps are gathered onto it
+70:strata serve: PCIe share: start 0.20 from 18 pool workers (assumed 65 GB/s of expert bytes) and the 26.1 GB/s link (was 0.55)
+75:strata serve: 1973 MiB of VRAM free with everything loaded
+77:strata serve: CUDA1: 1835 MiB of VRAM free with everything loaded
+78:strata serve: --lookup-max-t 16: DFlash2 windows up to 8 tokens, window sizes 1,2,3,4,5,6,7,8
+80:strata verify: capturing the 4-token window (1879 MiB of VRAM free)
+83:strata verify: capturing the 4-token window (1741 MiB of VRAM free)
+86:strata verify: capturing the 1-token window (1871 MiB of VRAM free)
+89:strata verify: capturing the 1-token window (1731 MiB of VRAM free)
+92:strata verify: capturing the 6-token window (1863 MiB of VRAM free)
+95:strata verify: capturing the 6-token window (1723 MiB of VRAM free)
+98:strata verify: capturing the 3-token window (1855 MiB of VRAM free)
+101:strata verify: capturing the 3-token window (1715 MiB of VRAM free)
+104:strata serve: PCIe share: the CPU pool takes 40 us per missed expert (77.8 GB/s of expert bytes), the link 26.1 GB/s -> pcie_frac 0.15 (was 0.20; --pcie-frac N fixes it, STRATA_PCIE_FRAC_DEFAULT=old keeps the start-up rule)
+105:strata serve: PCIe share: stage 2 (link 24.1 GB/s) -> pcie_frac 0.15
+106:strata verify: capturing the 8-token window (1847 MiB of VRAM free)
+109:strata verify: capturing the 8-token window (1707 MiB of VRAM free)
+112:strata verify: capturing the 2-token window (1839 MiB of VRAM free)
+115:strata verify: capturing the 2-token window (1699 MiB of VRAM free)
+118:strata verify: capturing the 5-token window (1831 MiB of VRAM free)
+121:strata verify: capturing the 5-token window (1691 MiB of VRAM free)
+124:strata verify: capturing the 7-token window (1821 MiB of VRAM free)
+127:strata verify: capturing the 7-token window (1683 MiB of VRAM free)
+135:strata serve: DFlash2: 173 context rows of the window are not the drafter's to give (a conversation it has no log of: edited, from a session file, or its log was evicted): it drafts poorly for the first rounds (the answers are the same)

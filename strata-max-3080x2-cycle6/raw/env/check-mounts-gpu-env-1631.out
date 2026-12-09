@@ -1,0 +1,28 @@
+16:31:52
+== capture durations > 30 ms in all engine logs
+== count of captures per log
+engine-base5-p10-BASE.log: capturing=16 captured=16 served=5
+engine-base5-p11-BASEB.log: capturing=0 captured=0 served=1
+engine-pin5-p10-BASE.log: capturing=16 captured=16 served=5
+engine-pin5-p11-PIN.log: capturing=16 captured=16 served=5
+engine-pin5-p20-PIN.log: capturing=16 captured=16 served=5
+engine-pin5-p21-BASE.log: capturing=16 captured=16 served=5
+engine-pin5-p30-BASE.log: capturing=16 captured=16 served=5
+engine-pin5-p31-PIN.log: capturing=16 captured=16 served=5
+engine-pin5-p40-PIN.log: capturing=16 captured=16 served=5
+engine-pin5-p41-BASE.log: capturing=16 captured=16 served=5
+engine-pin5-p50-BASE.log: capturing=16 captured=16 served=5
+engine-pin5-p51-PIN.log: capturing=16 captured=16 served=5
+engine-std-p10-BASE.log: capturing=16 captured=16 served=20
+engine-std-p11-PIN.log: capturing=16 captured=16 served=20
+engine-base5-p10-BASE.log: capturing=16 captured=16 served=5
+== mounts
+/mnt/models-store /dev/mapper/nvme--ai-ai--models[/models] ext4
+/      /dev/mapper/nvme--ai-vm--128--disk--0 ext4
+/      /dev/mapper/nvme--ai-vm--128--disk--0 ext4
+== gpu attach
+nvidia0 nvidia1 nvidia-caps nvidiactl nvidia-uvm nvidia-uvm-tools 
+7
+== engine env names with graph/capture/warm
+STRATA_ADAPT_CALLBACK_WARMUP STRATA_DF2_LOOKUP_SKIP STRATA_GRAPH_PRIO STRATA_KVA_CAPTURE STRATA_KVA_CAPTURE_FP32 STRATA_LOOKUP_CHAIN_FIXED STRATA_LOOKUP_MAX_T STRATA_PIPED_LOOKUP STRATA_PIPELINE_LAZY_CHAIN STRATA_PIPELINE_LOOKUP_PON STRATA_PIPELINE_LOOKUP_RUN STRATA_PREFILL_WARM STRATA_Q36_READ_WINDOWS STRATA_SNAPSHOT_FULL_CAPTURE STRATA_SPEC_ADAPT_WARM STRATA_SSD_KEEPALIVE_WINDOW STRATA_WINDOW_WARM 
+CHK1_DONE

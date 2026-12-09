@@ -1,0 +1,250 @@
+== Первые сборки графа окна проверки (по журналам движка). Экземпляров с журналом: 14; сборок: 208
+   длительность, мс: медиана 9.2, минимум 8.2, максимум 1916.0; сборок дольше 30 мс: 1; сумма за экземпляр (без медленных): 151/159/153/140/155/148/161/143/163/155/147/159/162 мс
+   по картам: CUDA0 — медиана 9.5 мс, максимум 1916.0; CUDA1 — медиана 9.0 мс, максимум 15.5
+   в каком запросе экземпляра прошла сборка (номер запроса: число сборок / их сумма, мс):
+  base5-p10-BASE      запрос 1: 16 сборок / 151 мс
+  base5-p11-BASEB     сборок не было
+  pin5-p10-BASE       запрос 1: 16 сборок / 159 мс
+  pin5-p11-PIN        запрос 1: 14 сборок / 125 мс  запрос 3: 2 сборок / 28 мс
+  pin5-p20-PIN        запрос 1: 16 сборок / 2056 мс
+  pin5-p21-BASE       запрос 1: 16 сборок / 155 мс
+  pin5-p30-BASE       запрос 1: 16 сборок / 148 мс
+  pin5-p31-PIN        запрос 1: 16 сборок / 161 мс
+  pin5-p40-PIN        запрос 1: 16 сборок / 143 мс
+  pin5-p41-BASE       запрос 1: 16 сборок / 163 мс
+  pin5-p50-BASE       запрос 1: 14 сборок / 131 мс  запрос 3: 2 сборок / 24 мс
+  pin5-p51-PIN        запрос 1: 16 сборок / 147 мс
+  std-p10-BASE        запрос 1: 16 сборок / 159 мс
+  std-p11-PIN         запрос 1: 16 сборок / 162 мс
+
+== Фон: доля секунд внутри измеренных экземпляров (1840 секунд телеметрии хоста) с тем же состоянием хоста
+   kcompactd работает — 37.9%; kcompactd ≥ 50% — 11.7%; прямая компакция (compact_stall) — 26.2%; выделение с ожиданием (allocstall) — 19.7%; склейка огромных страниц (thp_collapse_alloc) — 5.9%; запись подкачки/вытеснения (pageoutrun) — 35.1%; PSI памяти ≥ 0,1% — 24.0%; PSI памяти ≥ 1% — 9.2%; PSI ввода-вывода ≥ 1% — 43.6%
+
+== Сборки дольше 30 мс и их след в потоке токенов
+   пауза — окно между двумя приходами токенов, равное по длительности сборке; состояние хоста и CT128 — строки телеметрии, накрывающие эту паузу
+  pin5-p20-PIN PIN: окно 5 токенов, CUDA0 (1839 МиБ свободно), запрос 1 (cold): 1916.0 мс
+      пауза в потоке токенов: 15:39:13.7 – 15:39:15.7, 1.959 с, перед окном № 116 (всего окон 287)
+      хост, накрывающие секунды (2):
+         kcompactd работает                         в 2 из 2 секунд  (фон 37.9%)
+         kcompactd ≥ 50%                            в 2 из 2 секунд  (фон 11.7%)
+         прямая компакция (compact_stall)           в 1 из 2 секунд  (фон 26.2%)
+         выделение с ожиданием (allocstall)         в 0 из 2 секунд  (фон 19.7%)
+         склейка огромных страниц (thp_collapse_alloc) в 1 из 2 секунд  (фон 5.9%)
+         запись подкачки/вытеснения (pageoutrun)    в 1 из 2 секунд  (фон 35.1%)
+         PSI памяти ≥ 0,1%                          в 0 из 2 секунд  (фон 24.0%)
+         PSI памяти ≥ 1%                            в 0 из 2 секунд  (фон 9.2%)
+         PSI ввода-вывода ≥ 1%                      в 1 из 2 секунд  (фон 43.6%)
+      хост, прирост счётчиков за паузу: compact_stall +3, thp_collapse_alloc +4, pageoutrun +1
+      хост, kcompactd: 15:39:14.7 100% на ядре 23/36/26, 15:39:15.7 71% на ядре 22/36/26; PSI памяти some/full: 0.001/0.001, 0.027/0.027; заблокировано задач: 0, 0
+      CT128, потоки движка run%: 493.7, 0.7, 934.1; загрузка GPU0/GPU1, %: 0/0, 0/0, 50/57; мощность, Вт: 169/178, 130/129, 135/141; частота, МГц: 1995/1935, 1995/1935, 1995/1950
+
+== Все сборки
+экземпляр            запрос  окно  карта  МиБ свободно   мс
+base5-p10-BASE          1      4  CUDA0       1879   10.6
+base5-p10-BASE          1      4  CUDA1       1741   10.1
+base5-p10-BASE          1      1  CUDA0       1871    9.1
+base5-p10-BASE          1      1  CUDA1       1731    8.8
+base5-p10-BASE          1      7  CUDA0       1863   10.1
+base5-p10-BASE          1      7  CUDA1       1723    8.8
+base5-p10-BASE          1      2  CUDA0       1855    8.9
+base5-p10-BASE          1      2  CUDA1       1715    8.6
+base5-p10-BASE          1      3  CUDA0       1847    8.6
+base5-p10-BASE          1      3  CUDA1       1707    9.2
+base5-p10-BASE          1      6  CUDA0       1839    9.0
+base5-p10-BASE          1      6  CUDA1       1699    8.3
+base5-p10-BASE          1      5  CUDA0       1831    8.9
+base5-p10-BASE          1      5  CUDA1       1691    8.5
+base5-p10-BASE          1      8  CUDA0       1821   12.2
+base5-p10-BASE          1      8  CUDA1       1683   11.4
+pin5-p10-BASE           1      4  CUDA0       1879   11.7
+pin5-p10-BASE           1      4  CUDA1       1741    9.2
+pin5-p10-BASE           1      1  CUDA0       1871    9.1
+pin5-p10-BASE           1      1  CUDA1       1731    9.1
+pin5-p10-BASE           1      6  CUDA0       1863    9.9
+pin5-p10-BASE           1      6  CUDA1       1723    9.3
+pin5-p10-BASE           1      3  CUDA0       1855    9.3
+pin5-p10-BASE           1      3  CUDA1       1715    9.2
+pin5-p10-BASE           1      8  CUDA0       1847   10.1
+pin5-p10-BASE           1      8  CUDA1       1707    9.3
+pin5-p10-BASE           1      2  CUDA0       1839    9.6
+pin5-p10-BASE           1      2  CUDA1       1699    9.9
+pin5-p10-BASE           1      5  CUDA0       1831   10.5
+pin5-p10-BASE           1      5  CUDA1       1691    9.8
+pin5-p10-BASE           1      7  CUDA0       1821   11.8
+pin5-p10-BASE           1      7  CUDA1       1683   11.4
+pin5-p11-PIN            1      4  CUDA0       1879    9.6
+pin5-p11-PIN            1      4  CUDA1       1741    9.0
+pin5-p11-PIN            1      1  CUDA0       1871    9.0
+pin5-p11-PIN            1      1  CUDA1       1731    8.5
+pin5-p11-PIN            1      6  CUDA0       1863    9.2
+pin5-p11-PIN            1      6  CUDA1       1723    8.8
+pin5-p11-PIN            1      3  CUDA0       1855    8.8
+pin5-p11-PIN            1      3  CUDA1       1715    8.6
+pin5-p11-PIN            1      2  CUDA0       1847    9.5
+pin5-p11-PIN            1      2  CUDA1       1707    8.5
+pin5-p11-PIN            1      5  CUDA0       1839    9.1
+pin5-p11-PIN            1      5  CUDA1       1699    8.6
+pin5-p11-PIN            1      8  CUDA0       1831    9.6
+pin5-p11-PIN            1      8  CUDA1       1691    8.6
+pin5-p11-PIN            3      7  CUDA0       1821   12.9
+pin5-p11-PIN            3      7  CUDA1       1683   15.1
+pin5-p20-PIN            1      4  CUDA0       1879    9.4
+pin5-p20-PIN            1      4  CUDA1       1741    9.4
+pin5-p20-PIN            1      1  CUDA0       1871    8.9
+pin5-p20-PIN            1      1  CUDA1       1731    8.8
+pin5-p20-PIN            1      6  CUDA0       1863    9.0
+pin5-p20-PIN            1      6  CUDA1       1723    8.5
+pin5-p20-PIN            1      3  CUDA0       1855   10.9
+pin5-p20-PIN            1      3  CUDA1       1715    8.3
+pin5-p20-PIN            1      2  CUDA0       1847    8.5
+pin5-p20-PIN            1      2  CUDA1       1707    8.3
+pin5-p20-PIN            1      5  CUDA0       1839 1916.0
+pin5-p20-PIN            1      5  CUDA1       1699    8.5
+pin5-p20-PIN            1      7  CUDA0       1831    9.3
+pin5-p20-PIN            1      7  CUDA1       1691    8.3
+pin5-p20-PIN            1      8  CUDA0       1821   11.4
+pin5-p20-PIN            1      8  CUDA1       1683   12.0
+pin5-p21-BASE           1      4  CUDA0       1879    9.7
+pin5-p21-BASE           1      4  CUDA1       1741    9.0
+pin5-p21-BASE           1      1  CUDA0       1871    8.7
+pin5-p21-BASE           1      1  CUDA1       1731    8.3
+pin5-p21-BASE           1      6  CUDA0       1863    9.0
+pin5-p21-BASE           1      6  CUDA1       1723    8.6
+pin5-p21-BASE           1      2  CUDA0       1855    9.0
+pin5-p21-BASE           1      2  CUDA1       1715    8.8
+pin5-p21-BASE           1      3  CUDA0       1847    8.6
+pin5-p21-BASE           1      3  CUDA1       1707    8.9
+pin5-p21-BASE           1      5  CUDA0       1839   10.5
+pin5-p21-BASE           1      5  CUDA1       1699   13.2
+pin5-p21-BASE           1      7  CUDA0       1831   10.5
+pin5-p21-BASE           1      7  CUDA1       1691    9.4
+pin5-p21-BASE           1      8  CUDA0       1821   11.7
+pin5-p21-BASE           1      8  CUDA1       1683   11.4
+pin5-p30-BASE           1      4  CUDA0       1879   10.3
+pin5-p30-BASE           1      4  CUDA1       1741    9.3
+pin5-p30-BASE           1      1  CUDA0       1871    8.6
+pin5-p30-BASE           1      1  CUDA1       1731    8.5
+pin5-p30-BASE           1      7  CUDA0       1863    9.3
+pin5-p30-BASE           1      7  CUDA1       1723    8.5
+pin5-p30-BASE           1      2  CUDA0       1855    8.7
+pin5-p30-BASE           1      2  CUDA1       1715    8.8
+pin5-p30-BASE           1      3  CUDA0       1847    9.3
+pin5-p30-BASE           1      3  CUDA1       1707    8.9
+pin5-p30-BASE           1      6  CUDA0       1839    9.0
+pin5-p30-BASE           1      6  CUDA1       1699    8.3
+pin5-p30-BASE           1      5  CUDA0       1831    9.2
+pin5-p30-BASE           1      5  CUDA1       1691    8.5
+pin5-p30-BASE           1      8  CUDA0       1821   11.7
+pin5-p30-BASE           1      8  CUDA1       1683   11.3
+pin5-p31-PIN            1      4  CUDA0       1879    9.6
+pin5-p31-PIN            1      4  CUDA1       1741    8.9
+pin5-p31-PIN            1      1  CUDA0       1871   11.2
+pin5-p31-PIN            1      1  CUDA1       1731    8.7
+pin5-p31-PIN            1      6  CUDA0       1863    8.9
+pin5-p31-PIN            1      6  CUDA1       1723    8.5
+pin5-p31-PIN            1      3  CUDA0       1855    8.6
+pin5-p31-PIN            1      3  CUDA1       1715    8.8
+pin5-p31-PIN            1      2  CUDA0       1847    8.5
+pin5-p31-PIN            1      2  CUDA1       1707    9.4
+pin5-p31-PIN            1      5  CUDA0       1839   10.4
+pin5-p31-PIN            1      5  CUDA1       1699    9.0
+pin5-p31-PIN            1      7  CUDA0       1831   12.3
+pin5-p31-PIN            1      7  CUDA1       1691    9.1
+pin5-p31-PIN            1      8  CUDA0       1821   17.7
+pin5-p31-PIN            1      8  CUDA1       1683   11.6
+pin5-p40-PIN            1      4  CUDA0       1879    9.6
+pin5-p40-PIN            1      4  CUDA1       1741    8.5
+pin5-p40-PIN            1      1  CUDA0       1871    8.3
+pin5-p40-PIN            1      1  CUDA1       1731    8.3
+pin5-p40-PIN            1      6  CUDA0       1863    8.8
+pin5-p40-PIN            1      6  CUDA1       1723    8.4
+pin5-p40-PIN            1      2  CUDA0       1855    8.5
+pin5-p40-PIN            1      2  CUDA1       1715    8.4
+pin5-p40-PIN            1      3  CUDA0       1847    8.3
+pin5-p40-PIN            1      3  CUDA1       1707    8.2
+pin5-p40-PIN            1      5  CUDA0       1839    8.8
+pin5-p40-PIN            1      5  CUDA1       1699    8.3
+pin5-p40-PIN            1      7  CUDA0       1831    9.4
+pin5-p40-PIN            1      7  CUDA1       1691    9.2
+pin5-p40-PIN            1      8  CUDA0       1821   11.4
+pin5-p40-PIN            1      8  CUDA1       1683   10.8
+pin5-p41-BASE           1      4  CUDA0       1879   10.7
+pin5-p41-BASE           1      4  CUDA1       1741    9.5
+pin5-p41-BASE           1      1  CUDA0       1871    9.3
+pin5-p41-BASE           1      1  CUDA1       1731    9.2
+pin5-p41-BASE           1      6  CUDA0       1863    9.7
+pin5-p41-BASE           1      6  CUDA1       1723    9.0
+pin5-p41-BASE           1      2  CUDA0       1855    9.3
+pin5-p41-BASE           1      2  CUDA1       1715    9.4
+pin5-p41-BASE           1      3  CUDA0       1847    9.4
+pin5-p41-BASE           1      3  CUDA1       1707    9.0
+pin5-p41-BASE           1      5  CUDA0       1839    9.5
+pin5-p41-BASE           1      5  CUDA1       1699    8.8
+pin5-p41-BASE           1      7  CUDA0       1831    9.7
+pin5-p41-BASE           1      7  CUDA1       1691    9.7
+pin5-p41-BASE           1      8  CUDA0       1821   15.2
+pin5-p41-BASE           1      8  CUDA1       1683   15.5
+pin5-p50-BASE           1      4  CUDA0       1879    9.9
+pin5-p50-BASE           1      4  CUDA1       1741    8.9
+pin5-p50-BASE           1      1  CUDA0       1871    8.7
+pin5-p50-BASE           1      1  CUDA1       1731    8.7
+pin5-p50-BASE           1      6  CUDA0       1863    9.4
+pin5-p50-BASE           1      6  CUDA1       1723    9.1
+pin5-p50-BASE           1      3  CUDA0       1855    9.6
+pin5-p50-BASE           1      3  CUDA1       1715    9.2
+pin5-p50-BASE           1      2  CUDA0       1847    9.0
+pin5-p50-BASE           1      2  CUDA1       1707    9.1
+pin5-p50-BASE           1      8  CUDA0       1839    9.0
+pin5-p50-BASE           1      8  CUDA1       1699    9.2
+pin5-p50-BASE           1      5  CUDA0       1831   10.7
+pin5-p50-BASE           1      5  CUDA1       1691   10.3
+pin5-p50-BASE           3      7  CUDA0       1821   12.4
+pin5-p50-BASE           3      7  CUDA1       1683   11.6
+pin5-p51-PIN            1      4  CUDA0       1879    9.6
+pin5-p51-PIN            1      4  CUDA1       1741    8.8
+pin5-p51-PIN            1      1  CUDA0       1871    8.3
+pin5-p51-PIN            1      1  CUDA1       1731    8.3
+pin5-p51-PIN            1      6  CUDA0       1863    9.1
+pin5-p51-PIN            1      6  CUDA1       1723    8.4
+pin5-p51-PIN            1      2  CUDA0       1855    9.0
+pin5-p51-PIN            1      2  CUDA1       1715    8.9
+pin5-p51-PIN            1      3  CUDA0       1847    8.4
+pin5-p51-PIN            1      3  CUDA1       1707    8.4
+pin5-p51-PIN            1      8  CUDA0       1839    9.0
+pin5-p51-PIN            1      8  CUDA1       1699    9.1
+pin5-p51-PIN            1      5  CUDA0       1831   10.1
+pin5-p51-PIN            1      5  CUDA1       1691    8.9
+pin5-p51-PIN            1      7  CUDA0       1821   11.3
+pin5-p51-PIN            1      7  CUDA1       1683   11.7
+std-p10-BASE            1      4  CUDA0       1879   11.7
+std-p10-BASE            1      4  CUDA1       1741    9.6
+std-p10-BASE            1      1  CUDA0       1871    9.5
+std-p10-BASE            1      1  CUDA1       1731    8.9
+std-p10-BASE            1      6  CUDA0       1863   10.0
+std-p10-BASE            1      6  CUDA1       1723    9.5
+std-p10-BASE            1      3  CUDA0       1855    9.7
+std-p10-BASE            1      3  CUDA1       1715    9.7
+std-p10-BASE            1      2  CUDA0       1847    9.2
+std-p10-BASE            1      2  CUDA1       1707    9.4
+std-p10-BASE            1      5  CUDA0       1839    9.7
+std-p10-BASE            1      5  CUDA1       1699    8.7
+std-p10-BASE            1      8  CUDA0       1831   10.3
+std-p10-BASE            1      8  CUDA1       1691    9.5
+std-p10-BASE            1      7  CUDA0       1821   12.3
+std-p10-BASE            1      7  CUDA1       1683   11.2
+std-p11-PIN             1      4  CUDA0       1879   11.1
+std-p11-PIN             1      4  CUDA1       1741    9.1
+std-p11-PIN             1      1  CUDA0       1871    9.8
+std-p11-PIN             1      1  CUDA1       1731    8.9
+std-p11-PIN             1      7  CUDA0       1863   10.1
+std-p11-PIN             1      7  CUDA1       1723   14.7
+std-p11-PIN             1      3  CUDA0       1855    9.9
+std-p11-PIN             1      3  CUDA1       1715    9.6
+std-p11-PIN             1      2  CUDA0       1847    9.6
+std-p11-PIN             1      2  CUDA1       1707    9.4
+std-p11-PIN             1      6  CUDA0       1839   10.1
+std-p11-PIN             1      6  CUDA1       1699    8.6
+std-p11-PIN             1      5  CUDA0       1831    9.3
+std-p11-PIN             1      5  CUDA1       1691    8.6
+std-p11-PIN             1      8  CUDA0       1821   12.0
+std-p11-PIN             1      8  CUDA1       1683   11.4

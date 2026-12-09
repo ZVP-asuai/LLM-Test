@@ -1,0 +1,24 @@
+15:29:54
+15:27:16 2737 cfg-base5-p10-BASE.json;15:29:46 2738 cfg-base5-p11-BASEB.json;15:29:24 18131 engine-base5-p10-BASE.log;15:29:53 956 engine-base5-p11-BASEB.log;15:29:46 1158 inst-base5-p10-BASE.json;15:29:25 131214 lab-base5-p10-BASE.jsonl;15:29:53 0 lab-base5-p11-BASEB.jsonl;15:26:38 4096 pilot-1520;15:29:38 16471 req-base5-p10-BASE.jsonl;15:29:46 960 run-all.log;15:29:25 3655 server-base5-p10-BASE.log;15:29:53 1214 server-base5-p11-BASEB.log;
+  base5-p10-BASE cold     t_send=15:27:23 ttft=99.3 gen_s=4.1 tok_s=92.5 ctok=384
+  base5-p10-BASE warm     t_send=15:29:07 ttft=0.1 gen_s=3.7 tok_s=102.7 ctok=384
+  base5-p10-BASE new      t_send=15:29:12 ttft=0.5 gen_s=3.9 tok_s=97.4 ctok=384
+  base5-p10-BASE 8k_new   t_send=15:29:17 ttft=3.9 gen_s=3.0 tok_s=95.9 ctok=292
+engine: /var/lib/strata-data/strata-research-20261208/c6runs/engine-base5-p11-BASEB.log 1 lines; last:
+[strata] 2026-12-09 15:29:53 engine started: /var/lib/strata-data/ct128-lab-20261130/qwen-256k/rebase-0223/port-legacy/build/strata --serve --pack /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06 
+gpu: 0 %, 4 MiB, 32.74 W;0 %, 4 MiB, 28.45 W;
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Cached(MB) Cached:         21628172 kB
+SwapCached:            0 kB
+model dir:
+/dev/mapper/nvme--ai-ai--models  984G  907G   34G  97% /mnt/models-store

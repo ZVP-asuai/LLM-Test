@@ -1,0 +1,48 @@
+16:40:39
+== prod unit state changes 15:00-16:25
+2026-12-09T15:13:10+03:00 llm-test-128 systemd[1]: Stopping strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/p
+2026-12-09T15:13:16+03:00 llm-test-128 systemd[1]: strata-restored.service: Main process exited, code=killed, status=9/KILL
+2026-12-09T15:13:16+03:00 llm-test-128 systemd[1]: strata-restored.service: Failed with result 'timeout'.
+2026-12-09T15:13:16+03:00 llm-test-128 systemd[1]: Stopped strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+2026-12-09T15:16:23+03:00 llm-test-128 systemd[1]: Started strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+2026-12-09T15:20:04+03:00 llm-test-128 systemd[1]: Stopping strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/p
+2026-12-09T15:20:04+03:00 llm-test-128 systemd[1]: strata-restored.service: Deactivated successfully.
+2026-12-09T15:20:04+03:00 llm-test-128 systemd[1]: Stopped strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+2026-12-09T15:22:57+03:00 llm-test-128 systemd[1]: Started strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+2026-12-09T15:27:13+03:00 llm-test-128 systemd[1]: Stopping strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/p
+2026-12-09T15:27:13+03:00 llm-test-128 systemd[1]: strata-restored.service: Deactivated successfully.
+2026-12-09T15:27:13+03:00 llm-test-128 systemd[1]: Stopped strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+2026-12-09T15:58:16+03:00 llm-test-128 systemd[1]: Started strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+2026-12-09T15:58:22+03:00 llm-test-128 systemd[1]: Stopping strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/p
+2026-12-09T15:58:22+03:00 llm-test-128 systemd[1]: strata-restored.service: Deactivated successfully.
+2026-12-09T15:58:22+03:00 llm-test-128 systemd[1]: Stopped strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+2026-12-09T16:06:56+03:00 llm-test-128 systemd[1]: Started strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/py
+== prod now
+MainPID=168545 NRestarts=0 ActiveState=active SubState=running ActiveEnterTimestamp=Wed 2026-12-09 16:06:56 MSK
+63eb8ca9016452d8
+  
+4096 2026-12-09_08:23:00 .
+16384 2026-12-08_21:05:49 ..
+2687 2026-12-08_20:18:16 config-kvq4.json
+2828 2026-12-09_08:29:24 config-run.json
+2717 2026-12-08_22:36:13 config-run.json.aux-c2-20261208
+2687 2026-12-08_20:18:16 config-run.json.orig-backup
+2715 2026-12-08_21:27:12 config-run.json.pre-c2-20261208
+2715 2026-12-08_21:27:12 config-run.json.pre-cycle5-20261209
+2687 2026-12-08_21:27:12 config-run.json.pre-gpab-20261208
+2828 2026-12-09_08:23:00 config-run-pin.json
+0 2026-12-08_19:19:53 console.log
+1715426 2026-12-09_16:06:58 server.log
+10681 2026-12-08_20:10:38 server-par2.log
+api http=200
+0, 1 MiB, 23.84, 30.84 W, 210 MHz
+1, 1 MiB, 23.06, 27.70 W, 210 MHz
+== model loaded in prod? (process RSS)
+    PID   RSS ELAPSED COMMAND
+ 168545 216212 4122987392 python3.12
+== lab unit
+inactive
+strata@.service
+strata@.service.bak-20261105-visionB
+test-strata-0215.service
+PROD_DONE

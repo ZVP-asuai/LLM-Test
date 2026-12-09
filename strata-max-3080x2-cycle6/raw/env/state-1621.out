@@ -1,0 +1,25 @@
+16:21:52
+--- units
+MainPID=168545 ExecMainStartTimestamp=Wed 2026-12-09 16:06:56 MSK ActiveState=active SubState=running ActiveEnterTimestamp=Wed 2026-12-09 16:06:56 MSK  MainPID=0 ExecMainStartTimestamp= ActiveState=inactive SubState=dead ActiveEnterTimestamp=
+--- prod cmdline
+pid=168545
+/var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/strata-restored-20261208/config-run-pin.json --tokenizer /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 127.0.0.1 --port 8080 --parallel 1 --lazy --offline --no-fit-max-tokens 
+
+63eb8ca9016452d8  /var/lib/strata-data/strata-restored-20261208/config-run-pin.json
+8f3ac7579b6ac34e  /var/lib/strata-data/strata-research-20261208/c2-BASE.json
+63eb8ca9016452d8  /var/lib/strata-data/strata-research-20261208/c2-PIN.json
+8f3ac7579b6ac34e  /var/lib/strata-data/strata-research-20261208/c2-BASEB.json
+--- prod journal since restore (start lines)
+Dec 09 16:06:56 llm-test-128 systemd[1]: Started strata-restored.service - /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/strata-restored-20
+--- api
+http=200 t=0.000743
+--- own processes
+(end of list)
+ls: cannot access '/root/strata-research-20261208/c6/.deadman.pid': No such file or directory
+--- gpu
+0, 1 MiB, 20480 MiB, 24.16, 31.05 W
+1, 1 MiB, 20480 MiB, 23.19, 27.74 W
+--- cgroup
+23186903040 low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0 
+0
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  225G  8.3G  97% /

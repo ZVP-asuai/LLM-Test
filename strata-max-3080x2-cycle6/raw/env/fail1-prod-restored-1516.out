@@ -1,0 +1,34 @@
+15:16:14
+term sent rc=0
+PROD_API_200 at 15:16:27 after 12 s
+--- run-all.log
+  config BASE sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  config BASEB sha256=8f3ac7579b6ac34e expect={"workers": ["18", "4,18,19,20,22,42,43,44,46,47,48,49,53,56,58,59,60,61", "0"], "draft": "dflash2", "spec": "8"}
+  order: 1a:BASE 1b:BASEB 2a:BASEB 2b:BASE 3a:BASE 3b:BASEB 4a:BASEB 4b:BASE 5a:BASE 5b:BASEB
+  vram_free=[1811, 1671] prod=active prod_conf=config-run-pin.json
+  vram_free after prod stop=[20073, 20073]
+INSTANCE base5-p10-BASE ok=False startup_bad=['no startup check'] thermal=0 API not ready: rc=0 Running as unit: strata-c6.service; invocation ID: 40d6490a716d460ca90b14696a174aff; engine tail: 
+--- units
+inactive active 
+148309 Wed 2026-12-09 15:16:23 MSK 
+config-run-pin.json
+--- leftovers
+ 148040 root     python3 /root/strata-research-20261208/c6/c6-paired.py --a BASE --b BASEB --pairs 5 --seq short --tag base5 --allow-stop-prod
+ 148056 root     sleep 1110
+ 148309 strata   /var/lib/strata-data/ct128-lab-20261130/engines/strata-control-0.1.70-linux-x86_64/python/bin/python3.12 -m serve.server --engine strata --conf
+/root/strata-research-20261208/c6/data/deadman.log
+--- vram
+1 MiB 1 MiB 
+--- dirs
+drwx------  45 root   root    4096 Dec  8 20:57 /root
+drwxr-xr-x  11 root   root   16384 Dec  9 14:24 /root/strata-research-20261208
+drwxr-xr-x   4 root   root    4096 Dec  9 15:13 /root/strata-research-20261208/c6
+drwxr-xr-x   2 root   root    4096 Dec  9 15:16 /root/strata-research-20261208/c6/data
+drwxr-xr-x 214 strata strata 16384 Dec  8 21:05 /var/lib/strata-data
+drwxr-xr-x   3 root   root    4096 Dec  9 15:12 /var/lib/strata-data/strata-research-20261208
+--- c5 launch log paths
+9:LOGF=$R/server.log; SL=$D/server-c5-ARM.log; UNIT=strata-c2; PORT=8083
+15:    echo "$(date +%T) $TAG $t" >> $D/c5-temp-ARM.log
+16:    [ "$t" -ge 70 ] && { echo "THERMAL_STOP $TAG $t" >> $D/c5-temp-ARM.log; systemctl stop $UNIT; break; }
+18:touch "$SL"; chmod 666 "$SL"
+23:  "$C/python/bin/python3.12" -m serve.server --engine strata --config "$D2/c2-$TAG.json" \
