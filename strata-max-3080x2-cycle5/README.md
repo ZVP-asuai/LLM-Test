@@ -39,4 +39,4 @@ pct exec 128 -- bash -c 'cp -f /var/lib/strata-data/strata-restored-20261208/con
 
 ## Коммиты
 
-- (заполняется после первого коммита)
+- `6650d8ab0aadae0ec244dac5df5f1115b63c88f0` — данные (raw/, configs/, scripts/), отчёт и README.
