@@ -1,0 +1,79 @@
+=== LAB_CLOCK probe start 2026-12-09 22:50:20 MSK
+2026-12-09 22:50:20
+active
+NRestarts=0 ActiveEnterTimestamp=Wed 2026-12-09 22:44:39 MSK 
+--- journal strata-final 22:39:00-22:40:10 (остановка перед временным юнитом)
+Dec 09 22:40:06.672491 llm-test-128 systemd[1]: Stopping strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)...
+Dec 09 22:40:07.214688 llm-test-128 systemd[1]: strata-final.service: Main process exited, code=exited, status=1/FAILURE
+Dec 09 22:40:07.214818 llm-test-128 systemd[1]: strata-final.service: Failed with result 'exit-code'.
+Dec 09 22:40:07.215221 llm-test-128 systemd[1]: Stopped strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 22:40:07.215409 llm-test-128 systemd[1]: strata-final.service: Consumed 5min 49.103s CPU time, 97.1G memory peak, 0B memory swap peak.
+--- journal strata-bxtest (остановка временного юнита)
+Dec 09 22:43:01.055565 llm-test-128 systemd[1]: strata-bxtest.service: Deactivated successfully.
+Dec 09 22:43:01.055887 llm-test-128 systemd[1]: Stopped strata-bxtest.service - Strata 0.2.29 - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09, CT130).
+Dec 09 22:43:01.056093 llm-test-128 systemd[1]: strata-bxtest.service: Consumed 3min 8.942s CPU time, 96.1G memory peak, 0B memory swap peak.
+--- последние строки журнала сервера на момент запроса
+ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 262144 tokens, images on)
+       open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
+READY after 31 checks: health=200 models=200 vram=[18049, 17953] >= 15000 MiB on GPUs [0, 1]
+[strata] refused a request for Host 'example.invalid' from 127.0.0.1: not a name this server answers to (add it to "allowed_hosts" in the config or STRATA_ALLOWED_HOSTS, or set an API key)
+[strata] refused a request for Host 'example.invalid' from 127.0.0.1: not a name this server answers to (add it to "allowed_hosts" in the config or STRATA_ALLOWED_HOSTS, or set an API key)
+[strata] refused a request for Host 'example.invalid' from 127.0.0.1: not a name this server answers to (add it to "allowed_hosts" in the config or STRATA_ALLOWED_HOSTS, or set an API key)
+--- заголовок Host (лабораторная служба, без ключа):
+Host=127.0.0.1:8080 -> /v1/models 200; /health 200
+Host=192.168.1.128:8080 -> /v1/models 200; /health 200
+Host=192.168.1.130:8080 -> /v1/models 200; /health 200
+Host=example.invalid -> /v1/models 403; /health 403
+--- то же через адрес 192.168.1.128 (лабораторная служба слушает только 127.0.0.1):
+Host=192.168.1.130:8080 -> /v1/models 000
+Host=example.invalid -> /v1/models 000
+тело ответа для чужого имени: {"error": {"type": "forbidden", "message": "Host 'example.invalid' is not allowed (DNS rebinding protection). Reaching Strata under this name on purpose? Add it to \"allowed_hosts\" in the config (strata-<model>.json) or to the STRATA_ALLOWED_HOSTS environment variable, or set an API key (\"api_key\"), which turns this check off"}}
+ls: cannot access '/run/systemd/system/strata-bxtest.service': No such file or directory
+ls: cannot access '/var/lib/strata-data/final-20261209/pack': No such file or directory
+ls: cannot access '/var/lib/strata-data/final-20261209/mtp': No such file or directory
+ls: cannot access '/var/lib/strata-data/final-20261209/expert-profile.bin': No such file or directory
+--- server.log: конец запуска 22:29 (перед 'waiting 0s' запуска 22:42)
+строки 1420..1469
+[strata] done: 152 tokens in 3 s (88.0 tok/s) (stop, cancel=False), expert cache 73.1% hit (+3.3% of the routed experts over PCIe)
+[strata] thinking capped at 450 of max_tokens 900 to leave room for the answer (budget 512)
+[strata] reading the prompt: 781 of 786 tokens, 1 s so far
+[strata] thinking: 87 of budget 450 (max 900) tokens, 102.8 tok/s, 2 s
+[strata] answering: 210 of max 900 tokens, 112.7 tok/s, 3 s
+[strata] done: 241 tokens in 3 s (114.3 tok/s) (stop, cancel=False), expert cache 85.3% hit (+1.2% of the routed experts over PCIe)
+[strata] thinking: 9 of budget 64 (max 200) tokens, 36.0 tok/s, 1 s
+[strata] done: 58 tokens in 1 s (100.8 tok/s) (stop, cancel=False), expert cache 81.6% hit (+1.9% of the routed experts over PCIe)
+
+[strata] stopping (Ctrl+C again to end the engine at once) ...
+BrokenPipeError: [Errno 32] Broken pipe
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py", line 10621, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py", line 9730, in main
+    return _main(argv, lifecycle_event=lifecycle_event, interrupt_exit_code=interrupt_exit_code)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py", line 10597, in _main
+    close()
+  File "/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py", line 3855, in shutdown
+    self.close()
+  File "/var/lib/strata-data/final-20261209/terminal/0.1.78/serve/server.py", line 3849, in close
+    pipe.close()
+BrokenPipeError: [Errno 32] Broken pipe
+--- journalctl strata-final: запуски и остановки за день (состояние главного процесса)
+Dec 09 19:37:40 llm-test-128 systemd[1]: Started strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 19:54:32 llm-test-128 systemd[1]: strata-final.service: Deactivated successfully.
+Dec 09 19:54:32 llm-test-128 systemd[1]: Stopped strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 19:56:06 llm-test-128 systemd[1]: Started strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 22:27:40 llm-test-128 systemd[1]: strata-final.service: Deactivated successfully.
+Dec 09 22:27:40 llm-test-128 systemd[1]: Stopped strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 22:29:25 llm-test-128 systemd[1]: Started strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 22:40:07 llm-test-128 systemd[1]: strata-final.service: Main process exited, code=exited, status=1/FAILURE
+Dec 09 22:40:07 llm-test-128 systemd[1]: strata-final.service: Failed with result 'exit-code'.
+Dec 09 22:40:07 llm-test-128 systemd[1]: Stopped strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+Dec 09 22:44:39 llm-test-128 systemd[1]: Started strata-final.service - Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09).
+=== LAB_CLOCK probe end 2026-12-09 22:50:20 MSK

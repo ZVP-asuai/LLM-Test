@@ -339,8 +339,10 @@ def main():
     meta["tests"].append(rec)
     verdict["diagram"] = bool(rec["ok"])
     # контроль: модель не выгружена — текстовый запрос без изображения
-    rec = one(a.port, a.elog, key, a.model, "text-after", "Ответь одним словом: сколько будет 7 умножить на 6?", 200, 64, False)
-    verdict["text_after"] = bool(re.search(r"\b42\b", rec["answer"])) and not rec["error"]
+    # («цифрами»: в репетиции 22:26 на просьбу «одним словом» модель ответила «Сорокдва» — верно, но сценарий не засчитал;
+    #  поэтому ответ словами тоже принимается)
+    rec = one(a.port, a.elog, key, a.model, "text-after", "Ответь цифрами: сколько будет 7 умножить на 6?", 200, 64, False)
+    verdict["text_after"] = bool(re.search(r"\b42\b|СОРОК[\s\-]*ДВА|FORTY[\s\-]*TWO", rec["answer"].upper().replace("Ё", "Е"))) and not rec["error"]
     by = {x["test"]: x for x in meta["tests"]}
     meta["verdicts"] = verdict
     meta["min_vram_after_mib"] = min(x["min_vram_after_mib"] for x in meta["tests"])

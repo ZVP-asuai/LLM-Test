@@ -1,0 +1,85 @@
+=== LAB_CLOCK post3 start 2026-12-09 22:46:51 MSK
+active
+NRestarts=0
+50cdaaa631f31c61cf85233caaa2da686dc2d5f7458ff4ead503a97eec9bbb26  /var/lib/strata-data/final-20261209/ct130/README-ct130.md
+4a9c5ee113eeef543b57fa76a776cc9b87d521d27f7be5fdfa15778d09ebb154  /var/lib/strata-data/final-20261209/ct130/make-bundle.sh
+9948755d0f03218dcd0ad4f28b8c608f0987d2bbc34cb6d2758fb159308db007  /var/lib/strata-data/final-20261209/ct130/ct130-verify.sh
+syntax ok
+=== сборка 3 + распаковка: rc=0, 23 с
+make-bundle: 5480 файлов, манифест sha256=cdce5d42d78f364f3c359db74803462fb8c928c718d1fa1af9db76f9eb59c485; комплект пишется в stdout, 2026-12-09 22:47:07
+make-bundle: завершено 2026-12-09 22:47:12, rc=0
+сверка распакованного комплекта по манифесту (sha256sum -c): rc=0
+файлов на диске: 5481; имён в манифесте: 5480; записей-файлов в архиве: 6528; каталогов в архиве: 386; симлинок на диске: 1047
+--- манифест минус диск (ожидалась одна строка: final-20261209/ct130/SHA256SUMS.bundle):
+final-20261209/ct130/SHA256SUMS.bundle
+--- манифест минус архив:
+--- архив минус манифест:
+final-20261209/ct130/SHA256SUMS.bundle
+final-20261209/terminal/0.1.78/python/bin/2to3
+final-20261209/terminal/0.1.78/python/bin/idle3
+final-20261209/terminal/0.1.78/python/bin/pydoc3
+final-20261209/terminal/0.1.78/python/bin/python3-config
+final-20261209/terminal/0.1.78/python/lib/libpython3.12.so
+final-20261209/terminal/0.1.78/python/lib/pkgconfig/python3-embed.pc
+final-20261209/terminal/0.1.78/python/lib/pkgconfig/python3.pc
+final-20261209/terminal/0.1.78/python/share/man/man1/python.1
+final-20261209/terminal/0.1.78/python/share/man/man1/python3.1
+final-20261209/terminal/0.1.78/python/share/terminfo/1/1178
+final-20261209/terminal/0.1.78/python/share/terminfo/1/1730-lm
+final-20261209/terminal/0.1.78/python/share/terminfo/2/2621
+final-20261209/terminal/0.1.78/python/share/terminfo/2/2621-wl
+final-20261209/terminal/0.1.78/python/share/terminfo/2/2621A
+final-20261209/terminal/0.1.78/python/share/terminfo/2/2621a
+final-20261209/terminal/0.1.78/python/share/terminfo/3/386at
+final-20261209/terminal/0.1.78/python/share/terminfo/3/3b1
+final-20261209/terminal/0.1.78/python/share/terminfo/4/4025ex
+final-20261209/terminal/0.1.78/python/share/terminfo/4/4027ex
+comm: write error: Broken pipe
+--- в комплекте нет изменяемого состояния службы:
+0
+final-20261209/home
+final-20261209/home/.local
+=== сборка 4 (только манифест — воспроизводимость) 22:47:18
+сборка 4: rc=0, 16 с
+манифест 3: cdce5d42d78f364f3c359db74803462fb8c928c718d1fa1af9db76f9eb59c485 (5480 строк); манифест 4: cdce5d42d78f364f3c359db74803462fb8c928c718d1fa1af9db76f9eb59c485 (5480 строк)
+манифест воспроизводим: сборки 3 и 4 совпали
+распакованная копия удалена; диск: 6.3G свободно, 98% занято
+--- состояние службы:
+active
+NRestarts=0
+0, 18049 MiB, 31.69, 31.55 W, 260.00 W;1, 17953 MiB, 30.69, 28.18 W, 260.00 W;
+--- записи манифеста вне terminal/ и engine/:
+50cdaaa631f31c61cf85233caaa2da686dc2d5f7458ff4ead503a97eec9bbb26  final-20261209/ct130/README-ct130.md
+6c73948d39ff5452661fe52f39614ed122d2534ff0868743f038218cb4ebeee7  final-20261209/ct130/ct130-apply.sh
+6738b6a297cabe90420a4358dfddbb29aee5a1028737a957661eba2bca84389a  final-20261209/ct130/ct130-cleanup.sh
+040fe6d01c83b677df5edb592ab4cfa5c02d075b7f0a16eed0190fd7315f8b7d  final-20261209/ct130/ct130-precheck.sh
+eb8f42c6ef6550db4364c4d468c7158b3267a1e57b5c430d89fec945da7b1541  final-20261209/ct130/ct130-ready.py
+b9e75f737b601662f34ab37fae920ba84c2f5e4d678d57afd4e0a3b982585dcf  final-20261209/ct130/ct130-rollback.sh
+c5df81070f6597537baf61112e37d7f4109bd60b7ef93ce9cd2c1f1d4f7c9ab6  final-20261209/ct130/ct130-verify.py
+9948755d0f03218dcd0ad4f28b8c608f0987d2bbc34cb6d2758fb159308db007  final-20261209/ct130/ct130-verify.sh
+4a9c5ee113eeef543b57fa76a776cc9b87d521d27f7be5fdfa15778d09ebb154  final-20261209/ct130/make-bundle.sh
+deaee7984d1d45dcdf366d3d2ede6de7cd38f79ec5b337cfbc072bcc3a806f4a  final-20261209/ct130/make-ct130-config.py
+b3b6efb62145dd291e06e611d111ba81248d653a82760e287749d15f88725e34  final-20261209/config-ct130.json
+0dca7c808c38df01e4ad136e461f465000f88601281c7d3069242b2c9c295008  final-20261209/prompts/cat03.jpg
+0d04998e5aa9d6da7c6d44bb9e5c2cfd7c7c45fcfc6b26858f1202b5ae40643f  final-20261209/prompts/fill_255k.txt
+4a9ffc13c894f5af7bee352fa114b0a8f72a483f90880687dcc6d907998dc54a  final-20261209/prompts/ggb.jpg
+29052420f8ad86c761ee6112c600a1dc83e5be17fcfe9c44f0f424297746ed25  final-20261209/prompts/pf-strict.py
+44b96a9b0e505c494b684fedcecd11aa2f906b4841ec90962cbc5ffda062705d  final-20261209/prompts/pf-vision.py
+3455690d4f7129f3481cecef42db88fb8e3a1e954b897b843eb5c4c3404dbd75  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json
+722a102cb500b9097d1890cffebf142904fa6534c209ac44c6445f0aec3d0cc4  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/conversions.json
+f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin
+cfc07e91c4d9b8e8c999fd1f70fa364e584748e70fa377b30e0fc85426f52711  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/index.txt
+5ed2c4a55910616db1efe16f0c989e9bec80cc8b9e95bf1c42f886aadfffd2d6  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/native_experts.txt
+12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/chat_template.jinja
+4ba698529766c7a2f5052083ea10cdf2485577f5237a332ee291054eb11e3332  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/merges.txt
+5088c8c298fc06af8382ddb3b76c888703ac2634e82263b97eedcc2ad202738b  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/token_type.json
+c0bd435efbc6c3b28964b47999afe16c4ad268c7c7c4e8cb3af410796a6f30bf  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/tokenizer.json
+4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/vocab.json
+8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf  final-20261209/expert-profile.bin
+c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a  final-20261209/mtp/rt-q4_0/dense.bin
+991456cf4eb266eb8a888c349e548d11bc640f5dbd9149439aa9786af0f732fd  final-20261209/mtp/rt-q4_0/dense.txt
+cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5  final-20261209/mtp/rt-q4_0/experts.bin
+a24a6d4ea19ccc9351f69193b8c08d8890e84360f1e798028d34ccc1fc0ac302  final-20261209/mtp/rt-q4_0/experts.txt
+=== MANIFEST_B64_BEGIN — блок base64 (транспортная копия манифеста) удалён: манифест побайтно лежит в components/SHA256SUMS.bundle (sha256 cdce5d42d78f364f3c359db74803462fb8c928c718d1fa1af9db76f9eb59c485)
+=== MANIFEST_B64_END
+=== LAB_CLOCK post3 end 2026-12-09 22:47:35 MSK

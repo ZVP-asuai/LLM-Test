@@ -1,0 +1,830 @@
+=== ct128-inventory 2026-12-09 22:25:34 host=llm-test-128 (только чтение)
+--- диски
+Filesystem                             Size  Used Avail Use% Mounted on
+/dev/mapper/nvme--ai-vm--128--disk--0  246G  227G  6.3G  98% /
+/dev/mapper/nvme--ai-ai--models        984G  907G   34G  97% /mnt/models-store
+--- 1. /var/lib/strata-data (МиБ, путь) — всё, кроме final-20261209 (оно ниже)
+1	/var/lib/strata-data/conversation-spill
+1	/var/lib/strata-data/ct128-autonomous-lab
+1	/var/lib/strata-data/expert-profile.bin
+1	/var/lib/strata-data/gpu-matrix-20261203
+1	/var/lib/strata-data/longctx-256k-compare-legacy-base-FRJcxP
+1	/var/lib/strata-data/longctx-256k-compare-legacy-profile-xPqvIn
+1	/var/lib/strata-data/longctx-256k-compare-port-aff18-kzKUnn
+1	/var/lib/strata-data/longctx-256k-compare-rebase8-x4off-profile-rN90tJ
+1	/var/lib/strata-data/longctx-256k-compare-rebase-x4-aff18-JOzGNk
+1	/var/lib/strata-data/longctx-256k-compare-rebase-x4-look8-dSnIDJ
+1	/var/lib/strata-data/longctx-256k-compare-rebase-x4-warmoff-MCzjX9
+1	/var/lib/strata-data/longctx-256k-r2-rebase8-vKeMLn
+1	/var/lib/strata-data/longctx-256k-r2-stock6-eOaFqf
+1	/var/lib/strata-data/longctx-256k-tune-rebase8-chunk16-WsefoC
+1	/var/lib/strata-data/longctx-256k-tune-rebase8-kv20-1L39MC
+1	/var/lib/strata-data/longctx-256k-tune-rebase8-kv64-UMYzHh
+1	/var/lib/strata-data/longctx-256k-tune-rebase8-profile-kEwIf3
+1	/var/lib/strata-data/longctx-256k-tune-rebase8-warmoff-kA6TI7
+1	/var/lib/strata-data/longctx-256k-tune-rebase8-x4off-Tx1Fib
+1	/var/lib/strata-data/longctx-audit229k-base-repeat-qevyel
+1	/var/lib/strata-data/longctx-audit229k-compare-port-aff18-YBAGnY
+1	/var/lib/strata-data/longctx-audit229k-compare-rebase-aff18-6qensT
+1	/var/lib/strata-data/longctx-audit229k-rebase8-yBqvfq
+1	/var/lib/strata-data/longctx-audit229k-stock6-KgcqWZ
+1	/var/lib/strata-data/longctx-audit229k-tune-rebase8-x4off-5SBk8E
+1	/var/lib/strata-data/longctx-control0170-port-aff18-0VJfr0
+1	/var/lib/strata-data/longctx-cpu49-soak-candidate-0MJpZz
+1	/var/lib/strata-data/longctx-cpu49-soak-candidate-RrY4RX
+1	/var/lib/strata-data/longctx-cpu49-soak-candidate-SihgYe
+1	/var/lib/strata-data/longctx-cpu49-soak-cycled-262cT8
+1	/var/lib/strata-data/longctx-cpu49-soak-stable48-yglr2O
+1	/var/lib/strata-data/longctx-qsa-dx-model-replay-b-L54BGw
+1	/var/lib/strata-data/longctx-xhigh-nearfull-4mRvOB
+1	/var/lib/strata-data/longctx-xhigh-nearfull-SQIfGo
+1	/var/lib/strata-data/longctx-xhigh-nsG5yx
+1	/var/lib/strata-data/qwen-adapt96-uL3DX6
+1	/var/lib/strata-data/qwen-async-arena-jFwCfH
+1	/var/lib/strata-data/qwen-baseline-xhigh-3vQHXi
+1	/var/lib/strata-data/qwen-exchange-rotate-b8oEpV
+1	/var/lib/strata-data/qwen-hcregion-hp0ETf
+1	/var/lib/strata-data/qwen-l3pf-xhigh-VPCd9V
+1	/var/lib/strata-data/qwen-long-base-LI33k1
+1	/var/lib/strata-data/qwen-long-conf05-a8EgZl
+1	/var/lib/strata-data/qwen-long-tuned085-KYE54K
+1	/var/lib/strata-data/qwen-long-tuned-20mEVh
+1	/var/lib/strata-data/qwen-long-tuned-P4C9cB
+1	/var/lib/strata-data/qwen-overlap-control-oY4fjC
+1	/var/lib/strata-data/qwen-overlap-hostplan-control-9Al19Z
+1	/var/lib/strata-data/qwen-overlap-hostplan-on-s15ZcT
+1	/var/lib/strata-data/qwen-overlap-on-M3Pcdj
+1	/var/lib/strata-data/qwen-profile-xhigh-oJnJof
+1	/var/lib/strata-data/qwen-quality-auto-conf075-CDAYav
+1	/var/lib/strata-data/qwen-quality-auto-control-HqPjBR
+1	/var/lib/strata-data/qwen-quality-auto-l3pf-sbTWqb
+1	/var/lib/strata-data/qwen-quality-auto-lag2-kQFjAN
+1	/var/lib/strata-data/qwen-quality-auto-overlap-06aRIb
+1	/var/lib/strata-data/qwen-quality-auto-overlap-active-0XMjBE
+1	/var/lib/strata-data/qwen-quality-auto-pcie-balance-ZbKKzO
+1	/var/lib/strata-data/qwen-quality-auto-pool16-7Uqfsw
+1	/var/lib/strata-data/qwen-quality-auto-tune-r1-c065-8ypWSM
+1	/var/lib/strata-data/qwen-quality-auto-tune-r1-c085-260RKf
+1	/var/lib/strata-data/qwen-quality-auto-tune-r1-c095-rSZKPt
+1	/var/lib/strata-data/qwen-quality-basalt085-hxdZ3O
+1	/var/lib/strata-data/qwen-quality-cache-base-a-IYFXup
+1	/var/lib/strata-data/qwen-quality-cache-base-b-ALX2Bt
+1	/var/lib/strata-data/qwen-quality-cache-fast-a-Zxhgyh
+1	/var/lib/strata-data/qwen-quality-cache-fast-b-LcaTeq
+1	/var/lib/strata-data/qwen-quality-cache-pin-a-7B0i5w
+1	/var/lib/strata-data/qwen-quality-cache-slow-a-IdDKb3
+1	/var/lib/strata-data/qwen-quality-control085-l5KjZo
+1	/var/lib/strata-data/qwen-quality-df-base-a-cPp3Ao
+1	/var/lib/strata-data/qwen-quality-df-base-a-O0HF17
+1	/var/lib/strata-data/qwen-quality-df-base-b-K31iCN
+1	/var/lib/strata-data/qwen-quality-df-skip12-a-jusoYG
+1	/var/lib/strata-data/qwen-quality-df-skip8-a-bzKXVH
+1	/var/lib/strata-data/qwen-quality-df-width6-a-Q2EuCe
+1	/var/lib/strata-data/qwen-quality-vr-base-a-d7i6qZ
+1	/var/lib/strata-data/qwen-quality-vr-r1792-a-vNxpuw
+1	/var/lib/strata-data/qwen-quality-wait0a-KtxqWc
+1	/var/lib/strata-data/qwen-quality-wait1a-PICOGM
+1	/var/lib/strata-data/qwen-quality-wait2a-5AFAiL
+1	/var/lib/strata-data/qwen-rewrite-basalt16-9Hi8Dv
+1	/var/lib/strata-data/qwen-rewrite-basalt16-KPMpg8
+1	/var/lib/strata-data/qwen-rewrite-basalt16-PdkjBB
+1	/var/lib/strata-data/qwen-rewrite-base8-9jKNLV
+1	/var/lib/strata-data/qwen-rewrite-control16-VKiunq
+1	/var/lib/strata-data/qwen-rewrite-patch16-Ul7BwS
+1	/var/lib/strata-data/qwen-routeexact-cJ3dkN
+1	/var/lib/strata-data/qwen-spec8-exfopD
+1	/var/lib/strata-data/qwen-spec8-thp-dldFDy
+1	/var/lib/strata-data/qwen-stream32-sZljz4
+1	/var/lib/strata-data/qwen-tiletrace-JHEu8R
+1	/var/lib/strata-data/s3four-ab-20261208
+2	/var/lib/strata-data/longctx-adapt-gain-replay-a-wHu2ww
+2	/var/lib/strata-data/longctx-adapt-gain-replay-b-Y4MHzp
+2	/var/lib/strata-data/longctx-adapt-gain-replay-c-7rjVRQ
+2	/var/lib/strata-data/longctx-adapt-gain-replay-d-NYpM1D
+2	/var/lib/strata-data/longctx-adapt-gain-replay-e-MNu87t
+2	/var/lib/strata-data/longctx-adapt-gain-replay-f-a93KCm
+2	/var/lib/strata-data/longctx-adapt-lag-replay-a-B693TE
+2	/var/lib/strata-data/longctx-adapt-lag-replay-b-AoyxUc
+2	/var/lib/strata-data/longctx-adapt-lag-replay-c-lt3PcF
+2	/var/lib/strata-data/longctx-adapt-lag-replay-d-hvwm0K
+2	/var/lib/strata-data/longctx-adapt-lag-replay-e-M5IDmd
+2	/var/lib/strata-data/longctx-adapt-lag-replay-f-GMmW8V
+2	/var/lib/strata-data/longctx-cf82Yu
+2	/var/lib/strata-data/longctx-control0170-r2-port-aff18-nWaIGG
+2	/var/lib/strata-data/longctx-cpu49-functional-candidate-JoYgdF
+2	/var/lib/strata-data/longctx-cpu49-model-r2-free-a-rQqw6y
+2	/var/lib/strata-data/longctx-cpu49-model-r2-free-b-822mZJ
+2	/var/lib/strata-data/longctx-cpu49-model-r2-free-c-17yxmW
+2	/var/lib/strata-data/longctx-cpu49-model-r2-replay-a-9ygn1k
+2	/var/lib/strata-data/longctx-cpu49-model-r2-replay-b-SJ1Ug3
+2	/var/lib/strata-data/longctx-cpu49-model-r2-replay-c-LZxznd
+2	/var/lib/strata-data/longctx-cpu49-model-r2-replay-d-F2D6nn
+2	/var/lib/strata-data/longctx-cpu49-model-r4-free-c-nD27Mg
+2	/var/lib/strata-data/longctx-cpu49-model-r4-free-d-0dXcSM
+2	/var/lib/strata-data/longctx-cpu49-parallel-1-nxUuOS
+2	/var/lib/strata-data/longctx-cpu49-parallel-2-zafolT
+2	/var/lib/strata-data/longctx-cpu49-qual001-heldout-candidate-LxH3BJ
+2	/var/lib/strata-data/longctx-cpu49-soak-stable48-g69-SDogOQ
+2	/var/lib/strata-data/longctx-cpu49-warmkv-heldout-candidate-XosK8y
+2	/var/lib/strata-data/longctx-decode-tasks-replay-a-iC3ga8
+2	/var/lib/strata-data/longctx-decode-tasks-replay-b-PSE3BX
+2	/var/lib/strata-data/longctx-decode-tasks-replay-c-rkdIRE
+2	/var/lib/strata-data/longctx-decode-tasks-replay-d-dJDiGW
+2	/var/lib/strata-data/longctx-decode-tasks-replay-e-7cIVfg
+2	/var/lib/strata-data/longctx-decode-tasks-replay-f-JOUt5h
+2	/var/lib/strata-data/longctx-df2-fork-replay-a-IAnfba
+2	/var/lib/strata-data/longctx-df2-fork-replay-b-7Rf6Gz
+2	/var/lib/strata-data/longctx-df2-fork-replay-c-38f1RT
+2	/var/lib/strata-data/longctx-df2-fork-replay-d-sbVAtt
+2	/var/lib/strata-data/longctx-functional-heldout-base-VJe8Ix
+2	/var/lib/strata-data/longctx-gdnselect-candidate1-gkEiSx
+2	/var/lib/strata-data/longctx-gdnselect-candidate2-eZvZfV
+2	/var/lib/strata-data/longctx-gdnselect-control1-7aFUOZ
+2	/var/lib/strata-data/longctx-gdnselect-control2-ftx07i
+2	/var/lib/strata-data/longctx-gdntc-candidate1-0PRrn9
+2	/var/lib/strata-data/longctx-gdntc-candidate2-ODIVj2
+2	/var/lib/strata-data/longctx-gdntc-control1-9cBpyk
+2	/var/lib/strata-data/longctx-gdntc-control2-c9tXsK
+2	/var/lib/strata-data/longctx-graph-priority-replay-a-vr3lWI
+2	/var/lib/strata-data/longctx-graph-priority-replay-b-BfeGaM
+2	/var/lib/strata-data/longctx-graph-priority-replay-c-pK261s
+2	/var/lib/strata-data/longctx-graph-priority-replay-d-xM4W04
+2	/var/lib/strata-data/longctx-hc40k-replay-a-Y0fJTk
+2	/var/lib/strata-data/longctx-hc40k-replay-b-yWBYGB
+2	/var/lib/strata-data/longctx-hc40k-replay-c-nWBU8u
+2	/var/lib/strata-data/longctx-hc40k-replay-d-zfQIkS
+2	/var/lib/strata-data/longctx-hc-region-replay-a-zl34UW
+2	/var/lib/strata-data/longctx-hc-region-replay-b-bsfOSk
+2	/var/lib/strata-data/longctx-hc-region-replay-c-lSTZom
+2	/var/lib/strata-data/longctx-hc-region-replay-d-nVuTgd
+2	/var/lib/strata-data/longctx-integrate-base-a-wdr0nY
+2	/var/lib/strata-data/longctx-integrate-base-b-rg4YAP
+2	/var/lib/strata-data/longctx-integrate-candidate-a-4CD133
+2	/var/lib/strata-data/longctx-integrate-candidate-b-uXAgiK
+2	/var/lib/strata-data/longctx-l2-prefetch-replay-a-YPFKIF
+2	/var/lib/strata-data/longctx-l2-prefetch-replay-b-YcZdkY
+2	/var/lib/strata-data/longctx-l2-prefetch-replay-c-pXvsu4
+2	/var/lib/strata-data/longctx-l2-prefetch-replay-d-g4hNyB
+2	/var/lib/strata-data/longctx-l2-prefetch-replay-e-I19p8W
+2	/var/lib/strata-data/longctx-l2-prefetch-replay-f-aPPawh
+2	/var/lib/strata-data/longctx-parallel-1-heldout-base-2yeky9
+2	/var/lib/strata-data/longctx-parallel-2-heldout-base-mRdht3
+2	/var/lib/strata-data/longctx-parallel-lookup8-1-heldout-base-uD0tjS
+2	/var/lib/strata-data/longctx-parallel-lookup8-2-heldout-base-4vevFX
+2	/var/lib/strata-data/longctx-prefill-adaptive-adaptive-profile-HCE01A
+2	/var/lib/strata-data/longctx-prefill-adaptive-qsa-profile-gl9Pt0
+2	/var/lib/strata-data/longctx-prefill-batch-batch-profile-qtfOEZ
+2	/var/lib/strata-data/longctx-prefill-batch-qsa-profile-HZNnAK
+2	/var/lib/strata-data/longctx-qsa-ab-parity-oh581G
+2	/var/lib/strata-data/longctx-qsa-ab-speed-smcFYq
+2	/var/lib/strata-data/longctx-qsa-dx-model-r2-replay-a-tOXvTe
+2	/var/lib/strata-data/longctx-qsa-dx-model-r2-replay-b-AL9WF1
+2	/var/lib/strata-data/longctx-qsa-dx-model-r2-replay-c-HzOiaK
+2	/var/lib/strata-data/longctx-qsa-dx-model-r2-replay-d-Ld4ipr
+2	/var/lib/strata-data/longctx-qsa-dx-model-replay-a-csX1TO
+2	/var/lib/strata-data/longctx-qsa-long-base-profile-RiT9lK
+2	/var/lib/strata-data/longctx-qsa-long-qsa-free-g4mIaS
+2	/var/lib/strata-data/longctx-qsa-long-qsa-profile-LPSs8R
+2	/var/lib/strata-data/longctx-qsa-topk-replay-a-deavRx
+2	/var/lib/strata-data/longctx-qsa-topk-replay-b-aHYbhM
+2	/var/lib/strata-data/longctx-qsa-topk-replay-c-z1YOjp
+2	/var/lib/strata-data/longctx-qsa-topk-replay-d-vJVDbr
+2	/var/lib/strata-data/longctx-shared-stream-replay-a-eFCFzr
+2	/var/lib/strata-data/longctx-shared-stream-replay-b-ooX4K3
+2	/var/lib/strata-data/longctx-shared-stream-replay-c-BTqWky
+2	/var/lib/strata-data/longctx-shared-stream-replay-d-CfPtMI
+2	/var/lib/strata-data/longctx-shared-stream-replay-e-A8ymKI
+2	/var/lib/strata-data/longctx-shared-stream-replay-f-81DxPJ
+2	/var/lib/strata-data/longctx-warm-kv-heldout-base-BBuIJt
+2	/var/lib/strata-data/longctx-worker-aux-replay-a-ntEasV
+2	/var/lib/strata-data/longctx-worker-aux-replay-b-KD2Wlf
+2	/var/lib/strata-data/longctx-worker-aux-replay-c-hbIeT2
+2	/var/lib/strata-data/longctx-worker-aux-replay-d-vB2Oam
+2	/var/lib/strata-data/longctx-worker-scale-replay-a-RP7Dyz
+2	/var/lib/strata-data/longctx-worker-scale-replay-b-olWDuE
+2	/var/lib/strata-data/longctx-worker-scale-replay-c-9QLFh1
+2	/var/lib/strata-data/longctx-worker-scale-replay-d-l9koBy
+2	/var/lib/strata-data/longctx-worker-scale-replay-e-BDXkqu
+2	/var/lib/strata-data/longctx-worker-scale-replay-f-ndEwJQ
+2	/var/lib/strata-data/strata-restored-20261208
+3	/var/lib/strata-data/longctx-integrate-heldout-base-yQV89a
+75	/var/lib/strata-data/qwen-routetrace-CKENEM
+324	/var/lib/strata-data/ct128-tuned-lab
+607	/var/lib/strata-data/strata-q4-lite-0.1.75.1-cuda13.tar.gz
+823	/var/lib/strata-data/dflash2
+851	/var/lib/strata-data/ab-20261124
+920	/var/lib/strata-data/strata-research-20261208
+1427	/var/lib/strata-data/packs
+4771	/var/lib/strata-data/ct128-lab-20261204
+12959	/var/lib/strata-data/ct128-lab-20261201
+54086	/var/lib/strata-data/ct128-lab-20261130
+--- 1a. packs и слой MTP окончательной конфигурации (МиБ)
+0	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/verify.log
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/fetch.log
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/inventory.log
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/mtp-q2_0.gguf.report.json
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/mtp-q4_0.gguf.report.json
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/pack-q2_0.log
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/pack-q4_0.log
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q2_0.log
+1	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0.log
+786	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q2_0
+848	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/mtp-q2_0.gguf
+1427	/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06
+1461	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0
+1523	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/mtp-q4_0.gguf
+4973	/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/bf16
+--- 2. /var/lib/strata-data/final-20261209 (МиБ, путь)
+1	/var/lib/strata-data/final-20261209/backup
+1	/var/lib/strata-data/final-20261209/bin
+1	/var/lib/strata-data/final-20261209/config-ct130.json
+1	/var/lib/strata-data/final-20261209/config-df2.json
+1	/var/lib/strata-data/final-20261209/config-final.json
+1	/var/lib/strata-data/final-20261209/config-mtp.json
+1	/var/lib/strata-data/final-20261209/config-mtpr.json
+1	/var/lib/strata-data/final-20261209/config-prev.json
+1	/var/lib/strata-data/final-20261209/config-rollback.json
+1	/var/lib/strata-data/final-20261209/ct130
+1	/var/lib/strata-data/final-20261209/home
+1	/var/lib/strata-data/final-20261209/LAB_CLOCK_START
+1	/var/lib/strata-data/final-20261209/LAB_CLOCK_START_HUMAN
+1	/var/lib/strata-data/final-20261209/logs
+1	/var/lib/strata-data/final-20261209/pf
+1	/var/lib/strata-data/final-20261209/README.txt
+1	/var/lib/strata-data/final-20261209/strata-final.service.copy
+3	/var/lib/strata-data/final-20261209/prompts
+4	/var/lib/strata-data/final-20261209/tests
+325	/var/lib/strata-data/final-20261209/dflash2
+347	/var/lib/strata-data/final-20261209/terminal
+373	/var/lib/strata-data/final-20261209/dl
+931	/var/lib/strata-data/final-20261209/engine
+--- 2a. /var/lib/strata-data/final-20261209/bin (файлы)
+total 140
+drwxr-xr-x  2 root root  4096 Dec  9 20:56 .
+drwxr-xr-x 14 root root  4096 Dec  9 22:24 ..
+-rwxr-xr-x  1 root root  2737 Dec  9 19:25 chain2.sh
+-rwxr-xr-x  1 root root  2001 Dec  9 19:35 chain3.sh
+-rwxr-xr-x  1 root root  2970 Dec  9 19:23 chain.sh
+-rwxr-xr-x  1 root root  5367 Dec  9 19:37 final-decide.py
+-rwxr-xr-x  1 root root  3484 Dec  9 19:41 final-endstate.py
+-rwxr-xr-x  1 root root  7830 Dec  9 18:58 final-lib.py
+-rwxr-xr-x  1 root root  4971 Dec  9 19:01 final-mkcfg.py
+-rwxr-xr-x  1 root root  5930 Dec  9 18:58 final-needle.py
+-rwxr-xr-x  1 root root  2753 Dec  9 18:58 final-ready.py
+-rwxr-xr-x  1 root root  4551 Dec  9 19:29 final-repair.py
+-rwxr-xr-x  1 root root  1339 Dec  9 20:20 final-rollback.sh
+-rwxr-xr-x  1 root root 18405 Dec  9 19:26 final-run.py
+-rwxr-xr-x  1 root root  7506 Dec  9 18:58 final-soak.py
+-rwxr-xr-x  1 root root  6576 Dec  9 18:58 f-install.sh
+-rwxr-xr-x  1 root root  1350 Dec  9 19:23 f-mtpr.py
+-rwxr-xr-x  1 root root  1969 Dec  9 18:58 f-unit.sh
+-rwxr-xr-x  1 root root  1444 Dec  9 19:41 needle2-wait.sh
+-rwxr-xr-x  1 root root 10338 Dec  9 20:56 post-c.sh
+-rwxr-xr-x  1 root root   656 Dec  9 18:58 stage2.sh
+-rwxr-xr-x  1 root root  2386 Dec  9 18:58 stage3.sh
+--- 2b. /var/lib/strata-data/final-20261209/engine, /var/lib/strata-data/final-20261209/terminal, /var/lib/strata-data/final-20261209/dl, /var/lib/strata-data/final-20261209/dflash2, /var/lib/strata-data/final-20261209/backup, /var/lib/strata-data/final-20261209/tests (первый уровень)
+total 12
+drwxr-xr-x  3 root   root   4096 Dec  9 18:59 .
+drwxr-xr-x 14 root   root   4096 Dec  9 22:24 ..
+drwxr-xr-x  3 strata strata 4096 Dec  8 22:01 0.1.73-linux-x86_64-cuda-cuda13
+total 12
+drwxr-xr-x  3 root root 4096 Dec  9 18:59 .
+drwxr-xr-x 14 root root 4096 Dec  9 22:24 ..
+drwxr-xr-x 14 root root 4096 Dec  9 18:59 0.1.78
+total 381884
+drwxr-xr-x  2 root root      4096 Dec  9 18:59 .
+drwxr-xr-x 14 root root      4096 Dec  9 22:24 ..
+-rwxr-xr-x  1 root root 294349304 Dec  9 18:59 Strata-0.2.29-linux-x86_64.AppImage
+-rw-r--r--  1 root root  96682154 Dec  9 18:59 strata-control-0.1.78-linux-x86_64.tar.gz
+total 332164
+drwxr-xr-x  2 root   root        4096 Dec  9 18:59 .
+drwxr-xr-x 14 root   root        4096 Dec  9 22:24 ..
+-rw-r--r--  1 strata strata    425196 Nov  3 13:46 draft_vocab.bin
+-rw-r--r--  1 root   root   339694592 Nov 24 23:38 qwen3.8-flash-next-dflash2.strata1.q4_0-selq4.pack
+total 44
+drwxr-xr-x  2 root root 4096 Dec  9 18:59 .
+drwxr-xr-x 14 root root 4096 Dec  9 22:24 ..
+-rw-r--r--  1 root root 2831 Dec  9 07:44 c5-arm-restore.sh
+-rw-r--r--  1 root root 2828 Dec  9 08:23 config-run-pin.json.before
+-rw-r--r--  1 root root 1420 Dec  9 18:59 prod-unit-cat.txt
+-rw-r--r--  1 root root 9089 Dec  9 18:59 prod-unit-show.txt
+-rw-r--r--  1 root root  538 Dec  9 18:59 SHA256SUMS.backup.txt
+-rw-r--r--  1 root root 1664 Nov  5 21:33 strata@.service.ct128-template-copy
+-rw-r--r--  1 root root  811 Dec  9 18:59 strata-units-before.txt
+total 3692
+drwxrwxr-x  2 strata strata   4096 Dec  9 20:49 .
+drwxr-xr-x 14 root   root     4096 Dec  9 22:24 ..
+-rw-r--r--  1 root   root      202 Dec  9 18:59 appimage-dl.log
+-rw-r--r--  1 root   root     4880 Dec  9 20:56 bundle-apply-dry.out
+-rw-r--r--  1 root   root     4880 Dec  9 20:57 bundle-apply-dry.out.txt
+-rw-r--r--  1 root   root      243 Dec  9 20:10 bundle-make-2.log
+-rw-r--r--  1 root   root      243 Dec  9 20:56 bundle-make-3.log
+-rw-r--r--  1 root   root      243 Dec  9 20:57 bundle-make-3.log.txt
+-rw-r--r--  1 root   root      243 Dec  9 20:02 bundle-make.log
+-rw-r--r--  1 root   root   800540 Dec  9 20:56 bundle-manifest-final.txt
+-rw-r--r--  1 root   root   800239 Dec  9 20:02 bundle-manifest-test.txt
+-rw-r--r--  1 root   root     3660 Dec  9 20:56 bundle-precheck-in-ct128.out.txt
+-rw-r--r--  1 root   root        0 Dec  9 20:56 bundle-verify-3.log
+-rw-r--r--  1 root   root        0 Dec  9 20:02 bundle-verify.log
+-rw-r--r--  1 root   root     2810 Dec  9 19:01 cfg-01-p10-DF2.json
+-rw-r--r--  1 root   root     2222 Dec  9 19:05 cfg-02-p11-MTP.json
+-rw-r--r--  1 root   root     2807 Dec  9 19:19 cfg-a-1-DF2.json
+-rw-r--r--  1 root   root     2297 Dec  9 19:29 cfg-b-1-MTPR.json
+-rw-r--r--  1 root   root     2297 Dec  9 19:31 cfg-b-2-MTPR.json
+-rw-r--r--  1 root   root     2298 Dec  9 19:34 cfg-b3-1-MTPR.json
+-rw-r--r--  1 root   root     2833 Dec  9 19:25 cfg-p-1-PREV.json
+-rw-r--r--  1 root   root      774 Dec  9 19:56 chain3.log
+-rw-r--r--  1 root   root      144 Dec  9 19:34 chain.log
+-rw-r--r--  1 root   root     4710 Dec  9 20:57 component-sha256-2.txt
+-rw-r--r--  1 root   root     6571 Dec  9 20:00 component-sha256.txt
+-rw-r--r--  1 root   root    10163 Dec  9 19:00 control-0178-help.txt
+-rw-r--r--  1 root   root      122 Dec  9 18:59 control-version.txt
+-rw-r--r--  1 root   root        7 Dec  9 19:35 .deadline.pid
+-rw-r--r--  1 root   root        0 Dec  9 19:35 deadman3.log
+-rw-r--r--  1 root   root        0 Dec  9 19:34 deadman.log
+-rw-r--r--  1 root   root        7 Dec  9 19:35 .deadman.pid
+-rw-r--r--  1 root   root     1035 Dec  9 19:37 decide.out
+-rw-r--r--  1 root   root     2688 Dec  9 19:37 decision.json
+-rw-r--r--  1 root   root      409 Dec  9 19:56 endstate.out
+-rw-r--r--  1 root   root    22684 Dec  9 18:59 engine-0173-env-names.txt
+-rw-rw-rw-  1 root   root    29971 Dec  9 19:04 engine-01-p10-DF2.log
+-rw-rw-rw-  1 root   root    33760 Dec  9 19:08 engine-02-p11-MTP.log
+-rw-rw-rw-  1 root   root    30623 Dec  9 19:22 engine-a-1-DF2.log
+-rw-rw-rw-  1 root   root    27632 Dec  9 19:31 engine-b-1-MTPR.log
+-rw-rw-rw-  1 root   root    26317 Dec  9 19:34 engine-b-2-MTPR.log
+-rw-rw-rw-  1 root   root     4329 Dec  9 19:35 engine-b3-1-MTPR.log
+-rw-rw-rw-  1 root   root    29636 Dec  9 19:28 engine-p-1-PREV.log
+-rw-r--r--  1 root   root     1200 Dec  9 19:57 final-full.json
+-rw-r--r--  1 root   root    22048 Dec  9 19:57 final-full.txt
+-rw-r--r--  1 root   root     1193 Dec  9 19:39 final.json
+-rw-r--r--  1 root   root     8279 Dec  9 19:39 final.txt
+-rw-r--r--  1 root   root      193 Dec  9 19:35 f-unit.out
+-rw-r--r--  1 root   root    14236 Dec  9 19:05 inst-01-p10-DF2.json
+-rw-r--r--  1 root   root    14292 Dec  9 19:08 inst-02-p11-MTP.json
+-rw-r--r--  1 root   root    19595 Dec  9 19:29 inst-a-1-DF2.json
+-rw-r--r--  1 root   root     4717 Dec  9 18:59 install.log
+-rw-r--r--  1 root   root    16068 Dec  9 19:31 inst-b-1-MTPR.json
+-rw-r--r--  1 root   root    15966 Dec  9 19:34 inst-b-2-MTPR.json
+-rw-r--r--  1 root   root     8303 Dec  9 19:35 inst-b3-1-MTPR.json
+-rw-r--r--  1 root   root    19460 Dec  9 19:29 inst-p-1-PREV.json
+-rw-r--r--  1 root   root      270 Dec  9 18:59 keep-env.txt
+-rw-r--r--  1 root   root   225222 Dec  9 19:04 lab-01-p10-DF2.jsonl
+-rw-r--r--  1 root   root   199721 Dec  9 19:08 lab-02-p11-MTP.jsonl
+-rw-r--r--  1 root   root   212895 Dec  9 19:22 lab-a-1-DF2.jsonl
+-rw-r--r--  1 root   root   158069 Dec  9 19:31 lab-b-1-MTPR.jsonl
+-rw-r--r--  1 root   root   153982 Dec  9 19:34 lab-b-2-MTPR.jsonl
+-rw-r--r--  1 root   root    25648 Dec  9 19:35 lab-b3-1-MTPR.jsonl
+-rw-r--r--  1 root   root   180963 Dec  9 19:28 lab-p-1-PREV.jsonl
+-rw-r--r--  1 root   root     2717 Dec  9 19:01 mkcfg.out
+-rw-r--r--  1 root   root      741 Dec  9 20:02 model-sha256-seq.txt
+-rw-r--r--  1 root   root      196 Dec  9 19:57 needle2.log
+-rw-r--r--  1 root   root      876 Dec  9 19:31 pack-sha256.txt
+-rw-r--r--  1 root   root     7830 Dec  9 19:05 req-01-p10-DF2.jsonl
+-rw-r--r--  1 root   root     7815 Dec  9 19:08 req-02-p11-MTP.jsonl
+-rw-r--r--  1 root   root     7819 Dec  9 19:29 req-a-1-DF2.jsonl
+-rw-r--r--  1 root   root     7833 Dec  9 19:31 req-b-1-MTPR.jsonl
+-rw-r--r--  1 root   root     7827 Dec  9 19:34 req-b-2-MTPR.jsonl
+-rw-r--r--  1 root   root     3875 Dec  9 19:35 req-b3-1-MTPR.jsonl
+-rw-r--r--  1 root   root     7816 Dec  9 19:29 req-p-1-PREV.jsonl
+-rw-r--r--  1 root   root     2776 Dec  9 19:22 series-a.log
+-rw-r--r--  1 root   root     8357 Dec  9 19:35 series-b3.json
+-rw-r--r--  1 root   root     1672 Dec  9 19:35 series-b3.log
+-rw-r--r--  1 root   root    32882 Dec  9 19:34 series-b.json
+-rw-r--r--  1 root   root     2180 Dec  9 19:34 series-b.log
+-rw-r--r--  1 root   root    29355 Dec  9 19:08 series-main.json
+-rw-r--r--  1 root   root     2315 Dec  9 19:08 series-main.log
+-rw-r--r--  1 root   root     2765 Dec  9 19:29 series-p.log
+-rw-rw-rw-  1 root   root     6372 Dec  9 19:05 server-01-p10-DF2.log
+-rw-rw-rw-  1 root   root     6806 Dec  9 19:08 server-02-p11-MTP.log
+-rw-rw-rw-  1 root   root     6272 Dec  9 19:22 server-a-1-DF2.log
+-rw-rw-rw-  1 root   root     5943 Dec  9 19:31 server-b-1-MTPR.log
+-rw-rw-rw-  1 root   root     5612 Dec  9 19:34 server-b-2-MTPR.log
+-rw-rw-rw-  1 root   root     1223 Dec  9 19:35 server-b3-1-MTPR.log
+-rw-rw-rw-  1 root   root     6039 Dec  9 19:28 server-p-1-PREV.log
+-rw-r--r--  1 root   root     1666 Dec  9 19:54 soak-final.json
+-rw-r--r--  1 root   root    60682 Dec  9 19:54 soak-final.jsonl
+-rw-r--r--  1 root   root      265 Dec  9 19:54 stage3.done
+-rw-r--r--  1 root   root    21667 Dec  9 19:54 stage3.log
+-rw-r--r--  1 root   root     1208 Dec  9 20:00 strata-final.service.installed.txt
+-rw-r--r--  1 root   root    17269 Dec  9 19:04 txt-01-p10-DF2.jsonl
+-rw-r--r--  1 root   root    18081 Dec  9 19:08 txt-02-p11-MTP.jsonl
+-rw-r--r--  1 root   root    17694 Dec  9 19:22 txt-a-1-DF2.jsonl
+-rw-r--r--  1 root   root    17270 Dec  9 19:31 txt-b-1-MTPR.jsonl
+-rw-r--r--  1 root   root    16213 Dec  9 19:34 txt-b-2-MTPR.jsonl
+-rw-r--r--  1 root   root      558 Dec  9 19:35 txt-b3-1-MTPR.jsonl
+-rw-r--r--  1 root   root    16720 Dec  9 19:28 txt-p-1-PREV.jsonl
+--- 3. домашний каталог root: первый уровень (МиБ, путь), кроме скрытых
+0	/root/=
+1	/root/ab01602b.sh
+1	/root/ab01602c.sh
+1	/root/ab01602d.sh
+1	/root/ab01602.log
+1	/root/ab01602.sh
+1	/root/ab5-battery.sh
+1	/root/ab5-Qwen36.out
+1	/root/ab_apx.log
+1	/root/ab-apx.sh
+1	/root/abbase.py
+1	/root/abmmvq.log
+1	/root/abmmvq.sh
+1	/root/ab_op1a.log
+1	/root/ab_op1a.log.dead-5060ti
+1	/root/ab-op1a.sh
+1	/root/ab_op1b.log
+1	/root/ab-op1b.sh
+1	/root/ab-run.sh
+1	/root/ab.sh
+1	/root/apply.sh
+1	/root/apprefix.py
+1	/root/b3_fix_install_record.py
+1	/root/b3_fix_vision_exe.py
+1	/root/b3_image_smoke.py
+1	/root/b4_poll.py
+1	/root/bench-after-ct128.sh
+1	/root/bench-base-ct128.sh
+1	/root/bench-ct128.py
+1	/root/build01603.sh
+1	/root/build_prism.sh
+1	/root/build-sm86-run.log
+1	/root/build-sm86.sh
+1	/root/campaign.bak.json
+1	/root/campaign.base.json
+1	/root/campaign.json
+1	/root/ct128-inkling-baseline-czshFA
+1	/root/ct128-inkling-baseline-ijJJwj
+1	/root/ct128-llm-p2p.ffcgtepc
+1	/root/ct128-llm-p2p.fmpbbbdd
+1	/root/diagfs.sh
+1	/root/e1-3080x2-env-backup.txt
+1	/root/e41c.sh
+1	/root/e41d.sh
+1	/root/exp.sh
+1	/root/grab1.sh
+1	/root/grab2.sh
+1	/root/grab3.sh
+1	/root/grab4.sh
+1	/root/grab5.sh
+1	/root/grab6.sh
+1	/root/hitrates.sh
+1	/root/load-block.sh
+1	/root/measure-strata-ab-20261120.py
+1	/root/mmvq-bench-1.log
+1	/root/mmvq-bench-2.log
+1	/root/mmvq-bench-3.log
+1	/root/needle-test.py
+1	/root/orig-hostkeys
+1	/root/parallel-test.sh
+1	/root/parity.log
+1	/root/parity.sh
+1	/root/patch01602.log
+1	/root/patch01602.sh
+1	/root/patch6196b.sh
+1	/root/patch6196c.sh
+1	/root/patch6196.sh
+1	/root/pr6196.diff
+1	/root/pr6196_serve_only.diff
+1	/root/pr6249_ported.diff
+1	/root/q4-lite-dl.log
+1	/root/qbL.sh
+1	/root/qb.sh
+1	/root/q-strata
+1	/root/qwen36-server.log
+1	/root/r2.py
+1	/root/restore.sh
+1	/root/r.sh
+1	/root/setarg.py
+1	/root/setcfg.py
+1	/root/setuser.py
+1	/root/smi_load.csv
+1	/root/smoke128.sh
+1	/root/smoke_prism_9b.sh
+1	/root/soak-test.sh
+1	/root/station-key.pub
+1	/root/strata-install
+1	/root/strata-restored-20261208
+1	/root/strata-template-backup-2026-11-04.service
+1	/root/strata-template.bak-20261104-r2
+1	/root/strata-update-20261206.log
+1	/root/tfull.sh
+1	/root/ttab.sh
+1	/root/tun3.log
+1	/root/tun3.sh
+1	/root/tuner-build.log
+1	/root/tuner-run.log
+1	/root/tuner.sh
+1	/root/verify-reserve.log
+1	/root/verify-reserve.sh
+1	/root/vision-cycle.py
+2	/root/ct128-combined-gemm.db1Efs
+2	/root/ct128-gemm.IKCHIE
+2	/root/ct128-gemm.kWslbf
+2	/root/lab-stage0
+3	/root/ct128-p2p.Qgumeb
+3	/root/ct128-p2p.xsFXlU
+3	/root/e1-3080x2
+4	/root/qeopt
+6	/root/ct128-nvbandwidth.1BEEg3
+10	/root/lc128k
+11	/root/ct128-nvbandwidth.310bZv
+12	/root/strata-research-20261208
+14	/root/strata-phase2-20261208
+18	/root/ct128-nccl-2.28.9-trial
+23	/root/final-research-20261208
+35	/root/qefinal
+49	/root/lab-20261206
+97	/root/strata-q36-install
+182	/root/ab-20261124
+900	/root/qe-lab
+1413	/root/dl-strata-0221
+4235	/root/src
+98593	/root/models-dl
+--- 3a. /root: скрытые каталоги, связанные со Strata, QEngine, моделями и кэшами (МиБ)
+0	/root/.cache/motd.legal-displayed
+0	/root/.local/bin/strata
+1	/root/.cache/matplotlib
+1	/root/.cache/puppeteer
+1	/root/.cache/uv
+1	/root/.config/strata
+1	/root/.local/bin/uvx
+4	/root/.cache/qengine
+6	/root/.cache/huggingface
+18	/root/.cache/rusting_strata
+28	/root/.local/bin/rustingstrata
+38	/root/.local/bin/uv
+2994	/root/.cache/pip
+3442	/root/.local/share/strata
+--- 4. прочие места (МиБ, путь)
+1	/opt/strata-ab-gdnselect-whibwm36
+1	/tmp/apply-test.sh
+1	/tmp/b.txt
+1	/tmp/c3list.86042
+1	/tmp/c4list.116028
+1	/tmp/c5list.144052
+1	/tmp/c6-dummy-engine.log
+1	/tmp/c6-pilot-req-copy.jsonl
+1	/tmp/c6-t3-req.jsonl
+1	/tmp/codepy.txt
+1	/tmp/f-help.out
+1	/tmp/final-model-sha256.txt
+1	/tmp/m.txt
+1	/tmp/n2_32k.txt
+1	/tmp/n2_8k.txt
+1	/tmp/nfill_32k.txt
+1	/tmp/nfill_8k.txt
+1	/tmp/p.txt
+1	/tmp/q.tar.gz
+1	/tmp/soak_p32.txt
+1	/tmp/soak_p8.txt
+1	/tmp/strata-final.service.ct130.preview
+1	/tmp/strata-help-cycle2.txt
+1	/tmp/strata-vision-160y5l66
+1	/tmp/strata-vision-1ukzgc5l
+1	/tmp/strata-vision-22xyk0qq
+1	/tmp/strata-vision-336dkfcy
+1	/tmp/strata-vision-3soize6p
+1	/tmp/strata-vision-406m4d7u
+1	/tmp/strata-vision-40xwv67y
+1	/tmp/strata-vision-4i9kvqva
+1	/tmp/strata-vision-6dv7wtxu
+1	/tmp/strata-vision-6fdwgxea
+1	/tmp/strata-vision-_76vpe5x
+1	/tmp/strata-vision-77mtprt8
+1	/tmp/strata-vision-79dvuuut
+1	/tmp/strata-vision-8665lhd_
+1	/tmp/strata-vision-87lm24al
+1	/tmp/strata-vision-8gytduy1
+1	/tmp/strata-vision-8j5fy2p9
+1	/tmp/strata-vision-8uaa6rwd
+1	/tmp/strata-vision-9j5cm5q4
+1	/tmp/strata-vision-b630ta5w
+1	/tmp/strata-vision-b7a3g9bi
+1	/tmp/strata-vision-c6kurkpq
+1	/tmp/strata-vision-_ct1xm48
+1	/tmp/strata-vision-f92plr7d
+1	/tmp/strata-vision-fnix5mav
+1	/tmp/strata-vision-g7mw8sbn
+1	/tmp/strata-vision-glz6n7np
+1	/tmp/strata-vision-i2tci1pk
+1	/tmp/strata-vision-i4bhry7t
+1	/tmp/strata-vision-j08_4737
+1	/tmp/strata-vision-jcj306p6
+1	/tmp/strata-vision-kb2uiofv
+1	/tmp/strata-vision-kfy73zbn
+1	/tmp/strata-vision-lolt0j0c
+1	/tmp/strata-vision-nc5f53b0
+1	/tmp/strata-vision-o_ngmzuc
+1	/tmp/strata-vision-ooyo0wxz
+1	/tmp/strata-vision-os5d51hy
+1	/tmp/strata-vision-ozo_1uoc
+1	/tmp/strata-vision-q37jl1zj
+1	/tmp/strata-vision-qpw5w9y2
+1	/tmp/strata-vision-r3m4wf5n
+1	/tmp/strata-vision-rh1pbcl6
+1	/tmp/strata-vision-rlgwo4wo
+1	/tmp/strata-vision-sbcmh3kr
+1	/tmp/strata-vision-swjjt27g
+1	/tmp/strata-vision-sz18phlf
+1	/tmp/strata-vision-taqcj425
+1	/tmp/strata-vision-uv5qi5x7
+1	/tmp/strata-vision-v1skoarg
+1	/tmp/strata-vision-viijxotz
+1	/tmp/strata-vision-vl_j0rt_
+1	/tmp/strata-vision-vzkdbdss
+1	/tmp/strata-vision-w6fc1v5n
+1	/tmp/strata-vision-w81_mh22
+1	/tmp/strata-vision-z1mg6xxc
+1	/tmp/systemd-private-f3308109b2fd4aa6a51be85e26913c39-systemd-logind.service-42uSkA
+1	/tmp/systemd-private-f3308109b2fd4aa6a51be85e26913c39-systemd-resolved.service-kOLWJZ
+1	/usr/local/bin/f2py
+1	/usr/local/bin/fastapi
+1	/usr/local/bin/hf
+1	/usr/local/bin/httpx
+1	/usr/local/bin/huggingface-cli
+1	/usr/local/bin/idna
+1	/usr/local/bin/isympy
+1	/usr/local/bin/markdown-it
+1	/usr/local/bin/numpy-config
+1	/usr/local/bin/proton
+1	/usr/local/bin/proton-viewer
+1	/usr/local/bin/pygmentize
+1	/usr/local/bin/tiny-agents
+1	/usr/local/bin/torchfrtrace
+1	/usr/local/bin/torchrun
+1	/usr/local/bin/tqdm
+1	/usr/local/bin/uvicorn
+1	/var/tmp/systemd-private-f3308109b2fd4aa6a51be85e26913c39-systemd-logind.service-MmXOZg
+1	/var/tmp/systemd-private-f3308109b2fd4aa6a51be85e26913c39-systemd-resolved.service-T4KXM5
+2	/tmp/nfill_128k.txt
+3	/tmp/strata-vision-2eh1qd0u
+3	/tmp/strata-vision-6ak4aom6
+3	/tmp/strata-vision-6s8xdm8s
+3	/tmp/strata-vision-b1f9_0oe
+3	/tmp/strata-vision-hse658k6
+3	/tmp/strata-vision-htojb9pk
+3	/tmp/strata-vision-os9hossc
+3	/tmp/strata-vision-twcaiepr
+18	/opt/bench
+22	/tmp/strata-vision-y8oee0az
+22	/usr/local/bin/node_exporter
+79	/opt/strata-ab-basalt8gram-44bu_fl2
+79	/opt/strata-ab-gdnselect-0g5mqnyk
+79	/opt/strata-ab-gdnselect-brrisl_s
+79	/opt/strata-ab-lookup7015-92vv1b8g
+122	/usr/local/bin/node
+129	/var/tmp/ceb-owner-r4-FfEpzK
+142	/opt/llamacpp-prism
+216	/opt/nvidia-host
+223	/opt/llamacpp-prism-src
+291	/opt/llamacpp-b12977
+582	/opt/cudart-b12977
+648	/opt/strata-ab-0167p
+677	/opt/llamacpp
+1183	/opt/strata-ab-0216
+1191	/opt/seppia-050
+1215	/opt/nvidia
+1317	/opt/strata-ab-0215
+1339	/opt/strata-0228
+1478	/opt/strata-ab-0212
+1493	/opt/strata
+2525	/opt/strata-0221
+2901	/opt/strata-0210
+6783	/opt/strata-latest
+--- 5. юниты и исполняемые файлы
+strata-final.service enabled  enabled
+strata@.service      disabled enabled
+strata-final.service loaded active running Strata - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09)
+-rw-r--r--  1 root root 1208 Dec  9 19:35 strata-final.service
+-rw-r--r--  1 root root 1664 Nov  5 21:33 strata@.service
+-rw-r--r--  1 root root 1654 Nov  5 21:33 strata@.service.bak-20261105-visionB
+-rw-r--r--  1 root root 1460 Nov 18 16:02 test-strata-0215.service
+--- 6. пути, на которые ссылается окончательная конфигурация (/var/lib/strata-data/final-20261209/config-final.json)
+/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+/mnt/models/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+/opt/nvidia-host
+/var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0
+/var/lib/strata-data/expert-profile.bin
+/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13
+/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata
+/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision
+/var/lib/strata-data/final-20261209/logs/engine.log
+/var/lib/strata-data/final-20261209/terminal/0.1.78
+/var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06
+--- 7. файлы окончательной конфигурации, которые остаются (sha256)
+8848fc9ba1d90f444ac5395b64122894d4d300d8a686020132574a55759aa731  /var/lib/strata-data/final-20261209/config-final.json
+5967e5cacd8f05614df9607067d5f08116021b6d9fc98d7249e43a9fc01432fb  /etc/systemd/system/strata-final.service
+8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf  /var/lib/strata-data/expert-profile.bin
+56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc  /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata
+734cbb55f6bd9123491f29f2c9908cde5f1d59b28818bfbc71411821a1b47fdc  /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision
+50363924b2dad5f13f6205edb07fd66933eb27b8d3985e2e9e5b7233db78ccb8  /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-split-2-sm86
+3455690d4f7129f3481cecef42db88fb8e3a1e954b897b843eb5c4c3404dbd75  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json
+722a102cb500b9097d1890cffebf142904fa6534c209ac44c6445f0aec3d0cc4  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/conversions.json
+f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/dense.bin
+cfc07e91c4d9b8e8c999fd1f70fa364e584748e70fa377b30e0fc85426f52711  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/index.txt
+5ed2c4a55910616db1efe16f0c989e9bec80cc8b9e95bf1c42f886aadfffd2d6  /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/native_experts.txt
+sha256sum: /var/lib/strata-data/packs/unsloth-ud-q4_k_xl-ablm06/tokenizer: Is a directory
+c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/dense.bin
+991456cf4eb266eb8a888c349e548d11bc640f5dbd9149439aa9786af0f732fd  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/dense.txt
+cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.bin
+a24a6d4ea19ccc9351f69193b8c08d8890e84360f1e798028d34ccc1fc0ac302  /var/lib/strata-data/ct128-lab-20261201/mtp-qwen38/rt-q4_0/experts.txt
+--- 8. прочие движки: QEngine и другое (каталоги и файлы с именем)
+/usr/local/lib/python3.12/dist-packages/llguidance/__pycache__/llamacpp.cpython-312.pyc
+/usr/local/lib/python3.12/dist-packages/llguidance/llamacpp.py
+/usr/local/lib/python3.12/dist-packages/torch/include/c10/core/QEngine.h
+/root/.local/share/strata/terminal/0.1.76/third_party/strata-gguf-py/converter/conversion/llama.py
+/root/.local/share/strata/terminal/0.1.76/third_party/strata-gguf-py/converter/conversion/llama4.py
+/root/.local/state/qengine
+/root/qe-lab/dist/qengine-pr56-dist.tar.gz
+/root/.cache/qengine
+/root/.cache/qengine/logs/qwen3.8-flash-next-qengine.log
+/root/.cache/qengine/logs/qwen4-35b-a3b-qengine.log
+/root/.cache/qengine/logs/qwen3.8-27b-qengine.log
+/root/.cache/huggingface/hub/models--bpx03--Qwen4-35B-A3B-INT6-DenseINT8-QEngine
+/root/models-dl/QEngine-174
+/root/models-dl/QEngine-174/build/libqengine.so
+/root/models-dl/QEngine-174/build/CMakeFiles/qengine.dir
+/root/models-dl/QEngine-174/docs/img/qengine-1.3.4.2.jpg
+/root/models-dl/QEngine-174/docs/img/qengine.jpg
+/root/models-dl/qengine-akf
+/root/models-dl/llama-patch-builds
+/root/models-dl/llama-patch-builds/l3/libllama.so.1.1.0
+/root/models-dl/llama-patch-builds/l3/llama-bench
+/root/models-dl/llama-patch-builds/l3/libggml-cuda.so
+/root/models-dl/llama-patch-builds/l3/libllama-bench-impl.so
+/root/models-dl/llama-patch-builds/l3/libggml-cuda.so.1.1.1
+/root/models-dl/llama-patch-builds/l3/libllama-server-impl.so
+/root/models-dl/llama-patch-builds/l3/libllama.so.1
+/root/models-dl/llama-patch-builds/l3/llama-server
+/root/models-dl/llama-patch-builds/l3/libllama-common.so.1
+/root/models-dl/llama-patch-builds/l3/libggml-base.so.1
+/root/models-dl/llama-patch-builds/l3/libllama-common.so
+/root/models-dl/llama-patch-builds/l3/libggml-base.so.1.1.1
+/root/models-dl/llama-patch-builds/l3/libggml-base.so
+/root/models-dl/llama-patch-builds/l3/libggml-cpu.so
+/root/models-dl/llama-patch-builds/l3/libggml-cpu.so.1
+/root/models-dl/llama-patch-builds/l3/libggml-cpu.so.1.1.1
+/root/models-dl/llama-patch-builds/l3/libllama-common.so.1.1.0
+/root/models-dl/llama-patch-builds/l3/libllama.so
+/root/models-dl/llama-patch-builds/l3/libggml-cuda.so.1
+/root/models-dl/llama-patch-builds/l2/libllama.so.1.1.0
+/root/models-dl/llama-patch-builds/l2/llama-bench
+/root/models-dl/llama-patch-builds/l2/libggml-cuda.so
+/root/models-dl/llama-patch-builds/l2/libllama-bench-impl.so
+/root/models-dl/llama-patch-builds/l2/libggml-cuda.so.1.1.1
+/root/models-dl/llama-patch-builds/l2/libllama-server-impl.so
+/root/models-dl/llama-patch-builds/l2/libllama.so.1
+/root/models-dl/llama-patch-builds/l2/llama-server
+/root/models-dl/llama-patch-builds/l2/libllama-common.so.1
+/root/models-dl/llama-patch-builds/l2/libggml-base.so.1
+/root/models-dl/llama-patch-builds/l2/libllama-common.so
+/root/models-dl/llama-patch-builds/l2/libggml-base.so.1.1.1
+/root/models-dl/llama-patch-builds/l2/libggml-base.so
+/root/models-dl/llama-patch-builds/l2/libggml-cpu.so
+/root/models-dl/llama-patch-builds/l2/libggml-cpu.so.1
+/root/models-dl/llama-patch-builds/l2/libggml-cpu.so.1.1.1
+/root/models-dl/llama-patch-builds/l2/libllama-common.so.1.1.0
+/root/models-dl/llama-patch-builds/l2/libllama.so
+/root/models-dl/llama-patch-builds/l2/libggml-cuda.so.1
+/root/models-dl/llama-patch-builds/l0/libllama.so.1.1.0
+/root/models-dl/llama-patch-builds/l0/llama-bench
+/root/models-dl/llama-patch-builds/l0/libggml-cuda.so
+/root/models-dl/llama-patch-builds/l0/libllama-bench-impl.so
+/root/models-dl/llama-patch-builds/l0/libggml-cuda.so.1.1.1
+/root/models-dl/llama-patch-builds/l0/libllama-server-impl.so
+/root/models-dl/llama-patch-builds/l0/libllama.so.1
+/root/models-dl/llama-patch-builds/l0/llama-server
+/root/models-dl/llama-patch-builds/l0/libllama-common.so.1
+/root/models-dl/llama-patch-builds/l0/libggml-base.so.1
+/root/models-dl/llama-patch-builds/l0/libllama-common.so
+/root/models-dl/llama-patch-builds/l0/libggml-base.so.1.1.1
+/root/models-dl/llama-patch-builds/l0/libggml-base.so
+/root/models-dl/llama-patch-builds/l0/libggml-cpu.so
+/root/models-dl/llama-patch-builds/l0/libggml-cpu.so.1
+/root/models-dl/llama-patch-builds/l0/libggml-cpu.so.1.1.1
+/root/models-dl/llama-patch-builds/l0/libllama-common.so.1.1.0
+/root/models-dl/llama-patch-builds/l0/libllama.so
+/root/models-dl/llama-patch-builds/l0/libggml-cuda.so.1
+/root/models-dl/llama-patch-builds/l7/libllama.so.1.1.0
+/root/models-dl/llama-patch-builds/l7/llama-bench
+/root/models-dl/llama-patch-builds/l7/libggml-cuda.so
+/root/models-dl/llama-patch-builds/l7/libllama-bench-impl.so
+--- 9. хранилище моделей (не удаляется): первый уровень
+total 224
+drwxr-xr-x 14 nobody nogroup   4096 Dec  7 14:26 .
+drwxr-xr-x  6 root   root      4096 Dec  6 23:35 ..
+drwxr-xr-x  3 root   root      4096 Nov  6 17:57 comfyui
+drwxr-xr-x  6 nobody nogroup   4096 Nov 24 19:12 Hy4 Flash
+drwxr-xr-x  8 nobody nogroup   4096 Nov 24 19:12 Inkling 2 Mini
+drwxr-xr-x  2 root   root      4096 Nov  6 17:57 piper-voices
+drwxr-xr-x  3 nobody nogroup   4096 Dec  6 15:06 qengine-akf
+drwxrwxrwx  3 nobody nogroup   4096 Dec  8 11:51 qengine-int6
+drwxr-xr-x  2 root   root      4096 Nov  6 22:37 Qwen 2.5V 7B (Q4)
+drwxr-xr-x  4 nobody nogroup   4096 Dec  7 18:28 Qwen 3.8V Flash Next
+drwxr-xr-x  4 nobody nogroup   4096 Dec  6 10:10 Qwen4-35B-A3B
+drwxr-xr-x  5 nobody nogroup   4096 Dec  6 11:56 Qwen4-variants
+-rw-r--r--  1 nobody nogroup 166920 Dec  6 11:58 Qwen4-variants-dl.log
+drwxr-xr-x 13 root   root      4096 Nov  9 22:40 trials
+drwxr-xr-x  6 nobody nogroup   4096 Nov  6 17:57 whisper
+--- 10. состояние службы
+active
+NRestarts=0
+=== ct128-inventory завершён 2026-12-09 22:25:48

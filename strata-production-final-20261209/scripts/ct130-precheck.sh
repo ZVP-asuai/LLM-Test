@@ -63,6 +63,11 @@ if [ "${avail:-0}" -ge 3145728 ]; then ok "свободно $((avail / 1048576))
 if id strata > /dev/null 2>&1; then ok "пользователь strata есть: $(id strata)"; else fail "нет пользователя strata"; fi
 command -v python3 > /dev/null 2>&1 && ok "python3: $(command -v python3)" || fail "нет python3"
 mountpoint -q /mnt/models-store && ok "/mnt/models-store смонтировано" || fail "/mnt/models-store не смонтировано"
+if [ "$(findmnt -no OPTIONS /mnt/models-store 2>/dev/null | tr ',' '\n' | grep -c -x ro)" -ge 1 ]; then
+  ok "/mnt/models-store смонтировано только на чтение (ro) — модель защищена от изменения"
+else
+  fail "/mnt/models-store смонтировано на запись; хранилище модели должно быть только для чтения: pct set 130 --mp0 /mnt/ai-models/models,mp=/mnt/models-store,backup=0,ro=1"
+fi
 [ -d /opt/nvidia-host ] && ok "/opt/nvidia-host есть" || fail "нет /opt/nvidia-host (библиотеки драйвера)"
 # встроенные Python и движок комплекта должны запускаться в системе CT130 (движку нужны glibc не ниже 2.34 и libstdc++
 # с GLIBCXX 3.4.30; в лаборатории Ubuntu 24.04, glibc 2.39) — проверяется до остановки прежнего экземпляра

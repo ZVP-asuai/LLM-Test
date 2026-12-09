@@ -1,0 +1,86 @@
+=== inv2 2026-12-09 22:27:09 MSK
+--- /root/models-dl top (MiB)
+1	/root/models-dl/polystrata-dl
+1	/root/models-dl/rustingstrata-dl
+2	/root/models-dl/qwen4-3090-lab
+10	/root/models-dl/PolyStrata-data
+545	/root/models-dl/decodrs
+551	/root/models-dl/llama.cpp-q4lab
+621	/root/models-dl/QEngine-174
+634	/root/models-dl/QEngine
+638	/root/models-dl/PolyStrata
+665	/root/models-dl/QEngine-pr56
+995	/root/models-dl/llama-patch-builds
+1616	/root/models-dl/ninfer
+4045	/root/models-dl/freetoken-models
+8087	/root/models-dl/qwen4-freetoken-mtp
+35422	/root/models-dl/UD-Q4_K_XL
+44767	/root/models-dl/qengine-akf
+--- /root/models-dl: файлы >512M
+/root/models-dl/freetoken-models/dflash2/model.safetensors
+/root/models-dl/freetoken-models/dflash2/dflash2-decodrs.gguf
+/root/models-dl/freetoken-models/mmproj-F16.gguf
+/root/models-dl/freetoken-models/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf
+/root/models-dl/qengine-akf/dflash2/model.safetensors
+/root/models-dl/qengine-akf/base.safetensors
+/root/models-dl/qengine-akf/mtp.safetensors
+/root/models-dl/qengine-akf/ngram_int8.safetensors
+/root/models-dl/qwen4-freetoken-mtp/runtime/runtimes/freetoken/venv/lib/python3.12/site-packages/nvidia/cu13/lib/libcublasLt.so.13
+/root/models-dl/qwen4-freetoken-mtp/runtime/runtimes/freetoken/venv/lib/python3.12/site-packages/sgl_kernel/flash_ops.abi3.so
+/root/models-dl/qwen4-freetoken-mtp/runtime/runtimes/freetoken/cache/uv/archive-v0/JtDRoiIWrr-mPM11/sgl_kernel/flash_ops.abi3.so
+/root/models-dl/qwen4-freetoken-mtp/runtime/runtimes/freetoken/cache/uv/archive-v0/cPJf99mmNrJ6HpvB/nvidia/cu13/lib/libcublasLt.so.13
+/root/models-dl/ninfer/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-bd9571385781/backends/cuda13/libninfer-runtime.so
+/root/models-dl/ninfer/ninfer-linux-x64-cuda13.4-sm75-80-86-89-120a-bd9571385781/backends/cuda13/libcublasLt.so.13
+/root/models-dl/UD-Q4_K_XL/mmproj-BF16.gguf
+/root/models-dl/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00002-of-00002.gguf
+/root/models-dl/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf
+--- /opt/nvidia
+total 12
+drwxr-xr-x  3 root root 4096 Dec  7 23:44 .
+drwxr-xr-x 25 root root 4096 Dec  7 23:44 ..
+drwxr-xr-x  3 root root 4096 Dec  7 23:44 nsight-systems
+1215	/opt/nvidia/nsight-systems
+--- /opt/seppia-050
+bin
+lib
+--- /opt/llamacpp*
+bin
+build.env
+src
+--- /root/.local/share/strata
+components
+install
+Strata-data
+terminal
+--- /root/src
+build0167p.sh
+build-0167-tail.log
+cuda-keyring_1.1-1_all.deb
+dl-src-0167
+out-engine-0167p
+out-engine-sm86
+patches-0167
+patches-0167p.diff
+patches-0167p-files.txt
+removed-engine
+strata-basalt8gram-jv4ft_b_
+strata-build-0167.log
+strata-build-0167-sm86
+strata-build-sm86
+strata-build-tuner
+strata-lookup7015-f0mnha7m
+strata-sm86-build.log
+strata-src
+strata-src-0167p
+--- /var/lib/strata-data/packs
+unsloth-ud-q4_k_xl-ablm06
+--- units
+strata-final.service
+strata@.service
+strata@.service.bak-20261105-visionB
+test-strata-0215.service
+--- what uses /opt/nvidia and /opt/cudart*: ldd of final engine
+	libcudart.so.13 => /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcudart.so.13 (0x0000760f77800000)
+	libcublas.so.13 => /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcublas.so.13 (0x0000760f74200000)
+	libcublasLt.so.13 => /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcublasLt.so.13 (0x0000760f4e200000)
+=== inv2 end 2026-12-09 22:27:10 MSK

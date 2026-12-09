@@ -1,0 +1,259 @@
+=== LAB_CLOCK post start 2026-12-09 22:24:55 MSK
+total 2492
+drwxr-xr-x  2 root root    4096 Dec  9 22:24 .
+drwxr-xr-x 14 root root    4096 Dec  9 22:24 ..
+-rwxr-xr-x  1 root root  150302 Dec  9 22:24 cat03.jpg
+-rwxr-xr-x  1 root root 2177628 Dec  9 22:24 fill_255k.txt
+-rwxr-xr-x  1 root root  161282 Dec  9 22:24 ggb.jpg
+-rwxr-xr-x  1 root root   22347 Dec  9 22:24 pf-strict.py
+-rwxr-xr-x  1 root root   20752 Dec  9 22:24 pf-vision.py
+0dca7c808c38df01e4ad136e461f465000f88601281c7d3069242b2c9c295008  /var/lib/strata-data/final-20261209/prompts/cat03.jpg
+0d04998e5aa9d6da7c6d44bb9e5c2cfd7c7c45fcfc6b26858f1202b5ae40643f  /var/lib/strata-data/final-20261209/prompts/fill_255k.
+4a9ffc13c894f5af7bee352fa114b0a8f72a483f90880687dcc6d907998dc54a  /var/lib/strata-data/final-20261209/prompts/ggb.jpg
+29052420f8ad86c761ee6112c600a1dc83e5be17fcfe9c44f0f424297746ed25  /var/lib/strata-data/final-20261209/prompts/pf-strict.
+66b7fc34747ed10cbf419624c82ea6eb9b85830b39ea6d299563b2916334e020  /var/lib/strata-data/final-20261209/prompts/pf-vision.
+syntax ok ct130-verify.sh
+syntax ok ct130-cleanup.sh
+syntax ok ct130-precheck.sh
+syntax ok make-bundle.sh
+py_compile ok
+=== 1. verify.py (короткий + 8000, без ключа — лабораторная служба)
+HEALTH code=200 loaded=True max_context=262144 images=True api_key=False model=qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision
+KEY    не задан (--key-file): проверка защиты ключом пропущена
+SHORT  code=200 finish=stop time=1.012s answer='391' usage={'prompt_tokens': 72, 'completion_tokens': 59, 'total_tokens': 131, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 54}} => OK
+K8     code=200 finish=stop time=6.595s prompt_tokens=7387 answer='КОД=KTRV-4821-ZP\nЗНАЧЕНИЕ=4821' => OK
+VERIFY-API health=True key=- short=True k8=True => PASS
+verify.py rc=0
+=== 2. ct130-verify.sh (репетиция: журнал движка лаборатории; с остановкой и запуском службы)
+=== ct130-verify 2026-12-09 22:25:03 host=llm-test-128 (результаты: /var/lib/strata-data/final-20261209/ct130/state/verify-20261209-222503)
+OK    запущено от root
+OK    strata-final активна (запущена Wed 2026-12-09 19:56:06 MSK)
+OK    автозапуск включён (is-enabled)
+OK    аварийных перезапусков нет (NRestarts=0)
+TimeoutStartUSec=15min TimeoutStopUSec=2min MainPID=210808 
+      0, NVIDIA GeForce RTX 3080, 18189 MiB, 20480 MiB, 37.91, 210.16 W, 260.00 W
+      1, NVIDIA GeForce RTX 3080, 18101 MiB, 20480 MiB, 41.16, 218.01 W, 260.00 W
+OK    модель загружена: на каждой из двух карт занято не меньше 15000 МиБ
+      210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 18028 MiB
+      210840, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 17940 MiB
+OK    процесс движка 0.1.73 держит модель на обеих картах
+OK    журнал: распределение слоёв 0-23 / 24-47
+OK    журнал: слой MTP загружен (strata mtp: draft layer loaded (native Q4_0/Q4_0), 1511 MiB of VRAM (experts 1350, dense 111), files read in 0.82 s (1772 MiB/s))
+OK    журнал: ошибок памяти и CUDA нет
+HEALTH code=200 loaded=True max_context=262144 images=True api_key=False model=qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision
+KEY    без ключа -> 200; с неверным ключом -> 200; с верным -> 200
+SHORT  code=200 finish=stop time=1.207s answer='391' usage={'prompt_tokens': 72, 'completion_tokens': 59, 'total_tokens': 131, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 54}} => OK
+K8     code=200 finish=stop time=5.941s prompt_tokens=7387 answer='КОД=KTRV-4821-ZP\nЗНАЧЕНИЕ=4821' => OK
+VERIFY-API health=True key=FAIL short=True k8=True => FAIL (защита ключом: без ключа 200, с неверным ключом 200, с верным 200 (нужно: не 200, не 200, 200))
+FAIL  контрольные запросы API (подробности выше; файл /var/lib/strata-data/final-20261209/ct130/state/verify-20261209-222503/verify-api-all.json)
+STRICT ct130-255k: калибровка по точкам 0.002:1393,0.47471:124503: tokens(frac) = 260434.5 * frac + 872.1; под 255000 токенов frac=0.97578
+STRICT ct130-255k: промпт собран, символов 1154848, sha256 4bc5847eb06e3523
+STRICT ct130-255k prompt_tokens=255366 (api 255366) completion=659 finish=stop ttft=68.744s first_answer=73.553s decode_api=109.31 tok/s prefill=3726.5 tok/s engine_decode=110.3 tok/s drafts=494/570 codes=3/3 values=3/3 conds=3/3 sum=14994 final=True lines=5 bad=0 restarts=0 vram_min=18101 loaded=True followup=True verdict=PASS err=None
+VISIBLE ANSWER: "КОД1=KRVT-5027-XQ; ЗНАЧЕНИЕ1=5027; УСЛОВИЕ1=ЯНТАРНЫЙ\nКОД2=MSDN-7318-TP; ЗНАЧЕНИЕ2=7318; УСЛОВИЕ2=СЕВЕР\nКОД3=QLZP-2649-RB; ЗНАЧЕНИЕ3=2649; УСЛОВИЕ3=КВАДРАТ\nСУММА=14994\nИТОГ: найдены все три записи"
+OK    длинный контрольный запрос 255K: PASS
+VISION photo-cat  prompt=655 completion=213 finish=stop ttft=1.479s first_answer=2.712s total=3.823s vram_after=[(0, 18189), (1, 18101)] max_during={0: 18189, 1: 18101} loaded=True err=None
+VISION photo-cat  ANSWER: "Главный объект фотографии — рыжая полосатая кошка, снятая крупным планом. Её шерсть имеет тёплый оранжевый оттенок с более тёмными полосками на лбу и мордочке, а на груди виднеется светлое пятно. У кошки выразительные зелёно-жёлтые глаза, розовый нос и длинные белые усы, расходящиеся в стороны. На размытом светлом фоне угадывается красная полоса, но всё внимание сосредоточено на спокойном взгляде животного."
+VISION photo-bridge prompt=510 completion=347 finish=stop ttft=0.109s first_answer=2.406s total=3.379s vram_after=[(0, 18189), (1, 18101)] max_during={0: 18189, 1: 18101} loaded=True err=None
+VISION photo-bridge ANSWER: "На фотографии изображён знаменитый подвесной мост Золотые Ворота в Сан-Франциско. Его массивные башни и висячие тросы окрашены в характерный оранжево-красный цвет. Конструкция перекинута над широкой водной гладью пролива, по проезжей части движутся автомобили, а на воде видны небольшие суда. На заднем плане раскинулись зелёные холмы и городская застройка под голубым небом с лёгкими облаками."
+VISION ocr        prompt=613 completion=127 finish=stop ttft=1.214s first_answer=2.253s total=2.639s vram_after=[(0, 18189), (1, 18101)] max_during={0: 18189, 1: 18101} loaded=True err=None
+VISION ocr        ANSWER: "STRATA PRODUCTION CHECK\nCODE: VK-4729-QM\nVALUE: 61803\nSTATUS: READY\nLANE: CT-130"
+VISION diagram    prompt=786 completion=282 finish=stop ttft=1.23s first_answer=3.26s total=3.8s vram_after=[(0, 18189), (1, 18101)] max_during={0: 18189, 1: 18101} loaded=True err=None
+VISION diagram    ANSWER: "БЛОКИ: CLIENT, SERVER, DATABASE, CACHE, BACKUP (всего: 5)\nCLIENT -> SERVER, надпись: REQUEST\nSERVER -> DATABASE, надпись: SQL\nSERVER -> CACHE, надпись: READ/WRITE\nDATABASE -> BACKUP, надпись: DAILY COPY"
+VISION text-after prompt=150 completion=87 finish=stop ttft=0.858s first_answer=1.717s total=1.788s vram_after=[(0, 18189), (1, 18101)] max_during={0: 18189, 1: 18101} loaded=True err=None
+VISION text-after ANSWER: "Сорокдва"
+VISION RESULT photos={'photo-cat': True, 'photo-bridge': True} ocr_tokens=7/7 diagram_blocks=5/5 diagram_relations=4/4 text_after=False min_vram=18101 loaded=True bad=0 vision_warn=0 => FAIL
+FAIL  Vision (файлы в /var/lib/strata-data/final-20261209/ct130/state/verify-20261209-222503/vision)
+OK    остановка за 22 с (предел TimeoutStopSec=120)
+OK    после остановки память карт свободна: 1 1 MiB
+OK    служба остановлена (inactive)
+OK    повторный запуск за 105 с, служба активна
+HEALTH code=200 loaded=True max_context=262144 images=True api_key=False model=qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision
+KEY    без ключа -> 200; с неверным ключом -> 200; с верным -> 200
+SHORT  code=200 finish=stop time=1.599s answer='391' usage={'prompt_tokens': 72, 'completion_tokens': 59, 'total_tokens': 131, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 54}} => OK
+VERIFY-API health=True key=FAIL short=True k8=- => FAIL (защита ключом: без ключа 200, с неверным ключом 200, с верным 200 (нужно: не 200, не 200, 200))
+FAIL  короткий запрос после повторного запуска
+OK    аварийных перезапусков нет (NRestarts=0)
+=== ct130-verify: НЕ ПРОЙДЕН, препятствий: 3 2026-12-09 22:29:26
+verify.sh rc=1
+репетиция заняла 263 с
+=== 3. ct130-cleanup.sh --dry (репетиция в CT128: только список)
+=== ct130-cleanup --dry 2026-12-09 22:29:26 host=llm-test-128
+      новая служба strata-final активна, модель на обеих картах
+--- прежние юниты Strata (всё, кроме strata-final.service)
+UNIT  strata@ (disabled/) — прежний юнит Strata
+--- данные и версии Strata вне final-20261209
+DELETE /var/lib/strata-data/ab-20261124 (851 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/conversation-spill (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/ct128-autonomous-lab (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/ct128-lab-20261130 (54086 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/ct128-lab-20261201 (12959 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/ct128-lab-20261204 (4771 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/ct128-tuned-lab (324 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/dflash2 (823 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/expert-profile.bin (1 MiB) — прежняя версия или данные Strata
+KEEP   /var/lib/strata-data/final-20261209 (защищённый путь)
+DELETE /var/lib/strata-data/gpu-matrix-20261203 (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-compare-legacy-base-FRJcxP (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-compare-legacy-profile-xPqvIn (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-compare-port-aff18-kzKUnn (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-compare-rebase8-x4off-profile-rN90tJ (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-compare-rebase-x4-aff18-JOzGNk (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-compare-rebase-x4-look8-dSnIDJ (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-compare-rebase-x4-warmoff-MCzjX9 (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-r2-rebase8-vKeMLn (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-r2-stock6-eOaFqf (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-tune-rebase8-chunk16-WsefoC (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-tune-rebase8-kv20-1L39MC (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-tune-rebase8-kv64-UMYzHh (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-tune-rebase8-profile-kEwIf3 (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-tune-rebase8-warmoff-kA6TI7 (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-256k-tune-rebase8-x4off-Tx1Fib (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-gain-replay-a-wHu2ww (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-gain-replay-b-Y4MHzp (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-gain-replay-c-7rjVRQ (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-gain-replay-d-NYpM1D (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-gain-replay-e-MNu87t (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-gain-replay-f-a93KCm (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-lag-replay-a-B693TE (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-lag-replay-b-AoyxUc (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-lag-replay-c-lt3PcF (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-lag-replay-d-hvwm0K (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-lag-replay-e-M5IDmd (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-adapt-lag-replay-f-GMmW8V (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-audit229k-base-repeat-qevyel (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-audit229k-compare-port-aff18-YBAGnY (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-audit229k-compare-rebase-aff18-6qensT (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-audit229k-rebase8-yBqvfq (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-audit229k-stock6-KgcqWZ (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-audit229k-tune-rebase8-x4off-5SBk8E (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cf82Yu (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-control0170-port-aff18-0VJfr0 (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-control0170-r2-port-aff18-nWaIGG (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-functional-candidate-JoYgdF (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r2-free-a-rQqw6y (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r2-free-b-822mZJ (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r2-free-c-17yxmW (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r2-replay-a-9ygn1k (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r2-replay-b-SJ1Ug3 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r2-replay-c-LZxznd (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r2-replay-d-F2D6nn (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r4-free-c-nD27Mg (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-model-r4-free-d-0dXcSM (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-parallel-1-nxUuOS (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-parallel-2-zafolT (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-qual001-heldout-candidate-LxH3BJ (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-soak-candidate-0MJpZz (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-soak-candidate-RrY4RX (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-soak-candidate-SihgYe (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-soak-cycled-262cT8 (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-soak-stable48-g69-SDogOQ (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-soak-stable48-yglr2O (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-cpu49-warmkv-heldout-candidate-XosK8y (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-decode-tasks-replay-a-iC3ga8 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-decode-tasks-replay-b-PSE3BX (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-decode-tasks-replay-c-rkdIRE (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-decode-tasks-replay-d-dJDiGW (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-decode-tasks-replay-e-7cIVfg (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-decode-tasks-replay-f-JOUt5h (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-df2-fork-replay-a-IAnfba (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-df2-fork-replay-b-7Rf6Gz (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-df2-fork-replay-c-38f1RT (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-df2-fork-replay-d-sbVAtt (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-functional-heldout-base-VJe8Ix (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdnselect-candidate1-gkEiSx (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdnselect-candidate2-eZvZfV (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdnselect-control1-7aFUOZ (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdnselect-control2-ftx07i (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdntc-candidate1-0PRrn9 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdntc-candidate2-ODIVj2 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdntc-control1-9cBpyk (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-gdntc-control2-c9tXsK (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-graph-priority-replay-a-vr3lWI (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-graph-priority-replay-b-BfeGaM (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-graph-priority-replay-c-pK261s (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-graph-priority-replay-d-xM4W04 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc40k-replay-a-Y0fJTk (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc40k-replay-b-yWBYGB (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc40k-replay-c-nWBU8u (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc40k-replay-d-zfQIkS (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc-region-replay-a-zl34UW (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc-region-replay-b-bsfOSk (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc-region-replay-c-lSTZom (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-hc-region-replay-d-nVuTgd (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-integrate-base-a-wdr0nY (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-integrate-base-b-rg4YAP (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-integrate-candidate-a-4CD133 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-integrate-candidate-b-uXAgiK (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-integrate-heldout-base-yQV89a (3 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-l2-prefetch-replay-a-YPFKIF (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-l2-prefetch-replay-b-YcZdkY (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-l2-prefetch-replay-c-pXvsu4 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-l2-prefetch-replay-d-g4hNyB (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-l2-prefetch-replay-e-I19p8W (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-l2-prefetch-replay-f-aPPawh (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-parallel-1-heldout-base-2yeky9 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-parallel-2-heldout-base-mRdht3 (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-parallel-lookup8-1-heldout-base-uD0tjS (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-parallel-lookup8-2-heldout-base-4vevFX (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-prefill-adaptive-adaptive-profile-HCE01A (2 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-prefill-adaptive-qsa-profile-gl9Pt0 (2 MiB) — прежняя версия или данные Strata
+cut: write error: Broken pipe
+cleanup rc=0
+=== 4. make-bundle (поток → подсчёт, без записи на диск)
+bundle pipeline rc=0
+make-bundle: 5486 файлов, манифест sha256=88c29e7d429452b38de918545bded72646af902398a3df118db979030901d1e9; комплект пишется в stdout, 2026-12-09 22:30:00
+make-bundle: завершено 2026-12-09 22:30:02, rc=0
+файлов в архиве: 6926; манифест: 5486 sha256=88c29e7d429452b38de918545bded72646af902398a3df118db979030901d1e9
+--- в манифесте вне terminal/:
+8bd3602736a8bb2aaec8e89c8553d3878e743c4a8108a710428ed0fc08657175  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/BUILD.json
+438bf959ad70b9f3f914e561399772e5dfdd007bbbc1c7d3cefa255cf016bda4  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/SYSTEM-LIBS.txt
+fd6857cf7c0ae10b184691c043cf2fbc82e4474e9232fd0e5e154340b10344e3  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/engine-component.jso
+25cde432108543626df85d887c730bf2cab96803ca16f9654e4abc8d2b45833e  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcublas.so.13
+1489aeb75d55ee55782798343ac66f57771d561cc1fe1e0491568deefa0e6515  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcublasLt.so.13
+96c42e418cec19054186b9429c321603cc190bf26a18104e19408117a2a817b0  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcudart.so.13
+119821dbcfec261b8874373d9110615e93c0409aab5526fecdda0b0078289d9e  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/licenses/nvidia-cuda
+f97bbda06aaa8aac6160b93afbbf02f92b7982e02f837d5dcea71d8481e88107  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/licenses/strata-stat
+56be46b0bca100d7d08fae9a5618e7081812ed87a2101ea6ef880c093fa04bbc  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata
+e736fb1f045db136c7169065f7a4f09507e7976f391a9fc43b40b0a29da14498  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-split-2-sm120
+50363924b2dad5f13f6205edb07fd66933eb27b8d3985e2e9e5b7233db78ccb8  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-split-2-sm86
+734cbb55f6bd9123491f29f2c9908cde5f1d59b28818bfbc71411821a1b47fdc  final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision
+e8d5849f053b86521b6f750ccdde09069375643252548f88dd32357a8806c03c  final-20261209/home/.local/state/strata/last-run-serve.json
+be415ff03bb8131a10e836795ebd9d627e37a3432d9924da22da8220da23cff5  final-20261209/home/.local/state/strata/procs/338599.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  final-20261209/home/.local/state/strata/runtime/.activity.lock
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  final-20261209/home/.nv/ComputeCache/.gclock
+af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc  final-20261209/home/.nv/ComputeCache/.metadata
+9da40092468f2efd20b686b82e288002f2b08a67dfed389cb98be4e557bbde8e  final-20261209/ct130/README-ct130.md
+41a3834e04f927441c4a25900a06bf457725a7fb6f14bb5ff43d33dc5c97e1b9  final-20261209/ct130/ct128-inventory.sh
+6c73948d39ff5452661fe52f39614ed122d2534ff0868743f038218cb4ebeee7  final-20261209/ct130/ct130-apply.sh
+6738b6a297cabe90420a4358dfddbb29aee5a1028737a957661eba2bca84389a  final-20261209/ct130/ct130-cleanup.sh
+040fe6d01c83b677df5edb592ab4cfa5c02d075b7f0a16eed0190fd7315f8b7d  final-20261209/ct130/ct130-precheck.sh
+eb8f42c6ef6550db4364c4d468c7158b3267a1e57b5c430d89fec945da7b1541  final-20261209/ct130/ct130-ready.py
+b9e75f737b601662f34ab37fae920ba84c2f5e4d678d57afd4e0a3b982585dcf  final-20261209/ct130/ct130-rollback.sh
+c5df81070f6597537baf61112e37d7f4109bd60b7ef93ce9cd2c1f1d4f7c9ab6  final-20261209/ct130/ct130-verify.py
+37e4a81f292e85227737be4b3a880de7004b9dd4834d9534ce66efb60023de03  final-20261209/ct130/ct130-verify.sh
+765639a6242bd5f2e77d2f0ca71249f46b1ad7c8fcca4459b9de52d37fc823c9  final-20261209/ct130/make-bundle.sh
+deaee7984d1d45dcdf366d3d2ede6de7cd38f79ec5b337cfbc072bcc3a806f4a  final-20261209/ct130/make-ct130-config.py
+b3b6efb62145dd291e06e611d111ba81248d653a82760e287749d15f88725e34  final-20261209/config-ct130.json
+0dca7c808c38df01e4ad136e461f465000f88601281c7d3069242b2c9c295008  final-20261209/prompts/cat03.jpg
+0d04998e5aa9d6da7c6d44bb9e5c2cfd7c7c45fcfc6b26858f1202b5ae40643f  final-20261209/prompts/fill_255k.txt
+4a9ffc13c894f5af7bee352fa114b0a8f72a483f90880687dcc6d907998dc54a  final-20261209/prompts/ggb.jpg
+29052420f8ad86c761ee6112c600a1dc83e5be17fcfe9c44f0f424297746ed25  final-20261209/prompts/pf-strict.py
+66b7fc34747ed10cbf419624c82ea6eb9b85830b39ea6d299563b2916334e020  final-20261209/prompts/pf-vision.py
+3455690d4f7129f3481cecef42db88fb8e3a1e954b897b843eb5c4c3404dbd75  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/compat-bf16.json
+722a102cb500b9097d1890cffebf142904fa6534c209ac44c6445f0aec3d0cc4  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/conversions.json
+f53174059b262ed342b82e143af62056081948ef5e5f1903a1a70eeb73fa4a23  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin
+cfc07e91c4d9b8e8c999fd1f70fa364e584748e70fa377b30e0fc85426f52711  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/index.txt
+5ed2c4a55910616db1efe16f0c989e9bec80cc8b9e95bf1c42f886aadfffd2d6  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/native_experts.txt
+12827f24b742ea4e80cdc12dbcf9622227056b9f797252a3149263d4f9aaadce  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/chat_template.jinj
+4ba698529766c7a2f5052083ea10cdf2485577f5237a332ee291054eb11e3332  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/merges.txt
+5088c8c298fc06af8382ddb3b76c888703ac2634e82263b97eedcc2ad202738b  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/token_type.json
+c0bd435efbc6c3b28964b47999afe16c4ad268c7c7c4e8cb3af410796a6f30bf  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/tokenizer.json
+4ba64f0332abcfb0b600b7df1537d1e836e68009d5fb7cdb77339738dc6365c4  final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer/vocab.json
+8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf  final-20261209/expert-profile.bin
+c724dc0b0822ada5d2977bf5bde821605feabaa64ea2e0045b67ca656329070a  final-20261209/mtp/rt-q4_0/dense.bin
+991456cf4eb266eb8a888c349e548d11bc640f5dbd9149439aa9786af0f732fd  final-20261209/mtp/rt-q4_0/dense.txt
+cb101ab35f946698ef09dddc942c41620ac03de40483a661ea07052b59ff16c5  final-20261209/mtp/rt-q4_0/experts.bin
+a24a6d4ea19ccc9351f69193b8c08d8890e84360f1e798028d34ccc1fc0ac302  final-20261209/mtp/rt-q4_0/experts.txt
+active
+NRestarts=0
+=== LAB_CLOCK post end 2026-12-09 22:30:02 MSK
