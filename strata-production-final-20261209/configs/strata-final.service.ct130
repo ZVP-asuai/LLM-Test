@@ -1,0 +1,27 @@
+[Unit]
+Description=Strata 0.2.29 - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09, CT130)
+Documentation=file:///var/lib/strata-data/final-20261209/ct130/README-ct130.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=strata
+Group=strata
+WorkingDirectory=/var/lib/strata-data/final-20261209/terminal/0.1.78
+Environment=HOME=/var/lib/strata-data/final-20261209/home
+Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+EnvironmentFile=/etc/strata/strata.env
+Environment=STRATA_ALLOWED_HOSTS=192.168.1.128,127.0.0.1
+ExecStart=/var/lib/strata-data/final-20261209/terminal/0.1.78/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/final-20261209/config-ct130.json --tokenizer /var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 0.0.0.0 --port 8080 --parallel 1 --offline --no-fit-max-tokens
+ExecStartPost=/usr/bin/python3 /var/lib/strata-data/final-20261209/ct130/ct130-ready.py --port 8080 --unit strata-final --gpus 0,1 --min-vram-mib 15000 --timeout 800
+TimeoutStartSec=900
+TimeoutStopSec=120
+Restart=on-failure
+RestartSec=10
+LimitMEMLOCK=infinity
+StandardOutput=append:/var/lib/strata-data/final-20261209/logs/server-ct130.log
+StandardError=append:/var/lib/strata-data/final-20261209/logs/server-ct130.log
+
+[Install]
+WantedBy=multi-user.target
