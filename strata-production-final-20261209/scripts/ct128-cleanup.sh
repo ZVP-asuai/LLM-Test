@@ -1,6 +1,6 @@
 #!/bin/bash
-# ct128-cleanup.sh — очистка лаборатории CT128. Выполняется ТОЛЬКО после подтверждённого запуска CT130 и проверки
-# production API, в лабораторном режиме хоста (CT128 запущен):
+# ct128-cleanup.sh — очистка лаборатории CT128. По заданию выполняется после подтверждённого запуска CT130 и проверки
+# production API; 09.12.2026 владелец разрешил выполнить её раньше, в лабораторном режиме хоста (CT128 запущен):
 #   pct exec 128 -- bash /var/lib/strata-data/final-20261209/bin/ct128-cleanup.sh --dry
 #   --dry                    только перечень (класс, МиБ, путь, причина); ничего не удаляет — по умолчанию
 #   --yes --list ФАЙЛ        удалить по перечню, полученному ранее командой --dry; служба останавливается и запускается снова
@@ -89,7 +89,10 @@ for p in /root/src /root/.local/share/strata /root/.cache/pip /root/.cache/uv /r
          /root/.local/bin/uv /root/.local/bin/uvx /root/dl-strata-* /root/ab-2026* /root/lab-* /root/strata-* /root/final-research-* \
          /root/ct128-* /root/lc128k /root/e1-3080x2 /root/q-strata /root/strata-install; do add DELETE "$p"; done
 for p in /root/qe-lab /root/qefinal /root/qeopt /root/.cache/qengine /root/.local/state/qengine; do add DECIDE-QENGINE "$p"; done
-add DECIDE-MODELS /root/models-dl
+for p in /root/models-dl/* /root/models-dl/.[!.]*; do   # загрузки моделей внутрь корневой ФС; исходники и сборки QEngine — отдельный класс
+  [ -e "$p" ] || [ -L "$p" ] || continue
+  case "${p##*/}" in QEngine|QEngine-174|QEngine-pr56) add DECIDE-QENGINE "$p";; *) add DECIDE-MODELS "$p";; esac
+done
 for p in /root/* /root/.[!.]*; do   # отдельные файлы в /root: сценарии и журналы экспериментов; служебные файлы контейнера остаются
   [ -f "$p" ] || continue
   case "${p##*/}" in restore.sh|setuser.py|orig-hostkeys|station-key.pub|.*|*.pub) ;; *) add DELETE "$p";; esac
