@@ -223,6 +223,14 @@ QUESTION_LONG = ("Вопрос: по архиву выше — для инцид
                  "смены русским языком объёмом примерно от 1200 до 1800 слов: разбор затронутых узлов и сервисов, "
                  "наиболее частых симптомов и предпринятых действий, рисков на ближайшие сутки и три предложения по "
                  "улучшению дежурства. Соблюдай объём: не длиннее 1800 слов.")
+# quality-only sibling (TZ 360K RU check). Полный отчёт 1200-1800 слов на 360K/300 Вт насыщает карту ровно
+# к концевому порогу 70 °C: первая попытка ru360k прервалась на 70.03 °C (10.12, 15:44). Полноформатный
+# отчёт с finish=stop гарантирован тремя измерительными прогонами; качеству достаточно естественно
+# завершённого образца, поэтому там обязанность короче (600-900 слов) — прогон ~2 мин и ниже стопа.
+QUESTION_QUAL = ("Вопрос: по архиву выше — для инцидента И-4471 назови узел и пароль ротации; для инцидента И-8269 "
+                 "назови узел, пароль ротации и службу-владельца. Затем подготовь краткий технический отчёт для "
+                 "следующей смены русским языком объёмом примерно от 600 до 900 слов: затронутые узлы и сервисы, "
+                 "наиболее частые симптомы, риски на ближайшие сутки. Соблюдай объём: не длиннее 900 слов.")
 NEEDLES = [("0007", "И-4471", "NU-7741", "СИГМА-КВАДРАТ-4831", "О-19"),
            ("9103", "И-8269", "NU-3186", "ВЕГА-ПРИЗМА-2077", "О-71")]
 DISTRACTORS = [("0199", "И-4471", "NU-2210", "СИГМА-ЛИНИЯ-1180", "О-19"),
@@ -815,7 +823,7 @@ def cooldown(tele, strict):
 
 
 def do_run(tele, ctx, variant, kind, sweep, pl, block=0, max_tokens=GEN, tag=None, extra_body=None,
-           tools=None, ignore_eos=True, prompt=None, raw_msgs=None, nat=False, long_q=False):
+           tools=None, ignore_eos=True, prompt=None, raw_msgs=None, nat=False, long_q=False, question=None):
     """One request through the engine that is currently running. The result line goes to results/runs.jsonl
     immediately, so an interrupted battery does not repeat finished work. kind: boot|settle|warm|measured|replay|
     quality|extra (only measured and replay are the numbers used for comparison).
@@ -828,7 +836,7 @@ def do_run(tele, ctx, variant, kind, sweep, pl, block=0, max_tokens=GEN, tag=Non
     if raw_msgs is not None:
         msgs, nrec, ndig = raw_msgs, None, None
     elif prompt is None:
-        q = QUESTION_LONG if long_q else QUESTION
+        q = question if question is not None else (QUESTION_LONG if long_q else QUESTION)
         nrec, ndig = calibrate(ctx, variant, q)
         msgs = messages(build(vk, nrec, ndig, q))
     else:
@@ -1084,9 +1092,10 @@ def opt_quality(tele, pl, sweep, eng="210"):
     max_tokens >= 2048 everywhere. Identical texts across variants: the 360K archive slot and the fixed q-*
     variants are shared, only the sweep differs; the engine restart between variants resets the prefix cache."""
     ctx = OPT_CTX
-    v = alloc(ctx, "qual:opt360b")
+    v = alloc(ctx, "qual:opt360c")              # слот пересоздан: промпт ru360k укорочен до QUESTION_QUAL (термика)
     if rkey(sweep, pl, 0, eng, ctx, "quality", "ru360k") not in done_keys(sweep):
-        do_run(tele, ctx, v, "quality", sweep, pl, max_tokens=OPT_GEN, tag="ru360k", nat=True)
+        do_run(tele, ctx, v, "quality", sweep, pl, max_tokens=OPT_GEN, tag="ru360k", nat=True,
+               question=QUESTION_QUAL)
     for tag, prompt, mt, tools in (("ru", SMOKE_TASKS[0][1], 2048, None),
                                    ("prog", SMOKE_TASKS[1][1], 4096, None),
                                    ("logic", SMOKE_TASKS[2][1], 1024, None),
