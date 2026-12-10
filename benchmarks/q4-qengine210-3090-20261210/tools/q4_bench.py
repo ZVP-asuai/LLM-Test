@@ -577,7 +577,9 @@ R_SD = re.compile(r"^\[stats\] SpecDecoding metrics: Mean acceptance length: ([\
                   r"([\d.]+) tokens/s, Drafted throughput: ([\d.]+) tokens/s, Accepted: (\d+) tokens, Drafted: "
                   r"(\d+) tokens, Avg Draft acceptance rate: ([\d.]+)% \(MTP (\d+)/(\d+), lookup (\d+)/(\d+), "
                   r"(\d+) steps\)")
-R_ERR = re.compile(r"CUDA error|out of memory|\bOOM\b|\[fatal\]|\[sched\] ERROR|engine error")
+# NB: the periodic "[qflash] expert cache:" INFO line ends with "..., 0 instantiate OOM, 0 eager" — a plain \bOOM\b
+# matched it and every long-decode run looked like an error, hence the negative lookbehind.
+R_ERR = re.compile(r"CUDA error|out of memory|(?<!instantiate )\bOOM\b|\[fatal\]|\[sched\] ERROR|engine error")
 
 
 def parse_engine_log(path, offset, wait_s=20.0):
@@ -1175,8 +1177,10 @@ def audit(deep=False):
         if "=" in line:
             k, v = line.split("=", 1)
             env[k] = v
+    # NB: "enforced-power.limit" и "temperature.hotspot"/"temperature.memory" этот драйвер на RTX 3090
+    # не отдаёт, а один неподдерживаемый field обрывает весь запрос nvidia-smi — поэтому их здесь нет.
     fields = ("name,uuid,serial,pci.bus_id,vbios_version,driver_version,compute_cap,memory.total,memory.used,"
-              "power.limit,power.default_limit,power.min_limit,power.max_limit,enforced-power.limit,clocks.max.sm,"
+              "power.limit,power.default_limit,power.min_limit,power.max_limit,clocks.max.sm,"
               "clocks.max.mem,pstate,temperature.gpu,fan.speed,utilization.gpu")
     out = grab("3090 by UUID", ["nvidia-smi", "-i", UUID, "--query-gpu=" + fields, "--format=csv,noheader"])
     vals = [x.strip() for x in out.split(",")]
@@ -1255,9 +1259,9 @@ def smoke(eng):
     m = models()
     log("smoke: served %s, max_model_len=%s, max_num_seqs=%s"
         % (m.get("id"), m.get("max_model_len"), m.get("max_num_seqs")))
-    if not m.get("max_model_len") or m["max_model_len"] < CT[-1] + GEN + 64:
+    if not m.get("max_model_len") or m["max_model_len"] < CTX[-1] + GEN + 64:
         raise Setup("the served context %s is too small for %d prompt + %d generated tokens"
-                    % (m.get("max_model_len"), CT[-1], GEN))
+                    % (m.get("max_model_len"), CTX[-1], GEN))
     tele = Tele("smoke-%s" % eng)
     try:
         v = alloc(4096, "smoke:count")
@@ -1307,8 +1311,9 @@ def smoke_summary(eng):
             flags.append("no tool_calls")
         if r.get("error"):
             flags.append(str(r["error"])[:60])
-        if r.get("engine_errors"):
-            flags.append("engine:" + str(r["engine_errors"])[:80])
+        ee = [e for e in (r.get("engine_errors") or []) if "expert cache:" not in e]   # benign INFO line, older runs
+        if ee:
+            flags.append("engine:" + str(ee)[:80])
         log("smoke %-8s len=%s reasoning=%s %s | %s"
             % (r.get("tag"), r.get("text_len"), r.get("reasoning_len"), ",".join(flags) or "-",
                (r.get("text") or "").replace("\n", " ")[:120]))
