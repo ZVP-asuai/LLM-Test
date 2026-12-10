@@ -38,7 +38,7 @@
 | Файл | Где | Зачем |
 |---|---|---|
 | `/etc/systemd/system/strata-final.service` | CT128, CT130 | юнит; ставит `ct130-apply.sh` (CT130) или копия `configs/strata-final.service` (CT128) |
-| `/etc/strata/strata.env` | CT130 | `STRATA_API_KEY` (root:600) |
+| `/etc/strata/strata.env` | CT130 | `STRATA_API_KEY` (root:600) — нужен только для работы с ключом. С 10.12.2026 CT130 работает **без ключа** (решение владельца), файла в контейнере нет; юнит читает его, только если он появится |
 | `/opt/nvidia-host` | CT128, CT130 | библиотеки драйвера NVIDIA (примонтировано с хоста, только чтение) |
 | пользователь `strata` | CT128, CT130 | от него работает служба |
 | системный `/usr/bin/python3` | CT128, CT130 | сценарии готовности и установки (модули `json`, `urllib`, `ssl`) |

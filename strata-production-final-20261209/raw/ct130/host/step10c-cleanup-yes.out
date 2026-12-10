@@ -1,0 +1,109 @@
+=== шаг 10c (очистка CT130 по перечню, опубликованному на GitHub до удаления) 2026-12-10 08:15:02 host=Qwen-FlashNext
+перечень --dry сохранён: /var/lib/strata-data/final-20261209/ct130/state/cleanup-list.dry.txt (41 строк)
+sha256 перечня в CT130: 27be5e688f50444e410fd25f76113edce48ca7b84dabd5d8f231339160414fcf; строк: 46
+--- защита: строки перечня не являются защищёнными путями:
+защищённых путей в перечне: 0
+--- сумма юнитов перед удалением:
+d19de9919fe1aa3e2ac23490e045578233d9af1bcf73d15d1324f68841ae1f8a  /etc/systemd/system/strata-night-unload.service
+56f5e5592fcf149fed992ba81533e383252a59892acb42761275612a576192ce  /etc/systemd/system/strata-night-unload.timer
+9a09534cbe4b2bea70966e7fa74e54b604ae1bf78183fe44593c29354ea944a4  /etc/systemd/system/qwen-3.8v-flash-u-256k.service
+/dev/mapper/nvme--ai-vm--130--disk--0  256G   21G  222G   9% /
+=== ct130-cleanup --yes 2026-12-10 08:15:02 host=Qwen-FlashNext
+      новая служба strata-final активна, модель на обеих картах
+      The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,
+      Also=, or Alias= settings in the [Install] section, and DefaultInstance= for
+      template units). This means they are not meant to be enabled or disabled using systemctl.
+       
+      Possible reasons for having these kinds of units are:
+      • A unit may be statically enabled by being symlinked from another unit's
+        .wants/, .requires/, or .upholds/ directory.
+      • A unit's purpose may be to act as a helper for some other unit which has
+        a requirement dependency on it.
+      • A unit may be started when needed via activation (socket, path, timer,
+        D-Bus, udev, scripted systemctl call, ...).
+      • In case of template units, the unit is meant to be enabled with some
+        instance name specified.
+УДАЛЁН юнит /etc/systemd/system/strata-night-unload.service — прежний юнит Strata
+УДАЛЁН юнит /etc/systemd/system/strata-night-unload.timer — прежний юнит Strata
+УДАЛЁН юнит /etc/systemd/system/qwen-3.8v-flash-u-256k.service — прежний юнит Strata
+УДАЛЁН /etc/systemd/system/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215 (1 MiB) — фрагмент, ссылка автозапуска или копия файла прежнего юнита Strata: qwen-3.8v-flash-u-256k
+УДАЛЁН /usr/local/sbin/vram-reserve-apply.sh (1 MiB) — вспомогательный сценарий прежнего юнита: резерв VRAM через /v1/vram (ExecStartPost)
+УДАЛЁН /var/lib/strata-data/bench_needle.py (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/bench_ttft.py (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/conversation-spill (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/ct128-tuned-lab (324 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/dflash2 (823 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/expert-profile.bin (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/launch-128k.log (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/launch-1.log (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/launch-256k.log (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/launch-2.log (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/longctx-xhigh-nearfull-KRjQLL (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/models (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/mtp (6607 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/packs (1427 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/prod-qwen-3.8v-flash-u-256k (22 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/qwen-quality-df-base-b-ESdyYw (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/qwen-rewrite-control16-P4EHi6 (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/qwen-rewrite-prod-d04n4i (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /var/lib/strata-data/qwen-routeexact-cJ3dkN (1 MiB) — прежняя версия или данные Strata
+УДАЛЁН /opt/strata-0221 (1217 MiB) — прежняя версия или данные Strata
+УДАЛЁН /opt/strata-ab-lookup7015-92vv1b8g (79 MiB) — прежняя версия или данные Strata
+УДАЛЁН /opt/strata-latest (3600 MiB) — прежняя версия или данные Strata
+УДАЛЁН /root/.local/share/strata (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /root/strata-0167-rollback-20261125 (10 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /root/strata-0167-rollback-20261125-prod-old-engine.log (10 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /root/strata0213-step1.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /root/strata0213-step2.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /root/strata0213-step3.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /root/strata0213-step4.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /root/strata-kit-0167 (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+УДАЛЁН /tmp/strata-final.service.ct130.preview (1 MiB) — временный файл или кэш установщика
+УДАЛЁН /root/ab-20261124 (183 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/ab-params-backup-20261112-2255 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/ab-parking-backup-20261113-0004 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/parking-apply-backup-20261115-1555 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/archive-launch-20261119 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/rollback-inference-20261106 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/rollback-single-u-20261109 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/rollback-strata-0213-20261116T1030 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/router-timer-before-20261112 (1 MiB) — добавлено при разборе перечня: локальная резервная копия прежней конфигурации Strata, ноябрь 2026 (полная копия — во внешнем архиве vzdump от 09.12.2026)
+УДАЛЁН /root/ct130-precheck-0229.log (1 MiB) — временный журнал предварительной проверки агента от 09.12.2026; копия опубликована в raw/ct130/host/step6-precheck-0229.out
+--- юниты Strata после очистки:
+      strata-final.service enabled enabled
+--- свободное место: 236G из 256G
+      новая служба strata-final по-прежнему активна; журнал удаления: /var/lib/strata-data/final-20261209/ct130/state/cleanup-done.txt
+=== ct130-cleanup завершён 2026-12-10 08:15:03
+cleanup --yes rc=0
+--- контроль после очистки:
+strata-final: active / enabled / перезапусков 0
+0, 18107 MiB, 20480 MiB, 29.25, 31.41 W, 260.00 W
+1, 18015 MiB, 20480 MiB, 28.34, 28.00 W, 260.00 W
+/dev/mapper/nvme--ai-vm--130--disk--0  256G  6.7G  236G   3% /
+--- файлы юнитов strata* и qwen* в системе:
+strata-final.service enabled enabled
+--- /var/lib/strata-data:
+total 12
+drwxr-xr-x  3 strata strata 4096 2026-12-10 08:15 .
+drwxr-xr-x 26 root   root   4096 2026-11-06 17:32 ..
+drwxr-xr-x 10 strata strata 4096 2026-12-10 07:53 final-20261209
+--- /opt:
+total 20
+drwxr-xr-x  5 root   root    4096 2026-12-10 08:15 .
+drwxr-xr-x 21 root   root    4096 2026-12-09 23:32 ..
+drwxr-x---  2 agent  agent   4096 2026-10-30 22:00 agent
+drwxr-xr-x  4 agent  agent   4096 2026-11-09 14:15 engine-agent
+drwxr-xr-x  2 nobody nogroup 4096 2026-11-20 11:55 nvidia-host
+--- объекты с strata в имени вне новой конфигурации (осталось):
+/etc/strata
+/etc/systemd/system/multi-user.target.wants/strata-final.service
+/etc/systemd/system/strata-final.service
+/tmp/strata-vision-oy3068g0
+/tmp/strata-vision-4yoyffob
+/var/lib/strata-data
+/var/lib/systemd/timers/stamp-strata-night-unload.timer
+/root/ufw-backup-20261105-strata
+--- запрос к API без ключа после очистки:
+models: HTTP 200
+{"id": "chatcmpl-e012d22825d5484fbd2e95a5", "object": "chat.completion", "created": 1796879704, "model": "qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision", "choices": [{"index": 0, "message": {"role": "assistant", "content": "", "reasoning_content": "We need answer user in Russian: \"Посчитай 17*23. Ответь только числом.\" Means calculate 17*2"}, "finish_reason": "length"}], "usage": {"prompt_tokens": 69, "completion_tokens": 32, "total_tokens": 101, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 32}}, "timings": {"cache_n": 0, "prompt_n": 69, "prompt_ms": 513.1, "prompt_per_token_ms": 7.436, "prompt_per_second": 134.5,
+=== шаг 10c завершён 2026-12-10 08:15:04
