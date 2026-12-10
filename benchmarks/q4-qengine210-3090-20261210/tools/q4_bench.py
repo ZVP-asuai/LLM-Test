@@ -660,7 +660,7 @@ def server_start(eng, extra=None):
     log("starting engine %s %s" % (eng, json.dumps(extra)))
     rc, out = sh(["systemd-run", "--quiet", "--collect", "--unit=" + UNIT, "--property=WorkingDirectory=" + LAB,
                   "--property=TimeoutStopSec=300", "bash", LAB + "/q4_engine.sh", "start", eng] +
-                 ["%s=%s" % kv for kv in sorted(extra.items())], 60)
+                 [k if k.startswith("-") else "%s=%s" % (k, v) for k, v in sorted(extra.items())], 60)
     if rc != 0:
         raise Setup("systemd-run failed: rc=%d %s" % (rc, out[-400:]))
     t0 = time.time()
@@ -926,10 +926,13 @@ def battery_matrix(pl, tele, sweep, ctxs, eng="210", settle=True, warm=True):
     if settle:
         do_run(tele, 8192, alloc(8192, "settle:" + sweep), "settle", sweep, pl)
     for ctx in ctxs:
+        # the prompt text must be unique per Power Limit: the engine is not restarted between levels and the
+        # prefix cache would answer the whole prompt on the next level (prefill 0 tok/s, run invalid)
+        vtag = "%s@%d" % (sweep, int(pl))
         if warm:                                   # warm=False is the two-hour regime: settle already idled the GPU
-            do_run(tele, ctx, alloc(ctx, "warm:" + sweep), "warm", sweep, pl)
+            do_run(tele, ctx, alloc(ctx, "warm:" + vtag), "warm", sweep, pl)
         if rkey(sweep, pl, 0, eng, ctx, "measured") not in done:
-            do_run(tele, ctx, alloc(ctx, "meas:" + sweep), "measured", sweep, pl)
+            do_run(tele, ctx, alloc(ctx, "meas:" + vtag), "measured", sweep, pl)
 
 
 def battery_ab_fast(pl, tele, ctxs):
@@ -958,10 +961,11 @@ def battery_ctl(pl, tele, ctxs, eng="210", reps=2, warm=True):
     do_run(tele, 8192, alloc(8192, "settle:ctl"), "settle", "ctl", pl)
     for rep in range(1, reps + 1):
         for ctx in ctxs:
+            vtag = "ctl@%d:r%d" % (int(pl), rep)   # unique per level and repeat: the prefix cache never answers these
             if warm:
-                do_run(tele, ctx, alloc(ctx, "warm:ctl:r%d" % rep), "warm", "ctl", pl, block=rep)
+                do_run(tele, ctx, alloc(ctx, "warm:" + vtag), "warm", "ctl", pl, block=rep)
             if rkey("ctl", pl, rep, eng, ctx, "measured") not in done:
-                do_run(tele, ctx, alloc(ctx, "meas:ctl:r%d" % rep), "measured", "ctl", pl, block=rep)
+                do_run(tele, ctx, alloc(ctx, "meas:" + vtag), "measured", "ctl", pl, block=rep)
 
 
 PROG_TASK = ("Напиши на Python 3 функцию top_incidents(rows, n): rows — список словарей с ключами id, node, count. "
@@ -986,9 +990,9 @@ SMOKE_TASKS = (("ru", {"system": "Ты — старший дежурный ин�
                ("fc", {"system": "Ты — ассистент дежурного инженера.", "user": FC_TASK}, 256, FC_TOOLS))
 
 
-def vision_msgs():
+def vision_msgs(img=None):
     """The Vision task as raw messages (the image from Q4_IMAGE goes as a data URL), or None without an image."""
-    img = os.environ.get("Q4_IMAGE", "")
+    img = img or os.environ.get("Q4_IMAGE", "")
     if not img or not os.path.exists(img):
         log("vision: Q4_IMAGE=%r is not a file — the check is skipped" % img)
         return None
@@ -1018,6 +1022,10 @@ def quality_runs(tele, pl, sweep, eng):
         for tag in ("image1", "image2"):        # the image is encoded, then the answer after it, then the cached path
             if rkey(sweep, pl, 0, eng, 0, "quality", tag) not in done_keys(sweep):
                 do_run(tele, 0, "vision", "quality", sweep, pl, tag=tag, raw_msgs=um, max_tokens=512, ignore_eos=False)
+    img2 = os.environ.get("Q4_IMAGE2", "")              # the second test image (a photo), "" disables the check
+    um2 = vision_msgs(img2) if img2 else None
+    if um2 is not None and rkey(sweep, pl, 0, eng, 0, "quality", "photo") not in done_keys(sweep):
+        do_run(tele, 0, "vision", "quality", sweep, pl, tag="photo", raw_msgs=um2, max_tokens=512, ignore_eos=False)
 
 
 def battery_quality(pl, tele, engines=("174", "210")):
@@ -1121,6 +1129,18 @@ def battery_extra(pl, tele, which="all", ctxs=(32768, 131072, 262144)):
                     do_run(tele, ctx, alloc(ctx, "warm:" + sweep), "warm", sweep, pl)
                     if rkey(sweep, pl, 0, "210", ctx, "measured") not in done:
                         do_run(tele, ctx, alloc(ctx, "meas:dyn"), "measured", sweep, pl)
+        elif name == "chunk":
+            # A/B of the idle prefill chunk on cold long prompts: bigger chunks = less scheduling overhead.
+            # FLASH_MAX_SEQS=1 in this profile, so the idle path is the one the prefill really takes.
+            for flags in ({}, {"--prefill-chunk-idle=16384": ""}):
+                server_start("210", flags)
+                sweep = "chunkidle" + ("16k" if flags else "def")
+                done = done_keys(sweep)
+                do_run(tele, 8192, alloc(8192, "settle:" + sweep), "settle", sweep, pl)
+                for ctx in ctxs:
+                    do_run(tele, ctx, alloc(ctx, "warm:" + sweep), "warm", sweep, pl)
+                    if rkey(sweep, pl, 0, "210", ctx, "measured") not in done:
+                        do_run(tele, ctx, alloc(ctx, "meas:chunk"), "measured", sweep, pl)
         elif name == "reuse":
             server_start("210")
             for ctx in ctxs:                           # the same prompt again: KV cache reuse (prefix hit)
@@ -1610,7 +1630,7 @@ def main(argv=None):
                 elif a.sweep == "qual":
                     battery_quality(a.pl, tele)
                 elif a.sweep.startswith("extra"):
-                    battery_extra(a.pl, tele, a.sweep.split(":", 1)[1] if ":" in a.sweep else "all")
+                    battery_extra(a.pl, tele, a.sweep.split(":", 1)[1] if ":" in a.sweep else "all", ctxs=ctxs)
                 else:
                     raise Setup("unknown sweep " + a.sweep)
             finally:

@@ -77,7 +77,7 @@ mode_set() {
 # Is PID $1 a process of CT128 (the parent chain is walked up to the init of the container)?
 in_lab() {
   local p=$1 init i
-  init=$(lxc-info -n "$LAB" -p 2>/dev/null | sed -n 's/^Pid:[[:space:]]*//p')
+  init=$(lxc-info -n "$LAB" -p 2>/dev/null | sed -n 's/^PID:[[:space:]]*//p')   # NB: lxc-info prints uppercase PID:, a lowercase pattern never matched and made every process look foreign
   [[ "$init" =~ ^[0-9]+$ ]] || return 1
   for i in $(seq 1 24); do
     [ "$p" = "$init" ] && return 0

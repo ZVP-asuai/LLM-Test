@@ -18,4 +18,7 @@ case $1 in
 esac
 cd "$LAB" || exit 2
 [ -f q4_bench.py ] || { echo "battery.sh: нет $LAB/q4_bench.py" >&2; exit 2; }
+# Q4_IMAGE/Q4_IMAGE2 (vision test images) live in env.sh; q4_engine.sh loads it too, harmless to source again.
+# shellcheck disable=SC1091
+[ -f "$LAB/env.sh" ] && . "$LAB/env.sh"
 exec python3 -u q4_bench.py battery --pl "$1" --sweep "$2" "${@:3}"

@@ -35,10 +35,12 @@ case $cmd in
     [ -n "$dir" ] && [ -d "$dir" ] || die "нет дерева движка $eng ($dirvar=$dir)"
     cd "$dir" || die "не войти в $dir"
     [ -f server/run.sh ] || die "в $dir нет server/run.sh"
+    envargs=(); cliargs=()
     for kv in "$@"; do
       case $kv in
-        [A-Za-z_]*=*) ;;
-        *) die "аргумент '$kv' не является KEY=VALUE" ;;
+        -*) cliargs+=("$kv") ;;                      # an app.py CLI flag (--flag or --flag=value), passed through to run.sh
+        [A-Za-z_]*=*) envargs+=("$kv") ;;
+        *) die "аргумент '$kv' не является KEY=VALUE и не начинается с '-'" ;;
       esac
       case $kv in
         *'"'*|*'\'*) die "значение '$kv' содержит кавычку — JSON окружения сломается" ;;
@@ -48,7 +50,7 @@ case $cmd in
     ts=$(date +%Y%m%d-%H%M%S)
     log=$RES/engine-$eng-$ts.log
     : > "$log" || die "не записать $log"
-    extra=$(printf '%s\n' "$@" | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=\(.*\)$/"\1":"\2",/p' | tr -d '\n')
+    extra=$(printf '%s\n' "$@" | sed -n -e 's/^\([A-Za-z_][A-Za-z0-9_]*\)=\(.*\)$/"\1":"\2",/p' -e 's/^\(-[A-Za-z0-9_=-][^"]*\)$/"\1":"",/p' | tr -d '\n')
     git_head=$(git rev-parse HEAD 2>/dev/null || echo unknown)
     dirty=$(git status --porcelain 2>/dev/null | wc -l)
     printf '{"engine":"%s","dir":"%s","log":"%s","port":%s,"started":"%s","git":"%s","dirty":%s,"extra":{%s}}\n' \
@@ -65,8 +67,8 @@ case $cmd in
       LD_LIBRARY_PATH="${Q4_LIBPATH:-/opt/nvidia-host:/usr/local/lib}" \
       QE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_REASONING_EFFORT=xhigh \
       QE_LOG_FILE="$log" QE_LOG_MB=1024 \
-      "$@" \
-      bash server/run.sh "$PORT" --host 0.0.0.0 --model "$Q4_MODEL" --vision 1 --max-ctx 384K
+      ${envargs[@]+"${envargs[@]}"} \
+      bash server/run.sh "$PORT" --host 0.0.0.0 --model "$Q4_MODEL" --vision 1 --max-ctx 384K ${cliargs[@]+"${cliargs[@]}"}
     ;;
   stop)
     systemctl stop q4-engine.service 2>/dev/null || true
