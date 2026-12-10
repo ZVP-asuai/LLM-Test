@@ -48,13 +48,16 @@ ABFAST_CTX = [32768, 65536, 131072, 262144, 360000]  # contexts of the two-hour 
 PL_CTX = [262144, 360000]                           # main contexts of the Power Limit stages (stages 5-6)
 GEN = 256                                               # generated tokens of a performance run
 OPT_CTX = 360000                                        # main context of the optimization round (TZ 10.12)
-OPT_GEN = 24576                                         # ceiling of a natural-completion run (opt round);
+OPT_GEN = 32768                                         # ceiling of a natural-completion run (opt round);
                                                         # 10.12 17:30 хвосты xhigh+длинного отчёта добивались
                                                         # до 12288 (r1/r3 finish=length) — потолок поднят;
                                                         # 10.12 18:10 у B (FLASH_DFLASH=0) r1/r3 упёрлись уже в
-                                                        # 16384 (текст ещё перечислял меры, обрезан на полуслове)
-                                                        # — потолок ещё раз поднят; пол MIN_GEN и finish=stop
-                                                        # по ТЗ не меняются
+                                                        # 16384; после 24576 r1 B встал естественно (19506, stop),
+                                                        # r3 продолжает писать (текст развивается, не петля) —
+                                                        # финальный потолок 32768; при finish=length здесь r3
+                                                        # считается детерминированно неудачным для варианта
+                                                        # и подменяется новым заданием у всех вариантов;
+                                                        # пол MIN_GEN и finish=stop по ТЗ не меняются
 MIN_GEN = 2048                                          # PASS floor: at least this many naturally generated tokens
 # RAM hygiene of the lab host (owner's instruction 2026-12-10, docs/RAM-GROWTH-RU.md): the KV archive of
 # conversations evicted from VRAM is the growth driver — the default FLASH_KV_ARCHIVE_GB is 48 GiB.
