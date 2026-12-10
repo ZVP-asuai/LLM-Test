@@ -67,3 +67,31 @@
   не относящиеся к Strata инструменты в `/root` (Rust, npm).
 
 **Точный перечень** — результат `ct128-inventory.sh` и `ct128-cleanup.sh --dry`, публикуется в `raw/ct128/` до удаления.
+
+## CT130 — исполнено 10.12.2026 (по инструкции владельца от 10.12.2026, пункт 7)
+
+Очистка выполняется после успешного запуска и проверки новой службы (`raw/ct130/host/step9-verify.out`). Перечень,
+по которому идёт удаление, опубликован до удаления: [`raw/ct130/host/cleanup-list-final.txt`](../raw/ct130/host/cleanup-list-final.txt)
+— 46 строк, sha256 `27be5e688f50444e410fd25f76113edce48ca7b84dabd5d8f231339160414fcf` (такая же сумма проверяется
+в CT130 перед удалением). Инвентаризация — `step10a-cleanup-dry.out`, проверка «не использует ли новая служба
+удаляемое» — `step10b-before-delete.out`, журнал удаления — `step10c-cleanup-yes.out`.
+
+| Категория | Что именно |
+|---|---|
+| Прежние юниты Strata (3) | `qwen-3.8v-flash-u-256k.service` (sha256 `9a09534c…`), `strata-night-unload.service` (`d19de991…`), `strata-night-unload.timer` (`56f5e559…`); копия юнита `.bak-20261118-prod0215` (`eb619593…`); вспомогательный сценарий прежнего юнита `/usr/local/sbin/vram-reserve-apply.sh` (`fe4a5762…`) |
+| Прежние версии Strata | `/opt/strata-0221` (1217 МиБ — Control 0.1.67 прежнего экземпляра), `/opt/strata-latest` (3600 МиБ), `/opt/strata-ab-lookup7015-92vv1b8g` (79 МиБ — сборка движка прежнего экземпляра) |
+| Данные прежнего экземпляра и экспериментов | в `/var/lib/strata-data`: `mtp` (6607 МиБ), `packs` (1427 МиБ), `dflash2` (823 МиБ), `ct128-tuned-lab` (324 МиБ), `prod-qwen-3.8v-flash-u-256k`, `conversation-spill`, `models` (пустой), пять каталогов экспериментов, `bench_*.py`, `launch-*.log`, `expert-profile.bin` (тот же файл, что в новом комплекте, `8f59b4aa…`) |
+| Установочные файлы и локальные резервные копии | `/root/strata-0167-rollback-20261125` и его журнал, `/root/strata-kit-0167`, `/root/strata0213-step{1..4}.sh`, `/root/.local/share/strata`; добавлено при разборе перечня (ноябрьские резервные копии прежней конфигурации, содержимое просмотрено): `/root/ab-20261124` (183 МиБ), `ab-params-backup-20261112-2255`, `ab-parking-backup-20261113-0004`, `parking-apply-backup-20261115-1555`, `archive-launch-20261119`, `rollback-inference-20261106`, `rollback-single-u-20261109`, `rollback-strata-0213-20261116T1030`, `router-timer-before-20261112`; `/root/ct130-precheck-0229.log` (временный журнал агента от 09.12.2026) |
+| Временные файлы | `/tmp/strata-final.service.ct130.preview` |
+
+Исключены при разборе: `/tmp/strata-vision-*` — временные каталоги кодировщика изображений **работающей** новой
+службы (созданы 10.12.2026 07:58), не удалялись. Полная копия всего удалённого остаётся во внешнем архиве контейнера.
+
+**Осталось в CT130:** новая конфигурация `/var/lib/strata-data/final-20261209`; `/opt/nvidia-host` (библиотеки
+драйвера); `/opt/agent` и `/opt/engine-agent` (пользователь `agent`, другие проекты); в `/root` — старые рабочие
+файлы прежних циклов, не опознанные сценарием и по содержанию не проверенные: сценарии проверки и бенчмарков
+(`bench-ct130.py`, `prod-*.py`, `t1–t5*.py`, `audit_*.py`, `unit_test_*.py`, `reasoning_policy.py*`, `mk_*.py`,
+`fix_*.py` и другие), журналы, `qwen-3.8v-flash-u-256k.json.bak-20261119-cosmetics`,
+`qwen-3.8v-flash-u-256k-0213.service`, `__pycache__` — решение за владельцем; резервные копии правил межсетевого
+экрана `/root/ufw-backup-20261105-strata` и `/root/ufw-before-ct153-20261107` — к Strata не относятся, сохранены.
+Внешняя резервная копия контейнера на HDD-BACKUP (`vzdump-lxc-130-2026_12_09-23_29_46.tar.zst`) сохранена.

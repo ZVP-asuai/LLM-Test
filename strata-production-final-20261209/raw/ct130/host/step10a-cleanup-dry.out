@@ -1,0 +1,179 @@
+=== шаг 10a (инвентаризация для очистки CT130; ничего не удаляется) 2026-12-10 08:02:09 host=Qwen-FlashNext
+=== ct130-cleanup --dry 2026-12-10 08:02:09 host=Qwen-FlashNext
+      новая служба strata-final активна, модель на обеих картах
+--- прежние юниты Strata (всё, кроме strata-final.service): файлы юнитов и таймеров, фрагменты, ссылки автозапуска, копии файлов
+UNIT  strata-night-unload.service (static/inactive) — прежний юнит Strata
+UNIT  strata-night-unload.timer (disabled/inactive) — прежний юнит Strata
+UNIT  qwen-3.8v-flash-u-256k.service (disabled/inactive) — прежний юнит Strata
+DELETE /etc/systemd/system/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215 (1 MiB) — фрагмент, ссылка автозапуска или копия файла прежнего юнита Strata: qwen-3.8v-flash-u-256k
+--- вспомогательный сценарий прежнего юнита (резерв VRAM через /v1/vram)
+DELETE /usr/local/sbin/vram-reserve-apply.sh (1 MiB) — вспомогательный сценарий прежнего юнита: резерв VRAM через /v1/vram (ExecStartPost)
+--- данные и версии Strata вне final-20261209
+DELETE /var/lib/strata-data/bench_needle.py (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/bench_ttft.py (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/conversation-spill (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/ct128-tuned-lab (324 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/dflash2 (823 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/expert-profile.bin (1 MiB) — прежняя версия или данные Strata
+KEEP   /var/lib/strata-data/final-20261209 (защищённый путь)
+DELETE /var/lib/strata-data/launch-128k.log (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/launch-1.log (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/launch-256k.log (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/launch-2.log (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/longctx-xhigh-nearfull-KRjQLL (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/models (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/mtp (6607 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/packs (1427 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/prod-qwen-3.8v-flash-u-256k (22 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/qwen-quality-df-base-b-ESdyYw (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/qwen-rewrite-control16-P4EHi6 (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/qwen-rewrite-prod-d04n4i (1 MiB) — прежняя версия или данные Strata
+DELETE /var/lib/strata-data/qwen-routeexact-cJ3dkN (1 MiB) — прежняя версия или данные Strata
+KEEP   /var/lib/strata-data (защищённый путь)
+DELETE /opt/strata-0221 (1217 MiB) — прежняя версия или данные Strata
+DELETE /opt/strata-ab-lookup7015-92vv1b8g (79 MiB) — прежняя версия или данные Strata
+DELETE /opt/strata-latest (3600 MiB) — прежняя версия или данные Strata
+DELETE /root/.local/share/strata (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /root/strata-0167-rollback-20261125 (10 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /root/strata-0167-rollback-20261125-prod-old-engine.log (10 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /root/strata0213-step1.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /root/strata0213-step2.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /root/strata0213-step3.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /root/strata0213-step4.sh (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /root/strata-kit-0167 (1 MiB) — файл пользователя: установщик, архив, кэш или данные прежнего Strata
+DELETE /tmp/strata-final.service.ct130.preview (1 MiB) — временный файл или кэш установщика
+DELETE /tmp/strata-vision-4yoyffob (22 MiB) — временный файл или кэш установщика
+DELETE /tmp/strata-vision-oy3068g0 (1 MiB) — временный файл или кэш установщика
+DELETE /tmp/strata-final.service.ct130.preview (1 MiB) — временный файл или кэш установщика
+DELETE /tmp/strata-vision-4yoyffob (22 MiB) — временный файл или кэш установщика
+DELETE /tmp/strata-vision-oy3068g0 (1 MiB) — временный файл или кэш установщика
+--- копии моделей внутри корневой файловой системы (не на смонтированном хранилище)
+UNKNOWN /var/lib/strata-data/final-20261209/mtp/rt-q4_0/experts.bin (1351 MiB) — большой файл .bin внутри корневой ФС — возможно веса; решение за владельцем
+UNKNOWN /var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin (1417 MiB) — большой файл .bin внутри корневой ФС — возможно веса; решение за владельцем
+--- прочие объекты с «strata» в имени (не опознаны — сохраняются)
+KEEP   /etc/strata (защищённый путь)
+KEEP   /etc/systemd/system/multi-user.target.wants/strata-final.service (защищённый путь)
+KEEP   /etc/systemd/system/strata-final.service (защищённый путь)
+UNKNOWN /etc/systemd/system/strata-night-unload.service (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /etc/systemd/system/strata-night-unload.timer (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /opt/strata-0221 (1217 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /opt/strata-ab-lookup7015-92vv1b8g (79 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /opt/strata-latest (3600 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/.local/share/strata (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/ab-20261124/basalt-ngram-2BkQlq/port/include/strata (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/ab-20261124/gdn-select-ab-r3-20261125-134647/build/libstrata_prefill.a (4 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/ab-20261124/gdn-select-ab-r3-20261125-134647/build/strata (79 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/ab-20261124/zen2-cpu-tune-r2-20261125-115554/libstrata_kernels_cpu.a (3 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/ab-20261124/zen2-cpu-tune-r2-20261125-115554/libstrata_quant.a (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/rollback-inference-20261106/strata-vision.service (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/rollback-strata-0213-20261116T1030 (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/router-timer-before-20261112/strata-night-unload.service (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/router-timer-before-20261112/strata-night-unload.timer (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/strata-0167-rollback-20261125 (10 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/strata-0167-rollback-20261125-prod-old-engine.log (10 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/strata-kit-0167 (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/strata0213-step1.sh (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/strata0213-step2.sh (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/strata0213-step3.sh (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/strata0213-step4.sh (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /root/ufw-backup-20261105-strata (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /tmp/strata-final.service.ct130.preview (1 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /tmp/strata-vision-4yoyffob (22 MiB) — имя содержит «strata»; вне перечней выше
+UNKNOWN /tmp/strata-vision-oy3068g0 (1 MiB) — имя содержит «strata»; вне перечней выше
+KEEP   /var/lib/strata-data (защищённый путь)
+UNKNOWN /var/lib/systemd/timers/stamp-strata-night-unload.timer (0 MiB) — имя содержит «strata»; вне перечней выше
+--- итог: удалить 38 объектов и 3 юнитов; неизвестных: 29
+      список: /var/lib/strata-data/final-20261209/ct130/state/cleanup-list.txt; неизвестное: /var/lib/strata-data/final-20261209/ct130/state/cleanup-list.unknown.txt. Проверьте их, затем выполните --yes.
+cleanup --dry rc=0
+--- список (ct130/state/cleanup-list.txt: путь, размер, основание):
+UNIT	strata-night-unload.service	-	прежний юнит Strata
+UNIT	strata-night-unload.timer	-	прежний юнит Strata
+UNIT	qwen-3.8v-flash-u-256k.service	-	прежний юнит Strata
+/etc/systemd/system/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215	1 MiB	фрагмент, ссылка автозапуска или копия файла прежнего юнита Strata: qwen-3.8v-flash-u-256k
+/usr/local/sbin/vram-reserve-apply.sh	1 MiB	вспомогательный сценарий прежнего юнита: резерв VRAM через /v1/vram (ExecStartPost)
+/var/lib/strata-data/bench_needle.py	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/bench_ttft.py	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/conversation-spill	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/ct128-tuned-lab	324 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/dflash2	823 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/expert-profile.bin	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/launch-128k.log	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/launch-1.log	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/launch-256k.log	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/launch-2.log	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/longctx-xhigh-nearfull-KRjQLL	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/models	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/mtp	6607 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/packs	1427 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/prod-qwen-3.8v-flash-u-256k	22 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/qwen-quality-df-base-b-ESdyYw	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/qwen-rewrite-control16-P4EHi6	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/qwen-rewrite-prod-d04n4i	1 MiB	прежняя версия или данные Strata
+/var/lib/strata-data/qwen-routeexact-cJ3dkN	1 MiB	прежняя версия или данные Strata
+/opt/strata-0221	1217 MiB	прежняя версия или данные Strata
+/opt/strata-ab-lookup7015-92vv1b8g	79 MiB	прежняя версия или данные Strata
+/opt/strata-latest	3600 MiB	прежняя версия или данные Strata
+/root/.local/share/strata	1 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/root/strata-0167-rollback-20261125	10 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/root/strata-0167-rollback-20261125-prod-old-engine.log	10 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/root/strata0213-step1.sh	1 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/root/strata0213-step2.sh	1 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/root/strata0213-step3.sh	1 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/root/strata0213-step4.sh	1 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/root/strata-kit-0167	1 MiB	файл пользователя: установщик, архив, кэш или данные прежнего Strata
+/tmp/strata-final.service.ct130.preview	1 MiB	временный файл или кэш установщика
+/tmp/strata-vision-4yoyffob	22 MiB	временный файл или кэш установщика
+/tmp/strata-vision-oy3068g0	1 MiB	временный файл или кэш установщика
+/tmp/strata-final.service.ct130.preview	1 MiB	временный файл или кэш установщика
+/tmp/strata-vision-4yoyffob	22 MiB	временный файл или кэш установщика
+/tmp/strata-vision-oy3068g0	1 MiB	временный файл или кэш установщика
+--- неизвестное (ct130/state/cleanup-list.unknown.txt — сохраняется):
+/var/lib/strata-data/final-20261209/mtp/rt-q4_0/experts.bin	1351 MiB	большой файл .bin внутри корневой ФС — возможно веса; решение за владельцем
+/var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/dense.bin	1417 MiB	большой файл .bin внутри корневой ФС — возможно веса; решение за владельцем
+/etc/systemd/system/strata-night-unload.service	1 MiB	имя содержит «strata»; вне перечней выше
+/etc/systemd/system/strata-night-unload.timer	1 MiB	имя содержит «strata»; вне перечней выше
+/opt/strata-0221	1217 MiB	имя содержит «strata»; вне перечней выше
+/opt/strata-ab-lookup7015-92vv1b8g	79 MiB	имя содержит «strata»; вне перечней выше
+/opt/strata-latest	3600 MiB	имя содержит «strata»; вне перечней выше
+/root/.local/share/strata	1 MiB	имя содержит «strata»; вне перечней выше
+/root/ab-20261124/basalt-ngram-2BkQlq/port/include/strata	1 MiB	имя содержит «strata»; вне перечней выше
+/root/ab-20261124/gdn-select-ab-r3-20261125-134647/build/libstrata_prefill.a	4 MiB	имя содержит «strata»; вне перечней выше
+/root/ab-20261124/gdn-select-ab-r3-20261125-134647/build/strata	79 MiB	имя содержит «strata»; вне перечней выше
+/root/ab-20261124/zen2-cpu-tune-r2-20261125-115554/libstrata_kernels_cpu.a	3 MiB	имя содержит «strata»; вне перечней выше
+/root/ab-20261124/zen2-cpu-tune-r2-20261125-115554/libstrata_quant.a	1 MiB	имя содержит «strata»; вне перечней выше
+/root/rollback-inference-20261106/strata-vision.service	1 MiB	имя содержит «strata»; вне перечней выше
+/root/rollback-strata-0213-20261116T1030	1 MiB	имя содержит «strata»; вне перечней выше
+/root/router-timer-before-20261112/strata-night-unload.service	1 MiB	имя содержит «strata»; вне перечней выше
+/root/router-timer-before-20261112/strata-night-unload.timer	1 MiB	имя содержит «strata»; вне перечней выше
+/root/strata-0167-rollback-20261125	10 MiB	имя содержит «strata»; вне перечней выше
+/root/strata-0167-rollback-20261125-prod-old-engine.log	10 MiB	имя содержит «strata»; вне перечней выше
+/root/strata-kit-0167	1 MiB	имя содержит «strata»; вне перечней выше
+/root/strata0213-step1.sh	1 MiB	имя содержит «strata»; вне перечней выше
+/root/strata0213-step2.sh	1 MiB	имя содержит «strata»; вне перечней выше
+/root/strata0213-step3.sh	1 MiB	имя содержит «strata»; вне перечней выше
+/root/strata0213-step4.sh	1 MiB	имя содержит «strata»; вне перечней выше
+/root/ufw-backup-20261105-strata	1 MiB	имя содержит «strata»; вне перечней выше
+/tmp/strata-final.service.ct130.preview	1 MiB	имя содержит «strata»; вне перечней выше
+/tmp/strata-vision-4yoyffob	22 MiB	имя содержит «strata»; вне перечней выше
+/tmp/strata-vision-oy3068g0	1 MiB	имя содержит «strata»; вне перечней выше
+/var/lib/systemd/timers/stamp-strata-night-unload.timer	0 MiB	имя содержит «strata»; вне перечней выше
+--- sha256 небольших файлов из списка (до 200 КБ; крупные объекты — каталоги и архивы прежних версий, их полная копия остаётся во внешней резервной копии CT130):
+eb619593a4320ead3555367940a9b7f08c25b965cd5b13a0752700884c8c9f7b  /etc/systemd/system/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215
+fe4a5762424a99f97ca46d4b49efeaae37bb45a4a20c07fb6eda0fcc191ed7c1  /usr/local/sbin/vram-reserve-apply.sh
+7bea67f625e4aede3c262d8ae4af24070876995781b2e6692d730849410f2743  /var/lib/strata-data/bench_needle.py
+c862ac5ff0d1895912a46a94e68ffa894aad82520b68865f4ba451b1940f38fc  /var/lib/strata-data/bench_ttft.py
+8f59b4aa8873209dff11c11e37bcda9529a1335b724a1afeea37bf6388975baf  /var/lib/strata-data/expert-profile.bin
+f9ff958a6e8f794bcb301c5d43dc81e4729bb78680ce443720e4adb113385064  /var/lib/strata-data/launch-128k.log
+b4b51e1c14b9e92fd2547c7e13882db4a3cab296d6596d65482abcca97a2b410  /var/lib/strata-data/launch-1.log
+1c7cf53f3f1cad981bc284c2138f9b8f53f4025ac250cebc87768c65ea33e51e  /var/lib/strata-data/launch-256k.log
+d6a1263d606e561c48e7857d3c2205ff8f79104f83d28797da4a739e820bf03c  /var/lib/strata-data/launch-2.log
+3fdbae8b474219d9cb608a967438404bd3c98473c989de45a7af712d0060d223  /root/strata0213-step1.sh
+d16c831df7d63a2792bcaea468d5f8b436b1ba7ab0a1377a167885ec5447ed59  /root/strata0213-step2.sh
+0eca143eec93f414364be2cd1bd6ae5beda7e512008ae799760ae16ae7b94bbd  /root/strata0213-step3.sh
+43423995b1628d7a5c4f96df14c4f82324ff591062a7cabd65162c7e9433a6c6  /root/strata0213-step4.sh
+32dcc77086fd1363085b58169eecfbe3cf889a5e1f5d9843bfdef9bd2f5ad393  /tmp/strata-final.service.ct130.preview
+32dcc77086fd1363085b58169eecfbe3cf889a5e1f5d9843bfdef9bd2f5ad393  /tmp/strata-final.service.ct130.preview
+--- суммарный размер объектов списка:
+14139	total
+/dev/mapper/nvme--ai-vm--130--disk--0  256G   21G  222G   9% /
+=== шаг 10a завершён 2026-12-10 08:02:11

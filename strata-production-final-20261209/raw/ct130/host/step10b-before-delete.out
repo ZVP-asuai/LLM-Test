@@ -1,0 +1,166 @@
+=== шаг 10b (проверка перед удалением; ничего не удаляется) 2026-12-10 08:03:19 host=Qwen-FlashNext
+--- пути в config-ct130.json:
+"/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf"
+"/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U/Qwen 3.8V Flash (Q4) U mmproj BF16.gguf"
+"/opt/nvidia-host"
+"/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13"
+"/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata"
+"/var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata-vision"
+"/var/lib/strata-data/final-20261209/expert-profile.bin"
+"/var/lib/strata-data/final-20261209/logs/engine-ct130.log"
+"/var/lib/strata-data/final-20261209/mtp/rt-q4_0"
+"/var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06"
+"/var/lib/strata-data/final-20261209/terminal/0.1.78"
+--- пути в журнале движка (частота):
+     14 /var/lib/strata-data/final-20261209
+--- библиотеки движка и Python вне системных каталогов:
+	libcudart.so.13 => /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcudart.so.13 (0x000073fbb4400000)
+	libcublas.so.13 => /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcublas.so.13 (0x000073fbb0e00000)
+	libcublasLt.so.13 => /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/libcublasLt.so.13 (0x000073fb8ae00000)
+--- упоминания удаляемого в конфигурации, юните и сценариях:
+/var/lib/strata-data/final-20261209/config-ct130.json
+/var/lib/strata-data/final-20261209/ct130/ct130-cleanup.sh
+/var/lib/strata-data/final-20261209/ct130/make-ct130-config.py
+--- открытые файлы работающей службы вне нового каталога и системы:
+--- /tmp/strata-* (возраст):
+-rw-r--r-- 1 root   root   1356 2026-12-10 07:52 /tmp/strata-final.service.ct130.preview
+drwx------ 2 strata strata 4096 2026-12-10 07:58 /tmp/strata-vision-4yoyffob
+drwx------ 2 strata strata 4096 2026-12-10 07:58 /tmp/strata-vision-oy3068g0
+--- что такое /opt/strata-*:
+drwxr-xr-x 6 strata strata 4096 2026-11-25 17:10 /opt/strata-0221
+drwxr-xr-x 2 root   root   4096 2026-11-25 17:10 /opt/strata-ab-lookup7015-92vv1b8g
+drwxr-xr-x 5 strata strata 4096 2026-11-18 12:39 /opt/strata-latest
+--- /var/lib/strata-data/models:
+total 8
+drwxrwxr-x  2 strata strata 4096 2026-11-06 22:49 .
+drwxr-xr-x 15 strata strata 4096 2026-12-09 23:39 ..
+--- суммы трёх юнитов:
+d19de9919fe1aa3e2ac23490e045578233d9af1bcf73d15d1324f68841ae1f8a  /etc/systemd/system/strata-night-unload.service
+56f5e5592fcf149fed992ba81533e383252a59892acb42761275612a576192ce  /etc/systemd/system/strata-night-unload.timer
+9a09534cbe4b2bea70966e7fa74e54b604ae1bf78183fe44593c29354ea944a4  /etc/systemd/system/qwen-3.8v-flash-u-256k.service
+--- неопознанные каталоги прежних работ (размер, изменение, содержимое):
+== /root/ab-20261124: 183M, изменён 2026-11-25 18:26
+total 1984
+drwxr-xr-x 46 root root  20480 2026-11-25 18:26 .
+drwx------ 20 root root   4096 2026-12-09 23:46 ..
+-rwxr-x---  1 root root   3281 2026-11-24 18:11 ab-engine.sh
+-rwxr-x---  1 root root   4152 2026-11-24 17:16 ab-pass.sh
+-rwxr-x---  1 root root   1512 2026-11-24 23:09 analyze-routetrace-20261124.py
+-rwxr-x---  1 root root   1594 2026-11-24 23:11 analyze-routetrace-ids-20261124.py
+drwx------  2 root root   4096 2026-11-25 10:55 autotune-20261125-105347
+drwx------  2 root root   4096 2026-11-25 11:14 autotune-20261125-105717
+-rw-r--r--  1 root root   6291 2026-11-25 10:53 autotune-ct128-20261125.py
+-rw-r--r--  1 root root   6647 2026-11-25 10:57 autotune-ct128-20261125-r2.py
+-rw-r--r--  1 root root      0 2026-11-25 10:53 autotune-ct128.lock
+== /root/rollback-inference-20261106: 12K, изменён 2026-11-06 11:16
+total 16
+drwx------  2 root root 4096 2026-11-06 11:16 .
+drwx------ 20 root root 4096 2026-12-09 23:46 ..
+-rw-r--r--  1 root root 1622 2026-11-05 22:38 strata-vision.service
+-rw-r--r--  1 root root 1490 2026-11-05 22:38 vision-udq4xl-256k.json
+== /root/rollback-strata-0213-20261116T1030: 12K, изменён 2026-11-16 13:24
+total 16
+drwxr-xr-x  2 root   root   4096 2026-11-16 13:24 .
+drwx------ 20 root   root   4096 2026-12-09 23:46 ..
+-rw-r--r--  1 strata strata 2324 2026-11-15 15:54 qwen-3.8v-flash-u-256k.json
+-rw-r--r--  1 root   root   1071 2026-11-09 14:54 qwen-3.8v-flash-u-256k.service
+== /root/router-timer-before-20261112: 12K, изменён 2026-11-12 09:21
+total 16
+drwx------  2 root root 4096 2026-11-12 09:21 .
+drwx------ 20 root root 4096 2026-12-09 23:46 ..
+-rw-r--r--  1 root root  492 2026-11-09 14:58 strata-night-unload.service
+-rw-r--r--  1 root root  176 2026-11-09 14:58 strata-night-unload.timer
+== /root/ufw-backup-20261105-strata: 8.0K, изменён 2026-11-05 15:23
+total 12
+drwxr-xr-x  2 root root 4096 2026-11-05 15:23 .
+drwx------ 20 root root 4096 2026-12-09 23:46 ..
+-rw-r-----  1 root root 2331 2026-11-05 15:23 user.rules
+--- первый уровень /root и /opt:
+total 10296
+drwx------ 20 root   root       4096 2026-12-09 23:46 .
+drwxr-xr-x 21 root   root       4096 2026-12-09 23:32 ..
+drwxr-xr-x 46 root   root      20480 2026-11-25 18:26 ab-20261124
+drwx------  2 root   root       4096 2026-11-12 23:03 ab-params-backup-20261112-2255
+drwx------  2 root   root       4096 2026-11-13 00:04 ab-parking-backup-20261113-0004
+drwxr-xr-x  2 root   root       4096 2026-11-19 14:50 archive-launch-20261119
+-rw-r--r--  1 root   root       5566 2026-11-09 15:23 audit_bench_20261109.py
+-rw-r--r--  1 root   root       2477 2026-11-09 15:26 audit_thinking_20261109.py
+-rw-r--r--  1 root   root       3106 2024-04-22 16:04 .bashrc
+-rw-r--r--  1 root   root       6214 2026-11-09 14:24 battery_u_0212_20261109.py
+-rwxr-xr-x  1 root   root      32177 2026-11-18 18:04 bench-ct130.py
+-rw-r--r--  1 root   root       9738 2026-11-09 16:54 bench_p0_20261109.py
+drwx------  2 root   root       4096 2026-10-30 20:52 .cache
+-rw-r--r--  1 root   root        713 2026-11-18 18:05 calcw2.py
+-rw-r--r--  1 root   root        713 2026-11-18 18:06 calcw3.py
+-rw-r--r--  1 root   root        815 2026-11-18 18:09 calcw4.py
+-rw-r--r--  1 root   root        583 2026-11-18 18:04 calcw.py
+-rw-r--r--  1 root   root       2887 2026-12-09 23:47 ct130-precheck-0229.log
+-rw-r--r--  1 root   root       6530 2026-11-04 21:32 final-acceptance-bench.py
+-rw-r--r--  1 root   root        608 2026-11-06 22:50 fix_u_cfg.py
+-rw-r--r--  1 root   root        777 2026-11-06 22:54 fix_vision_native.py
+-rwxr-xr-x  1 root   root        716 2026-11-19 09:45 hrstat.sh
+drwxr-xr-x  3 root   root       4096 2026-11-04 15:51 .local
+-rwx------  1 root   root       2058 2026-11-06 21:34 make_abl_preset.sh
+-rw-r--r--  1 root   root        693 2026-11-06 22:53 mk_prod_cfg.py
+-rw-r--r--  1 root   root       1548 2026-11-06 22:50 mk_u_vision.py
+drwx------  3 root   root       4096 2026-10-30 21:25 .nv
+drwxr-xr-x  2 root   root       4096 2026-11-15 15:54 parking-apply-backup-20261115-1555
+-rw-r--r--  1 root   root        329 2026-11-19 09:47 partest.log
+-rw-r--r--  1 root   root       1698 2026-11-19 09:45 partest.py
+-rwx------  1 root   root       3175 2026-11-19 15:22 prodaccept.sh
+-rwx------  1 root   root       1710 2026-11-19 15:21 prodcheck.sh
+-rw-r--r--  1 root   root       4692 2026-11-18 18:10 prod-needle-test.py
+-rw-r--r--  1 root   root       2824 2026-11-18 18:10 prod-vision-cycle.py
+-rw-r--r--  1 root   root        161 2024-04-22 16:04 .profile
+drwxr-xr-x  2 root   root       4096 2026-11-16 13:59 __pycache__
+-rw-r--r--  1 root   root       1071 2026-11-16 13:29 qwen-3.8v-flash-u-256k-0213.service
+-rw-r--r--  1 strata strata     2090 2026-11-18 17:59 qwen-3.8v-flash-u-256k.json.bak-20261119-cosmetics
+-rw-r--r--  1 root   root      15934 2026-11-09 17:35 reasoning_policy.py
+-rw-r--r--  1 root   root      14400 2026-11-09 17:35 reasoning_policy.py.v2-20261109
+-rw-r--r--  1 root   root       4167 2026-11-09 14:38 redo_u_0212_20261109.py
+drwx------  2 root   root       4096 2026-11-06 11:16 rollback-inference-20261106
+drwxr-xr-x  2 root   root       4096 2026-11-09 14:26 rollback-single-u-20261109
+drwxr-xr-x  2 root   root       4096 2026-11-16 13:24 rollback-strata-0213-20261116T1030
+drwx------  2 root   root       4096 2026-11-12 09:21 router-timer-before-20261112
+-rw-r--r--  1 root   root        691 2026-11-18 18:03 showres.py
+drwx------  2 root   root       4096 2026-11-05 21:56 .ssh
+-rw-r--r--  1 root   root        103 2026-10-30 20:50 station-key.pub
+drwxr-xr-x  2 root   root       4096 2026-11-25 18:24 strata-0167-rollback-20261125
+-rw-r--r--  1 strata strata 10046244 2026-11-25 18:22 strata-0167-rollback-20261125-prod-old-engine.log
+-rw-r--r--  1 root   root       1237 2026-11-16 13:24 strata0213-step1.sh
+-rw-r--r--  1 root   root        808 2026-11-16 13:25 strata0213-step2.sh
+-rw-r--r--  1 root   root       1847 2026-11-16 13:29 strata0213-step3.sh
+-rw-r--r--  1 root   root       1853 2026-11-16 13:35 strata0213-step4.sh
+drwxr-xr-x  2 root   root       4096 2026-11-25 17:00 strata-kit-0167
+-rw-r--r--  1 root   root      26378 2026-11-16 13:46 t1c-full.log
+-rw-r--r--  1 root   root       2136 2026-11-16 13:46 t1c.sh
+-rw-r--r--  1 root   root       1580 2026-11-16 13:49 t1d.log
+-rw-r--r--  1 root   root       2228 2026-11-16 13:48 t1d.py
+-rw-r--r--  1 root   root       7541 2026-11-16 13:53 t1e.log
+-rw-r--r--  1 root   root       2696 2026-11-16 13:52 t1e.py
+-rw-r--r--  1 root   root      26380 2026-11-16 13:41 t1-nodraft.log
+-rw-r--r--  1 root   root       1744 2026-11-16 13:41 t1.sh
+-rwxr-xr-x  1 root   root       2399 2026-11-16 13:59 t2.py
+-rwxr-xr-x  1 root   root       2895 2026-11-16 14:09 t3.py
+-rwxr-xr-x  1 root   root       3512 2026-11-16 14:18 t4.py
+-rwxr-xr-x  1 root   root       3927 2026-11-16 14:22 t5b.py
+-rwxr-xr-x  1 root   root       4230 2026-11-16 14:21 t5.py
+-rw-r--r--  1 root   root       4562 2026-11-09 16:21 test_image_png.py
+drwxr-xr-x  2 root   root       4096 2026-11-05 15:23 ufw-backup-20261105-strata
+drwx------  2 root   root       4096 2026-11-07 10:55 ufw-before-ct153-20261107
+-rw-r--r--  1 root   root       2609 2026-11-09 16:22 unit_test_png_20261109.py
+-rw-r--r--  1 root   root       4761 2026-11-09 16:21 unit_test_policy_20261109.py
+-rw-r--r--  1 root   root       9745 2026-11-09 16:45 unit_test_policy_v2_20261109.py
+-rw-r--r--  1 root   root      10965 2026-11-09 17:35 unit_test_policy_v3_20261109.py
+-rwxr-xr-x  1 root   root       7583 2026-11-09 14:24 v2c-agent-cycle-test.py
+total 32
+drwxr-xr-x  8 root   root    4096 2026-12-06 09:50 .
+drwxr-xr-x 21 root   root    4096 2026-12-09 23:32 ..
+drwxr-x---  2 agent  agent   4096 2026-10-30 22:00 agent
+drwxr-xr-x  4 agent  agent   4096 2026-11-09 14:15 engine-agent
+drwxr-xr-x  2 nobody nogroup 4096 2026-11-20 11:55 nvidia-host
+drwxr-xr-x  6 strata strata  4096 2026-11-25 17:10 strata-0221
+drwxr-xr-x  2 root   root    4096 2026-11-25 17:10 strata-ab-lookup7015-92vv1b8g
+drwxr-xr-x  5 strata strata  4096 2026-11-18 12:39 strata-latest
+/dev/mapper/nvme--ai-vm--130--disk--0  256G   21G  222G   9% /
+=== шаг 10b завершён 2026-12-10 08:03:19

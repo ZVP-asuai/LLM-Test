@@ -1,0 +1,49 @@
+=== ct130-verify 2026-12-10 07:55:59 host=Qwen-FlashNext (результаты: /var/lib/strata-data/final-20261209/ct130/state/verify-20261210-075559)
+OK    запущено от root
+OK    strata-final активна (запущена Thu 2026-12-10 07:55:05 MSK)
+OK    автозапуск включён (is-enabled)
+OK    аварийных перезапусков нет (NRestarts=0)
+TimeoutStartUSec=15min TimeoutStopUSec=2min MainPID=11705 
+      0, NVIDIA GeForce RTX 3080, 18081 MiB, 20480 MiB, 29.06, 31.34 W, 260.00 W
+      1, NVIDIA GeForce RTX 3080, 17989 MiB, 20480 MiB, 27.91, 28.22 W, 260.00 W
+OK    модель загружена: на каждой из двух карт занято не меньше 15000 МиБ
+      11741, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 17920 MiB
+      11741, /var/lib/strata-data/final-20261209/engine/0.1.73-linux-x86_64-cuda-cuda13/strata, 17828 MiB
+OK    процесс движка 0.1.73 держит модель на обеих картах
+OK    журнал: распределение слоёв 0-23 / 24-47
+OK    журнал: слой MTP загружен (strata mtp: draft layer loaded (native Q4_0/Q4_0), 1511 MiB of VRAM (experts 1350, dense 111), files read in 0.79 s (1849 MiB/s))
+OK    журнал: ошибок памяти и CUDA нет
+HEALTH code=200 loaded=True max_context=262144 images=True api_key=False model=qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision
+KEY    не задан (--key-file): проверка защиты ключом пропущена
+SHORT  code=200 finish=stop time=1.319s answer='391' usage={'prompt_tokens': 72, 'completion_tokens': 59, 'total_tokens': 131, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 54}} => OK
+K8     code=200 finish=stop time=5.977s prompt_tokens=7387 answer='КОД=KTRV-4821-ZP\nЗНАЧЕНИЕ=4821' => OK
+VERIFY-API health=True key=- short=True k8=True => PASS
+STRICT ct130-255k: калибровка по точкам 0.002:1393,0.47471:124503: tokens(frac) = 260434.5 * frac + 872.1; под 255000 токенов frac=0.97578
+STRICT ct130-255k: промпт собран, символов 1154848, sha256 b8b25689d444c062
+STRICT ct130-255k prompt_tokens=255366 (api 255366) completion=718 finish=stop ttft=68.935s first_answer=74.551s decode_api=104.43 tok/s prefill=3716.8 tok/s engine_decode=105.4 tok/s drafts=514/609 codes=3/3 values=3/3 conds=3/3 sum=14994 final=True lines=5 bad=0 restarts=0 vram_min=18091 loaded=True followup=True verdict=PASS err=None
+VISIBLE ANSWER: "КОД1=KRVT-5027-XQ; ЗНАЧЕНИЕ1=5027; УСЛОВИЕ1=ЯНТАРНЫЙ\nКОД2=MSDN-7318-TP; ЗНАЧЕНИЕ2=7318; УСЛОВИЕ2=СЕВЕР\nКОД3=QLZP-2649-RB; ЗНАЧЕНИЕ3=2649; УСЛОВИЕ3=КВАДРАТ\nСУММА=14994\nИТОГ: все три записи найдены"
+OK    длинный контрольный запрос 255K: PASS
+VISION photo-cat  prompt=655 completion=224 finish=stop ttft=3.258s first_answer=4.657s total=5.676s vram_after=[(0, 19465), (1, 18043)] max_during={0: 19465, 1: 18043} loaded=True err=None
+VISION photo-cat  ANSWER: "Главный объект фотографии — рыжая кошка, снятая крупным планом. Её шерсть имеет тёплый персиково-оранжевый окрас с едва заметными более светлыми полосками на лбу и мордочке. У кошки выразительные зеленовато-жёлтые глаза, розовый нос и длинные белые усы, расходящиеся в стороны. На размытом светлом фоне позади видна тонкая красная полоса, похожая на шланг или провод."
+VISION photo-cat  ENGINE LINES: ["strata-vision: own tower (qwen3vl_merger, 27 layers, width 1152) loaded in 0.5 s, on the GPU", "strata-vision: warmed up at 1024 image tokens in 0.7 s, 956 MiB of GPU memory"]
+VISION photo-bridge prompt=510 completion=355 finish=stop ttft=1.045s first_answer=3.335s total=4.293s vram_after=[(0, 19465), (1, 18043)] max_during={0: 19465, 1: 18043} loaded=True err=None
+VISION photo-bridge ANSWER: "На фотографии изображён знаменитый подвесной мост «Золотые Ворота» в Сан-Франциско. Его массивные башни и висячие тросы окрашены в характерный оранжево-красный цвет. Конструкция перекинута над широкой водной гладью, по проезжей части которой движутся автомобили. Вокруг простираются спокойная вода, отдалённые холмы и городская застройка под голубым небом с лёгкими облаками."
+VISION ocr        prompt=613 completion=127 finish=stop ttft=2.862s first_answer=3.856s total=4.269s vram_after=[(0, 19465), (1, 18043)] max_during={0: 19465, 1: 18043} loaded=True err=None
+VISION ocr        ANSWER: "STRATA PRODUCTION CHECK\nCODE: VK-4729-QM\nVALUE: 61803\nSTATUS: READY\nLANE: CT-130"
+VISION diagram    prompt=786 completion=265 finish=stop ttft=1.367s first_answer=3.194s total=3.702s vram_after=[(0, 19465), (1, 18043)] max_during={0: 19465, 1: 18043} loaded=True err=None
+VISION diagram    ANSWER: "БЛОКИ: CLIENT, SERVER, DATABASE, CACHE, BACKUP (всего: 5)\nCLIENT -> SERVER, надпись: REQUEST\nSERVER -> DATABASE, надпись: SQL\nSERVER -> CACHE, надпись: READ/WRITE\nDATABASE -> BACKUP, надпись: DAILY COPY"
+VISION text-after prompt=68 completion=58 finish=stop ttft=0.894s first_answer=1.489s total=1.533s vram_after=[(0, 19473), (1, 18051)] max_during={0: 19473, 1: 18051} loaded=True err=None
+VISION text-after ANSWER: "42"
+VISION RESULT photos={'photo-cat': True, 'photo-bridge': True} ocr_tokens=7/7 diagram_blocks=5/5 diagram_relations=4/4 text_after=True min_vram=18043 loaded=True bad=0 vision_warn=0 => PASS
+OK    Vision: PASS
+OK    остановка за 22 с (предел TimeoutStopSec=120)
+OK    после остановки память карт свободна: 1 1 MiB
+WARN  состояние после остановки: failed, код выхода главного процесса 1 (1 = известная гонка завершения Control 0.1.78; память карт проверена строкой выше)
+OK    повторный запуск за 116 с, служба активна
+HEALTH code=200 loaded=True max_context=262144 images=True api_key=False model=qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision
+KEY    не задан (--key-file): проверка защиты ключом пропущена
+SHORT  code=200 finish=stop time=2.321s answer='391' usage={'prompt_tokens': 72, 'completion_tokens': 59, 'total_tokens': 131, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 54}} => OK
+VERIFY-API health=True key=- short=True k8=- => PASS
+OK    короткий запрос после повторного запуска: 391
+OK    аварийных перезапусков нет (NRestarts=0)
+=== ct130-verify: ПРОЙДЕН 2026-12-10 08:00:39

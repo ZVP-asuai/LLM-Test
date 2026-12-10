@@ -1,0 +1,109 @@
+=== ct130-apply 2026-12-10 07:52:55 dry=0, режим: БЕЗ ключа API (--no-key)
+=== CT130 precheck 2026-12-10 07:52:55 host=Qwen-FlashNext
+OK    запущено от root
+OK    контрольные суммы доставленных файлов совпадают (5480 файлов)
+      GPU 0: NVIDIA GeForce RTX 3080 (UUID: GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2)
+      GPU 1: NVIDIA GeForce RTX 3080 (UUID: GPU-b7699725-1a85-e056-dfc3-74c6495187b6)
+OK    видны две RTX 3080
+OK    драйвер 620.70.06 — как в лаборатории
+OK    память карт свободна: 1 1  MiB
+OK    набор процессоров как в лаборатории: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+OK    память контейнера 195 ГиБ (в лаборатории экземпляр на MTP занимал до 116 ГиБ)
+OK    свободно 221 ГиБ в /var/lib/strata-data/final-20261209
+OK    пользователь strata есть: uid=999(strata) gid=990(strata) groups=990(strata)
+OK    python3: /bin/python3
+OK    /mnt/models-store смонтировано
+OK    /mnt/models-store смонтировано только на чтение (ro) — модель защищена от изменения
+OK    /opt/nvidia-host есть
+      система: Ubuntu 24.04 LTS; ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+OK    встроенный Python комплекта запускается: 3.12.15
+OK    движок комплекта запускается: strata 0.1.73
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf (10946624 Б)
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00002-of-00004.gguf (49859583136 Б)
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00003-of-00004.gguf (49376141504 Б)
+OK    модель: Qwen3.8-Flash-Next-UD-Q4_K_XL-00004-of-00004.gguf (12087983520 Б)
+OK    модель: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf (907543008 Б)
+OK    модель открывается от пользователя strata (сигнатура GGUF)
+OK    sha256 совпадает: Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf
+OK    sha256 совпадает: Qwen 3.8V Flash (Q4) U mmproj BF16.gguf
+WARN  /etc/strata/strata.env не найден или не задаёт STRATA_API_KEY — сервис будет запущен БЕЗ ключа API (--allow-no-key): им сможет воспользоваться любой, кто достигает порта 8080
+---  юниты Strata в CT130 (их останавливает ct130-apply.sh, возвращает ct130-rollback.sh):
+      qwen-3.8v-flash-u-256k.service loaded active running Qwen 3.8V Flash (Q4) U 256K - abliterated (direct serve, Strata 0.2.21/engine 0.1.67 sm86 Lookup16)
+      qwen-3.8v-flash-u-256k.service enabled enabled
+      strata-night-unload.service    static  -
+---  кто слушает порт 8080:
+      LISTEN 0      256    0.0.0.0:8080 0.0.0.0:* users:(("python3.12",pid=332,fd=17))
+WARN  порт 8080 занят прежним экземпляром — он будет остановлен
+=== precheck: ПРОЙДЕНА
+--- юнит strata-final.service (config-ct130.json sha256=b3b6efb62145dd291e06e611d111ba81248d653a82760e287749d15f88725e34):
+      [Unit]
+      Description=Strata 0.2.29 - Qwen3.8 Flash Next UD-Q4_K_XL on 2x RTX 3080 (final config 2026-12-09, CT130)
+      Documentation=file:///var/lib/strata-data/final-20261209/ct130/README-ct130.md
+      After=network-online.target
+      Wants=network-online.target
+      
+      [Service]
+      Type=simple
+      User=strata
+      Group=strata
+      WorkingDirectory=/var/lib/strata-data/final-20261209/terminal/0.1.78
+      Environment=HOME=/var/lib/strata-data/final-20261209/home
+      Environment=CUDA_DEVICE_ORDER=PCI_BUS_ID
+      EnvironmentFile=-/etc/strata/strata.env
+      Environment=STRATA_ALLOWED_HOSTS=192.168.1.130,127.0.0.1
+      ExecStart=/var/lib/strata-data/final-20261209/terminal/0.1.78/python/bin/python3.12 -m serve.server --engine strata --config /var/lib/strata-data/final-20261209/config-ct130.json --tokenizer /var/lib/strata-data/final-20261209/pack/unsloth-ud-q4_k_xl-ablm06/tokenizer --host 0.0.0.0 --port 8080 --parallel 1 --offline --no-fit-max-tokens
+      ExecStartPost=/usr/bin/python3 /var/lib/strata-data/final-20261209/ct130/ct130-ready.py --port 8080 --unit strata-final --gpus 0,1 --min-vram-mib 15000 --timeout 800
+      TimeoutStartSec=900
+      TimeoutStopSec=120
+      Restart=on-failure
+      RestartSec=10
+      LimitMEMLOCK=infinity
+      StandardOutput=append:/var/lib/strata-data/final-20261209/logs/server-ct130.log
+      StandardError=append:/var/lib/strata-data/final-20261209/logs/server-ct130.log
+      
+      [Install]
+      WantedBy=multi-user.target
+--- прежние экземпляры Strata, которые будут остановлены и отключены: qwen-3.8v-flash-u-256k.service strata-night-unload.service
+--- открытых соединений клиентов с портом 8080 перед остановкой: 0
+--- сохранённое состояние прежних юнитов (для отката; юнит, включён ли, работал ли):
+      qwen-3.8v-flash-u-256k.service enabled active
+      strata-night-unload.service static inactive
+      disable qwen-3.8v-flash-u-256k.service: Removed "/etc/systemd/system/multi-user.target.wants/qwen-3.8v-flash-u-256k.service".
+      disable strata-night-unload.service: The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,
+      disable strata-night-unload.service: Also=, or Alias= settings in the [Install] section, and DefaultInstance= for
+      disable strata-night-unload.service: template units). This means they are not meant to be enabled or disabled using systemctl.
+      disable strata-night-unload.service:  
+      disable strata-night-unload.service: Possible reasons for having these kinds of units are:
+      disable strata-night-unload.service: • A unit may be statically enabled by being symlinked from another unit's
+      disable strata-night-unload.service:   .wants/, .requires/, or .upholds/ directory.
+      disable strata-night-unload.service: • A unit's purpose may be to act as a helper for some other unit which has
+      disable strata-night-unload.service:   a requirement dependency on it.
+      disable strata-night-unload.service: • A unit may be started when needed via activation (socket, path, timer,
+      disable strata-night-unload.service:   D-Bus, udev, scripted systemctl call, ...).
+      disable strata-night-unload.service: • In case of template units, the unit is meant to be enabled with some
+      disable strata-night-unload.service:   instance name specified.
+      Created symlink /etc/systemd/system/multi-user.target.wants/strata-final.service → /etc/systemd/system/strata-final.service.
+=== старт strata-final: rc=0, 124 с (включая загрузку модели и проверку готовности), 2026-12-10 07:55:05
+Result=success NRestarts=0 ActiveState=active SubState=running 
+      0, NVIDIA GeForce RTX 3080, 18049 MiB, 31.84, 103.52 W
+      1, NVIDIA GeForce RTX 3080, 17953 MiB, 31.25, 100.32 W
+      | waiting 62s: health=0 models=0 vram=[3685, 5843]
+      | [strata] still starting (73 s) - please wait ...
+      | waiting 93s: health=0 models=0 vram=[3685, 5843]
+      | [strata] still starting (93 s) - please wait ...
+      | [strata] still starting (113 s) - please wait ...
+      | [strata] experts loaded: 71.73 GiB at 1.32 GiB/s (113 s so far)
+      | [strata] filling the GPU's expert cache (4710 experts, 13.75 GiB of VRAM) ...
+      | [strata] almost ready ...
+      | [strata] also answers to the host names 192.168.1.130, 127.0.0.1 (allowed_hosts)
+      | [strata] images: the image encoder starts with the first picture and stops after 120 s without one
+      | ready: http://127.0.0.1:8080/v1  (OpenAI: /v1/chat/completions, Anthropic: /v1/messages, context 262144 tokens, images on)
+      |        open http://127.0.0.1:8080/ in a browser to chat; close this window to stop the model
+      |        from other devices: http://192.168.1.130:8080/   (API: http://192.168.1.130:8080/v1)
+      |        WARNING: no API key: anyone who can reach port 8080 can use the model. Add an API key to keep others out.
+      | READY after 40 checks: health=200 models=200 vram=[18049, 17953] >= 15000 MiB on GPUs [0, 1]
+КОНТРОЛЬ API: /v1/models -> 200, id=qwen3.8-flash-next-unsloth-ud-q4_k_xl-vision; ответ='391'; токены={'prompt_tokens': 67, 'completion_tokens': 55, 'total_tokens': 122, 'prompt_tokens_details': {'cached_tokens': 0}, 'completion_tokens_details': {'reasoning_tokens': 50}}; 1.8 с
+КОНТРОЛЬ ОТВЕТА: ожидается 391 — СОВПАЛО
+КОНТРОЛЬ ДОСТУПА БЕЗ КЛЮЧА (192.168.1.130:8080): без ключа -> 200
+ВНИМАНИЕ: сервис работает без ключа API — им может воспользоваться любой, кто достигает порта 8080 (режим --no-key по решению владельца)
+=== ct130-apply завершён 2026-12-10 07:55:08. Журналы: /var/lib/strata-data/final-20261209/logs/server-ct130.log, /var/lib/strata-data/final-20261209/logs/engine-ct130.log. Откат: pct exec 130 -- bash /var/lib/strata-data/final-20261209/ct130/ct130-rollback.sh
