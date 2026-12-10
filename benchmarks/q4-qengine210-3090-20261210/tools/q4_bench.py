@@ -836,7 +836,9 @@ def do_run(tele, ctx, variant, kind, sweep, pl, block=0, max_tokens=GEN, tag=Non
         msgs = messages(prompt)
     logp = cur.get("log")
     offset = os.path.getsize(logp) if logp and os.path.exists(logp) else 0
-    cool = cooldown(tele, kind in ("measured", "replay", "quality"))
+    # reuse (холодный прогон на 360K) тоже строго: с мягким пауз-стартом он стартовал горячим и упирался
+    # в 70 °C на префилле (10.12, 15:27) — термальный стоп ТЗ должен ловить workload, а не протокол
+    cool = cooldown(tele, kind in ("measured", "replay", "quality", "reuse"))
     tele.health()
     r, t = stream_chat(msgs, max_tokens, tools=tools, ignore_eos=ignore_eos, abort=lambda: tele.abort,
                        extra_body=extra_body)
