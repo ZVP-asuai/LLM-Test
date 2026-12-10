@@ -17,7 +17,7 @@ reset() {
   rm -rf "$T"; mkdir -p "$T/log" "$T/vz/snippets"; LOGDIR="$T/log"; LOG="$LOGDIR/host.log"
   printf '%s\n' 128=stopped 130=running 131=running 132=running | tr '=' ' ' > "$T/st"
   echo 300 > "$T/pl"; echo prod > "$T/mode"; echo 131 > "$T/hook"; : > "$T/set.log"; : > "$T/exec.log"
-  echo 0 > "$T/refuse"; echo 0 > "$T/batrc"; echo 1 > "$T/ssrc"
+  echo 0 > "$T/refuse"; echo 0 > "$T/batrc"; echo 1 > "$T/ssrc"; echo 0 > "$T/noready"
   printf '%s\n' 'arch: amd64' 'cores: 24' 'dev1: path=/dev/nvidiactl,mode=0666' 'dev2: path=/dev/nvidia-uvm,mode=0666' 'dev3: path=/dev/nvidia-uvm-tools,mode=0666' 'hookscript: local:snippets/gpu-mode-guard.sh' 'mp0: /a,mp=/b' > "$CONFCUR"
   cp "$CONFCUR" "$T/128.orig"
 }
@@ -40,6 +40,7 @@ pct() {
     exec)     echo "pct exec $*" >> "$T/exec.log"
               case "$*" in
                 *test\ -x*) return 0;;
+                *READY*) [ "$(cat "$T/noready" 2>/dev/null)" = 1 ] && return 1; return 0;;
                 */STOP) return 1;;
                 *ss\ -Htn*) [ "$(cat "$T/ssrc")" = 0 ] || return 1; echo "0 0"; echo "1 1"; return 0;;
                 *battery.sh*) echo "battery out $*"; return "$(cat "$T/batrc")";;

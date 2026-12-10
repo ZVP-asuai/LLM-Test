@@ -103,7 +103,7 @@ def by_engine_prompt(runs, ctxs):
     """Пары одинаковых промптов на двух движках: ключ (ctx, variant). Возвращает список словарей для таблицы A/B."""
     groups = {}
     for r in runs:
-        if perf(r) and r.get("sweep") in ("ab300", "qual"):
+        if perf(r) and r.get("sweep") in ("ab300", "abfast", "qual"):
             groups.setdefault((r.get("ctx"), r.get("variant")), {}).setdefault(r.get("engine"), []).append(r)
     pairs = []
     for (ctx, variant), engs in sorted(groups.items()):

@@ -69,6 +69,15 @@ case $N in
      echo 300 > "$T/pl"; ( cmd_pl 290 ) >/dev/null 2>&1; chk "foreign process on the 3090 -> refused" "$?" "1"; chk "PL unchanged" "$(plv)" "300";;
   15) setst 128 running; echo "280 300" > "$T/log/ctl-levels"; ( cmd_sweep ctl ) >/dev/null 2>&1; chk "exit code" "$?" "0"
      chk "batteries" "$(bat | tr '\n' ';')" "280 ctl;300 ctl;"; chk "PL sequence" "$(pls)" "280 300 300 ";;
+  16) setst 128 running; ( cmd_sweep pl4 ) >/dev/null 2>&1; chk "exit code" "$?" "0"
+     chk "PL sequence" "$(pls)" "250 275 290 300 300 "
+     chk "batteries" "$(bat | tr '\n' ';')" "250 pl4;275 pl4;290 pl4;300 pl4;";;
+  17) setst 128 running; echo 1 > "$T/noready"; ( cmd_sweep pl4 ) >/dev/null 2>&1; chk "no READY -> rc 2" "$?" "2"
+     chk "no battery ran" "$(grep -c 'bash /root/q4lab/battery.sh' "$T/exec.log")" "0"
+     chk "PL unchanged" "$(plv)" "300"
+     grep -q "waiting for CT128:/root/q4lab/READY" "$LOG" && ok "waiting reported" || bad "waiting not logged";;
+  18) setst 128 running; ( cmd_sweep abfast ) >/dev/null 2>&1; chk "exit code" "$?" "0"
+     chk "battery args" "$(bat)" "300 abfast"; chk "no per-level PL change, only the final restore" "$(grep -- '-pl' "$T/exec.log" | paste -sd ' ')" "-pl 300";;
 esac
 echo "section $N: pass=$pass fail=$fail"
 [ $fail -eq 0 ]

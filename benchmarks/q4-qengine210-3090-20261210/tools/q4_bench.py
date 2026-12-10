@@ -44,14 +44,32 @@ UUID = "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"      # RTX 3090 of PCIe slot 1
 PORT = 8085
 HOST = "127.0.0.1"
 CTX = [32768, 65536, 131072, 262144, 360000]
+ABFAST_CTX = [32768, 131072, 262144, 360000]        # contexts of the two-hour A/B (stage 4)
+PL_CTX = [262144, 360000]                           # main contexts of the Power Limit stages (stages 5-6)
 GEN = 256                                               # generated tokens of a performance run
-COOL_TO = 48.0          # a measured run starts when the GPU is not hotter than this (C) ...
-COOL_STABLE_S = 30      # ... or has stopped cooling for this long
-COOL_MAX_S = 240        # ... or after this wait at most
-PAUSE_S = 15            # the pause before a warm-up run
-SETTLE_S = 8            # idle seconds right before a measured run (clocks come down alike)
-WAIT_C = 68.0           # no request starts hotter than this (warning level of the owner)
-ABORT_C = 70.0          # thermal stop
+
+
+def fenv(name, default):
+    """Timing constants can be overridden from the environment (the two-hour regime passes shorter pauses)."""
+    try:
+        return float(os.environ.get(name) or default)
+    except ValueError:
+        return default
+
+
+def _num(s):
+    """A number from an nvidia-smi field; a sensor the card does not have ("[N/A]") becomes -1."""
+    s = (s or "").strip()
+    return float(s) if re.match(r"^-?\d+(\.\d+)?$", s) else -1.0
+
+
+COOL_TO = fenv("Q4_COOL_TO", 48.0)      # a measured run starts when the GPU is not hotter than this (C) ...
+COOL_STABLE_S = fenv("Q4_COOL_STABLE_S", 30.0)     # ... or has stopped cooling for this long
+COOL_MAX_S = fenv("Q4_COOL_MAX_S", 240.0)          # ... or after this wait at most
+PAUSE_S = fenv("Q4_PAUSE_S", 15.0)                 # the pause before a warm-up run
+SETTLE_S = fenv("Q4_SETTLE_S", 8.0)                # idle seconds right before a measured run (clocks come down alike)
+WAIT_C = fenv("Q4_WAIT_C", 68.0)                   # no request starts hotter than this (warning level of the owner)
+ABORT_C = fenv("Q4_ABORT_C", 70.0)                 # thermal stop
 UNIT = "q4-engine"
 STOP = LAB + "/STOP"
 PLAN = {}               # calibration and variant bookkeeping (prompts/plan.json)
@@ -338,7 +356,9 @@ def alloc(ctx, slot):
 # ----------------------------------------------------------------------------- telemetry
 class Tele:
     """GPU sampler stream (250 ms), PCIe counters (1 s), host CPU / memory (500 ms); CSV files under results/tele.
-    All rows start with the wall-clock time, so a request window [t0, t1] is cut out of every stream alike."""
+    All rows start with the wall-clock time, so a request window [t0, t1] is cut out of every stream alike.
+    Q4_EXTRA_TEMP adds a temperature sensor to the stream when the driver exposes one (Hotspot / Memory Junction);
+    without it the header and the rows stay exactly as before."""
 
     def __init__(self, name):
         os.makedirs(TELE, exist_ok=True)
@@ -348,10 +368,16 @@ class Tele:
         self.temp_max = 0.0
         self.pcie_idx = None
         self.off = threading.Event()
+        self.q_fields = ["power.draw", "temperature.gpu", "utilization.gpu", "clocks.sm", "clocks.mem",
+                         "memory.used", "fan.speed"]
+        extra = (os.environ.get("Q4_EXTRA_TEMP") or "").strip()
+        if extra:
+            self.q_fields.append(extra)
         self.f_gpu = open(TELE + "/" + name + "-gpu.csv", "a")
         self.f_host = open(TELE + "/" + name + "-host.csv", "a")
         self.f_pcie = open(TELE + "/" + name + "-pcie.csv", "a")
-        self.f_gpu.write("t,power_w,temp_c,util_pct,sm_mhz,mem_mhz,vram_mib,fan_pct\n")
+        if self.f_gpu.tell() == 0:
+            self.f_gpu.write("t," + ",".join(h.replace(".", "_") for h in self.q_fields) + "\n")
         self.f_host.write("t,cpu_busy_pct,ct_cpu_pct,mem_avail_kb,ct_mem_kb,swap_in_kb,swap_out_kb\n")
         self.f_pcie.write("t,rx_mb_s,tx_mb_s\n")
         self.spawn("gpu")
@@ -360,8 +386,8 @@ class Tele:
 
     def spawn(self, tag):
         if tag == "gpu":
-            cmd = ["nvidia-smi", "-i", UUID, "--query-gpu=power.draw,temperature.gpu,utilization.gpu,clocks.sm,"
-                   "clocks.mem,memory.used,fan.speed", "--format=csv,noheader,nounits", "-lms", "250"]
+            cmd = ["nvidia-smi", "-i", UUID, "--query-gpu=" + ",".join(self.q_fields),
+                   "--format=csv,noheader,nounits", "-lms", "250"]
             handler = self.on_gpu
         else:
             cmd = ["nvidia-smi", "dmon", "-i", UUID, "-s", "t", "-d", "1", "-o", "T"]
@@ -386,12 +412,13 @@ class Tele:
 
     def on_gpu(self, line, t):
         v = [x.strip() for x in line.split(",")]
-        if len(v) < 7:
+        if len(v) < len(self.q_fields):
             return
-        row = (t, float(v[0]), float(v[1]), float(v[2]), float(v[3]), float(v[4]), float(v[5]), float(v[6]))
+        vals = [_num(x) for x in v[:len(self.q_fields)]]
+        row = tuple([t] + vals)
         with self.lock:
             self.gpu.append(row)
-            self.f_gpu.write("%.3f,%.2f,%.0f,%.0f,%.0f,%.0f,%.0f,%.0f\n" % row)
+            self.f_gpu.write("%.3f,%s\n" % (t, ",".join("%.2f" % x for x in vals)))
             self.f_gpu.flush()
         if row[2] >= ABORT_C:
             self.abort = True
@@ -508,7 +535,7 @@ def summarize(tele, t0, t1):
     g, h, p = tele.slice(t0, t1)
     out = {"power_avg": 0.0, "power_max": 0.0, "energy_j": 0.0, "temp_start": None, "temp_end": None,
            "temp_max": 0.0, "util_avg": 0.0, "sm_clk_avg": 0.0, "mem_clk_avg": 0.0, "vram_max_mib": 0.0,
-           "fan_avg": 0.0, "gpu_samples": len(g), "cpu_busy_avg": 0.0, "ct_cpu_avg": 0.0, "mem_avail_min_kb": 0,
+           "fan_avg": 0.0, "gpu_samples": len(g), "temp_extra_max": None, "cpu_busy_avg": 0.0, "ct_cpu_avg": 0.0, "mem_avail_min_kb": 0,
            "ct_mem_max_kb": 0, "swap_in_kb": 0, "swap_out_kb": 0, "pcie_rx_mb": 0.0, "pcie_tx_mb": 0.0,
            "pcie_samples": len(p), "idle_power_w": 0.0}
     if len(g) >= 2:
@@ -520,6 +547,9 @@ def summarize(tele, t0, t1):
                    util_avg=sum(r[3] for r in g) / len(g), sm_clk_avg=sum(r[4] for r in g) / len(g),
                    mem_clk_avg=sum(r[5] for r in g) / len(g), vram_max_mib=max(r[6] for r in g),
                    fan_avg=sum(r[7] for r in g) / len(g))
+        if max(len(r) for r in g) > 8:               # the extra temperature sensor (Hotspot / Memory Junction)
+            ex = [r[8] for r in g if len(r) > 8 and r[8] > 0]
+            out["temp_extra_max"] = max(ex) if ex else None
     gi, _, _ = tele.slice(t0 - 15.0, t0 - 2.0)            # idle before the request (after the cooldown)
     if gi:
         pw = sorted(r[1] for r in gi)
@@ -884,30 +914,50 @@ def battery_ab(pl, tele, ctxs, blocks=4):
                 do_run(tele, ctx, mv, "measured", "ab300", pl, block=blk)
 
 
-def battery_matrix(pl, tele, sweep, ctxs, eng="210"):
+def battery_matrix(pl, tele, sweep, ctxs, eng="210", settle=True, warm=True):
     """One pass of the Power Limit matrix on engine 2.1.0, called once per Power Limit level: a settling warm-up
     after the level change, then per context a warm-up and one measured run with a cold cache. Pass 2 uses other
     variants (other prompts) and the opposite context order."""
     pl_check(pl)
     server_start(eng)
     done = done_keys(sweep)
-    do_run(tele, 8192, alloc(8192, "settle:" + sweep), "settle", sweep, pl)
+    if settle:
+        do_run(tele, 8192, alloc(8192, "settle:" + sweep), "settle", sweep, pl)
     for ctx in ctxs:
-        do_run(tele, ctx, alloc(ctx, "warm:" + sweep), "warm", sweep, pl)
+        if warm:                                   # warm=False is the two-hour regime: settle already idled the GPU
+            do_run(tele, ctx, alloc(ctx, "warm:" + sweep), "warm", sweep, pl)
         if rkey(sweep, pl, 0, eng, ctx, "measured") not in done:
             do_run(tele, ctx, alloc(ctx, "meas:" + sweep), "measured", sweep, pl)
 
 
-def battery_ctl(pl, tele, ctxs, eng="210", reps=2):
-    """Control runs of the promising Power Limit levels: the same procedure as the matrix (warm-up + measured),
-    repeated reps times, so the 2 % / 5 % verdict does not rest on a single request."""
+def battery_ab_fast(pl, tele, ctxs):
+    """Быстрое A/B двухчасового режима: один и тот же промпт на 1.7.4 и 2.1.0, по одному измеряемому прогону на
+    контекст. Перезапуск движка сбрасывает KV-кэш (в этом профиле --disk-cache выключен), поэтому prefill холоден
+    у обеих версий, а валидность записи проверяется по cached_tokens == 0 и точному числу токенов. Пары для
+    сравнения строятся по (ctx, variant); совпадение text_md5 — признак сохранения качества ответа."""
+    pl_check(pl)
+    for eng in ("174", "210"):
+        server_start(eng)
+        done = done_keys("abfast")
+        log("=== A/B fast: engine %s at %.0f W" % (eng, pl))
+        do_run(tele, 8192, alloc(8192, "settle:abfast"), "settle", "abfast", pl)
+        for ctx in ctxs:
+            v = alloc(ctx, "meas:abfast")
+            if rkey("abfast", pl, 0, eng, ctx, "measured") not in done:
+                do_run(tele, ctx, v, "measured", "abfast", pl)
+
+
+def battery_ctl(pl, tele, ctxs, eng="210", reps=2, warm=True):
+    """Control runs of the promising Power Limit levels: the same procedure as the matrix, repeated reps times, so
+    the 2 % / 5 % verdict does not rest on a single request."""
     pl_check(pl)
     server_start(eng)
     done = done_keys("ctl")
     do_run(tele, 8192, alloc(8192, "settle:ctl"), "settle", "ctl", pl)
     for rep in range(1, reps + 1):
         for ctx in ctxs:
-            do_run(tele, ctx, alloc(ctx, "warm:ctl:r%d" % rep), "warm", "ctl", pl, block=rep)
+            if warm:
+                do_run(tele, ctx, alloc(ctx, "warm:ctl:r%d" % rep), "warm", "ctl", pl, block=rep)
             if rkey("ctl", pl, rep, eng, ctx, "measured") not in done:
                 do_run(tele, ctx, alloc(ctx, "meas:ctl:r%d" % rep), "measured", "ctl", pl, block=rep)
 
@@ -924,27 +974,58 @@ FC_TOOLS = [{"type": "function", "function": {
                    "required": ["incident"]}}}]
 FC_TASK = ("Инцидент И-4471 нужно передать в работу, статус обязателен. Вызови для него инструмент "
            "incident_lookup и больше ничего не добавляй.")
+RU_TASK = ("Дежурный инженер видит рост задержки ответов на 20 % после включения кэша сеансов. Кратко: два "
+           "правдоподобных объяснения и по одной проверке для каждого. Только русским текстом.")
+LOGIC_TASK = ("В очереди пять заявок. Первая обрабатывается 3 минуты, каждая следующая на минуту дольше. Сколько "
+              "минут займёт обработка всех пяти заявок? Ответ — только число.")
+SMOKE_TASKS = (("ru", {"system": "Ты — старший дежурный инженер. Отвечай по-русски.", "user": RU_TASK}, 384, None),
+               ("prog", {"system": "Ты — старший разработчик. Отвечай по-русски.", "user": PROG_TASK}, 1024, None),
+               ("logic", {"system": "Ты — внимательный ассистент.", "user": LOGIC_TASK}, 256, None),
+               ("fc", {"system": "Ты — ассистент дежурного инженера.", "user": FC_TASK}, 256, FC_TOOLS))
+
+
+def vision_msgs():
+    """The Vision task as raw messages (the image from Q4_IMAGE goes as a data URL), or None without an image."""
+    img = os.environ.get("Q4_IMAGE", "")
+    if not img or not os.path.exists(img):
+        log("vision: Q4_IMAGE=%r is not a file — the check is skipped" % img)
+        return None
+    with open(img, "rb") as f:
+        b64 = base64.b64encode(f.read()).decode("ascii")
+    mime = "image/png" if img.lower().endswith(".png") else "image/jpeg"
+    log("vision: %s, %.1f MB base64" % (img, len(b64) / 1e6))
+    return [{"role": "system", "content": "Ты — дежурный инженер. Отвечай по-русски, кратко."},
+            {"role": "user", "content": [
+                {"type": "text", "text": "Что изображено? Перечисли детали, полезные дежурному инженеру."},
+                {"type": "image_url", "image_url": {"url": "data:%s;base64,%s" % (mime, b64)}}]}]
+
+
+def quality_runs(tele, pl, sweep, eng):
+    """Quality tasks of one engine: the archive extraction at 32K and 128K (long context, needles between
+    look-alikes), a Russian technical answer, programming, logical reasoning, Function Calling, Vision."""
+    for tag, ctx in (("ru32k", 32768), ("ru128k", 131072)):
+        v = alloc(ctx, "qual:" + tag + ":" + sweep)
+        if rkey(sweep, pl, 0, eng, ctx, "quality", tag) not in done_keys(sweep):
+            do_run(tele, ctx, v, "quality", sweep, pl, max_tokens=1024, tag=tag)
+    for tag, prompt, mt, tools in SMOKE_TASKS:
+        if rkey(sweep, pl, 0, eng, 0, "quality", tag) not in done_keys(sweep):
+            do_run(tele, 0, "q-" + tag, "quality", sweep, pl, max_tokens=mt, tag=tag, prompt=prompt, tools=tools,
+                   ignore_eos=False)
+    um = vision_msgs()
+    if um is not None:
+        for tag in ("image1", "image2"):        # the image is encoded, then the answer after it, then the cached path
+            if rkey(sweep, pl, 0, eng, 0, "quality", tag) not in done_keys(sweep):
+                do_run(tele, 0, "vision", "quality", sweep, pl, tag=tag, raw_msgs=um, max_tokens=512, ignore_eos=False)
 
 
 def battery_quality(pl, tele, engines=("174", "210")):
-    """The same quality tasks on both engines: Russian answers and long-context extraction (the archive needles),
-    a programming task and Function Calling with a typed argument."""
+    """The same quality tasks on both engines (long context, Russian, programming, logic, Function Calling,
+    Vision). Both engines answer the identical tasks, so a difference in quality is visible directly."""
     for eng in engines:
         server_start(eng)
-        done = done_keys("qual")
         log("=== quality: engine %s" % eng)
         do_run(tele, 8192, alloc(8192, "boot:" + eng), "boot", "qual", pl)
-        for tag, ctx in (("ru32k", 32768), ("ru128k", 131072)):
-            v = alloc(ctx, "qual:" + tag)
-            if rkey("qual", pl, 0, eng, ctx, "quality", tag) not in done:
-                do_run(tele, ctx, v, "quality", "qual", pl, max_tokens=1024, tag=tag)
-        for tag, prompt, mt, tools in (("prog", {"system": "Ты — старший разработчик. Отвечай по-русски.",
-                                                 "user": PROG_TASK}, 1024, None),
-                                       ("fc", {"system": "Ты — ассистент дежурного инженера.", "user": FC_TASK},
-                                        256, FC_TOOLS)):
-            if rkey("qual", pl, 0, eng, 0, "quality", tag) not in done:
-                do_run(tele, 0, "q-" + tag, "quality", "qual", pl, max_tokens=mt, tag=tag, prompt=prompt, tools=tools,
-                       ignore_eos=False)
+        quality_runs(tele, pl, "qual", eng)
 
 
 # ----------------------------------------------------------------------------- extra checks (after the main matrix)
@@ -1065,19 +1146,10 @@ def battery_extra(pl, tele, which="all", ctxs=(32768, 131072, 262144)):
                     do_parallel(tele, ctx, k, pl, sweep="par-dyn1")
         elif name == "vision":
             server_start("210")
-            img = os.environ.get("Q4_IMAGE", "")
-            if not img or not os.path.exists(img):
-                log("vision skipped: Q4_IMAGE=%r is not a file" % img)
+            um = vision_msgs()
+            if um is None:
                 continue
-            with open(img, "rb") as f:
-                b64 = base64.b64encode(f.read()).decode("ascii")
-            mime = "image/png" if img.lower().endswith(".png") else "image/jpeg"
-            um = [{"role": "system", "content": "Ты — дежурный инженер. Отвечай по-русски, кратко."},
-                  {"role": "user", "content": [
-                      {"type": "text", "text": "Что изображено? Перечисли детали, полезные дежурному инженеру."},
-                      {"type": "image_url", "image_url": {"url": "data:%s;base64,%s" % (mime, b64)}}]}]
-            log("vision: %s, %.1f MB base64" % (img, len(b64) / 1e6))
-            for tag in ("image1", "image2"):            # image encoded and generated after it, then the cached path
+            for tag in ("image1", "image2"):
                 do_run(tele, 0, "vision", "extra", "vision", pl, tag=tag, raw_msgs=um, max_tokens=512,
                        ignore_eos=False)
         else:
@@ -1203,6 +1275,7 @@ def smoke(eng):
             log("smoke note: the count request left %s cached tokens (prefix cache is on)" % cached)
         if r["error"]:
             raise Setup("chat request failed: %s" % r["error"])
+        quality_runs(tele, PL_READ or 0, "smoke", eng)
         do_run(tele, 32768, alloc(32768, "smoke:warm"), "warm", "smoke", PL_READ or 0)
         rec = do_run(tele, 32768, alloc(32768, "smoke:meas"), "measured", "smoke", PL_READ or 0)
         if not rec["ok"]:
@@ -1211,9 +1284,37 @@ def smoke(eng):
         log("smoke ok with %s: prefill %.0f t/s, decode %.1f t/s, ttft %.2f s, %.0f W avg, %.0f J, GPU max %.0f C"
             % (eng, rec["prefill_tps"], rec["decode_tps"], rec["ttft_s"], rec["power_avg"], rec["energy_j"],
                rec["temp_max"]))
+        bad = smoke_summary(eng)
+        if bad:
+            log("smoke: quality tasks with remarks: %s" % ", ".join(str(b) for b in bad))
     finally:
         tele.stop()
-    return 0
+    return 0 if not bad else 1
+
+
+def smoke_summary(eng):
+    """What the quick quality tasks of stage 3 produced: Russian text, code, logic, a tool call, an image answer,
+    CJK garbage and any engine error line. Returns the tags that need a look."""
+    bad = []
+    for r in read_jsonl("runs.jsonl"):
+        if r.get("sweep") != "smoke" or r.get("kind") != "quality" or r.get("engine") != eng:
+            continue
+        q = r.get("quality") or {}
+        flags = []
+        if q.get("cjk"):
+            flags.append("CJK")
+        if r.get("tag") == "fc" and not r.get("tool_calls"):
+            flags.append("no tool_calls")
+        if r.get("error"):
+            flags.append(str(r["error"])[:60])
+        if r.get("engine_errors"):
+            flags.append("engine:" + str(r["engine_errors"])[:80])
+        log("smoke %-8s len=%s reasoning=%s %s | %s"
+            % (r.get("tag"), r.get("text_len"), r.get("reasoning_len"), ",".join(flags) or "-",
+               (r.get("text") or "").replace("\n", " ")[:120]))
+        if flags:
+            bad.append(r.get("tag"))
+    return bad
 
 
 # ----------------------------------------------------------------------------- self check
@@ -1483,18 +1584,24 @@ def main(argv=None):
                 tele.stop()
             return 1 if FAILED else 0
         if a.cmd == "battery":
-            ctxs = [int(x) for x in a.ctx.replace(",", " ").split()] or list(CTX)
+            ctxs = [int(x) for x in a.ctx.replace(",", " ").split()]
+            if not ctxs:                       # each sweep has its own default set of contexts
+                ctxs = {"abfast": ABFAST_CTX, "pl4": PL_CTX, "ctl": PL_CTX}.get(a.sweep, list(CTX))
             log("=== battery %s: Power Limit %d W (read back %s W), contexts %s" % (a.sweep, a.pl, PL_READ, ctxs))
             tele = Tele("battery-%s-%d" % (a.sweep.replace(":", "-"), int(a.pl)))
             try:
                 if a.sweep == "ab300":
                     battery_ab(a.pl, tele, ctxs, blocks=a.blocks)
+                elif a.sweep == "abfast":
+                    battery_ab_fast(a.pl, tele, ctxs)
                 elif a.sweep == "matrix1":
                     battery_matrix(a.pl, tele, "matrix1", ctxs)
                 elif a.sweep == "matrix2":
                     battery_matrix(a.pl, tele, "matrix2", sorted(ctxs, reverse=True))
+                elif a.sweep == "pl4":
+                    battery_matrix(a.pl, tele, "pl4", ctxs, warm=False)
                 elif a.sweep == "ctl":
-                    battery_ctl(a.pl, tele, [int(x) for x in (PLAN.get("ctl:ctxs") or ctxs)], reps=a.reps)
+                    battery_ctl(a.pl, tele, [int(x) for x in (PLAN.get("ctl:ctxs") or ctxs)], reps=a.reps, warm=False)
                 elif a.sweep == "qual":
                     battery_quality(a.pl, tele)
                 elif a.sweep.startswith("extra"):

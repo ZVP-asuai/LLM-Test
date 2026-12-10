@@ -12,9 +12,12 @@
 #   bash /root/q4-host.sh pl-read         Power Limit of the 3090: current, default, hardware min and max
 #   bash /root/q4-host.sh pl <watts>      set the Power Limit (by UUID) and read it back; the range is checked
 #   bash /root/q4-host.sh start <sweep> [<sweep> ...]
-#                                        detached, one after another: ab300 | matrix1 | matrix2 | ctl
-#                                        (sets the Power Limit per level, runs the battery inside CT128,
-#                                        puts 300 W back at the end)
+#                                        detached, one after another: abfast | ab300 | pl4 | matrix1 | matrix2 | ctl
+#                                        (abfast = A/B of the engines at 300 W, pl4 = 250/275/290/300 W, ctl = the
+#                                        leader levels the agent writes to /root/q4lab/ctl-levels; each level sets
+#                                        the Power Limit, runs the battery inside CT128, 300 W goes back at the end;
+#                                        the first battery waits for /root/q4lab/READY, so start may be issued right
+#                                        after to-lab without waiting for the agent -- READY_TIMEOUT, 90 min default)
 #   bash /root/q4-host.sh sweep-stop      ask the running battery to stop at the next safe point
 #   bash /root/q4-host.sh restore-pl      Power Limit back to 300 W
 #   bash /root/q4-host.sh lab-off         stop CT128, GPU mode back to prod, CT128 device lines as before;
@@ -249,17 +252,43 @@ run_battery() {   # run_battery <pl> <sweep>
 sweep_levels() {   # sweep_levels <name> -> LV=(...)
   LV=()
   case $1 in
-    ab300)   ;;
+    ab300|abfast) ;;
+    pl4)     LV=(250 275 290 300);;
     matrix1) LV=(250 260 270 280 290 300 310 320);;
     matrix2) LV=(320 310 300 290 280 270 260 250);;
-    ctl)     [ -r "$LOGDIR/ctl-levels" ] || die "$LOGDIR/ctl-levels is missing"; read -r -a LV < "$LOGDIR/ctl-levels";;
-    *) die "unknown sweep '$1' (ab300 | matrix1 | matrix2 | ctl)";;
+    ctl)     read -r -a LV < <(pct exec $LAB -- cat $CTLAB/ctl-levels 2>/dev/null)     # the agent chooses the leaders
+             if [ ${#LV[@]} -eq 0 ] && [ -r "$LOGDIR/ctl-levels" ]; then read -r -a LV < "$LOGDIR/ctl-levels"; fi;;
+    *) die "unknown sweep '$1' (abfast | ab300 | pl4 | matrix1 | matrix2 | ctl)";;
   esac
+}
+
+wait_ready() {   # the agent writes $CTLAB/READY when the engine and the harness work. The owner may start the
+                 # sweep right after to-lab without waiting for the agent: this is where the wait happens.
+  local i=0 tmo=${READY_TIMEOUT:-5400}
+  while ! pct exec $LAB -- test -f $CTLAB/READY 2>/dev/null; do
+    [ $((i % 12)) -eq 0 ] && say "waiting for CT$LAB:$CTLAB/READY (the agent creates it when the stand works): ${i}0 s"
+    sleep 10; i=$((i + 1))
+    [ $i -gt $((tmo / 10)) ] && { say "READY not seen in $tmo s: this sweep does not start"; return 2; }
+  done
+  return 0
+}
+
+ctl_levels() {   # the leader levels are known only after the Power Limit sweep, so this file can appear late
+  local i=0 tmo=${READY_TIMEOUT:-5400} out
+  while :; do
+    out=$(pct exec $LAB -- cat $CTLAB/ctl-levels 2>/dev/null || true)
+    if [ -n "$out" ]; then read -r -a LV <<< "$out"; say "control levels from CT$LAB: ${LV[*]}"; return 0; fi
+    [ $((i % 12)) -eq 0 ] && say "waiting for CT$LAB:$CTLAB/ctl-levels (the agent writes the leader Power Limits): ${i}0 s"
+    sleep 10; i=$((i + 1))
+    [ $i -gt $((tmo / 10)) ] && { say "$CTLAB/ctl-levels not written in $tmo s"; return 2; }
+  done
 }
 
 run_sweep() {   # run_sweep <name>; 10 = thermal stop, 3 = STOP file, 2 = the Power Limit could not be set
   local what=$1 rc=0 lvl
+  wait_ready || return 2
   sweep_levels "$what"
+  [ "$what" != ctl ] || [ ${#LV[@]} -gt 0 ] || { ctl_levels || return 2; }
   say "SWEEP $what start: levels=${LV[*]:-none (Power Limit unchanged at $PL0 W)}"
   if [ ${#LV[@]} -eq 0 ]; then
     [ "$(pl_cur)" = "$PL0" ] || { say "the card has Power Limit $(pl_cur) W, $what needs $PL0 W"; return 2; }
