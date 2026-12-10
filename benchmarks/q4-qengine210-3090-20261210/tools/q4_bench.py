@@ -1133,7 +1133,10 @@ def battery_opt(pl, tele, variant, reps=3, ctx=OPT_CTX, with_quality=True):
     log("=== opt %s: env %s at %.0f W, ctx %d, reps %d" % (variant, json.dumps(env), pl, ctx, reps))
     do_run(tele, 8192, alloc(8192, "settle:opt"), "settle", sweep, pl)
     for rep in range(1, reps + 1):
-        v = alloc(ctx, "meas:opt2:r%d" % rep)           # same text across variants, unique between repeats
+        # meas:opt3 — единая свежая серия слотов для A/B/C: в opt2 вариант A использовал nonce 003-005
+        # (первые два сожжены промптом v1), а B/C — 001-003, т.е. тексты различались; opt3 гарантирует
+        # идентичные промпты всем вариантам и единый термальный протокол (обдув 90 %, стоп 75 °C, 10.12)
+        v = alloc(ctx, "meas:opt3:r%d" % rep)           # same text across variants, unique between repeats
         if rkey(sweep, pl, rep, "210", ctx, "measured") not in done:
             do_run(tele, ctx, v, "measured", sweep, pl, block=rep, max_tokens=OPT_GEN, nat=True,
                    long_q=True, ignore_eos=False)
