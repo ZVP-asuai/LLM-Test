@@ -54,7 +54,7 @@ pl_min() { q power.min_limit; }
 # The card in slot 1 must be the RTX 3090 with the known UUID; prints its /dev/nvidiaN node.
 gpu_node() {
   [ -r "$INFO" ] || { echo "no GPU at $BUS" >&2; return 1; }
-  grep -q "GPU UUID: *$UUID" "$INFO" || { echo "the card at $BUS is not the RTX 3090 $UUID" >&2; return 1; }
+  grep -q "GPU UUID:[[:space:]]*$UUID" "$INFO" || { echo "the card at $BUS is not the RTX 3090 $UUID" >&2; return 1; }
   local m
   m=$(sed -n 's/^Device Minor:[[:space:]]*//p' "$INFO")
   [[ "$m" =~ ^[0-9]+$ ]] && [ -c "/dev/nvidia$m" ] || { echo "bad device minor '$m' for $BUS" >&2; return 1; }
