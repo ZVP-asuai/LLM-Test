@@ -1,0 +1,31 @@
+2026-12-10T11:24:51+03:00 SWEEP abfast start: levels=none (Power Limit unchanged at 300 W)
+2026-12-10T11:24:51+03:00 BATTERY start: pl=300 W, sweep=abfast
+2026-12-10T11:24:52 === battery abfast: Power Limit 300 W (read back 300.0 W), contexts [32768, 65536, 131072, 262144, 360000]
+2026-12-10T11:25:02 starting engine 174 {}
+2026-12-10T11:26:02 engine 174 ready in 60 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:26:02 === A/B fast: engine 174 at 300 W
+2026-12-10T11:26:02 calibrated 8192:001: 110 records + 148 digits = 8192 tokens
+2026-12-10T11:26:40 abfast pl=300.0 174 ctx=8192 settle v=001 ok=True | ttft 0.895 s | prefill 9158 t/s (0.89 s) | decode 236.3 t/s | P 183 W max 297 W | E 327 J | T 36.16->53.94 C | cached 0
+2026-12-10T11:26:40 calibrated 32768:006: 451 records + 163 digits = 32768 tokens
+2026-12-10T11:27:13 abfast pl=300.0 174 ctx=32768 measured v=006 ok=True | ttft 3.556 s | prefill 9215 t/s (3.56 s) | decode 258.4 t/s | P 247 W max 300 W | E 1078 J | T 34.88->55.38 C | cached 0
+2026-12-10T11:27:13 calibrated 65536:006: 904 records + 164 digits = 65536 tokens
+2026-12-10T11:27:50 abfast pl=300.0 174 ctx=65536 measured v=006 ok=True | ttft 7.352 s | prefill 8914 t/s (7.35 s) | decode 229.1 t/s | P 275 W max 299 W | E 2312 J | T 36.19->57.09 C | cached 0
+2026-12-10T11:27:51 calibrated 131072:006: 1809 records + 167 digits = 131072 tokens
+2026-12-10T11:28:36 abfast pl=300.0 174 ctx=131072 measured v=006 ok=True | ttft 15.535 s | prefill 8437 t/s (15.53 s) | decode 213.1 t/s | P 282 W max 300 W | E 4645 J | T 36.75->59.16 C | cached 0
+2026-12-10T11:28:39 calibrated 262144:006: 3628 records + 137 digits = 262144 tokens
+2026-12-10T11:29:42 abfast pl=300.0 174 ctx=262144 measured v=006 ok=True | ttft 33.715 s | prefill 7775 t/s (33.72 s) | decode 175.0 t/s | P 294 W max 300 W | E 10310 J | T 42.75->60.91 C | cached 0
+2026-12-10T11:29:45 calibrated 360000:006: 4978 records + 175 digits = 360000 tokens
+2026-12-10T11:31:05 abfast pl=300.0 174 ctx=360000 measured v=006 ok=True | ttft 49.827 s | prefill 7225 t/s (49.83 s) | decode 159.7 t/s | P 294 W max 299 W | E 15117 J | T 44.0->61.75 C | cached 0
+2026-12-10T11:31:14 starting engine 210 {}
+2026-12-10T11:32:10 engine 210 ready in 56 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:32:10 === A/B fast: engine 210 at 300 W
+2026-12-10T11:32:48 abfast pl=300.0 210 ctx=8192 settle v=001 ok=True | ttft 0.909 s | prefill 9008 t/s (0.91 s) | decode 236.5 t/s | P 196 W max 299 W | E 351 J | T 39.59->54.88 C | cached 0
+2026-12-10T11:33:21 abfast pl=300.0 210 ctx=32768 measured v=006 ok=True | ttft 3.603 s | prefill 9096 t/s (3.60 s) | decode 257.8 t/s | P 249 W max 301 W | E 1087 J | T 35.72->55.94 C | cached 0
+2026-12-10T11:33:57 abfast pl=300.0 210 ctx=65536 measured v=006 ok=True | ttft 7.487 s | prefill 8753 t/s (7.49 s) | decode 229.5 t/s | P 265 W max 299 W | E 2222 J | T 36.34->57.75 C | cached 0
+2026-12-10T11:34:42 abfast pl=300.0 210 ctx=131072 measured v=006 ok=True | ttft 15.743 s | prefill 8326 t/s (15.74 s) | decode 211.8 t/s | P 276 W max 300 W | E 4675 J | T 37.66->59.81 C | cached 0
+2026-12-10T11:35:47 abfast pl=300.0 210 ctx=262144 measured v=006 ok=True | ttft 35.091 s | prefill 7470 t/s (35.09 s) | decode 179.5 t/s | P 282 W max 299 W | E 10246 J | T 38.31->61.25 C | cached 0
+2026-12-10T11:37:08 abfast pl=300.0 210 ctx=360000 measured v=006 ok=True | ttft 51.561 s | prefill 6982 t/s (51.56 s) | decode 166.5 t/s | P 285 W max 301 W | E 15103 J | T 38.22->61.66 C | cached 0
+2026-12-10T11:37:08 === battery abfast finished, 0 measured runs were invalid
+2026-12-10T11:37:08+03:00 BATTERY end: pl=300 W, sweep=abfast, rc=0, temp=41.44 C
+2026-12-10T11:37:09+03:00 SWEEP pl4 start: levels=250 275 290 300
+2026-12-10T11:37:09+03:00 ERROR: the 3090 is used by a process outside CT128: 2501136(python3); Power Limit not changed

@@ -10,6 +10,9 @@ LAB=/root/q4lab
 cd "$LAB" || exit 2
 # shellcheck disable=SC1091
 . "$LAB/env.sh"
-rm -f "$LAB/STOP"
+# STOP НЕ удаляем безусловно (см. runextra.sh): защитник хоста мог выставить его на время ООМ-давления.
+if [ -e "$LAB/STOP" ]; then
+  echo "ВНИМАНИЕ: $LAB/STOP уже существует — серия встанет на первой безопасной точке; удалить вручную." >&2
+fi
 bash "$LAB/battery.sh" 300 qual > "$LAB/results/qual.out" 2>&1
 echo "QUAL_DONE rc=$?" >> "$LAB/results/qual.out"

@@ -1,0 +1,28 @@
+2026-12-10T12:14:38+03:00 SWEEP ctl start: levels=290 300
+2026-12-10T12:14:38+03:00 PL_SET 290 W (hardware range 100-480 W)
+2026-12-10T12:14:38+03:00 BATTERY start: pl=290 W, sweep=ctl
+2026-12-10T12:14:39 === battery ctl: Power Limit 290 W (read back 290.0 W), contexts [262144, 360000]
+2026-12-10T12:15:16 ctl pl=290.0 210 ctx=8192 settle v=003 ok=True | ttft 0.067 s | prefill 15 t/s (0.07 s) | decode 263.0 t/s | P 98 W max 161 W | E 74 J | T 35.44->50.75 C | cached 8191
+2026-12-10T12:15:46 VALIDITY ctl|290.0|2|210|262144|measured|-: prompt 262144 (want 262144), cached 262143, completion 256 (want 256), error None
+2026-12-10T12:15:46 ctl pl=290.0 210 ctx=262144 measured v=006 ok=False | ttft 0.346 s | prefill 3 t/s (0.35 s) | decode 180.5 t/s | P 165 W max 290 W | E 249 J | T 37.88->53.06 C | cached 262143
+2026-12-10T12:16:17 VALIDITY ctl|290.0|2|210|360000|measured|-: prompt 360000 (want 360000), cached 359999, completion 256 (want 256), error None
+2026-12-10T12:16:17 ctl pl=290.0 210 ctx=360000 measured v=006 ok=False | ttft 1.455 s | prefill 1 t/s (1.45 s) | decode 166.0 t/s | P 112 W max 289 W | E 298 J | T 36.03->53.03 C | cached 359999
+2026-12-10T12:16:17 === battery ctl finished, 2 measured runs were invalid
+2026-12-10T12:16:17+03:00 BATTERY end: pl=290 W, sweep=ctl, rc=1, temp=38.59 C
+2026-12-10T12:16:18+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T12:16:18+03:00 BATTERY start: pl=300 W, sweep=ctl
+2026-12-10T12:16:19 === battery ctl: Power Limit 300 W (read back 300.0 W), contexts [262144, 360000]
+2026-12-10T12:16:56 ctl pl=300.0 210 ctx=8192 settle v=003 ok=True | ttft 0.037 s | prefill 27 t/s (0.04 s) | decode 264.4 t/s | P 176 W max 244 W | E 130 J | T 44.12->54.06 C | cached 8191
+2026-12-10T12:16:59 calibrated 262144:007-bcf1: 3627 records + 204 digits = 262144 tokens
+2026-12-10T12:18:02 ctl pl=300.0 210 ctx=262144 measured v=007-bcf1 ok=True | ttft 33.888 s | prefill 7736 t/s (33.89 s) | decode 206.7 t/s | P 292 W max 300 W | E 10180 J | T 39.44->61.06 C | cached 0
+2026-12-10T12:18:06 calibrated 360000:007-bcf1: 4977 records + 256 digits = 360000 tokens
+2026-12-10T12:19:26 ctl pl=300.0 210 ctx=360000 measured v=007-bcf1 ok=True | ttft 49.906 s | prefill 7214 t/s (49.91 s) | decode 109.5 t/s | P 293 W max 300 W | E 15307 J | T 45.41->63.22 C | cached 0
+2026-12-10T12:19:28 calibrated 262144:008-9a7d: 3621 records + 273 digits = 262144 tokens
+2026-12-10T12:20:33 ctl pl=300.0 210 ctx=262144 measured v=008-9a7d ok=True | ttft 35.693 s | prefill 7344 t/s (35.69 s) | decode 221.7 t/s | P 283 W max 299 W | E 10391 J | T 40.59->63.5 C | cached 0
+2026-12-10T12:20:36 calibrated 360000:008-9a7d: 4982 records + 235 digits = 360000 tokens
+2026-12-10T12:22:44 VALIDITY ctl|300.0|2|210|360000|measured|-: prompt -1 (want 360000), cached None, completion None (want 256), error None
+2026-12-10T12:22:44 ctl pl=300.0 210 ctx=360000 measured v=008-9a7d ok=False | ttft 99.700 s | prefill 0 t/s (99.70 s) | decode 0.0 t/s | P 156 W max 278 W | E 14421 J | T 47.25->59.66 C | cached -1
+2026-12-10T12:22:44 === battery ctl finished, 1 measured runs were invalid
+2026-12-10T12:22:45+03:00 BATTERY end: pl=300 W, sweep=ctl, rc=1, temp=41.16 C
+2026-12-10T12:22:47+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T12:22:47+03:00 SWEEP ctl finished: rc=1, Power Limit 300 W

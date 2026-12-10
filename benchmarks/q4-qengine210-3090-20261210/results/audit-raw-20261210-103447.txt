@@ -1,0 +1,294 @@
+### Q4 env
+$ bash -c . /root/q4lab/env.sh >/dev/null 2>&1; env | grep '^Q4_' || true
+[rc=0]
+Q4_MODEL=/mnt/models-store/qengine-akf
+Q4_DIR_210=/root/models-dl/QEngine-210
+Q4_DIR_174=/root/models-dl/QEngine-174
+Q4_IMAGE=/root/q4lab/assets/ocr.png
+Q4_LIBPATH=/opt/nvidia-host:/usr/local/lib
+
+
+### 3090 by UUID
+$ nvidia-smi -i GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2 --query-gpu=name,uuid,serial,pci.bus_id,vbios_version,driver_version,compute_cap,memory.total,memory.used,power.limit,power.default_limit,power.min_limit,power.max_limit,clocks.max.sm,clocks.max.mem,pstate,temperature.gpu,fan.speed,utilization.gpu --format=csv,noheader
+[rc=0]
+NVIDIA GeForce RTX 3090, GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, [N/A], 00000000:82:00.0, 94.02.42.00.A9, 620.70.06, 8.6, 24576 MiB, 22288 MiB, 300.00 W, 390.00 W, 100.00 W, 480.00 W, 2130 MHz, 9751 MHz, P8, 32.22, 0 %, 0 %
+
+
+### all GPUs visible in this container
+$ nvidia-smi --query-gpu=index,uuid,name,pci.bus_id,memory.total,power.limit --format=csv,noheader
+[rc=0]
+0, GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, NVIDIA GeForce RTX 3090, 00000000:82:00.0, 24576 MiB, 300.00 W
+
+
+### nvcc
+$ bash -c nvcc --version 2>&1 | tail -2
+[rc=0]
+bash: line 1: nvcc: command not found
+
+
+### gcc
+$ gcc --version
+[rc=0]
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Copyright (C) 2023 Free Software Foundation, Inc.
+This is free software; see the source for copying conditions.  There is NO
+warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+
+
+
+### cmake
+$ cmake --version
+[rc=0]
+cmake version 3.28.3
+
+CMake suite maintained and supported by Kitware (kitware.com/cmake).
+
+
+### ninja
+$ ninja --version
+[rc=0]
+1.11.1
+
+
+### python
+$ python3 -V
+[rc=0]
+Python 3.12.3
+
+
+### CUDA runtime libraries
+$ bash -c ldconfig -p | grep -E 'libcuda\.so|libcudart' | head -20
+[rc=0]
+	libcudart.so.13 (libc6,x86-64) => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so.13
+	libcudart.so.12 (libc6,x86-64) => /lib/x86_64-linux-gnu/libcudart.so.12
+	libcudart.so (libc6,x86-64) => /usr/local/cuda/targets/x86_64-linux/lib/libcudart.so
+	libcuda.so.1 (libc6,x86-64) => /usr/local/lib/libcuda.so.1
+
+
+### disk free
+$ df -h /root /mnt/models-store /mnt/models-rw
+[rc=0]
+Filesystem                             Size  Used Avail Use% Mounted on
+/dev/mapper/nvme--ai-vm--128--disk--0  246G   28G  206G  12% /
+/dev/mapper/nvme--ai-ai--models        984G  907G   34G  97% /mnt/models-store
+/dev/mapper/nvme--ai-ai--models        984G  907G   34G  97% /mnt/models-rw
+
+
+### memory
+$ free -m
+[rc=0]
+               total        used        free      shared  buff/cache   available
+Mem:          204800       84231      118368        5004        7205      120568
+Swap:           8191          47        8144
+
+
+### cgroup limits
+$ bash -c for f in cpu.max memory.max memory.current memory.max.swappiness; do echo "== $f"; cat /sys/fs/cgroup/$f 2>&1; done
+[rc=1]
+== cpu.max
+max 100000
+== memory.max
+max
+== memory.current
+90630856704
+== memory.max.swappiness
+cat: /sys/fs/cgroup/memory.max.swappiness: No such file or directory
+
+
+### mounts
+$ bash -c for m in / /mnt/models-store /mnt/local-llm /opt/nvidia-host /mnt/models-rw; do echo "== $m"; findmnt -no TARGET,SOURCE,FOPTIONS "$m" 2>&1; done
+[rc=1]
+== /
+findmnt: unknown column: FOPTIONS
+== /mnt/models-store
+findmnt: unknown column: FOPTIONS
+== /mnt/local-llm
+findmnt: unknown column: FOPTIONS
+== /opt/nvidia-host
+findmnt: unknown column: FOPTIONS
+== /mnt/models-rw
+findmnt: unknown column: FOPTIONS
+
+
+### uname
+$ uname -a
+[rc=0]
+Linux llm-test-128 7.0.14-32-pve #1 SMP PREEMPT_DYNAMIC PMX 7.0.14-32 (2026-12-02T18:38Z) x86_64 x86_64 x86_64 GNU/Linux
+
+
+### engine units
+$ bash -c systemctl is-active q4-engine.service 2>&1; systemctl list-units --all --no-legend '*q4*' 2>&1 | head -10
+[rc=0]
+inactive
+
+
+### nvidia-smi -q POWER,CLOCK,TEMPERATURE
+$ nvidia-smi -i GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2 -q -d POWER,CLOCK,TEMPERATURE
+[rc=0]
+
+==============NVSMI LOG==============
+
+Timestamp                                              : Thu Dec 10 10:34:47 2026
+Driver Version                                         : 620.70.06 [Deprecated; will be removed in CUDA 14.0. Use KMD Version instead]
+CUDA Version                                           : 13.5 [Deprecated; will be removed in CUDA 14.0. Use CUDA UMD Version instead]
+KMD Version                                            : 620.70.06
+CUDA UMD Version                                       : 13.5
+
+Attached GPUs                                          : 1
+GPU 00000000:82:00.0
+    Temperature
+        GPU Current Temp                               : 32.22 C
+        GPU Current Max Temp                           : N/A
+        GPU Current T.Limit Temp                       : N/A
+        GPU Shutdown Temp                              : 98 C
+        GPU Slowdown Temp                              : 95 C
+        GPU Max Operating Temp                         : 93 C
+        GPU Target Temperature Specification           : 83 C
+        Memory Current Temp                            : N/A
+        Memory Max Operating Temp                      : N/A
+    GPU Power Readings
+        Average Power Draw                             : 35.48 W
+        Instantaneous Power Draw                       : 35.32 W
+        GPU Ceiling Power Limit
+            Current Power Limit                        : 300.00 W
+            Requested Power Limit                      : 300.00 W
+            Default Power Limit                        : 390.00 W
+        GPU Base Power
+            Current Base Power                         : N/A
+            Requested Base Power                       : N/A
+            Default Base Power                         : N/A
+        Min Power Limit                                : 100.00 W
+        Max Power Limit                                : 480.00 W
+    Power Samples
+        Duration                                       : 117.91 sec
+        Number of Samples                              : 119
+        Max                                            : 35.84 W
+        Min                                            : 35.19 W
+        Avg                                            : 35.49 W
+    GPU Memory Power Readings 
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+    Module Power Readings
+        Average Power Draw                             : N/A
+        Instantaneous Power Draw                       : N/A
+        Current Power Limit                            : N/A
+        Requested Power Limit                          : N/A
+        Default Power Limit                            : N/A
+        Min Power Limit                                : N/A
+        Max Power Limit                                : N/A
+    EDPp Multiplier                                    : N/A
+    Clocks
+        Graphics                                       : 210 MHz
+        SM                                             : 210 MHz
+        Memory                                         : 405 MHz
+        Video                                          : 555 MHz
+    Applications Clocks
+        Graphics                                       : Requested functionality has been deprecated
+        Memory                                         : Requested functionality has been deprecated
+    Default Applications Clocks
+        Graphics                                       : Requested functionality has been deprecated
+        Memory                                         : Requested functionality has been deprecated
+    Deferred Clocks
+        Memory                                         : N/A
+    Max Clocks
+        Graphics                                       : 2130 MHz
+        SM                                             : 2130 MHz
+        Memory                                         : 9751 MHz
+        Video                                          : 1965 MHz
+    Max Customer Boost Clocks
+        Graphics                                       : N/A
+    SM Clock Samples
+        Duration                                       : Not Found
+        Number of Samples                              : Not Found
+        Max                                            : Not Found
+        Min                                            : Not Found
+        Avg                                            : Not Found
+    Memory Clock Samples
+        Duration                                       : Not Found
+        Number of Samples                              : Not Found
+        Max                                            : Not Found
+        Min                                            : Not Found
+        Avg                                            : Not Found
+    Clock Policy
+        Auto Boost                                     : N/A
+        Auto Boost Default                             : N/A
+    DLA Clocks
+        Engine                                         : N/A
+        Max Engine                                     : N/A
+
+
+
+### model file count
+$ bash -c find '/mnt/models-store/qengine-akf' -type f 2>/dev/null | wc -l
+[rc=0]
+100
+
+
+### model bytes
+$ bash -c du -sb '/mnt/models-store/qengine-akf' 2>/dev/null | cut -f1
+[rc=0]
+46940484086
+
+
+### model metadata sha256
+$ bash -c cd '/mnt/models-store/qengine-akf' 2>/dev/null && sha256sum *.json *.txt 2>/dev/null | head -20
+[rc=0]
+f837ec8ac1a5b5d09e485027c6a5f4f075d547d62e87360f5b9e717a6cbf6711  config.json
+fd7aeda4b1c5c23c80381ab32a06bde66a1da9a0266a3ae75eff7395c83a09fc  generation_config.json
+b46b7bfede004ed451a3f360de463447b3c18df7884e5c8fe9eb1aa47df42b70  model.safetensors.index.json
+87f21cf5bc2c54d3932ae6f9c1a7a7bae4fa08f622a78b92242ff291f1aaad3b  preprocessor_config.json
+7d9a7834fe6f1b1510142f99002d51cef1654761976925642f08997b4dc276af  processor_config.json
+8066d2a5363efee305160dea328a2da323539c6bbbbdbc88c1e3960aa5e22501  q35_nf4_build.json
+905ca410d792e6ac350c8b3047f49ea51ab5e9a2e83f054226a68cf458112d15  tokenizer_config.json
+acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e  tokenizer.json
+
+
+### engine 174 git
+$ bash -c cd '/root/models-dl/QEngine-174' && git rev-parse HEAD && git describe --tags 2>&1; echo -n 'dirty lines: '; git status --porcelain | wc -l
+[rc=0]
+3fe0a6b01cb8662591abeae2ae8373c5851ca6fe
+v1.7.4
+dirty lines: 0
+
+
+### engine 174 libraries
+$ bash -c cd '/root/models-dl/QEngine-174' && find . -name 'libq*.so*' -type f 2>/dev/null | head -20 | xargs -r sha256sum
+[rc=0]
+e3bb10438c1594397a4a60cd30bae7fd74b9afab4586b2166868b2165497a7f2  ./build/libqglm.so
+f564e54dcb9c55dde4780fd7094c17a0bc66ecb2c96edf964cdeb8d37bc1f506  ./build/libqflash.so
+189fe37babf70e5e5f7c378eeb091be3123468713cabd67829aa04538890928e  ./build/libqengine.so
+4fc6803b45d3cf6cb724d9762ea88560b78631cccd02e978c336ca21474e3b23  ./build/libqflash_q35.so
+
+
+### engine 174 build options
+$ bash -c cd '/root/models-dl/QEngine-174' && grep -E '^(CMAKE_BUILD_TYPE|CMAKE_CUDA_ARCHITECTURES|CMAKE_CUDA_COMPILER|CMAKE_C_COMPILER|CMAKE_CXX_COMPILER|CMAKE_INSTALL_PREFIX):' build/CMakeCache.txt 2>&1 | head -20
+[rc=0]
+CMAKE_BUILD_TYPE:STRING=
+CMAKE_CUDA_ARCHITECTURES:STRING=86
+CMAKE_CUDA_COMPILER:FILEPATH=/usr/local/cuda-13.5/bin/nvcc
+CMAKE_CXX_COMPILER:FILEPATH=/bin/c++
+CMAKE_INSTALL_PREFIX:PATH=/usr/local
+
+
+### engine 210 git
+$ bash -c cd '/root/models-dl/QEngine-210' && git rev-parse HEAD && git describe --tags 2>&1; echo -n 'dirty lines: '; git status --porcelain | wc -l
+[rc=0]
+7793da12c335501fa09e994e13cc9b9363d68810
+v2.1.0
+dirty lines: 0
+
+
+### engine 210 libraries
+$ bash -c cd '/root/models-dl/QEngine-210' && find . -name 'libq*.so*' -type f 2>/dev/null | head -20 | xargs -r sha256sum
+[rc=0]
+
+
+### engine 210 build options
+$ bash -c cd '/root/models-dl/QEngine-210' && grep -E '^(CMAKE_BUILD_TYPE|CMAKE_CUDA_ARCHITECTURES|CMAKE_CUDA_COMPILER|CMAKE_C_COMPILER|CMAKE_CXX_COMPILER|CMAKE_INSTALL_PREFIX):' build/CMakeCache.txt 2>&1 | head -20
+[rc=0]
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_CUDA_ARCHITECTURES:UNINITIALIZED=86
+CMAKE_CUDA_COMPILER:STRING=/usr/local/cuda/bin/nvcc
+CMAKE_CXX_COMPILER:FILEPATH=/bin/c++
+CMAKE_INSTALL_PREFIX:PATH=/usr/local
+

@@ -1,0 +1,50 @@
+# Аудит памяти хоста AI (Proxmox), 2026-12-10T12:59:45+03:00
+
+## /proc/meminfo (ключевые поля)
+MemTotal:       263756212 kB
+MemFree:        24041472 kB
+MemAvailable:   29995520 kB
+Buffers:          260976 kB
+Cached:         41814892 kB
+SwapTotal:       8388604 kB
+SwapFree:        1384872 kB
+Dirty:              5040 kB
+AnonPages:      187369512 kB
+Shmem:           8580360 kB
+CommitLimit:    140266708 kB
+Committed_AS:   235662496 kB
+
+## cgroup2: лимиты и счётчики контейнеров
+CT$ct:
+  memory.current     85358456832 
+  memory.max         214748364800 
+  memory.events      low 0 high 0 max 0 oom 0 oom_kill 1 oom_group_kill 0 sock_throttled 4 
+  memory.events.local low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0 
+CT$ct:
+  memory.current     93142249472 
+  memory.max         209715200000 
+  memory.events      low 0 high 0 max 0 oom 0 oom_kill 1 oom_group_kill 0 sock_throttled 340 
+  memory.events.local low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0 
+CT$ct:
+  memory.current     6993870848 
+  memory.max         34359738368 
+  memory.events      low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0 
+  memory.events.local low 0 high 0 max 0 oom 0 oom_kill 0 oom_group_kill 0 sock_throttled 0 
+
+## Топ RSS сейчас
+2598009 116358372 strata-host
+2817067 81809036 python3
+  12641 8364712 kvm
+ 930207 7157652 kvm
+  10023 4706380 hermes-llm
+  10030 1817164 hermes-embed
+  12765 410192 hermes
+  10033 284580 whisper-tts
+
+## Процессы стенда и CT130
+2598009 116358372 01:01:24 Thu Dec 10 11:58:20 2026
+
+## Итоговые счётчики OOM в журнале ядра
+всего oom-kill за сегодня: 2
+Dec 10 11:57:52 AI kernel: Out of memory: Killed process 2111747 (strata-host) total-vm:198048216kB, anon-rss:91281444kB, file-rss:27260024kB, shmem-rss:4895724kB, UID:100999 pgtables:252712kB oom_score_adj:0
+Dec 10 12:22:27 AI kernel: Out of memory: Killed process 2501136 (python3) total-vm:253185780kB, anon-rss:111333700kB, file-rss:70504kB, shmem-rss:2684968kB, UID:100000 pgtables:231560kB oom_score_adj:0
