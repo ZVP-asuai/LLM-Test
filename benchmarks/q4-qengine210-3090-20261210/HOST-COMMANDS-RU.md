@@ -26,7 +26,7 @@ smoke-проверок. Дальше агент работает сам: `abfast
 curl -fsSL https://raw.githubusercontent.com/ZVP-asuai/LLM-Test/qwen4-qengine-210-3090-20261210/benchmarks/q4-qengine210-3090-20261210/host/q4-host.sh -o /root/q4-host.sh && chmod +x /root/q4-host.sh && sha256sum /root/q4-host.sh
 ```
 
-Ожидаемая контрольная сумма: `a8db4637cf68a7e13d94f1b22a989fccec52acc0b7d00f6161d2d5a367417ca5`.
+Ожидаемая контрольная сумма: `d458f2b9f674b52f268d55de293fd5b3feb0712d486cda49d08be020ceea8543`.
 Если сумма другая или хост не выходит на GitHub — не запускать, сообщить агенту.
 
 ## Шаг 1. Снимок состояния (ничего не меняет)

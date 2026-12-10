@@ -343,12 +343,17 @@ def calibrate(ctx, variant):
 
 
 def alloc(ctx, slot):
-    """The variant of a run slot. A slot keeps its variant, so an interrupted battery resumes without repeats."""
+    """The variant of a run slot. A slot keeps its variant, so an interrupted battery resumes without repeats.
+    The id carries a per-slot salt: plain per-ctx counters collided across sweep families (abfast and ctl both
+    reached "006" at ctx=262144, same prompt text) and the prefix cache answered the whole prompt, so the run
+    went out invalid with prefill ~0 tok/s. The salt is deterministic per (slot, ctx, n) — persisted in
+    plan.json, so both A/B engines still get the identical text for the same slot."""
     k = "alloc:" + slot
     if k not in PLAN:
         n = PLAN.get("next:%d" % ctx, 0) + 1
         PLAN["next:%d" % ctx] = n
-        PLAN[k] = "%03d" % n
+        salt = hashlib.md5(("%s|%d|%d" % (slot, ctx, n)).encode()).hexdigest()[:4]
+        PLAN[k] = "%03d-%s" % (n, salt)
         plan_save()
     return PLAN[k]
 
