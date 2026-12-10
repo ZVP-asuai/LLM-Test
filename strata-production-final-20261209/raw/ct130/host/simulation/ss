@@ -1,0 +1,12 @@
+#!/bin/bash
+# Подделка ss: слушает ли кто-то порт сервиса — state/port; число открытых соединений — state/conn.
+T=/tmp/ct130t; S=$T/state
+case "$*" in
+  *"-Hltnp"*) [ -e "$S/port" ] && echo 'LISTEN 0 128 0.0.0.0:8080 0.0.0.0:* users:(("python3",pid=332,fd=9))';;
+  *"-Hltn"*) [ -e "$S/port" ] && echo 'LISTEN 0 128 0.0.0.0:8080 0.0.0.0:*';;
+  *"state established"*)
+    n=$(cat "$S/conn" 2>/dev/null || echo 0); i=0
+    while [ "$i" -lt "${n:-0}" ]; do i=$((i + 1)); echo "ESTAB 0 0 127.0.0.1:8080 127.0.0.1:$((55000 + i))"; done;;
+  *) echo "mock ss: неизвестный запрос: $*" >&2; exit 1;;
+esac
+exit 0

@@ -1,0 +1,16 @@
+#!/bin/bash
+# Подделка install для имитационных испытаний: владелец и группа игнорируются (в Git Bash пользователя strata нет);
+# поддержка только форм, которые применяют сценарии: install -d [-o X -g Y] КАТАЛОГ и install [-m M] ФАЙЛ КУДА.
+d=0; src=""; dst=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -d) d=1;;
+    -o|-g|-m) shift;;
+    -*) ;;
+    *) if [ -z "$src" ]; then src="$1"; else dst="$1"; fi;;
+  esac
+  shift
+done
+if [ "$d" = 1 ]; then mkdir -p "$src"; exit $?; fi
+[ -n "$dst" ] || { echo "install: не задано назначение" >&2; exit 1; }
+if [ -d "$dst" ]; then cp "$src" "$dst/"; else cp "$src" "$dst"; fi

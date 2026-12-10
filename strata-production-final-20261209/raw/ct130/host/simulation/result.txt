@@ -1,0 +1,170 @@
+старт 2026-12-10 07:48:24
+подмен путей: 23 строк в cleanup, 8 в apply
+без подмены осталось: /tmp/ct130t/src/ct130-cleanup.sh:0 /tmp/ct130t/src/ct130-apply.sh:0 /tmp/ct130t/src/ct130-precheck.sh:0 /tmp/ct130t/src/ct130-rollback.sh:0 
+== A. ct130-apply.sh
+mv: cannot move '/tmp/ct130t/log' to '/tmp/ct130t/log-1': Permission denied
+  PASS A1 код выхода = 0
+  PASS A1 вызов precheck: есть «precheck-stub --before-stop»
+  PASS A1 вызов precheck: нет «allow-no-key»
+  PASS A1 план: есть «которые будут остановлены и отключены: qwen-3.8v-flash-u-256k.service»
+  PASS A1 юнит: есть «EnvironmentFile=-/tmp/ct130t/etc-strata/strata.env»
+  PASS A1 юнит: есть «STRATA_ALLOWED_HOSTS=192.168.1.130,127.0.0.1»
+  PASS A1 юнит: нет «192.168.1.128»
+  PASS A1: есть «=== --dry: ничего не изменено»
+  PASS A1 systemctl: нет « stop »
+  PASS A1 systemctl: нет « disable »
+  PASS есть /tmp/strata-final.service.ct130.preview
+  PASS A2 код выхода = 0
+  PASS A2 вызов precheck: есть «precheck-stub --before-stop --allow-no-key»
+  PASS A2: есть «БЕЗ ключа API (--no-key)»
+  PASS A3 код выхода = 2
+  PASS A3: есть «ключ --no-key неприменим»
+  PASS есть /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+  PASS A4 код выхода = 0
+  PASS A4 порядок действий = stop qwen-3.8v-flash-u-256k.service|disable qwen-3.8v-flash-u-256k.service|daemon-reload|enable strata-final.service|start strata-final.service|
+  PASS A4 сохранённое состояние = qwen-3.8v-flash-u-256k.service enabled active
+  PASS A4: есть «открытых соединений клиентов с портом 18080 перед остановкой: 3»
+  PASS A4 установленный юнит: есть «EnvironmentFile=-/tmp/ct130t/etc-strata/strata.env»
+  PASS A4: есть «КОНТРОЛЬ ДОСТУПА БЕЗ КЛЮЧА (127.0.0.1:18080): без ключа -> 200»
+  PASS A4: есть «КОНТРОЛЬ ОТВЕТА: ожидается 391 — СОВПАЛО»
+  PASS A4: есть «ВНИМАНИЕ: сервис работает без ключа API»
+  PASS A4: есть «=== ct130-apply завершён»
+  PASS A4 запрос к API без Authorization = {"mode":"ok-nokey","auth":"no"
+  PASS есть /tmp/ct130t/state/active/strata-final.service
+  PASS есть /tmp/ct130t/state/enabled/strata-final.service
+  PASS удалено /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+  PASS удалено /tmp/ct130t/state/enabled/qwen-3.8v-flash-u-256k.service
+  PASS A5 код выхода = 1
+  PASS A5: есть «НЕ СОВПАЛО»
+  PASS A5: есть «нет ответа 391»
+  PASS A5: есть «=== ct130-rollback»
+  PASS A5 откат: есть «снова запущен qwen-3.8v-flash-u-256k.service»
+  PASS есть /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+  PASS есть /tmp/ct130t/state/enabled/qwen-3.8v-flash-u-256k.service
+  PASS удалено /tmp/ct130t/state/active/strata-final.service
+  PASS удалено /tmp/ct130t/state/enabled/strata-final.service
+  PASS A6 код выхода = 1
+  PASS A6: есть «из сети сервис не отвечает без ключа»
+  PASS A6 откат: есть «снова запущен qwen-3.8v-flash-u-256k.service»
+  PASS есть /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+  PASS удалено /tmp/ct130t/state/active/strata-final.service
+  PASS A6 порядок действий при откате = stop qwen-3.8v-flash-u-256k.service|disable qwen-3.8v-flash-u-256k.service|daemon-reload|enable strata-final.service|start strata-final.service|disable --now strata-final.service|enable qwen-3.8v-flash-u-256k.service|start qwen-3.8v-flash-u-256k.service|
+  PASS A6b код выхода = 1
+  PASS A6b причина: есть «КОНТРОЛЬ API: запрос не прошёл — HTTP 401 Unauthorized»
+  PASS A6b: есть «сервис не ответил на запрос API»
+  PASS A6b откат: есть «снова запущен qwen-3.8v-flash-u-256k.service»
+  PASS есть /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+  PASS удалено /tmp/ct130t/state/active/strata-final.service
+  PASS A7 код выхода = 1
+  PASS A7: есть «и без ключа, и с неверным ключом»
+  PASS A7 откат: есть «снова запущен qwen-3.8v-flash-u-256k.service»
+  PASS A8 код выхода = 0
+  PASS A8: есть «КОНТРОЛЬ КЛЮЧА (127.0.0.1:18080): без ключа -> 401; с неверным ключом -> 401»
+  PASS A8: есть «=== ct130-apply завершён»
+  PASS A8 запрос с ключом: есть «"auth":"yes"»
+  PASS A9 код выхода = 1
+  PASS A9: есть «юнит не перешёл в рабочее состояние»
+  PASS A9 откат: есть «снова запущен qwen-3.8v-flash-u-256k.service»
+  PASS есть /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+  PASS A10 код выхода = 1
+  PASS A10: есть «память карт не освободилась»
+  PASS A10 откат: есть «снова запущен qwen-3.8v-flash-u-256k.service»
+  PASS A10 юнит новой службы не установлен
+  PASS A11 код выхода = 1
+  PASS A11: есть «предварительная проверка не пройдена — ничего не меняется»
+  PASS A11 ничего не менялось
+  PASS есть /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+  PASS есть /tmp/ct130t/state/enabled/qwen-3.8v-flash-u-256k.service
+  PASS A12 код выхода = 0
+  PASS A12: есть «без --yes ничего не изменено»
+  PASS A12 ничего не менялось
+  PASS A13 код выхода = 2
+  PASS A13: есть «неизвестный ключ --bogus»
+  PASS A14 первый запуск: код выхода = 0
+  PASS A14 повторный запуск: код выхода = 0
+  PASS A14 повторный запуск: есть «strata-final уже работает — повторный перенос не нужен»
+  PASS A14 при повторном запуске ничего не выполнялось
+  PASS A14 повторный запуск: нет «КОНТРОЛЬ»
+  PASS A14 сохранённое состояние не переписано = qwen-3.8v-flash-u-256k.service enabled active
+  PASS есть /tmp/ct130t/state/active/strata-final.service
+  PASS удалено /tmp/ct130t/state/active/qwen-3.8v-flash-u-256k.service
+== R. ct130-rollback.sh
+  PASS R1 код выхода = 0
+  PASS R1 действия = disable --now strata-final.service|enable qwen-3.8v-flash-u-256k.service|start qwen-3.8v-flash-u-256k.service|
+  PASS R1: есть «снова запущен qwen-3.8v-flash-u-256k.service (до переноса был: enabled, active)»
+  PASS удалено /tmp/ct130t/state/active/strata-final.service
+  PASS удалено /tmp/ct130t/state/enabled/strata-final.service
+  PASS R2 код выхода = 0
+  PASS R2: есть «список прежних юнитов не найден»
+  PASS R2: есть «например qwen-3.8v-flash-u-256k.service»
+== P. ct130-precheck.sh (настоящий, окружение неполное — оцениваются строки о ключе и юнитах)
+  PASS P1 код выхода = 1
+  PASS P1: есть «FAIL  /tmp/ct130t/etc-strata/strata.env не найден или не задаёт STRATA_API_KEY — сервис в сети без ключа не запускается»
+  PASS P1: есть «=== precheck: НЕ ПРОЙДЕНА»
+  PASS P1 перечень юнитов: есть «qwen-3.8v-flash-u-256k.service enabled enabled»
+  PASS P1 перечень юнитов: есть «strata-night-unload.service static»
+  PASS P1 кто слушает 8080: есть «python3",pid=332»
+  PASS P1: есть «WARN  порт 8080 занят прежним экземпляром»
+  PASS P2: есть «WARN  /tmp/ct130t/etc-strata/strata.env не найден или не задаёт STRATA_API_KEY — сервис будет запущен БЕЗ ключа API»
+  PASS P2: нет «FAIL  /tmp/ct130t/etc-strata/strata.env»
+  PASS P3: есть «OK    /tmp/ct130t/etc-strata/strata.env задаёт STRATA_API_KEY»
+  PASS P4: есть «FAIL  /tmp/ct130t/etc-strata/strata.env не найден»
+  PASS P5 код выхода = 2
+== C. ct130-cleanup.sh (настоящий)
+  PASS C1 код выхода = 0
+  PASS C1 список: есть «UNIT	qwen-3.8v-flash-u-256k.service	»
+  PASS C1 список: есть «UNIT	strata-night-unload.service	»
+  PASS C1 список: есть «UNIT	strata-night-unload.timer	»
+  PASS C1 список: есть «/tmp/ct130t/etc-systemd/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215	»
+  PASS C1 список: есть «/tmp/ct130t/etc-systemd/multi-user.target.wants/qwen-3.8v-flash-u-256k.service	»
+  PASS C1 список: есть «/tmp/ct130t/etc-systemd/timers.target.wants/strata-night-unload.timer	»
+  PASS C1 список: есть «/tmp/ct130t/usr-local-sbin/vram-reserve-apply.sh	»
+  PASS C1 список: есть «/tmp/ct130t/var-lib/strata-data/mtp	»
+  PASS C1 список: есть «/tmp/ct130t/var-lib/strata-data/packs	»
+  PASS C1 список: есть «/tmp/ct130t/var-lib/strata-data/prod-qwen	»
+  PASS C1 список: есть «/tmp/ct130t/opt/strata-0221	»
+  PASS C1 список: есть «/tmp/ct130t/homedir/user/.cache/strata	»
+  PASS C1 список: нет «strata-final»
+  PASS C1 список: нет «ssh.service»
+  PASS C1 список: нет «nvidia-host»
+  PASS C1 список: нет «something-else»
+  PASS C1 список: нет «final-20261209/config-ct130.json»
+  PASS C1 список: нет «.bashrc»
+  PASS C1 список: нет «strata-notes.txt»
+  PASS C1: есть «KEEP   /tmp/ct130t/var-lib/strata-data/final-20261209»
+  PASS C1 неизвестное: есть «strata-notes.txt»
+  PASS C2 код выхода = 0
+  PASS C2 действия с юнитами = disable --now strata-night-unload.service|disable --now strata-night-unload.timer|disable --now qwen-3.8v-flash-u-256k.service|daemon-reload|
+  PASS удалено /tmp/ct130t/etc-systemd/qwen-3.8v-flash-u-256k.service
+  PASS удалено /tmp/ct130t/etc-systemd/qwen-3.8v-flash-u-256k.service.bak-20261118-prod0215
+  PASS удалено /tmp/ct130t/etc-systemd/multi-user.target.wants/qwen-3.8v-flash-u-256k.service
+  PASS удалено /tmp/ct130t/etc-systemd/strata-night-unload.service
+  PASS удалено /tmp/ct130t/etc-systemd/strata-night-unload.timer
+  PASS удалено /tmp/ct130t/etc-systemd/timers.target.wants/strata-night-unload.timer
+  PASS удалено /tmp/ct130t/usr-local-sbin/vram-reserve-apply.sh
+  PASS удалено /tmp/ct130t/var-lib/strata-data/mtp
+  PASS удалено /tmp/ct130t/var-lib/strata-data/packs
+  PASS удалено /tmp/ct130t/var-lib/strata-data/prod-qwen
+  PASS удалено /tmp/ct130t/opt/strata-0221
+  PASS удалено /tmp/ct130t/homedir/user/.cache/strata
+  PASS есть /tmp/ct130t/etc-systemd/strata-final.service
+  PASS есть /tmp/ct130t/etc-systemd/multi-user.target.wants/strata-final.service
+  PASS есть /tmp/ct130t/etc-systemd/ssh.service
+  PASS есть /tmp/ct130t/opt/nvidia-host/lib/libcuda.so
+  PASS есть /tmp/ct130t/opt/something-else
+  PASS есть /tmp/ct130t/var-lib/strata-data/final-20261209/config-ct130.json
+  PASS есть /tmp/ct130t/var-lib/strata-data
+  PASS есть /tmp/ct130t/rootfs/data/strata-notes.txt
+  PASS есть /tmp/ct130t/homedir/user/.bashrc
+  PASS есть /tmp/ct130t/var-lib/strata-data/final-20261209/ct130/state/cleanup-done.txt
+  PASS есть /tmp/ct130t/state/active/strata-final.service
+  PASS C3 сценарий под сомнением — в неизвестном: есть «vram-reserve-apply»
+  PASS есть /tmp/ct130t/usr-local-sbin/vram-reserve-apply.sh
+  PASS C4 код выхода = 3
+  PASS C4: есть «ОТКАЗ: нет списка»
+  PASS C5 код выхода = 3
+  PASS C5: есть «ОТКАЗ: strata-final не работает»
+
+ИТОГ: пройдено 158, не пройдено 0
+harness rc=0
+финиш 2026-12-10 07:49:14

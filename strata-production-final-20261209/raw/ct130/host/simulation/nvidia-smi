@@ -1,0 +1,13 @@
+#!/bin/bash
+# Подделка nvidia-smi: занятая память карт — /tmp/ct130t/state/vram (строки «индекс, МиБ»).
+T=/tmp/ct130t; S=$T/state
+case "$*" in
+  *"--query-gpu=memory.used --format=csv,noheader,nounits"*) awk -F', ' '{print $2}' "$S/vram";;
+  *"--query-gpu=memory.used --format=csv,noheader"*) awk -F', ' '{print $2}' "$S/vram";;
+  "-L") echo 'GPU 0: NVIDIA GeForce RTX 3080 20GB (UUID: GPU-367a)'; echo 'GPU 1: NVIDIA GeForce RTX 3080 20GB (UUID: GPU-b769)';;
+  *"--query-gpu=driver_version"*) echo 620.70.06;;
+  *"--query-compute-apps"*) ;;
+  *"--query-gpu=index,name,memory.used"*) awk -F', ' '{print $1", NVIDIA GeForce RTX 3080 20GB, "$2" MiB, 45, 120 W"}' "$S/vram";;
+  *"--query-gpu=index,memory.used"*) awk -F', ' '{print $1", "$2}' "$S/vram";;
+  *) echo "mock nvidia-smi: неизвестный запрос: $*" >&2; exit 1;;
+esac

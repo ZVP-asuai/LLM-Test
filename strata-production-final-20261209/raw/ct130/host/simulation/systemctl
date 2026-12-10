@@ -1,0 +1,66 @@
+#!/bin/bash
+# Подделка systemctl для имитационных испытаний: состояние юнитов — файлы в /tmp/ct130t/state.
+# Имя юнита без суффикса (strata-final) означает то же, что с суффиксом .service — как в systemd.
+T=/tmp/ct130t; S=$T/state; E=$T/etc-systemd
+printf '%s\n' "$*" >> "$T/log/systemctl.log"
+a=("$@")
+while [ ${#a[@]} -gt 0 ]; do case "${a[0]}" in --no-legend|--plain|--all|--no-pager) a=("${a[@]:1}");; *) break;; esac; done
+cmd=${a[0]}
+case "$cmd" in is-active|is-enabled) if [ "${a[1]:-}" = --quiet ]; then a=("${a[0]}" "${a[@]:2}"); fi;; esac
+en(){ [ -e "$S/enabled/$1" ]; }
+ac(){ [ -e "$S/active/$1" ]; }
+hasinstall(){ [ -e "$E/$1" ] && grep -q '^\[Install\]' "$E/$1"; }
+# n ИМЯ — каноническое имя юнита (шаблон strata@ без суффикса не дополняется)
+n(){ case "$1" in *.service|*.timer|*.target|*.socket|*.path|*.mount|*.slice|*.scope|*@"") echo "$1";; *) echo "$1.service";; esac; }
+case "$cmd" in
+  list-unit-files)
+    pats=("${a[@]:1}")
+    for f in "$E"/*.service "$E"/*.timer; do
+      [ -e "$f" ] || continue; b=$(basename "$f"); m=0
+      for p in "${pats[@]}"; do [[ "$b" == $p ]] && m=1; done
+      [ "$m" = 1 ] || continue
+      if en "$b"; then st=enabled; elif hasinstall "$b"; then st=disabled; else st=static; fi
+      echo "$b $st enabled"
+    done;;
+  list-units)
+    pats=("${a[@]:1}")
+    for f in "$S"/active/*; do
+      [ -e "$f" ] || continue; b=$(basename "$f"); m=0
+      for p in "${pats[@]}"; do [[ "$b" == $p ]] && m=1; done
+      [ "$m" = 1 ] || continue
+      echo "$b loaded active running -"
+    done;;
+  is-active)
+    u=$(n "${a[1]}"); if ac "$u"; then echo active; exit 0; else echo inactive; exit 3; fi;;
+  is-enabled)
+    u=$(n "${a[1]}"); if en "$u"; then echo enabled; elif hasinstall "$u"; then echo disabled; else echo static; fi;;
+  stop)
+    u=$(n "${a[1]}"); [ -e "$S/stop_fail_$u" ] && exit 1
+    rm -f "$S/active/$u"; echo "stop $u" >> "$T/log/actions.log"
+    case "$u" in strata-final.service) printf '0, 300\n1, 300\n' > "$S/vram";; qwen-*) [ -e "$S/keepvram" ] || printf '0, 300\n1, 300\n' > "$S/vram";; esac;;
+  disable)
+    if [ "${a[1]:-}" = --now ]; then u=$(n "${a[2]}"); rm -f "$S/active/$u"; echo "disable --now $u" >> "$T/log/actions.log"; else u=$(n "${a[1]}"); fi
+    rm -f "$S/enabled/$u"; [ "${a[1]:-}" = --now ] || echo "disable $u" >> "$T/log/actions.log"
+    case "$u" in strata-final.service) [ "${a[1]:-}" = --now ] && printf '0, 300\n1, 300\n' > "$S/vram";; esac;;
+  enable)
+    u=$(n "${a[1]}"); mkdir -p "$S/enabled"; touch "$S/enabled/$u"; echo "enable $u" >> "$T/log/actions.log";;
+  start)
+    u=$(n "${a[1]}"); if [ -e "$S/start_fail_$u" ]; then exit 1; fi
+    mkdir -p "$S/active"; touch "$S/active/$u"; echo "start $u" >> "$T/log/actions.log"
+    case "$u" in strata-final.service) printf '0, 18000\n1, 18500\n' > "$S/vram";; qwen-*) [ -e "$S/keepvram" ] || printf '0, 500\n1, 500\n' > "$S/vram";; esac;;
+  daemon-reload) echo "daemon-reload" >> "$T/log/actions.log";;
+  show)
+    u=$(n "${a[1]}")
+    for x in "${a[@]:2}"; do
+      case "$x" in
+        -p) ;;
+        ActiveState) ac "$u" && echo ActiveState=active || echo ActiveState=inactive;;
+        SubState) ac "$u" && echo SubState=running || echo SubState=dead;;
+        NRestarts) echo NRestarts=0;;
+        Result) echo Result=success;;
+        *) echo "$x=";;
+      esac
+    done;;
+  *) echo "mock systemctl: неизвестная команда: $cmd" >&2; exit 1;;
+esac
+exit 0

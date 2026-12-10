@@ -1,0 +1,8 @@
+#!/bin/bash
+# Подделка id для имитационных испытаний: сценарии требуют root; пользователь strata считается существующим.
+case "$*" in
+  -u) echo 0;;
+  strata) echo "uid=997(strata) gid=997(strata) groups=997(strata)";;
+  *) echo "uid=0(root) gid=0(root) groups=0(root)";;
+esac
+exit 0

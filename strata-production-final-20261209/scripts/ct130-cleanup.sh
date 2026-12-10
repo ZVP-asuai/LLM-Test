@@ -8,8 +8,12 @@
 # /var/lib/strata-data, файл ключа /etc/strata/strata.env, юнит strata-final.service и его ссылка автозапуска,
 # смонтированные хранилища, /opt/nvidia-host, системные библиотеки и пакеты.
 # После очистки вернуть прежний экземпляр Strata можно только из внешней резервной копии контейнера (vzdump на HDD-BACKUP).
+# Версия 2 (10.12.2026): перечень охватывает фактический прежний экземпляр CT130 — юнит qwen-3.8v-flash-u-256k.service,
+# его копии-файлы (.bak-*), таймеры «strata*» и их ссылки автозапуска, вспомогательный сценарий прежнего юнита
+# /usr/local/sbin/vram-reserve-apply.sh (только если на него не ссылается остающийся юнит).
 set -u
 F=/var/lib/strata-data/final-20261209
+OLDUNIT=qwen-3.8v-flash-u-256k.service
 LIST=$F/ct130/state/cleanup-list.txt; UNKNOWN=$F/ct130/state/cleanup-list.unknown.txt; DONE=$F/ct130/state/cleanup-done.txt
 MODE=${1:-}
 [ "$MODE" = --dry ] || [ "$MODE" = --yes ] || { echo "использование: ct130-cleanup.sh --dry | --yes"; exit 2; }
@@ -41,14 +45,32 @@ if [ "$MODE" = --dry ]; then
          printf '%s\t%s\t%s\n' "$p" "$(sz "$p")" "$why" >> "$LIST"; echo "DELETE $p ($(sz "$p")) — $why"; }
   unk(){ local p=$1 why=$2; [ -e "$p" ] || [ -L "$p" ] || return 0; covered "$p" && return 0
          printf '%s\t%s\t%s\n' "$p" "$(sz "$p")" "$why" >> "$UNKNOWN"; echo "UNKNOWN $p ($(sz "$p")) — $why"; }
-  echo "--- прежние юниты Strata (всё, кроме strata-final.service)"
-  for u in /etc/systemd/system/strata*.service /etc/systemd/system/strata*.service.d /etc/systemd/system/multi-user.target.wants/strata*; do
+  echo "--- прежние юниты Strata (всё, кроме strata-final.service): файлы юнитов и таймеров, фрагменты, ссылки автозапуска, копии файлов"
+  for u in /etc/systemd/system/strata*.service /etc/systemd/system/strata*.timer /etc/systemd/system/strata*.service.d \
+           /etc/systemd/system/"$OLDUNIT" /etc/systemd/system/"$OLDUNIT".d /etc/systemd/system/"$OLDUNIT".bak-* \
+           /etc/systemd/system/multi-user.target.wants/strata* /etc/systemd/system/multi-user.target.wants/"$OLDUNIT" \
+           /etc/systemd/system/timers.target.wants/strata*; do
     [ -e "$u" ] || [ -L "$u" ] || continue
-    case "$(basename "$u")" in strata-final.service|strata-final.service.d) continue;; esac
-    n=$(basename "$u" | sed 's/\.service\.d$//; s/\.service$//')
-    if [ -d "$u" ] || [ -L "$u" ]; then add "$u" "фрагмент или ссылка автозапуска юнита $n"
-    else printf 'UNIT\t%s\t-\tпрежний юнит Strata\n' "$n" >> "$LIST"; echo "UNIT  $n ($(systemctl is-enabled "$n" 2>/dev/null)/$(systemctl is-active "$n" 2>/dev/null)) — прежний юнит Strata"; fi
+    b=$(basename "$u")
+    case "$b" in strata-final.service|strata-final.service.d) continue;; esac
+    if [ -d "$u" ] || [ -L "$u" ] || [ "${b%.service}" = "$b" -a "${b%.timer}" = "$b" ]; then
+      add "$u" "фрагмент, ссылка автозапуска или копия файла прежнего юнита Strata: ${b%%.service*}"
+    else
+      printf 'UNIT\t%s\t-\tпрежний юнит Strata\n' "$b" >> "$LIST"
+      echo "UNIT  $b ($(systemctl is-enabled "$b" 2>/dev/null)/$(systemctl is-active "$b" 2>/dev/null)) — прежний юнит Strata"
+    fi
   done
+  echo "--- вспомогательный сценарий прежнего юнита (резерв VRAM через /v1/vram)"
+  V=/usr/local/sbin/vram-reserve-apply.sh
+  if [ -e "$V" ]; then
+    keep=0
+    while read -r f; do
+      [ -n "$f" ] || continue
+      awk -F'\t' -v p="$f" -v b="$(basename "$f")" '$1 == p || ($1 == "UNIT" && $2 == b) { found = 1 } END { exit found ? 0 : 1 }' "$LIST" || keep=1
+    done < <(grep -rl 'vram-reserve-apply' /etc/systemd/system 2>/dev/null)
+    if [ "$keep" = 1 ]; then unk "$V" "на него ссылается юнит, который не удаляется: $(grep -rl 'vram-reserve-apply' /etc/systemd/system 2>/dev/null | tr '\n' ' ')"
+    else add "$V" "вспомогательный сценарий прежнего юнита: резерв VRAM через /v1/vram (ExecStartPost)"; fi
+  fi
   echo "--- данные и версии Strata вне final-20261209"
   for d in /var/lib/strata-data/* /var/lib/strata* /opt/strata* /opt/Strata* /usr/local/strata* /srv/strata*; do
     [ -e "$d" ] || [ -L "$d" ] || continue; add "$d" "прежняя версия или данные Strata"; done
@@ -76,10 +98,10 @@ fi
 while IFS=$'\t' read -r p s why; do
   [ -n "$p" ] || continue
   if [ "$p" = UNIT ]; then
-    n=$s; u=/etc/systemd/system/$n.service
-    case "$n" in strata-final|strata-final.service) echo "ПРОПУЩЕН юнит $n (новая конфигурация)"; continue;; esac
+    n=$s; u=/etc/systemd/system/$n
+    case "$n" in strata-final|strata-final.service|strata-final.timer) echo "ПРОПУЩЕН юнит $n (новая конфигурация)"; continue;; esac
     [ "$n" = strata@ ] || systemctl disable --now "$n" 2>&1 | grep -v '^$' | sed 's/^/      /'
-    for f in "$u" "$u.d" "/etc/systemd/system/multi-user.target.wants/$n.service"; do
+    for f in "$u" "$u.d" "/etc/systemd/system/multi-user.target.wants/$n" "/etc/systemd/system/timers.target.wants/$n"; do
       [ -e "$f" ] || [ -L "$f" ] || continue; safe "$f" || continue
       rm -rf --one-file-system -- "$f" && printf 'УДАЛЁН юнит %s — прежний юнит Strata\n' "$f" | tee -a "$DONE"; done
     continue
@@ -90,8 +112,8 @@ while IFS=$'\t' read -r p s why; do
   fi
 done < "$LIST"
 systemctl daemon-reload
-echo "--- юниты Strata после очистки:"; systemctl list-unit-files --no-legend --plain 'strata*' 2>/dev/null | sed 's/^/      /'
+echo "--- юниты Strata после очистки:"; systemctl list-unit-files --no-legend --plain 'strata*' "$OLDUNIT" 2>/dev/null | sed 's/^/      /'
 echo "--- свободное место: $(df -h /var/lib/strata-data | awk 'NR==2 {print $4 " из " $2}')"
 if systemctl is-active --quiet strata-final && [ -f "$F/config-ct130.json" ]; then echo "      новая служба strata-final по-прежнему активна; журнал удаления: $DONE"
-else echo "ВНИМАНИЕ: после очистки служба strata-final не активна или нет конфигурации — восстановите из внешней резервной копии"; exit 1; fi
+else echo "ВНИМАНИЕ: после очистки служба strata-final не активна или нет конфигурации — восстановьте из внешней резервной копии"; exit 1; fi
 echo "=== ct130-cleanup завершён $(date '+%F %T')"

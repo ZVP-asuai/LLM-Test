@@ -1,21 +1,27 @@
 #!/bin/bash
 # ct130-precheck.sh — проверка готовности CT130 к переносу (только чтение, ничего не меняет; единственная запись —
 # временный файл со списком контрольных сумм модели). Запускать внутри CT130:
-#   pct exec 130 -- bash /var/lib/strata-data/final-20261209/ct130/ct130-precheck.sh [--full-sha] [--before-stop]
+#   pct exec 130 -- bash /var/lib/strata-data/final-20261209/ct130/ct130-precheck.sh [--full-sha] [--before-stop] [--allow-no-key]
 # Код выхода 0 — все обязательные проверки пройдены; 1 — есть препятствие (строки FAIL).
 #   --full-sha     контрольные суммы всех четырёх частей модели (читается 112 ГБ, несколько минут); без него — первой части и mmproj
 #   --before-stop  занятую память карт и занятый порт 8080 считать предупреждением, а не препятствием (так вызывает
 #                  ct130-apply.sh: прежний экземпляр Strata он останавливает сам и дожидается освобождения памяти)
+#   --allow-no-key отсутствие файла ключа API считать предупреждением, а не препятствием (так вызывает ct130-apply.sh --no-key;
+#                  только по решению владельца: сервис будет доступен без ключа всем, кто достигает порта 8080)
+# Версия 2 (10.12.2026): прежний экземпляр CT130 работает под юнитом qwen-3.8v-flash-u-256k.service (не «strata*») — он
+# показывается в перечне юнитов вместе с «strata*»; добавлен ключ --allow-no-key.
 set -u
 F=/var/lib/strata-data/final-20261209
 MODEL="/mnt/models-store/Qwen 3.8V Flash Next/Qwen 3.8V Flash (Q4) U"
 LAB_CPUSET="0,4,18-20,22,36,42-44,46-50,52-53,56,58-63"
 LAB_DRIVER="620.70.06"
-FULL=0; BEFORE=0
+FULL=0; BEFORE=0; NOKEY=0
+OLDUNIT=qwen-3.8v-flash-u-256k.service
 for a in "$@"; do
   case "$a" in
     --full-sha) FULL=1;;
     --before-stop) BEFORE=1;;
+    --allow-no-key) NOKEY=1;;
     *) echo "неизвестный ключ $a"; exit 2;;
   esac
 done
@@ -108,10 +114,13 @@ done < "$F/ct130/.sha-model.expected"
 rm -f "$F/ct130/.sha-model.expected"
 # 7. ключ API (не печатается), действующие юниты Strata, порт
 ENVF=/etc/strata/strata.env
-if [ -f "$ENVF" ] && grep -q '^STRATA_API_KEY=..*' "$ENVF"; then ok "$ENVF задаёт STRATA_API_KEY"; else fail "$ENVF не найден или не задаёт STRATA_API_KEY — сервис в сети без ключа не запускается"; fi
+if [ -f "$ENVF" ] && grep -q '^STRATA_API_KEY=..*' "$ENVF"; then ok "$ENVF задаёт STRATA_API_KEY"
+elif [ "$NOKEY" = 1 ]; then warn "$ENVF не найден или не задаёт STRATA_API_KEY — сервис будет запущен БЕЗ ключа API (--allow-no-key): им сможет воспользоваться любой, кто достигает порта 8080"
+else fail "$ENVF не найден или не задаёт STRATA_API_KEY — сервис в сети без ключа не запускается (без ключа — только по решению владельца: --allow-no-key)"; fi
 echo "---  юниты Strata в CT130 (их останавливает ct130-apply.sh, возвращает ct130-rollback.sh):"
-systemctl list-units --all --no-legend --plain 'strata*' 2>/dev/null | sed 's/^/      /'
-systemctl list-unit-files --no-legend --plain 'strata*.service' 2>/dev/null | sed 's/^/      /'
+systemctl list-units --all --no-legend --plain 'strata*' "$OLDUNIT" 2>/dev/null | sed 's/^/      /'
+systemctl list-unit-files --no-legend --plain 'strata*.service' "$OLDUNIT" 2>/dev/null | sed 's/^/      /'
+echo "---  кто слушает порт 8080:"; ss -Hltnp 'sport = :8080' 2>/dev/null | cut -c1-200 | sed 's/^/      /'
 if [ -n "$(ss -Hltn 'sport = :8080' 2>/dev/null)" ]; then
   if systemctl is-active --quiet strata-final; then ok "порт 8080 слушает strata-final"
   elif [ "$BEFORE" = 1 ]; then warn "порт 8080 занят прежним экземпляром — он будет остановлен"
