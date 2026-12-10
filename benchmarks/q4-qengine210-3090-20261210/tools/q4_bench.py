@@ -1092,7 +1092,9 @@ def opt_quality(tele, pl, sweep, eng="210"):
     # игл и русского текста поверх большого архива на холодном кэше.
     v = alloc(ctx, "qual:opt360d")
     if rkey(sweep, pl, 0, eng, ctx, "quality", "ru360k") not in done_keys(sweep):
-        do_run(tele, ctx, v, "quality", sweep, pl, max_tokens=4096, tag="ru360k", nat=True)
+        # ignore_eos=False обязателен: без него генерация добивается до потолка и finish=length
+        # гарантирован конструкцией (первая же проверка 10.12, 16:00 это и показала)
+        do_run(tele, ctx, v, "quality", sweep, pl, max_tokens=4096, tag="ru360k", nat=True, ignore_eos=False)
     for tag, prompt, mt, tools in (("ru", SMOKE_TASKS[0][1], 2048, None),
                                    ("prog", SMOKE_TASKS[1][1], 4096, None),
                                    ("logic", SMOKE_TASKS[2][1], 1024, None),
@@ -1104,12 +1106,12 @@ def opt_quality(tele, pl, sweep, eng="210"):
     if um is not None:
         for tag in ("image1", "image2"):        # image, then the same again: the cached path is visible too
             if rkey(sweep, pl, 0, eng, 0, "quality", tag) not in done_keys(sweep):
-                do_run(tele, 0, "vision", "quality", sweep, pl, tag=tag, raw_msgs=um, max_tokens=1024,
+                do_run(tele, 0, "vision", "quality", sweep, pl, tag=tag, raw_msgs=um, max_tokens=2048,
                        ignore_eos=False, nat=True)
     img2 = os.environ.get("Q4_IMAGE2", "")              # the second test image (a photo), "" disables the check
     um2 = vision_msgs(img2) if img2 else None
     if um2 is not None and rkey(sweep, pl, 0, eng, 0, "quality", "photo") not in done_keys(sweep):
-        do_run(tele, 0, "vision", "quality", sweep, pl, tag="photo", raw_msgs=um2, max_tokens=1024,
+        do_run(tele, 0, "vision", "quality", sweep, pl, tag="photo", raw_msgs=um2, max_tokens=2048,
                ignore_eos=False, nat=True)
 
 
