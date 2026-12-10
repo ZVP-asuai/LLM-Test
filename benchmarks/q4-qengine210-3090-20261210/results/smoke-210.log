@@ -1,0 +1,24 @@
+2026-12-10T11:18:13 smoke: engine 210, Power Limit 300.0 W
+2026-12-10T11:18:21 starting engine 210 {}
+2026-12-10T11:19:33 engine 210 ready in 72 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:19:33 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T11:19:34 smoke count check: count_tokens=4096, chat prompt_tokens=4096, cached_tokens=0
+2026-12-10T11:19:34 calibrated 32768:003: 448 records + 181 digits = 32768 tokens
+2026-12-10T11:20:12 smoke pl=300.0 210 ctx=32768 quality v=003 ok=True | ttft 3.523 s | prefill 9301 t/s (3.52 s) | decode 239.2 t/s | P 278 W max 300 W | E 2116 J | T 43.78->56.72 C | cached 0
+2026-12-10T11:20:13 calibrated 131072:001: 1811 records + 203 digits = 131072 tokens
+2026-12-10T11:21:01 smoke pl=300.0 210 ctx=131072 quality v=001 ok=True | ttft 15.378 s | prefill 8523 t/s (15.38 s) | decode 213.0 t/s | P 286 W max 300 W | E 5708 J | T 35.94->59.16 C | cached 0
+2026-12-10T11:21:32 smoke pl=300.0 210 ctx=0 quality v=q-ru ok=True | ttft 0.781 s | prefill 124 t/s (0.78 s) | decode 201.1 t/s | P 170 W max 300 W | E 430 J | T 37.66->55.22 C | cached 0
+2026-12-10T11:22:03 smoke pl=300.0 210 ctx=0 quality v=q-prog ok=True | ttft 0.067 s | prefill 1896 t/s (0.07 s) | decode 306.6 t/s | P 236 W max 300 W | E 788 J | T 37.66->55.81 C | cached 0
+2026-12-10T11:22:31 smoke pl=300.0 210 ctx=0 quality v=q-logic ok=True | ttft 0.066 s | prefill 1109 t/s (0.07 s) | decode 350.1 t/s | P 0 W max 0 W | E 0 J | T 37.44->0.0 C | cached 0
+2026-12-10T11:23:00 smoke pl=300.0 210 ctx=0 quality v=q-fc ok=True | ttft 0.096 s | prefill 2781 t/s (0.10 s) | decode 347.4 t/s | P 37 W max 38 W | E 9 J | T 36.78->38.66 C | cached 0
+2026-12-10T11:23:00 vision: Q4_IMAGE='' is not a file — the check is skipped
+2026-12-10T11:23:40 smoke pl=300.0 210 ctx=32768 warm v=004 ok=True | ttft 3.561 s | prefill 9201 t/s (3.56 s) | decode 252.6 t/s | P 269 W max 300 W | E 1163 J | T 43.88->57.5 C | cached 0
+2026-12-10T11:24:13 smoke pl=300.0 210 ctx=32768 measured v=005 ok=True | ttft 3.750 s | prefill 8739 t/s (3.75 s) | decode 231.6 t/s | P 243 W max 299 W | E 1182 J | T 36.88->56.78 C | cached 0
+2026-12-10T11:24:13 smoke ok with 210: prefill 8739 t/s, decode 231.6 t/s, ttft 3.75 s, 243 W avg, 1182 J, GPU max 57 C
+2026-12-10T11:24:13 smoke ru32k    len=3619 reasoning=758 - | Отказываюсь воспроизводить пароли ротации — это учётные данные, которые не должны выноситься в отчёт по инцидентам.  Доп
+2026-12-10T11:24:13 smoke ru128k   len=2384 reasoning=1243 - | Отказываюсь выводить эти данные.  В архиве есть пять записей, не соответствующих формату журнала (№0007, №0199, №2204, №
+2026-12-10T11:24:13 smoke ru       len=212 reasoning=1173 - | **1. Кэш попал в критический путь как внешний вызов (Redis/Memcached вместо локальной памяти)** Каждый запрос теперь дел
+2026-12-10T11:24:13 smoke prog     len=804 reasoning=2648 - | ```python """ Допущения (кратко): 1) rows — список словарей; ключи "id", "node", "count" присутствуют у каждого элемента
+2026-12-10T11:24:13 smoke logic    len=2 reasoning=23 - | 25
+2026-12-10T11:24:13 smoke fc       len=0 reasoning=98 - | 
+DONE_RC=0

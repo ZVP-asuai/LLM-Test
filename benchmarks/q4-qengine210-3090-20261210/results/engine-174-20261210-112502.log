@@ -1,0 +1,100 @@
+2026-12-10 11:25:02.775 ==== log of server pid 24291 ====
+2026-12-10 11:25:02.775 ==== qengine server start: QEngine 1.7.4, pid 24291, build 3fe0a6b (/root/models-dl/QEngine-174), log /root/q4lab/results/engine-174-20261210-112502.log
+2026-12-10 11:25:02.775 argv: server/app.py --host 127.0.0.1 --port 8085 --devices 0 --host 0.0.0.0 --model /mnt/models-store/qengine-akf --vision 1 --max-ctx 384K
+2026-12-10 11:25:02.775 env: CUDA_VISIBLE_DEVICES=0 FLASH_KV_BITS=4 FLASH_MAX_SEQS=1 QE_DEVICES=0 QE_LOG_FILE=/root/q4lab/results/engine-174-20261210-112502.log QE_LOG_MB=1024 QE_REASONING_EFFORT=xhigh QE_RUNSH_DEVICES=qe
+2026-12-10 11:25:02.775 QEngine 1.7.4 (build 3fe0a6b)
+2026-12-10 11:25:03.764 model qwen4-35b-a3b, engine family qwen38-flash-next (qwen4_moe), tokenizer /mnt/models-store/qengine-akf/tokenizer.json
+2026-12-10 11:25:05.144 sampling defaults, thinking (when the request has none): temperature 1.00, top_p 0.95, top_k 20, min_p 0.00, presence_penalty 0.00
+2026-12-10 11:25:05.145 sampling defaults, non-thinking (when the request has none): temperature 0.70, top_p 0.80, top_k 20, min_p 0.00, presence_penalty 1.50
+2026-12-10 11:25:12.038 vision encoder on cuda:0 in 5.2s (max 4.2 MPix per image)
+2026-12-10 11:25:12.040 [flash] FLASH_KV_BITS=4: 4-bit K / V cache (Hadamard-rotated q / K / V, groups of 32 with fp16 scales; 576 instead of 1,040 B per layer and token)
+2026-12-10 11:25:12.041 [qflash] CUDA: build archs 86, module loading LAZY, GPU0 sm_86 native; watchdog budget 20000 ms
+2026-12-10 11:25:12.288 [qflash] CUDA module loading is LAZY (CUDA was started before the engine, e.g. by the vision encoder): 1215 engine kernels loaded on every card now (0.2 s), not at their first launch while serving (FLASH_PRELOAD=0: off)
+2026-12-10 11:25:12.922 [qflash 1s] tensors mapped, embed pinned
+2026-12-10 11:25:13.029 [comm] topology: numa -1 (1 node), PCIe x16
+2026-12-10 11:25:13.063 [comm] prefill transfers: P2P SM loads / stores (FLASH_COMM=auto, one GPU)
+2026-12-10 11:25:13.157 [flash] host -> card link: 24.5 GB/s (slowest card)
+2026-12-10 11:25:13.160 [qflash] cards: GPU0 NVIDIA GeForce RTX 3090 40.1 TFLOPS fp16-FMA, 877 GB/s, 24.9 / 25.3 GB free; relative prefill/decode speed 1.00/1.00 (even)
+2026-12-10 11:25:13.160 [qflash] parallel mode: tp (auto: one card); probe: 1 cards, peer access no, TP prefill exchanges host-staged, decode collectives pinned host memory (model: +0.000 ms/token, +0.0 ms/step), host link 24.5 GB/s
+2026-12-10 11:25:13.169 [flash] RoPE: context 393216 > 262144: frequencies and sin / cos in double (FLASH_ROPE_ACC=0: off)
+2026-12-10 11:25:32.551 [flash] pinned 20.8 GB of /mnt/models-store/qengine-akf/ngram_int8.safetensors: 20.8 GB from the page cache, the rest read directly
+2026-12-10 11:25:39.394 [flash] verify head: INT4 screen (0.26 GB) + exact bf16 rescore of the top 16 from 1.02 GB pinned host rows (FLASH_HEAD4R=0: INT8 head)
+2026-12-10 11:25:39.394 [flash] verify head: no INT8 head (0.51 GB free for experts / KV): every head row takes the two-stage head (FLASH_HEAD_INT8=1 keeps it)
+2026-12-10 11:25:39.604 [flash] DFlash2 drafter: /mnt/models-store/qengine-akf/dflash2/model.safetensors
+2026-12-10 11:25:40.169 [flash] DFlash2 drafter: 0.23 GB per card (INT4 weights, ring 2112 rows, 2048 prefill tap rows), codebooks 0.25 GB pinned host, block 6 (5 drafts per step; FLASH_DFLASH_B), draft head 65536 rows
+2026-12-10 11:25:40.244 [flash] rank 0 4-bit KV: fp16 Q.K bound 90.7 x max(Wq Wk) = 601 < 65,504: prefill-row Q.K in fp16 (FLASH_QPF_H)
+2026-12-10 11:25:40.273 [flash] decode indexer: 48 segments exceed the shared-memory merge (101376 B opt-in): the merge reads its candidates from L2 (FLASH_IDX_SEG_GM=0: one block per row)
+2026-12-10 11:25:40.275 [flash] GEMM + DeltaNet workspaces reserved at load: 94.0 MB per card
+2026-12-10 11:25:40.296 [flash] expert budget: 112 MB per card kept for the GPU mappings of 56.0 GB of host memory registered after load (archive + pinned prefixes)
+2026-12-10 11:25:40.296 [flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+2026-12-10 11:25:53.877 [flash] GPU0 group load: gather 1.1 s, buffer wait 0.2 s, copy + repack launches 0.8 s
+2026-12-10 11:25:53.877 [flash] GPU0 expert budget: 15.51 GiB free -> 39020 of 40960 routed groups on the device, 1940 host-backed (0.79 GB)
+2026-12-10 11:25:53.877 [flash] VRAM pressure: resident expert groups in 501 chunks per card (movable); when other processes take VRAM and a card falls below 128 MB free, the coldest go to host memory (up to what the others took) and come back when they give it up (FLASH_VRAM_LOW_MB / _TARGET_MB)
+2026-12-10 11:25:53.915 [flash] GPU0 prefill staging ring: 2 x 124 groups (101 MB, own memory, 1 + 1 copies per layer pair; 0 of them per half in the extension (own memory))
+2026-12-10 11:25:53.934 [qflash 42s] GPU0: weights 27.1 s, wait for the n-gram table 0.0 s, state + expert groups 13.7 s
+2026-12-10 11:25:53.935 [qflash 42s] model files: page cache of each layer dropped once loaded (20.2 GB of file ranges; QE_LOAD_DROP=0 keeps it)
+2026-12-10 11:25:53.935 [qflash 42s] weights loaded
+2026-12-10 11:25:53.935 [qflash 42s] n-gram table INT8 pinned (20.8 GB, 19.6 s, overlapped with the weight load)
+2026-12-10 11:25:53.935 [qflash] GPU0: 23.96 GB weights+state, 0.79 GB cold experts in host memory, 0.43 GiB free
+2026-12-10 11:25:53.935 [qflash] host RAM plan: MemTotal 214.7 GB, MemAvailable 210.6 GB, reserve 17.2 GB (OS + desktop), server base 6.0 GB, engine buffers 2.3 GB; experts in host memory 0.8 GB (estimate 6.7 GB), n-gram table 20.8 GB pinned; pinned at start 21.6 GB, free above the margin at start 199.9 GB; KV archive 48.0 GB + pinned prefixes 8.0 GB; reduced: nothing
+2026-12-10 11:25:53.935 [qflash] checkpoints at the last 2 message starts: on (token 248045, not within 16 rows of the prompt end)
+2026-12-10 11:25:53.935 [qflash] 1 sequence slots over a pool of 768 periods; archive: 48.0 GB host budget (pinning in the background), checkpoints every 8192 tokens, pinned system prefixes 8.0 GB
+2026-12-10 11:25:59.744 [qflash 47s] model files: page-out of 46.1 GB requested in 5.8 s, host page cache 24.4 GB smaller (FLASH_WEIGHTS_COLD=0 keeps it)
+2026-12-10 11:25:59.744 [qflash] parallel mode tp, decode collectives: single sequence pinned host memory, batched pinned host memory
+2026-12-10 11:25:59.775 [qe] host memory pressure monitor: PSI on, swap-in on, MemAvailable 160.1 GB, margin 10.7 GB (QE_MEMP=0: off)
+2026-12-10 11:25:59.775 [qflash 47s] ready, context 393216
+2026-12-10 11:25:59.775 context: requested 393216 tokens, KV pool 393216 tokens, served 393216 tokens per conversation
+2026-12-10 11:25:59.775 engine: optional C API not provided (fallbacks in use): qe_warmup
+2026-12-10 11:25:59.775 engine parallel mode: tp (auto: one card)
+2026-12-10 11:25:59.775 vision encoder: on demand (weights in pinned host memory, device memory only during an encode, the engine lends it; QE_VISION_ONDEMAND=0: resident)
+2026-12-10 11:26:01.185 monitoring: http://127.0.0.1:9393/  (qetop, /api/stats, /metrics)
+2026-12-10 11:26:01.185 graph warm-up: 0.0s
+2026-12-10 11:26:01.185 [sched] queue-aware prefill split: prompts up to 4096 rows next: the decoders get 0.10 of the time after every pass; longer ones leave the decoders A / (A + W) of the time within [0.10, 0.50]; decoders' floor 0.10 over 2 s
+2026-12-10 11:26:01.185 [sched] several queued prompts share prefill batches
+2026-12-10 11:26:18.401 [flash] GPU0 VRAM pressure is judged by other processes' usage (NVML)
+2026-12-10 11:26:18.427 [flash] prefill: one-rank trunk (fused residual updates, whole-batch HC reads)
+2026-12-10 11:26:18.428 [flash] rank 0 attention layout: KV1 for prefill rows and decode / verify launches of > 16 rows (KV1 occupancy 2 blocks per SM)
+2026-12-10 11:26:20.345 WARNING empty reply: slot 0, conversation 1 (session 6e2fb91d): reasoning only, no text and no tool call; finish length; 256 thinking tokens of 256 (max_tokens 256, thinking budget none); </think> no; thinking ends ' passwords, note the entries are non-standard'
+2026-12-10 11:26:20.346 [chat] slot 0 prompt 8192 (cached 0, prefill 9490 tok/s) | gen 256 @ 236.4 tok/s | length
+2026-12-10 11:26:20.346 [stats] SpecDecoding metrics: Mean acceptance length: 1.83, Accepted throughput: 107.10 tokens/s, Drafted throughput: 274.21 tokens/s, Accepted: 116 tokens, Drafted: 297 tokens, Avg Draft acceptance rate: 39.1% (MTP 116/297, lookup 0/0, 139 steps)
+2026-12-10 11:26:20.346 [stats] prompt eval time =     863.24 ms /  8192 tokens (    0.11 ms per token,  9489.79 tokens per second)
+2026-12-10 11:26:20.346 [stats]        eval time =    1083.12 ms /   256 tokens (    4.23 ms per token,   236.35 tokens per second)
+2026-12-10 11:26:48.697 [qflash] slot 0 released: conversation 1, 8447 tokens, idle 28.3 s -> archive (a new conversation needed the slot)
+2026-12-10 11:26:48.700 [qflash] expert cache: 139 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards), cold-group hit rate 100.0% decode (7184/7184) 100.0% prefill (2276/2276); copies 0, evicted kv 0 (copy in flight 0) freq 0; resident 1940/1940 cold groups, live slots 6352/6836; seed H2D 22.6 GB/s; graphs: est 43 MB (peak 43) of 256 MB per card, 0 destroyed for the budget, 0 too big, 0 instantiate OOM, 0 eager
+2026-12-10 11:26:53.187 WARNING empty reply: slot 0, conversation 2 (session 562eb64e): reasoning only, no text and no tool call; finish length; 256 thinking tokens of 256 (max_tokens 256, thinking budget none); </think> no; thinking ends 'filtration. But the user directly provided'
+2026-12-10 11:26:53.189 [chat] slot 0 prompt 32768 (cached 0, prefill 9276 tok/s) | gen 256 @ 258.1 tok/s | length
+2026-12-10 11:26:53.189 [stats] SpecDecoding metrics: Mean acceptance length: 1.98, Accepted throughput: 127.04 tokens/s, Drafted throughput: 278.27 tokens/s, Accepted: 126 tokens, Drafted: 276 tokens, Avg Draft acceptance rate: 45.7% (MTP 126/276, lookup 0/0, 129 steps)
+2026-12-10 11:26:53.189 [stats] prompt eval time =    3532.56 ms / 32768 tokens (    0.11 ms per token,  9275.99 tokens per second)
+2026-12-10 11:26:53.189 [stats]        eval time =     991.84 ms /   256 tokens (    3.87 ms per token,   258.11 tokens per second)
+2026-12-10 11:27:22.036 [qflash] slot 0 released: conversation 2, 33023 tokens, idle 28.7 s -> archive (a new conversation needed the slot)
+2026-12-10 11:27:22.039 [qflash] expert cache: 129 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards), cold-group hit rate 100.0% decode (6324/6324) 100.0% prefill (9048/9048); copies 0, evicted kv 0 (copy in flight 0) freq 0; resident 1940/1940 cold groups, live slots 5912/6836; seed H2D 22.6 GB/s; graphs: est 95 MB (peak 100) of 256 MB per card, 0 destroyed for the budget, 0 too big, 0 instantiate OOM, 0 eager
+2026-12-10 11:27:30.281 WARNING empty reply: slot 0, conversation 3 (session e13dfdfd): reasoning only, no text and no tool call; finish length; 256 thinking tokens of 256 (max_tokens 256, thinking budget none); </think> no; thinking ends '-владелец О-19.'
+2026-12-10 11:27:30.285 [chat] slot 0 prompt 65536 (cached 0, prefill 8959 tok/s) | gen 256 @ 228.7 tok/s | length
+2026-12-10 11:27:30.285 [stats] SpecDecoding metrics: Mean acceptance length: 1.92, Accepted throughput: 109.01 tokens/s, Drafted throughput: 353.82 tokens/s, Accepted: 122 tokens, Drafted: 396 tokens, Avg Draft acceptance rate: 30.8% (MTP 122/396, lookup 0/0, 133 steps)
+2026-12-10 11:27:30.285 [stats] prompt eval time =    7314.78 ms / 65536 tokens (    0.11 ms per token,  8959.40 tokens per second)
+2026-12-10 11:27:30.285 [stats]        eval time =    1119.21 ms /   256 tokens (    4.37 ms per token,   228.73 tokens per second)
+2026-12-10 11:27:59.912 [qflash] slot 0 released: conversation 3, 65791 tokens, idle 29.3 s -> archive (a new conversation needed the slot)
+2026-12-10 11:27:59.917 [qflash] expert cache: 133 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards), cold-group hit rate 100.0% decode (7044/7044) 100.0% prefill (18152/18152); copies 0, evicted kv 0 (copy in flight 0) freq 0; resident 1940/1940 cold groups, live slots 4988/6836; seed H2D 22.6 GB/s; graphs: est 95 MB (peak 108) of 256 MB per card, 0 destroyed for the budget, 0 too big, 0 instantiate OOM, 0 eager
+2026-12-10 11:27:59.917 [qflash] slow start: slot 0, 131072 tokens, 0 reused (new): 368 ms = disk check + drain 0, lookup 0, slot + copy 368 (pool 0, restore 0, live-end save 0), setup 0 (prefix pin 0)
+2026-12-10 11:28:16.198 WARNING empty reply: slot 0, conversation 4 (session 97339e80): reasoning only, no text and no tool call; finish length; 256 thinking tokens of 256 (max_tokens 256, thinking budget none); </think> no; thinking ends '1, пароль ротации «СИГ'
+2026-12-10 11:28:16.207 [chat] slot 0 prompt 131072 (cached 0, prefill 8474 tok/s) | gen 256 @ 212.5 tok/s | length
+2026-12-10 11:28:16.207 [stats] SpecDecoding metrics: Mean acceptance length: 1.75, Accepted throughput: 90.50 tokens/s, Drafted throughput: 258.21 tokens/s, Accepted: 109 tokens, Drafted: 311 tokens, Avg Draft acceptance rate: 35.0% (MTP 109/311, lookup 0/0, 146 steps)
+2026-12-10 11:28:16.207 [stats] prompt eval time =   15466.77 ms / 131072 tokens (    0.12 ms per token,  8474.43 tokens per second)
+2026-12-10 11:28:16.207 [stats]        eval time =    1204.44 ms /   256 tokens (    4.70 ms per token,   212.55 tokens per second)
+2026-12-10 11:28:47.293 [qflash] slot 0 released: conversation 4, 131327 tokens, idle 31.1 s -> archive (reclaim: the expert cache wanted its VRAM)
+2026-12-10 11:28:47.294 [qflash] pool: 1 idle conversation (131327 tokens, idle >= 30 s) left VRAM for the expert cache (archived), pool top 259 -> 0 of 768 periods (668.9 ms)
+2026-12-10 11:28:47.396 [qflash] expert cache: 146 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards), cold-group hit rate 100.0% decode (6724/6724) 100.0% prefill (35996/35996); copies 0, evicted kv 158 (copy in flight 0) freq 0; resident 1782/1940 cold groups, live slots 3162/6836; seed H2D 22.6 GB/s; graphs: est 95 MB (peak 108) of 256 MB per card, 0 destroyed for the budget, 0 too big, 0 instantiate OOM, 0 eager
+2026-12-10 11:29:22.377 WARNING empty reply: slot 0, conversation 5 (session d13e4ee8): reasoning only, no text and no tool call; finish length; 256 thinking tokens of 256 (max_tokens 256, thinking budget none); </think> no; thinking ends ' №2204: инци'
+2026-12-10 11:29:22.390 [chat] slot 0 prompt 262144 (cached 0, prefill 7810 tok/s) | gen 256 @ 174.2 tok/s | length
+2026-12-10 11:29:22.390 [stats] SpecDecoding metrics: Mean acceptance length: 1.58, Accepted throughput: 63.97 tokens/s, Drafted throughput: 231.37 tokens/s, Accepted: 94 tokens, Drafted: 340 tokens, Avg Draft acceptance rate: 27.6% (MTP 94/340, lookup 0/0, 161 steps)
+2026-12-10 11:29:22.390 [stats] prompt eval time =   33566.97 ms / 262144 tokens (    0.13 ms per token,  7809.58 tokens per second)
+2026-12-10 11:29:22.390 [stats]        eval time =    1469.49 ms /   256 tokens (    5.74 ms per token,   174.21 tokens per second)
+2026-12-10 11:29:54.024 [qflash] slot 0 released: conversation 5, 262399 tokens, idle 31.6 s -> archive (reclaim: the expert cache wanted its VRAM)
+2026-12-10 11:29:54.026 [qflash] pool: 1 idle conversation (262399 tokens, idle >= 30 s) left VRAM for the expert cache (archived), pool top 515 -> 0 of 768 periods (1340.4 ms)
+2026-12-10 11:29:54.167 [qflash] expert cache: 161 decode steps, misses/step mean 0.00 p50 0 p90 0 max 0 (all cards), cold-group hit rate 100.0% decode (7488/7488) 100.0% prefill (4/4); copies 158, evicted kv 1364 (copy in flight 0) freq 0; resident 576/1940 cold groups, live slots 1798/6836; seed H2D 22.6 GB/s; graphs: est 95 MB (peak 108) of 256 MB per card, 0 destroyed for the budget, 0 too big, 0 instantiate OOM, 0 eager
+2026-12-10 11:30:45.141 WARNING empty reply: slot 0, conversation 6 (session edaadf9d): reasoning only, no text and no tool call; finish length; 256 thinking tokens of 256 (max_tokens 256, thinking budget none); </think> no; thinking ends ' пароль ротации «АЛЬФА-'
+2026-12-10 11:30:45.160 [chat] slot 0 prompt 360000 (cached 0, prefill 7282 tok/s) | gen 256 @ 158.5 tok/s | length
+2026-12-10 11:30:45.160 [stats] SpecDecoding metrics: Mean acceptance length: 1.55, Accepted throughput: 56.33 tokens/s, Drafted throughput: 214.19 tokens/s, Accepted: 91 tokens, Drafted: 346 tokens, Avg Draft acceptance rate: 26.3% (MTP 91/346, lookup 0/0, 164 steps)
+2026-12-10 11:30:45.160 [stats] prompt eval time =   49437.93 ms / 360000 tokens (    0.14 ms per token,  7281.86 tokens per second)
+2026-12-10 11:30:45.160 [stats]        eval time =    1615.39 ms /   256 tokens (    6.31 ms per token,   158.48 tokens per second)
+2026-12-10 11:31:08.243 ==== server pid 24291: output closed, exit status not available (already reaped) ====

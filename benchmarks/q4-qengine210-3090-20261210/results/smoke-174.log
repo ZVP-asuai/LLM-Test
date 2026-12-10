@@ -1,0 +1,13 @@
+2026-12-10T10:41:27 smoke: engine 174, Power Limit 300.0 W
+2026-12-10T10:41:27 starting engine 174 {}
+2026-12-10T10:42:28 engine 174 ready in 60 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T10:42:28 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+Traceback (most recent call last):
+  File "/root/q4lab/q4_bench.py", line 1571, in main
+    return smoke(a.engine)
+           ^^^^^^^^^^^^^^^
+  File "/root/q4lab/q4_bench.py", line 1260, in smoke
+    if not m.get("max_model_len") or m["max_model_len"] < CT[-1] + GEN + 64:
+                                                          ^^
+NameError: name 'CT' is not defined
+2026-12-10T10:42:28 ERROR: NameError: name 'CT' is not defined

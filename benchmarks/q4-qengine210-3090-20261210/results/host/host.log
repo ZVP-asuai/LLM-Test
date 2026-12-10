@@ -1,0 +1,94 @@
+2026-12-10T10:26:29+03:00 CT128 config backup: /root/q4-3090-20261210/ct128-conf-before-20261210-102629.conf
+2026-12-10T10:26:29+03:00 CT128: dev0 gets the 3090, other GPU nodes are removed for this test (they stay in the backup)
+2026-12-10T10:26:31+03:00 dev0: path=/dev/nvidia3,mode=0666
+2026-12-10T10:26:31+03:00 dev1: path=/dev/nvidiactl,mode=0666
+2026-12-10T10:26:31+03:00 dev2: path=/dev/nvidia-uvm,mode=0666
+2026-12-10T10:26:31+03:00 dev3: path=/dev/nvidia-uvm-tools,mode=0666
+2026-12-10T10:26:31+03:00 gpu mode=test
+2026-12-10T10:26:45+03:00 CT128=running, CT131=stopped, gpu mode=test
+2026-12-10T10:26:46+03:00 NVIDIA GeForce RTX 3090, GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2, 00000000:82:00.0, 24576 MiB, 300.00 W
+2026-12-10T10:26:46+03:00 TO_LAB done
+2026-12-10T11:24:48+03:00 sweep abfast pl4 ctl started detached: pid 2475217, console /root/q4-3090-20261210/sweep-abfast-pl4-ctl.console (progress: bash /root/q4-host.sh status)
+2026-12-10T11:24:51+03:00 SWEEP abfast start: levels=none (Power Limit unchanged at 300 W)
+2026-12-10T11:24:51+03:00 BATTERY start: pl=300 W, sweep=abfast
+2026-12-10T11:37:08+03:00 BATTERY end: pl=300 W, sweep=abfast, rc=0, temp=41.44 C
+2026-12-10T11:37:09+03:00 SWEEP pl4 start: levels=250 275 290 300
+2026-12-10T11:37:09+03:00 ERROR: the 3090 is used by a process outside CT128: 2501136(python3); Power Limit not changed
+2026-12-10T11:37:23+03:00 gpu mode=test | CT128=running | CT131=stopped
+2026-12-10T11:37:23+03:00 3090 now: util 0 % | VRAM used 23856 MiB | SM clock 1860 MHz | Mem clock 9501 MHz
+2026-12-10T11:37:23+03:00 no sweep running (the last one, pid 2475217, has exited)
+2026-12-10T11:37:23+03:00 --- last lines of host.log ---
+2026-12-10T11:37:25+03:00 --- last lines of CT128:/root/q4lab/results/battery.log ---
+2026-12-10T11:39:11+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T11:39:15+03:00 sweep pl4 ctl started detached: pid 2533338, console /root/q4-3090-20261210/sweep-pl4-ctl.console (progress: bash /root/q4-host.sh status)
+2026-12-10T11:39:18+03:00 SWEEP pl4 start: levels=250 275 290 300
+2026-12-10T11:39:18+03:00 PL_SET 250 W (hardware range 100-480 W)
+2026-12-10T11:39:18+03:00 BATTERY start: pl=250 W, sweep=pl4
+2026-12-10T11:42:43+03:00 BATTERY end: pl=250 W, sweep=pl4, rc=0, temp=42.84 C
+2026-12-10T11:42:44+03:00 PL_SET 275 W (hardware range 100-480 W)
+2026-12-10T11:42:44+03:00 BATTERY start: pl=275 W, sweep=pl4
+2026-12-10T11:44:22+03:00 BATTERY end: pl=275 W, sweep=pl4, rc=1, temp=40.56 C
+2026-12-10T11:44:23+03:00 PL_SET 290 W (hardware range 100-480 W)
+2026-12-10T11:44:23+03:00 BATTERY start: pl=290 W, sweep=pl4
+2026-12-10T11:46:01+03:00 BATTERY end: pl=290 W, sweep=pl4, rc=1, temp=40.31 C
+2026-12-10T11:46:03+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T11:46:03+03:00 BATTERY start: pl=300 W, sweep=pl4
+2026-12-10T11:46:18+03:00 BATTERY end: pl=300 W, sweep=pl4, rc=3, temp=45.97 C
+2026-12-10T11:46:19+03:00 STOP file found in CT128: the sweep ends here
+2026-12-10T11:46:19+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T11:46:19+03:00 SWEEP pl4 ctl finished: rc=3, Power Limit 300 W
+2026-12-10T11:46:23+03:00 gpu mode=test | CT128=running | CT131=stopped
+2026-12-10T11:46:23+03:00 3090 now: util 0 % | VRAM used 23868 MiB | SM clock 1860 MHz | Mem clock 9501 MHz
+2026-12-10T11:46:23+03:00 no sweep running (the last one, pid 2533338, has exited)
+2026-12-10T11:46:23+03:00 --- last lines of host.log ---
+2026-12-10T11:46:25+03:00 --- last lines of CT128:/root/q4lab/results/battery.log ---
+2026-12-10T11:46:28+03:00 gpu mode=test | CT128=running | CT131=stopped
+2026-12-10T11:46:28+03:00 3090 now: util 0 % | VRAM used 23868 MiB | SM clock 1860 MHz | Mem clock 9501 MHz
+2026-12-10T11:46:28+03:00 no sweep running (the last one, pid 2533338, has exited)
+2026-12-10T11:46:28+03:00 --- last lines of host.log ---
+2026-12-10T11:46:30+03:00 --- last lines of CT128:/root/q4lab/results/battery.log ---
+2026-12-10T11:46:45+03:00 gpu mode=test | CT128=running | CT131=stopped
+2026-12-10T11:46:46+03:00 3090 now: util 0 % | VRAM used 23868 MiB | SM clock 210 MHz | Mem clock 405 MHz
+2026-12-10T11:46:46+03:00 no sweep running (the last one, pid 2533338, has exited)
+2026-12-10T11:46:46+03:00 --- last lines of host.log ---
+2026-12-10T11:46:48+03:00 --- last lines of CT128:/root/q4lab/results/battery.log ---
+2026-12-10T11:46:52+03:00 sweep pl4 ctl started detached: pid 2562981, console /root/q4-3090-20261210/sweep-pl4-ctl.console (progress: bash /root/q4-host.sh status)
+2026-12-10T11:46:55+03:00 SWEEP pl4 start: levels=250 275 290 300
+2026-12-10T11:46:56+03:00 PL_SET 250 W (hardware range 100-480 W)
+2026-12-10T11:46:56+03:00 BATTERY start: pl=250 W, sweep=pl4
+2026-12-10T11:47:34+03:00 BATTERY end: pl=250 W, sweep=pl4, rc=0, temp=39.97 C
+2026-12-10T11:47:35+03:00 PL_SET 275 W (hardware range 100-480 W)
+2026-12-10T11:47:35+03:00 BATTERY start: pl=275 W, sweep=pl4
+2026-12-10T11:50:47+03:00 BATTERY end: pl=275 W, sweep=pl4, rc=0, temp=42.22 C
+2026-12-10T11:50:48+03:00 PL_SET 290 W (hardware range 100-480 W)
+2026-12-10T11:50:48+03:00 BATTERY start: pl=290 W, sweep=pl4
+2026-12-10T11:53:56+03:00 BATTERY end: pl=290 W, sweep=pl4, rc=0, temp=41.31 C
+2026-12-10T11:53:57+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T11:53:57+03:00 BATTERY start: pl=300 W, sweep=pl4
+2026-12-10T11:57:04+03:00 BATTERY end: pl=300 W, sweep=pl4, rc=0, temp=41 C
+2026-12-10T11:57:08+03:00 waiting for CT128:/root/q4lab/ctl-levels (the agent writes the leader Power Limits): 00 s
+2026-12-10T11:59:54+03:00 waiting for CT128:/root/q4lab/ctl-levels (the agent writes the leader Power Limits): 120 s
+2026-12-10T12:02:04+03:00 waiting for CT128:/root/q4lab/ctl-levels (the agent writes the leader Power Limits): 240 s
+2026-12-10T12:04:03+03:00 control levels from CT128: 290 300
+2026-12-10T12:04:03+03:00 SWEEP ctl start: levels=290 300
+2026-12-10T12:04:03+03:00 PL_SET 290 W (hardware range 100-480 W)
+2026-12-10T12:04:03+03:00 BATTERY start: pl=290 W, sweep=ctl
+2026-12-10T12:07:46+03:00 BATTERY end: pl=290 W, sweep=ctl, rc=3, temp=41.56 C
+2026-12-10T12:07:46+03:00 STOP file found in CT128: the sweep ends here
+2026-12-10T12:07:47+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T12:07:47+03:00 SWEEP pl4 ctl finished: rc=3, Power Limit 300 W
+2026-12-10T12:14:34+03:00 sweep ctl started detached: pid 2651763, console /root/q4-3090-20261210/sweep-ctl.console (progress: bash /root/q4-host.sh status)
+2026-12-10T12:14:38+03:00 SWEEP ctl start: levels=290 300
+2026-12-10T12:14:38+03:00 PL_SET 290 W (hardware range 100-480 W)
+2026-12-10T12:14:38+03:00 BATTERY start: pl=290 W, sweep=ctl
+2026-12-10T12:16:17+03:00 BATTERY end: pl=290 W, sweep=ctl, rc=1, temp=38.59 C
+2026-12-10T12:16:18+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T12:16:18+03:00 BATTERY start: pl=300 W, sweep=ctl
+2026-12-10T12:19:28+03:00 gpu mode=test | CT128=running | CT131=stopped
+2026-12-10T12:19:29+03:00 3090 now: util 0 % | VRAM used 23896 MiB | SM clock 210 MHz | Mem clock 405 MHz
+2026-12-10T12:19:29+03:00 sweep running: pid 2651763
+2026-12-10T12:19:29+03:00 --- last lines of host.log ---
+2026-12-10T12:19:32+03:00 --- last lines of CT128:/root/q4lab/results/battery.log ---
+2026-12-10T12:22:45+03:00 BATTERY end: pl=300 W, sweep=ctl, rc=1, temp=41.16 C
+2026-12-10T12:22:47+03:00 PL_SET 300 W (hardware range 100-480 W)
+2026-12-10T12:22:47+03:00 SWEEP ctl finished: rc=1, Power Limit 300 W

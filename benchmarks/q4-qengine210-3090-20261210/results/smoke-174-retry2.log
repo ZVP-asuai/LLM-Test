@@ -1,0 +1,12 @@
+2026-12-10T11:10:51 smoke: engine 174, Power Limit 300.0 W
+2026-12-10T11:10:51 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T11:10:51 calibrated 4096:001: 54 records + 86 digits = 4096 tokens
+2026-12-10T11:10:51 smoke count check: count_tokens=4096, chat prompt_tokens=4096, cached_tokens=0
+2026-12-10T11:10:51 vision: Q4_IMAGE='' is not a file — the check is skipped
+2026-12-10T11:10:51 calibrated 32768:004: 448 records + 205 digits = 32768 tokens
+2026-12-10T11:11:28 smoke pl=300.0 174 ctx=32768 warm v=004 ok=True | ttft 0.075 s | prefill 13 t/s (0.08 s) | decode 256.3 t/s | P 164 W max 194 W | E 124 J | T 44.94->54.44 C | cached 32767
+2026-12-10T11:11:28 calibrated 32768:005: 449 records + 160 digits = 32768 tokens
+2026-12-10T11:11:57 VALIDITY smoke|300.0|0|174|32768|measured|-: prompt 32768 (want 32768), cached 32767, completion 256 (want 256), error None
+2026-12-10T11:11:57 smoke pl=300.0 174 ctx=32768 measured v=005 ok=False | ttft 0.090 s | prefill 11 t/s (0.09 s) | decode 264.1 t/s | P 95 W max 164 W | E 71 J | T 36.66->52.41 C | cached 32767
+2026-12-10T11:11:57 SETUP ERROR: smoke measured run is not valid: error=None prompt=32768 cached=32767 completion=256
+DONE_RC=2

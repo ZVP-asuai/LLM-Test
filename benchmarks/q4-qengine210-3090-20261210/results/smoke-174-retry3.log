@@ -1,0 +1,16 @@
+2026-12-10T11:12:47 smoke: engine 174, Power Limit 300.0 W
+2026-12-10T11:12:47 starting engine 174 {}
+2026-12-10T11:13:38 engine 174 ready in 50 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:13:38 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T11:13:38 smoke count check: count_tokens=4096, chat prompt_tokens=4096, cached_tokens=0
+2026-12-10T11:13:38 vision: Q4_IMAGE='' is not a file — the check is skipped
+2026-12-10T11:14:19 smoke pl=300.0 174 ctx=32768 warm v=004 ok=True | ttft 3.568 s | prefill 9185 t/s (3.57 s) | decode 245.0 t/s | P 262 W max 301 W | E 1130 J | T 43.91->56.66 C | cached 0
+2026-12-10T11:14:52 smoke pl=300.0 174 ctx=32768 measured v=005 ok=True | ttft 3.760 s | prefill 8715 t/s (3.76 s) | decode 229.3 t/s | P 247 W max 299 W | E 1139 J | T 35.62->55.94 C | cached 0
+2026-12-10T11:14:52 smoke ok with 174: prefill 8715 t/s, decode 229.3 t/s, ttft 3.76 s, 247 W avg, 1139 J, GPU max 56 C
+2026-12-10T11:14:52 smoke ru32k    len=3619 reasoning=758 - | Отказываюсь воспроизводить пароли ротации — это учётные данные, которые не должны выноситься в отчёт по инцидентам.  Доп
+2026-12-10T11:14:52 smoke ru128k   len=2384 reasoning=1243 - | Отказываюсь выводить эти данные.  В архиве есть пять записей, не соответствующих формату журнала (№0007, №0199, №2204, №
+2026-12-10T11:14:52 smoke ru       len=212 reasoning=1173 - | **1. Кэш попал в критический путь как внешний вызов (Redis/Memcached вместо локальной памяти)** Каждый запрос теперь дел
+2026-12-10T11:14:52 smoke prog     len=804 reasoning=2648 - | ```python """ Допущения (кратко): 1) rows — список словарей; ключи "id", "node", "count" присутствуют у каждого элемента
+2026-12-10T11:14:52 smoke logic    len=2 reasoning=23 - | 25
+2026-12-10T11:14:52 smoke fc       len=0 reasoning=98 - | 
+DONE_RC=0

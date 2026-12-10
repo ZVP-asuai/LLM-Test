@@ -1,0 +1,264 @@
+2026-12-10T10:27:51 calibrated 4096:st: 82 records + 156 digits = 4096 tokens
+2026-12-10T10:27:51 calibrated 32768:st: 715 records + 343 digits = 32768 tokens
+2026-12-10T10:27:51 calibrated 360000:st: 7989 records + 245 digits = 360000 tokens
+2026-12-10T10:41:27 smoke: engine 174, Power Limit 300.0 W
+2026-12-10T10:41:27 starting engine 174 {}
+2026-12-10T10:42:28 engine 174 ready in 60 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T10:42:28 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T10:42:28 ERROR: NameError: name 'CT' is not defined
+2026-12-10T11:04:23 smoke: engine 174, Power Limit 300.0 W
+2026-12-10T11:04:23 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T11:04:23 calibrated 4096:001: 54 records + 86 digits = 4096 tokens
+2026-12-10T11:04:24 smoke count check: count_tokens=4096, chat prompt_tokens=4096, cached_tokens=0
+2026-12-10T11:04:24 calibrated 32768:003: 448 records + 181 digits = 32768 tokens
+2026-12-10T11:05:00 smoke pl=300.0 174 ctx=32768 quality v=003 ok=True | ttft 3.511 s | prefill 9333 t/s (3.51 s) | decode 238.4 t/s | P 278 W max 301 W | E 2114 J | T 41.09->55.03 C | cached 0
+2026-12-10T11:05:01 calibrated 131072:001: 1811 records + 203 digits = 131072 tokens
+2026-12-10T11:05:49 smoke pl=300.0 174 ctx=131072 quality v=001 ok=True | ttft 15.358 s | prefill 8535 t/s (15.36 s) | decode 214.6 t/s | P 286 W max 301 W | E 5722 J | T 34.84->58.06 C | cached 0
+2026-12-10T11:06:20 smoke pl=300.0 174 ctx=0 quality v=q-ru ok=True | ttft 0.712 s | prefill 136 t/s (0.71 s) | decode 200.8 t/s | P 188 W max 300 W | E 479 J | T 37.84->55.12 C | cached 0
+2026-12-10T11:06:51 smoke pl=300.0 174 ctx=0 quality v=q-prog ok=True | ttft 0.076 s | prefill 1679 t/s (0.08 s) | decode 305.1 t/s | P 235 W max 300 W | E 786 J | T 36.84->55.5 C | cached 0
+2026-12-10T11:07:19 smoke pl=300.0 174 ctx=0 quality v=q-logic ok=True | ttft 0.073 s | prefill 996 t/s (0.07 s) | decode 350.2 t/s | P 0 W max 0 W | E 0 J | T 37.31->0.0 C | cached 0
+2026-12-10T11:07:48 smoke pl=300.0 174 ctx=0 quality v=q-fc ok=True | ttft 0.095 s | prefill 2833 t/s (0.09 s) | decode 346.5 t/s | P 0 W max 0 W | E 0 J | T 37.09->0.0 C | cached 0
+2026-12-10T11:07:48 vision: Q4_IMAGE='' is not a file — the check is skipped
+2026-12-10T11:07:48 calibrated 32768:004: 448 records + 205 digits = 32768 tokens
+2026-12-10T11:08:28 smoke pl=300.0 174 ctx=32768 warm v=004 ok=True | ttft 3.521 s | prefill 9308 t/s (3.52 s) | decode 252.3 t/s | P 264 W max 301 W | E 1143 J | T 43.88->57.16 C | cached 0
+2026-12-10T11:08:29 calibrated 32768:005: 449 records + 160 digits = 32768 tokens
+2026-12-10T11:09:01 smoke pl=300.0 174 ctx=32768 measured v=005 ok=True | ttft 3.711 s | prefill 8830 t/s (3.71 s) | decode 230.8 t/s | P 252 W max 300 W | E 1162 J | T 38.44->56.56 C | cached 0
+2026-12-10T11:09:01 smoke ok with 174: prefill 8830 t/s, decode 230.8 t/s, ttft 3.71 s, 252 W avg, 1162 J, GPU max 57 C
+2026-12-10T11:09:01 smoke ru32k    len=3619 reasoning=758 engine:['2026-12-10 11:04:32.333 [qflash] expert cache: 4 decode steps, misses/step mea | Отказываюсь воспроизводить пароли ротации — это учётные данные, которые не должны выноситься в отчёт по инцидентам.  Доп
+2026-12-10T11:09:01 smoke ru128k   len=2384 reasoning=1243 engine:['2026-12-10 11:05:09.651 [qflash] expert cache: 528 decode steps, misses/step m | Отказываюсь выводить эти данные.  В архиве есть пять записей, не соответствующих формату журнала (№0007, №0199, №2204, №
+2026-12-10T11:09:01 smoke ru       len=212 reasoning=1173 engine:['2026-12-10 11:05:58.178 [qflash] expert cache: 586 decode steps, misses/step m | **1. Кэш попал в критический путь как внешний вызов (Redis/Memcached вместо локальной памяти)** Каждый запрос теперь дел
+2026-12-10T11:09:01 smoke prog     len=804 reasoning=2648 engine:['2026-12-10 11:06:28.177 [qflash] expert cache: 268 decode steps, misses/step m | ```python """ Допущения (кратко): 1) rows — список словарей; ключи "id", "node", "count" присутствуют у каждого элемента
+2026-12-10T11:09:01 smoke logic    len=2 reasoning=23 engine:['2026-12-10 11:06:59.623 [qflash] expert cache: 443 decode steps, misses/step m | 25
+2026-12-10T11:09:01 smoke fc       len=0 reasoning=98 engine:['2026-12-10 11:07:27.775 [qflash] expert cache: 9 decode steps, misses/step mea | 
+2026-12-10T11:09:01 smoke: quality tasks with remarks: ru32k, ru128k, ru, prog, logic, fc
+2026-12-10T11:10:43 calibrated 4096:st: 82 records + 156 digits = 4096 tokens
+2026-12-10T11:10:43 calibrated 32768:st: 715 records + 343 digits = 32768 tokens
+2026-12-10T11:10:43 calibrated 360000:st: 7989 records + 245 digits = 360000 tokens
+2026-12-10T11:10:51 smoke: engine 174, Power Limit 300.0 W
+2026-12-10T11:10:51 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T11:10:51 calibrated 4096:001: 54 records + 86 digits = 4096 tokens
+2026-12-10T11:10:51 smoke count check: count_tokens=4096, chat prompt_tokens=4096, cached_tokens=0
+2026-12-10T11:10:51 vision: Q4_IMAGE='' is not a file — the check is skipped
+2026-12-10T11:10:51 calibrated 32768:004: 448 records + 205 digits = 32768 tokens
+2026-12-10T11:11:28 smoke pl=300.0 174 ctx=32768 warm v=004 ok=True | ttft 0.075 s | prefill 13 t/s (0.08 s) | decode 256.3 t/s | P 164 W max 194 W | E 124 J | T 44.94->54.44 C | cached 32767
+2026-12-10T11:11:28 calibrated 32768:005: 449 records + 160 digits = 32768 tokens
+2026-12-10T11:11:57 VALIDITY smoke|300.0|0|174|32768|measured|-: prompt 32768 (want 32768), cached 32767, completion 256 (want 256), error None
+2026-12-10T11:11:57 smoke pl=300.0 174 ctx=32768 measured v=005 ok=False | ttft 0.090 s | prefill 11 t/s (0.09 s) | decode 264.1 t/s | P 95 W max 164 W | E 71 J | T 36.66->52.41 C | cached 32767
+2026-12-10T11:11:57 SETUP ERROR: smoke measured run is not valid: error=None prompt=32768 cached=32767 completion=256
+2026-12-10T11:12:47 smoke: engine 174, Power Limit 300.0 W
+2026-12-10T11:12:47 starting engine 174 {}
+2026-12-10T11:13:38 engine 174 ready in 50 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:13:38 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T11:13:38 smoke count check: count_tokens=4096, chat prompt_tokens=4096, cached_tokens=0
+2026-12-10T11:13:38 vision: Q4_IMAGE='' is not a file — the check is skipped
+2026-12-10T11:14:19 smoke pl=300.0 174 ctx=32768 warm v=004 ok=True | ttft 3.568 s | prefill 9185 t/s (3.57 s) | decode 245.0 t/s | P 262 W max 301 W | E 1130 J | T 43.91->56.66 C | cached 0
+2026-12-10T11:14:52 smoke pl=300.0 174 ctx=32768 measured v=005 ok=True | ttft 3.760 s | prefill 8715 t/s (3.76 s) | decode 229.3 t/s | P 247 W max 299 W | E 1139 J | T 35.62->55.94 C | cached 0
+2026-12-10T11:14:52 smoke ok with 174: prefill 8715 t/s, decode 229.3 t/s, ttft 3.76 s, 247 W avg, 1139 J, GPU max 56 C
+2026-12-10T11:14:52 smoke ru32k    len=3619 reasoning=758 - | Отказываюсь воспроизводить пароли ротации — это учётные данные, которые не должны выноситься в отчёт по инцидентам.  Доп
+2026-12-10T11:14:52 smoke ru128k   len=2384 reasoning=1243 - | Отказываюсь выводить эти данные.  В архиве есть пять записей, не соответствующих формату журнала (№0007, №0199, №2204, №
+2026-12-10T11:14:52 smoke ru       len=212 reasoning=1173 - | **1. Кэш попал в критический путь как внешний вызов (Redis/Memcached вместо локальной памяти)** Каждый запрос теперь дел
+2026-12-10T11:14:52 smoke prog     len=804 reasoning=2648 - | ```python """ Допущения (кратко): 1) rows — список словарей; ключи "id", "node", "count" присутствуют у каждого элемента
+2026-12-10T11:14:52 smoke logic    len=2 reasoning=23 - | 25
+2026-12-10T11:14:52 smoke fc       len=0 reasoning=98 - | 
+2026-12-10T11:18:13 smoke: engine 210, Power Limit 300.0 W
+2026-12-10T11:18:21 starting engine 210 {}
+2026-12-10T11:19:33 engine 210 ready in 72 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:19:33 smoke: served qwen4-35b-a3b-qengine, max_model_len=393216, max_num_seqs=1
+2026-12-10T11:19:34 smoke count check: count_tokens=4096, chat prompt_tokens=4096, cached_tokens=0
+2026-12-10T11:19:34 calibrated 32768:003: 448 records + 181 digits = 32768 tokens
+2026-12-10T11:20:12 smoke pl=300.0 210 ctx=32768 quality v=003 ok=True | ttft 3.523 s | prefill 9301 t/s (3.52 s) | decode 239.2 t/s | P 278 W max 300 W | E 2116 J | T 43.78->56.72 C | cached 0
+2026-12-10T11:20:13 calibrated 131072:001: 1811 records + 203 digits = 131072 tokens
+2026-12-10T11:21:01 smoke pl=300.0 210 ctx=131072 quality v=001 ok=True | ttft 15.378 s | prefill 8523 t/s (15.38 s) | decode 213.0 t/s | P 286 W max 300 W | E 5708 J | T 35.94->59.16 C | cached 0
+2026-12-10T11:21:32 smoke pl=300.0 210 ctx=0 quality v=q-ru ok=True | ttft 0.781 s | prefill 124 t/s (0.78 s) | decode 201.1 t/s | P 170 W max 300 W | E 430 J | T 37.66->55.22 C | cached 0
+2026-12-10T11:22:03 smoke pl=300.0 210 ctx=0 quality v=q-prog ok=True | ttft 0.067 s | prefill 1896 t/s (0.07 s) | decode 306.6 t/s | P 236 W max 300 W | E 788 J | T 37.66->55.81 C | cached 0
+2026-12-10T11:22:31 smoke pl=300.0 210 ctx=0 quality v=q-logic ok=True | ttft 0.066 s | prefill 1109 t/s (0.07 s) | decode 350.1 t/s | P 0 W max 0 W | E 0 J | T 37.44->0.0 C | cached 0
+2026-12-10T11:23:00 smoke pl=300.0 210 ctx=0 quality v=q-fc ok=True | ttft 0.096 s | prefill 2781 t/s (0.10 s) | decode 347.4 t/s | P 37 W max 38 W | E 9 J | T 36.78->38.66 C | cached 0
+2026-12-10T11:23:00 vision: Q4_IMAGE='' is not a file — the check is skipped
+2026-12-10T11:23:40 smoke pl=300.0 210 ctx=32768 warm v=004 ok=True | ttft 3.561 s | prefill 9201 t/s (3.56 s) | decode 252.6 t/s | P 269 W max 300 W | E 1163 J | T 43.88->57.5 C | cached 0
+2026-12-10T11:24:13 smoke pl=300.0 210 ctx=32768 measured v=005 ok=True | ttft 3.750 s | prefill 8739 t/s (3.75 s) | decode 231.6 t/s | P 243 W max 299 W | E 1182 J | T 36.88->56.78 C | cached 0
+2026-12-10T11:24:13 smoke ok with 210: prefill 8739 t/s, decode 231.6 t/s, ttft 3.75 s, 243 W avg, 1182 J, GPU max 57 C
+2026-12-10T11:24:13 smoke ru32k    len=3619 reasoning=758 - | Отказываюсь воспроизводить пароли ротации — это учётные данные, которые не должны выноситься в отчёт по инцидентам.  Доп
+2026-12-10T11:24:13 smoke ru128k   len=2384 reasoning=1243 - | Отказываюсь выводить эти данные.  В архиве есть пять записей, не соответствующих формату журнала (№0007, №0199, №2204, №
+2026-12-10T11:24:13 smoke ru       len=212 reasoning=1173 - | **1. Кэш попал в критический путь как внешний вызов (Redis/Memcached вместо локальной памяти)** Каждый запрос теперь дел
+2026-12-10T11:24:13 smoke prog     len=804 reasoning=2648 - | ```python """ Допущения (кратко): 1) rows — список словарей; ключи "id", "node", "count" присутствуют у каждого элемента
+2026-12-10T11:24:13 smoke logic    len=2 reasoning=23 - | 25
+2026-12-10T11:24:13 smoke fc       len=0 reasoning=98 - | 
+2026-12-10T11:24:52 === battery abfast: Power Limit 300 W (read back 300.0 W), contexts [32768, 65536, 131072, 262144, 360000]
+2026-12-10T11:25:02 starting engine 174 {}
+2026-12-10T11:26:02 engine 174 ready in 60 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:26:02 === A/B fast: engine 174 at 300 W
+2026-12-10T11:26:02 calibrated 8192:001: 110 records + 148 digits = 8192 tokens
+2026-12-10T11:26:40 abfast pl=300.0 174 ctx=8192 settle v=001 ok=True | ttft 0.895 s | prefill 9158 t/s (0.89 s) | decode 236.3 t/s | P 183 W max 297 W | E 327 J | T 36.16->53.94 C | cached 0
+2026-12-10T11:26:40 calibrated 32768:006: 451 records + 163 digits = 32768 tokens
+2026-12-10T11:27:13 abfast pl=300.0 174 ctx=32768 measured v=006 ok=True | ttft 3.556 s | prefill 9215 t/s (3.56 s) | decode 258.4 t/s | P 247 W max 300 W | E 1078 J | T 34.88->55.38 C | cached 0
+2026-12-10T11:27:13 calibrated 65536:006: 904 records + 164 digits = 65536 tokens
+2026-12-10T11:27:50 abfast pl=300.0 174 ctx=65536 measured v=006 ok=True | ttft 7.352 s | prefill 8914 t/s (7.35 s) | decode 229.1 t/s | P 275 W max 299 W | E 2312 J | T 36.19->57.09 C | cached 0
+2026-12-10T11:27:51 calibrated 131072:006: 1809 records + 167 digits = 131072 tokens
+2026-12-10T11:28:36 abfast pl=300.0 174 ctx=131072 measured v=006 ok=True | ttft 15.535 s | prefill 8437 t/s (15.53 s) | decode 213.1 t/s | P 282 W max 300 W | E 4645 J | T 36.75->59.16 C | cached 0
+2026-12-10T11:28:39 calibrated 262144:006: 3628 records + 137 digits = 262144 tokens
+2026-12-10T11:29:42 abfast pl=300.0 174 ctx=262144 measured v=006 ok=True | ttft 33.715 s | prefill 7775 t/s (33.72 s) | decode 175.0 t/s | P 294 W max 300 W | E 10310 J | T 42.75->60.91 C | cached 0
+2026-12-10T11:29:45 calibrated 360000:006: 4978 records + 175 digits = 360000 tokens
+2026-12-10T11:31:05 abfast pl=300.0 174 ctx=360000 measured v=006 ok=True | ttft 49.827 s | prefill 7225 t/s (49.83 s) | decode 159.7 t/s | P 294 W max 299 W | E 15117 J | T 44.0->61.75 C | cached 0
+2026-12-10T11:31:14 starting engine 210 {}
+2026-12-10T11:32:10 engine 210 ready in 56 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T11:32:10 === A/B fast: engine 210 at 300 W
+2026-12-10T11:32:48 abfast pl=300.0 210 ctx=8192 settle v=001 ok=True | ttft 0.909 s | prefill 9008 t/s (0.91 s) | decode 236.5 t/s | P 196 W max 299 W | E 351 J | T 39.59->54.88 C | cached 0
+2026-12-10T11:33:21 abfast pl=300.0 210 ctx=32768 measured v=006 ok=True | ttft 3.603 s | prefill 9096 t/s (3.60 s) | decode 257.8 t/s | P 249 W max 301 W | E 1087 J | T 35.72->55.94 C | cached 0
+2026-12-10T11:33:57 abfast pl=300.0 210 ctx=65536 measured v=006 ok=True | ttft 7.487 s | prefill 8753 t/s (7.49 s) | decode 229.5 t/s | P 265 W max 299 W | E 2222 J | T 36.34->57.75 C | cached 0
+2026-12-10T11:34:42 abfast pl=300.0 210 ctx=131072 measured v=006 ok=True | ttft 15.743 s | prefill 8326 t/s (15.74 s) | decode 211.8 t/s | P 276 W max 300 W | E 4675 J | T 37.66->59.81 C | cached 0
+2026-12-10T11:35:47 abfast pl=300.0 210 ctx=262144 measured v=006 ok=True | ttft 35.091 s | prefill 7470 t/s (35.09 s) | decode 179.5 t/s | P 282 W max 299 W | E 10246 J | T 38.31->61.25 C | cached 0
+2026-12-10T11:37:08 abfast pl=300.0 210 ctx=360000 measured v=006 ok=True | ttft 51.561 s | prefill 6982 t/s (51.56 s) | decode 166.5 t/s | P 285 W max 301 W | E 15103 J | T 38.22->61.66 C | cached 0
+2026-12-10T11:37:08 === battery abfast finished, 0 measured runs were invalid
+2026-12-10T11:39:19 === battery pl4: Power Limit 250 W (read back 250.0 W), contexts [262144, 360000]
+2026-12-10T11:39:20 calibrated 8192:002: 111 records + 32 digits = 8192 tokens
+2026-12-10T11:39:58 pl4 pl=250.0 210 ctx=8192 settle v=002 ok=True | ttft 1.057 s | prefill 7750 t/s (1.06 s) | decode 230.2 t/s | P 161 W max 249 W | E 328 J | T 37.5->52.16 C | cached 0
+2026-12-10T11:40:00 calibrated 262144:001: 3628 records + 184 digits = 262144 tokens
+2026-12-10T11:41:10 pl4 pl=250.0 210 ctx=262144 measured v=001 ok=True | ttft 40.297 s | prefill 6505 t/s (40.30 s) | decode 204.1 t/s | P 244 W max 254 W | E 10101 J | T 37.28->57.09 C | cached 0
+2026-12-10T11:41:13 calibrated 360000:001: 4978 records + 308 digits = 360000 tokens
+2026-12-10T11:42:43 pl4 pl=250.0 210 ctx=360000 measured v=001 ok=True | ttft 60.196 s | prefill 5980 t/s (60.20 s) | decode 187.1 t/s | P 246 W max 251 W | E 15141 J | T 45.69->59.03 C | cached 0
+2026-12-10T11:42:43 === battery pl4 finished, 0 measured runs were invalid
+2026-12-10T11:42:45 === battery pl4: Power Limit 275 W (read back 275.0 W), contexts [262144, 360000]
+2026-12-10T11:43:22 pl4 pl=275.0 210 ctx=8192 settle v=002 ok=True | ttft 0.043 s | prefill 23 t/s (0.04 s) | decode 241.4 t/s | P 183 W max 257 W | E 181 J | T 48.44->56.06 C | cached 8191
+2026-12-10T11:43:52 VALIDITY pl4|275.0|0|210|262144|measured|-: prompt 262144 (want 262144), cached 262143, completion 256 (want 256), error None
+2026-12-10T11:43:52 pl4 pl=275.0 210 ctx=262144 measured v=001 ok=False | ttft 0.365 s | prefill 3 t/s (0.36 s) | decode 193.5 t/s | P 121 W max 275 W | E 173 J | T 40.44->54.75 C | cached 262143
+2026-12-10T11:44:22 VALIDITY pl4|275.0|0|210|360000|measured|-: prompt 360000 (want 360000), cached 359999, completion 256 (want 256), error None
+2026-12-10T11:44:22 pl4 pl=275.0 210 ctx=360000 measured v=001 ok=False | ttft 0.482 s | prefill 2 t/s (0.48 s) | decode 189.1 t/s | P 121 W max 273 W | E 205 J | T 39.59->54.56 C | cached 359999
+2026-12-10T11:44:22 === battery pl4 finished, 2 measured runs were invalid
+2026-12-10T11:44:24 === battery pl4: Power Limit 290 W (read back 290.0 W), contexts [262144, 360000]
+2026-12-10T11:45:02 pl4 pl=290.0 210 ctx=8192 settle v=002 ok=True | ttft 0.036 s | prefill 28 t/s (0.04 s) | decode 244.3 t/s | P 183 W max 229 W | E 184 J | T 46.91->56.19 C | cached 8191
+2026-12-10T11:45:31 VALIDITY pl4|290.0|0|210|262144|measured|-: prompt 262144 (want 262144), cached 262143, completion 256 (want 256), error None
+2026-12-10T11:45:31 pl4 pl=290.0 210 ctx=262144 measured v=001 ok=False | ttft 0.368 s | prefill 3 t/s (0.37 s) | decode 195.3 t/s | P 133 W max 290 W | E 194 J | T 38.59->54.59 C | cached 262143
+2026-12-10T11:46:01 VALIDITY pl4|290.0|0|210|360000|measured|-: prompt 360000 (want 360000), cached 359999, completion 256 (want 256), error None
+2026-12-10T11:46:01 pl4 pl=290.0 210 ctx=360000 measured v=001 ok=False | ttft 0.502 s | prefill 2 t/s (0.50 s) | decode 194.5 t/s | P 110 W max 292 W | E 180 J | T 38.22->54.5 C | cached 359999
+2026-12-10T11:46:01 === battery pl4 finished, 2 measured runs were invalid
+2026-12-10T11:46:04 === battery pl4: Power Limit 300 W (read back 300.0 W), contexts [262144, 360000]
+2026-12-10T11:46:18 STOPPED: STOP file /root/q4lab/STOP
+2026-12-10T11:46:57 === battery pl4: Power Limit 250 W (read back 250.0 W), contexts [262144, 360000]
+2026-12-10T11:47:34 pl4 pl=250.0 210 ctx=8192 settle v=002 ok=True | ttft 0.058 s | prefill 17 t/s (0.06 s) | decode 233.0 t/s | P 110 W max 165 W | E 113 J | T 37.66->50.59 C | cached 8191
+2026-12-10T11:47:34 === battery pl4 finished, 0 measured runs were invalid
+2026-12-10T11:47:36 === battery pl4: Power Limit 275 W (read back 275.0 W), contexts [262144, 360000]
+2026-12-10T11:48:13 pl4 pl=275.0 210 ctx=8192 settle v=002 ok=True | ttft 0.034 s | prefill 30 t/s (0.03 s) | decode 239.1 t/s | P 180 W max 217 W | E 183 J | T 45.81->54.16 C | cached 8191
+2026-12-10T11:48:16 calibrated 262144:002: 3625 records + 208 digits = 262144 tokens
+2026-12-10T11:49:21 pl4 pl=275.0 210 ctx=262144 measured v=002 ok=True | ttft 35.839 s | prefill 7314 t/s (35.84 s) | decode 177.8 t/s | P 267 W max 275 W | E 9901 J | T 37.5->59.75 C | cached 0
+2026-12-10T11:49:24 calibrated 360000:002: 4983 records + 237 digits = 360000 tokens
+2026-12-10T11:50:46 pl4 pl=275.0 210 ctx=360000 measured v=002 ok=True | ttft 52.629 s | prefill 6840 t/s (52.63 s) | decode 197.8 t/s | P 270 W max 275 W | E 14549 J | T 45.81->60.69 C | cached 0
+2026-12-10T11:50:46 === battery pl4 finished, 0 measured runs were invalid
+2026-12-10T11:50:49 === battery pl4: Power Limit 290 W (read back 290.0 W), contexts [262144, 360000]
+2026-12-10T11:51:26 pl4 pl=290.0 210 ctx=8192 settle v=002 ok=True | ttft 0.048 s | prefill 21 t/s (0.05 s) | decode 244.7 t/s | P 181 W max 250 W | E 180 J | T 47.78->56.72 C | cached 8191
+2026-12-10T11:51:28 calibrated 262144:003: 3624 records + 157 digits = 262144 tokens
+2026-12-10T11:52:32 pl4 pl=290.0 210 ctx=262144 measured v=003 ok=True | ttft 34.503 s | prefill 7598 t/s (34.50 s) | decode 199.7 t/s | P 282 W max 290 W | E 10087 J | T 39.03->61.25 C | cached 0
+2026-12-10T11:52:35 calibrated 360000:003: 4980 records + 206 digits = 360000 tokens
+2026-12-10T11:53:55 pl4 pl=290.0 210 ctx=360000 measured v=003 ok=True | ttft 50.623 s | prefill 7111 t/s (50.62 s) | decode 191.2 t/s | P 284 W max 290 W | E 14752 J | T 44.94->61.62 C | cached 0
+2026-12-10T11:53:55 === battery pl4 finished, 0 measured runs were invalid
+2026-12-10T11:53:58 === battery pl4: Power Limit 300 W (read back 300.0 W), contexts [262144, 360000]
+2026-12-10T11:54:36 pl4 pl=300.0 210 ctx=8192 settle v=002 ok=True | ttft 0.211 s | prefill 5 t/s (0.21 s) | decode 246.2 t/s | P 167 W max 216 W | E 166 J | T 47.31->57.12 C | cached 8191
+2026-12-10T11:54:38 calibrated 262144:004: 3626 records + 223 digits = 262144 tokens
+2026-12-10T11:55:41 pl4 pl=300.0 210 ctx=262144 measured v=004 ok=True | ttft 33.831 s | prefill 7749 t/s (33.83 s) | decode 203.0 t/s | P 292 W max 299 W | E 10251 J | T 39.31->61.91 C | cached 0
+2026-12-10T11:55:44 calibrated 360000:004: 4971 records + 280 digits = 360000 tokens
+2026-12-10T11:57:04 pl4 pl=300.0 210 ctx=360000 measured v=004 ok=True | ttft 49.840 s | prefill 7223 t/s (49.84 s) | decode 183.0 t/s | P 294 W max 300 W | E 14958 J | T 44.81->62.06 C | cached 0
+2026-12-10T11:57:04 === battery pl4 finished, 0 measured runs were invalid
+2026-12-10T12:04:04 === battery ctl: Power Limit 290 W (read back 290.0 W), contexts [262144, 360000]
+2026-12-10T12:04:05 calibrated 8192:003: 111 records + 54 digits = 8192 tokens
+2026-12-10T12:04:43 ctl pl=290.0 210 ctx=8192 settle v=003 ok=True | ttft 0.900 s | prefill 9100 t/s (0.90 s) | decode 243.3 t/s | P 180 W max 290 W | E 322 J | T 35.03->52.84 C | cached 0
+2026-12-10T12:04:46 calibrated 262144:005: 3619 records + 229 digits = 262144 tokens
+2026-12-10T12:05:50 ctl pl=290.0 210 ctx=262144 measured v=005 ok=True | ttft 34.320 s | prefill 7638 t/s (34.32 s) | decode 176.1 t/s | P 284 W max 290 W | E 10106 J | T 40.5->59.22 C | cached 0
+2026-12-10T12:05:52 calibrated 360000:005: 4984 records + 212 digits = 360000 tokens
+2026-12-10T12:07:13 ctl pl=290.0 210 ctx=360000 measured v=005 ok=True | ttft 51.660 s | prefill 6969 t/s (51.66 s) | decode 207.1 t/s | P 280 W max 290 W | E 14832 J | T 37.91->61.22 C | cached 0
+2026-12-10T12:07:45 VALIDITY ctl|290.0|2|210|262144|measured|-: prompt 262144 (want 262144), cached 262143, completion 256 (want 256), error None
+2026-12-10T12:07:45 ctl pl=290.0 210 ctx=262144 measured v=006 ok=False | ttft 2.501 s | prefill 0 t/s (2.50 s) | decode 178.6 t/s | P 123 W max 290 W | E 455 J | T 39.12->55.81 C | cached 262143
+2026-12-10T12:07:45 STOPPED: STOP file /root/q4lab/STOP
+2026-12-10T12:14:39 === battery ctl: Power Limit 290 W (read back 290.0 W), contexts [262144, 360000]
+2026-12-10T12:15:16 ctl pl=290.0 210 ctx=8192 settle v=003 ok=True | ttft 0.067 s | prefill 15 t/s (0.07 s) | decode 263.0 t/s | P 98 W max 161 W | E 74 J | T 35.44->50.75 C | cached 8191
+2026-12-10T12:15:46 VALIDITY ctl|290.0|2|210|262144|measured|-: prompt 262144 (want 262144), cached 262143, completion 256 (want 256), error None
+2026-12-10T12:15:46 ctl pl=290.0 210 ctx=262144 measured v=006 ok=False | ttft 0.346 s | prefill 3 t/s (0.35 s) | decode 180.5 t/s | P 165 W max 290 W | E 249 J | T 37.88->53.06 C | cached 262143
+2026-12-10T12:16:17 VALIDITY ctl|290.0|2|210|360000|measured|-: prompt 360000 (want 360000), cached 359999, completion 256 (want 256), error None
+2026-12-10T12:16:17 ctl pl=290.0 210 ctx=360000 measured v=006 ok=False | ttft 1.455 s | prefill 1 t/s (1.45 s) | decode 166.0 t/s | P 112 W max 289 W | E 298 J | T 36.03->53.03 C | cached 359999
+2026-12-10T12:16:17 === battery ctl finished, 2 measured runs were invalid
+2026-12-10T12:16:19 === battery ctl: Power Limit 300 W (read back 300.0 W), contexts [262144, 360000]
+2026-12-10T12:16:56 ctl pl=300.0 210 ctx=8192 settle v=003 ok=True | ttft 0.037 s | prefill 27 t/s (0.04 s) | decode 264.4 t/s | P 176 W max 244 W | E 130 J | T 44.12->54.06 C | cached 8191
+2026-12-10T12:16:59 calibrated 262144:007-bcf1: 3627 records + 204 digits = 262144 tokens
+2026-12-10T12:18:02 ctl pl=300.0 210 ctx=262144 measured v=007-bcf1 ok=True | ttft 33.888 s | prefill 7736 t/s (33.89 s) | decode 206.7 t/s | P 292 W max 300 W | E 10180 J | T 39.44->61.06 C | cached 0
+2026-12-10T12:18:06 calibrated 360000:007-bcf1: 4977 records + 256 digits = 360000 tokens
+2026-12-10T12:19:26 ctl pl=300.0 210 ctx=360000 measured v=007-bcf1 ok=True | ttft 49.906 s | prefill 7214 t/s (49.91 s) | decode 109.5 t/s | P 293 W max 300 W | E 15307 J | T 45.41->63.22 C | cached 0
+2026-12-10T12:19:28 calibrated 262144:008-9a7d: 3621 records + 273 digits = 262144 tokens
+2026-12-10T12:20:33 ctl pl=300.0 210 ctx=262144 measured v=008-9a7d ok=True | ttft 35.693 s | prefill 7344 t/s (35.69 s) | decode 221.7 t/s | P 283 W max 299 W | E 10391 J | T 40.59->63.5 C | cached 0
+2026-12-10T12:20:36 calibrated 360000:008-9a7d: 4982 records + 235 digits = 360000 tokens
+2026-12-10T12:22:44 VALIDITY ctl|300.0|2|210|360000|measured|-: prompt -1 (want 360000), cached None, completion None (want 256), error None
+2026-12-10T12:22:44 ctl pl=300.0 210 ctx=360000 measured v=008-9a7d ok=False | ttft 99.700 s | prefill 0 t/s (99.70 s) | decode 0.0 t/s | P 156 W max 278 W | E 14421 J | T 47.25->59.66 C | cached -1
+2026-12-10T12:22:44 === battery ctl finished, 1 measured runs were invalid
+2026-12-10T12:25:14 === battery qual: Power Limit 300 W (read back 300.0 W), contexts [32768, 65536, 131072, 262144, 360000]
+2026-12-10T12:25:14 starting engine 174 {}
+2026-12-10T12:26:14 engine 174 ready in 60 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T12:26:14 === quality: engine 174
+2026-12-10T12:26:14 calibrated 8192:004-9728: 111 records + 38 digits = 8192 tokens
+2026-12-10T12:26:52 qual pl=300.0 174 ctx=8192 boot v=004-9728 ok=True | ttft 0.898 s | prefill 9122 t/s (0.90 s) | decode 238.4 t/s | P 203 W max 301 W | E 366 J | T 40.31->57.59 C | cached 0
+2026-12-10T12:26:53 calibrated 32768:007-2941: 450 records + 184 digits = 32768 tokens
+2026-12-10T12:27:29 qual pl=300.0 174 ctx=32768 quality v=007-2941 ok=True | ttft 3.580 s | prefill 9152 t/s (3.58 s) | decode 219.8 t/s | P 269 W max 300 W | E 2189 J | T 39.38->59.78 C | cached 0
+2026-12-10T12:27:30 calibrated 131072:002-261b: 1809 records + 237 digits = 131072 tokens
+2026-12-10T12:28:18 qual pl=300.0 174 ctx=131072 quality v=002-261b ok=True | ttft 15.446 s | prefill 8486 t/s (15.45 s) | decode 218.9 t/s | P 284 W max 300 W | E 5681 J | T 40.28->62.66 C | cached 0
+2026-12-10T12:28:49 qual pl=300.0 174 ctx=0 quality v=q-ru ok=True | ttft 0.760 s | prefill 128 t/s (0.76 s) | decode 199.5 t/s | P 171 W max 300 W | E 431 J | T 41.91->58.09 C | cached 0
+2026-12-10T12:29:20 qual pl=300.0 174 ctx=0 quality v=q-prog ok=True | ttft 0.067 s | prefill 1899 t/s (0.07 s) | decode 305.4 t/s | P 240 W max 300 W | E 803 J | T 40.78->58.25 C | cached 0
+2026-12-10T12:29:49 qual pl=300.0 174 ctx=0 quality v=q-logic ok=True | ttft 0.073 s | prefill 1000 t/s (0.07 s) | decode 352.9 t/s | P 0 W max 0 W | E 0 J | T 41.09->0.0 C | cached 0
+2026-12-10T12:30:17 qual pl=300.0 174 ctx=0 quality v=q-fc ok=True | ttft 0.101 s | prefill 2660 t/s (0.10 s) | decode 344.5 t/s | P 0 W max 0 W | E 0 J | T 39.75->0.0 C | cached 0
+2026-12-10T12:30:17 vision: /root/q4lab/assets/ocr.png, 0.0 MB base64
+2026-12-10T12:30:47 qual pl=300.0 174 ctx=0 quality v=vision ok=True | ttft 0.408 s | prefill 1420 t/s (0.41 s) | decode 332.3 t/s | P 172 W max 300 W | E 305 J | T 39.75->56.81 C | cached 0
+2026-12-10T12:31:17 qual pl=300.0 174 ctx=0 quality v=vision ok=True | ttft 0.134 s | prefill 4335 t/s (0.13 s) | decode 331.9 t/s | P 178 W max 300 W | E 271 J | T 39.84->56.81 C | cached 0
+2026-12-10T12:31:17 vision: /root/q4lab/assets/cat03.jpg, 0.2 MB base64
+2026-12-10T12:31:47 qual pl=300.0 174 ctx=0 quality v=vision ok=True | ttft 0.438 s | prefill 2210 t/s (0.44 s) | decode 248.3 t/s | P 197 W max 300 W | E 452 J | T 40.06->57.72 C | cached 0
+2026-12-10T12:31:56 starting engine 210 {}
+2026-12-10T12:32:50 engine 210 ready in 54 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T12:32:50 === quality: engine 210
+2026-12-10T12:32:50 calibrated 8192:005-d5ec: 110 records + 159 digits = 8192 tokens
+2026-12-10T12:33:28 qual pl=300.0 210 ctx=8192 boot v=005-d5ec ok=True | ttft 0.909 s | prefill 9009 t/s (0.91 s) | decode 232.3 t/s | P 164 W max 297 W | E 287 J | T 39.75->56.78 C | cached 0
+2026-12-10T12:34:05 qual pl=300.0 210 ctx=32768 quality v=007-2941 ok=True | ttft 4.307 s | prefill 7608 t/s (4.31 s) | decode 219.3 t/s | P 260 W max 300 W | E 2246 J | T 38.44->59.22 C | cached 0
+2026-12-10T12:34:54 qual pl=300.0 210 ctx=131072 quality v=002-261b ok=True | ttft 15.681 s | prefill 8359 t/s (15.68 s) | decode 215.1 t/s | P 283 W max 300 W | E 5730 J | T 40.34->62.28 C | cached 0
+2026-12-10T12:35:24 qual pl=300.0 210 ctx=0 quality v=q-ru ok=True | ttft 0.733 s | prefill 132 t/s (0.73 s) | decode 196.9 t/s | P 165 W max 299 W | E 415 J | T 41.12->57.66 C | cached 0
+2026-12-10T12:35:56 qual pl=300.0 210 ctx=0 quality v=q-prog ok=True | ttft 0.078 s | prefill 1626 t/s (0.08 s) | decode 305.0 t/s | P 223 W max 300 W | E 746 J | T 40.47->58.47 C | cached 0
+2026-12-10T12:36:24 qual pl=300.0 210 ctx=0 quality v=q-logic ok=True | ttft 0.077 s | prefill 946 t/s (0.08 s) | decode 364.5 t/s | P 0 W max 0 W | E 0 J | T 41.62->0.0 C | cached 0
+2026-12-10T12:36:52 qual pl=300.0 210 ctx=0 quality v=q-fc ok=True | ttft 0.098 s | prefill 2748 t/s (0.10 s) | decode 350.8 t/s | P 57 W max 79 W | E 14 J | T 39.97->48.69 C | cached 0
+2026-12-10T12:36:52 vision: /root/q4lab/assets/ocr.png, 0.0 MB base64
+2026-12-10T12:37:22 qual pl=300.0 210 ctx=0 quality v=vision ok=True | ttft 0.385 s | prefill 1505 t/s (0.39 s) | decode 331.7 t/s | P 158 W max 300 W | E 275 J | T 40.59->57.5 C | cached 0
+2026-12-10T12:37:52 qual pl=300.0 210 ctx=0 quality v=vision ok=True | ttft 0.141 s | prefill 4115 t/s (0.14 s) | decode 330.1 t/s | P 154 W max 299 W | E 230 J | T 40.91->57.84 C | cached 0
+2026-12-10T12:37:52 vision: /root/q4lab/assets/cat03.jpg, 0.2 MB base64
+2026-12-10T12:38:23 qual pl=300.0 210 ctx=0 quality v=vision ok=True | ttft 0.552 s | prefill 1753 t/s (0.55 s) | decode 249.3 t/s | P 199 W max 300 W | E 460 J | T 41.41->58.81 C | cached 0
+2026-12-10T12:38:23 === battery qual finished, 0 measured runs were invalid
+2026-12-10T12:38:30 === battery extra:dynslots: Power Limit 300 W (read back 300.0 W), contexts [262144]
+2026-12-10T12:38:39 starting engine 210 {"FLASH_DYN_SLOTS": "0"}
+2026-12-10T12:39:33 engine 210 ready in 54 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T12:39:33 calibrated 8192:006-a9c7: 109 records + 203 digits = 8192 tokens
+2026-12-10T12:40:11 dyn0 pl=300.0 210 ctx=8192 settle v=006-a9c7 ok=True | ttft 0.890 s | prefill 9209 t/s (0.89 s) | decode 241.3 t/s | P 193 W max 297 W | E 347 J | T 41.0->58.5 C | cached 0
+2026-12-10T12:40:13 calibrated 262144:009-7042: 3627 records + 261 digits = 262144 tokens
+2026-12-10T12:41:24 dyn0 pl=300.0 210 ctx=262144 warm v=009-7042 ok=True | ttft 33.867 s | prefill 7740 t/s (33.87 s) | decode 210.1 t/s | P 294 W max 300 W | E 10232 J | T 48.75->64.34 C | cached 0
+2026-12-10T12:41:27 calibrated 262144:010-96d9: 3623 records + 207 digits = 262144 tokens
+2026-12-10T12:42:31 dyn0 pl=300.0 210 ctx=262144 measured v=010-96d9 ok=True | ttft 34.989 s | prefill 7492 t/s (34.99 s) | decode 177.7 t/s | P 285 W max 299 W | E 10371 J | T 42.09->64.22 C | cached 0
+2026-12-10T12:42:39 starting engine 210 {"FLASH_DYN_SLOTS": "1"}
+2026-12-10T12:43:47 engine 210 ready in 68 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T12:43:47 calibrated 8192:007-cecd: 109 records + 195 digits = 8192 tokens
+2026-12-10T12:44:25 dyn1 pl=300.0 210 ctx=8192 settle v=007-cecd ok=True | ttft 0.896 s | prefill 9140 t/s (0.90 s) | decode 241.4 t/s | P 180 W max 298 W | E 321 J | T 42.09->58.97 C | cached 0
+2026-12-10T12:44:28 calibrated 262144:011-b90f: 3622 records + 147 digits = 262144 tokens
+2026-12-10T12:45:39 dyn1 pl=300.0 210 ctx=262144 warm v=011-b90f ok=True | ttft 33.812 s | prefill 7753 t/s (33.81 s) | decode 176.9 t/s | P 294 W max 300 W | E 10309 J | T 48.56->63.88 C | cached 0
+2026-12-10T12:46:45 dyn1 pl=300.0 210 ctx=262144 measured v=010-96d9 ok=True | ttft 35.869 s | prefill 7308 t/s (35.87 s) | decode 177.4 t/s | P 283 W max 299 W | E 10485 J | T 41.69->63.81 C | cached 0
+2026-12-10T12:46:45 === battery extra:dynslots finished, 0 measured runs were invalid
+2026-12-10T12:46:45 === battery extra:chunk: Power Limit 300 W (read back 300.0 W), contexts [262144]
+2026-12-10T12:46:53 starting engine 210 {}
+2026-12-10T12:47:54 engine 210 ready in 60 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T12:47:54 calibrated 8192:008-7cb0: 112 records + 50 digits = 8192 tokens
+2026-12-10T12:48:32 chunkidledef pl=300.0 210 ctx=8192 settle v=008-7cb0 ok=True | ttft 0.895 s | prefill 9155 t/s (0.89 s) | decode 219.8 t/s | P 175 W max 298 W | E 311 J | T 41.22->58.34 C | cached 0
+2026-12-10T12:48:34 calibrated 262144:012-54c2: 3624 records + 149 digits = 262144 tokens
+2026-12-10T12:49:46 chunkidledef pl=300.0 210 ctx=262144 warm v=012-54c2 ok=True | ttft 33.851 s | prefill 7744 t/s (33.85 s) | decode 179.5 t/s | P 294 W max 300 W | E 10307 J | T 48.47->63.69 C | cached 0
+2026-12-10T12:49:48 calibrated 262144:013-a30d: 3625 records + 237 digits = 262144 tokens
+2026-12-10T12:50:52 chunkidledef pl=300.0 210 ctx=262144 measured v=013-a30d ok=True | ttft 34.945 s | prefill 7502 t/s (34.94 s) | decode 178.7 t/s | P 286 W max 300 W | E 10383 J | T 41.25->63.56 C | cached 0
+2026-12-10T12:51:00 starting engine 210 {"--prefill-chunk-idle=16384": ""}
+2026-12-10T12:52:15 engine 210 ready in 74 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T12:52:15 calibrated 8192:009-329a: 109 records + 162 digits = 8192 tokens
+2026-12-10T12:52:53 chunkidle16k pl=300.0 210 ctx=8192 settle v=009-329a ok=True | ttft 0.903 s | prefill 9076 t/s (0.90 s) | decode 254.6 t/s | P 195 W max 297 W | E 299 J | T 40.84->57.72 C | cached 0
+2026-12-10T12:52:55 calibrated 262144:014-f54d: 3621 records + 212 digits = 262144 tokens
+2026-12-10T12:54:06 chunkidle16k pl=300.0 210 ctx=262144 warm v=014-f54d ok=True | ttft 33.783 s | prefill 7760 t/s (33.78 s) | decode 201.9 t/s | P 293 W max 300 W | E 10274 J | T 47.88->63.44 C | cached 0
+2026-12-10T12:55:11 chunkidle16k pl=300.0 210 ctx=262144 measured v=013-a30d ok=True | ttft 35.632 s | prefill 7357 t/s (35.63 s) | decode 178.9 t/s | P 282 W max 300 W | E 10440 J | T 41.56->63.59 C | cached 0
+2026-12-10T12:55:11 === battery extra:chunk finished, 0 measured runs were invalid
+2026-12-10T12:55:12 === battery extra:vision: Power Limit 300 W (read back 300.0 W), contexts [32768, 65536, 131072, 262144, 360000]
+2026-12-10T12:55:20 starting engine 210 {}
+2026-12-10T12:56:20 engine 210 ready in 60 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 393216, "max_num_seqs": 1, "kv_pool_tokens": 393216, "kv_cache": "vram"}
+2026-12-10T12:56:20 vision: /root/q4lab/assets/ocr.png, 0.0 MB base64
+2026-12-10T12:56:58 vision pl=300.0 210 ctx=0 extra v=vision ok=True | ttft 0.377 s | prefill 1540 t/s (0.38 s) | decode 323.5 t/s | P 158 W max 299 W | E 236 J | T 41.38->56.69 C | cached 0
+2026-12-10T12:57:08 STOPPED: STOP file /root/q4lab/STOP
