@@ -48,7 +48,7 @@ ABFAST_CTX = [32768, 65536, 131072, 262144, 360000]  # contexts of the two-hour 
 PL_CTX = [262144, 360000]                           # main contexts of the Power Limit stages (stages 5-6)
 GEN = 256                                               # generated tokens of a performance run
 OPT_CTX = 360000                                        # main context of the optimization round (TZ 10.12)
-OPT_GEN = 8192                                          # ceiling of a natural-completion run (opt round)
+OPT_GEN = 12288                                         # ceiling of a natural-completion run (opt round)
 MIN_GEN = 2048                                          # PASS floor: at least this many naturally generated tokens
 # RAM hygiene of the lab host (owner's instruction 2026-12-10, docs/RAM-GROWTH-RU.md): the KV archive of
 # conversations evicted from VRAM is the growth driver — the default FLASH_KV_ARCHIVE_GB is 48 GiB.
@@ -216,11 +216,13 @@ QUESTION = ("Вопрос: по архиву выше — для инциден�
             "назови узел, пароль ротации и службу-владельца. Ответ кратко, без пояснений.")
 # long-form sibling of the same task: the opt round measures decode on a naturally completed answer of
 # at least MIN_GEN tokens (finish=stop, never forced), so the short answer is replaced by a report duty
+# v2 (вечер 10.12): v1 требовал 1500-2200 слов и на практике никогда не укладывался в 8192 токена
+# (finish=length); 1200-1800 слов + потолок OPT_GEN=12288 дают естественный стоп между MIN_GEN и потолком
 QUESTION_LONG = ("Вопрос: по архиву выше — для инцидента И-4471 назови узел и пароль ротации; для инцидента И-8269 "
-                 "назови узел, пароль ротации и службу-владельца. Затем подготовь подробный технический отчёт для "
-                 "следующей смены русским языком объёмом от 1500 до 2200 слов: разбор затронутых узлов и сервисов, "
+                 "назови узел, пароль ротации и службу-владельца. Затем подготовь технический отчёт для следующей "
+                 "смены русским языком объёмом примерно от 1200 до 1800 слов: разбор затронутых узлов и сервисов, "
                  "наиболее частых симптомов и предпринятых действий, рисков на ближайшие сутки и три предложения по "
-                 "улучшению дежурства. Пиши полно, не сокращай.")
+                 "улучшению дежурства. Соблюдай объём: не длиннее 1800 слов.")
 NEEDLES = [("0007", "И-4471", "NU-7741", "СИГМА-КВАДРАТ-4831", "О-19"),
            ("9103", "И-8269", "NU-3186", "ВЕГА-ПРИЗМА-2077", "О-71")]
 DISTRACTORS = [("0199", "И-4471", "NU-2210", "СИГМА-ЛИНИЯ-1180", "О-19"),
@@ -888,7 +890,7 @@ def do_run(tele, ctx, variant, kind, sweep, pl, block=0, max_tokens=GEN, tag=Non
         else:
             ok = ok and fi(comp) == max_tokens
         if not ok:
-            log("VALIDITY %s: prompt %s (want %d), cached %s, completion %s (want %d/%s, floor %d), finish %s, error %s"
+            log("VALIDITY %s: prompt %s (want %d), cached %s, completion %s (want %s, floor %d), finish %s, error %s"
                 % (rec["key"], pt, ctx, cached, comp, ("natural stop" if nat else max_tokens), MIN_GEN,
                    r["finish"], r["error"]))
     elif kind == "quality" and nat:
@@ -1080,7 +1082,7 @@ def opt_quality(tele, pl, sweep, eng="210"):
     max_tokens >= 2048 everywhere. Identical texts across variants: the 360K archive slot and the fixed q-*
     variants are shared, only the sweep differs; the engine restart between variants resets the prefix cache."""
     ctx = OPT_CTX
-    v = alloc(ctx, "qual:opt360")
+    v = alloc(ctx, "qual:opt360b")
     if rkey(sweep, pl, 0, eng, ctx, "quality", "ru360k") not in done_keys(sweep):
         do_run(tele, ctx, v, "quality", sweep, pl, max_tokens=OPT_GEN, tag="ru360k", nat=True)
     for tag, prompt, mt, tools in (("ru", SMOKE_TASKS[0][1], 2048, None),
@@ -1115,16 +1117,17 @@ def battery_opt(pl, tele, variant, reps=3, ctx=OPT_CTX, with_quality=True):
     sweep = "opt" + variant
     env = dict(OPT_HYGIENE)
     env.update(OPT_VARIANTS[variant])
-    server_start("210", env)
+    server_stop()                          # каждый вариант — свежий движок: холодный prefix-кэш даже при
+    server_start("210", env)               # возобновлении батареи после сбоя (баг №5: промпт живёт в кэше)
     done = done_keys(sweep)
     log("=== opt %s: env %s at %.0f W, ctx %d, reps %d" % (variant, json.dumps(env), pl, ctx, reps))
     do_run(tele, 8192, alloc(8192, "settle:opt"), "settle", sweep, pl)
     for rep in range(1, reps + 1):
-        v = alloc(ctx, "meas:opt:r%d" % rep)            # same text across variants, unique between repeats
+        v = alloc(ctx, "meas:opt2:r%d" % rep)           # same text across variants, unique between repeats
         if rkey(sweep, pl, rep, "210", ctx, "measured") not in done:
             do_run(tele, ctx, v, "measured", sweep, pl, block=rep, max_tokens=OPT_GEN, nat=True,
                    long_q=True, ignore_eos=False)
-    v = alloc(ctx, "reuse:opt")
+    v = alloc(ctx, "reuse:opt2")
     for tag in ("cold", "again1", "again2"):
         if rkey(sweep, pl, 0, "210", ctx, "reuse", tag) not in done:
             do_run(tele, ctx, v, "reuse", sweep, pl, tag=tag, max_tokens=OPT_GEN, nat=True,
