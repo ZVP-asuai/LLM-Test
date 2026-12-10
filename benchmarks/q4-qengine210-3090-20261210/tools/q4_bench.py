@@ -44,7 +44,7 @@ UUID = "GPU-c09aac19-fd84-407a-8c4c-064b2b6eb6f2"      # RTX 3090 of PCIe slot 1
 PORT = 8085
 HOST = "127.0.0.1"
 CTX = [32768, 65536, 131072, 262144, 360000]
-ABFAST_CTX = [32768, 131072, 262144, 360000]        # contexts of the two-hour A/B (stage 4)
+ABFAST_CTX = [32768, 65536, 131072, 262144, 360000]  # contexts of the two-hour A/B (stage 4, per the assignment)
 PL_CTX = [262144, 360000]                           # main contexts of the Power Limit stages (stages 5-6)
 GEN = 256                                               # generated tokens of a performance run
 
