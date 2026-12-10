@@ -39,7 +39,8 @@ PVECONF=/etc/pve/lxc                                  # pct configuration files
 VZDIR=/var/lib/vz                                      # hookscript "local:snippets/<file>" lives in $VZDIR/snippets/
 LV=() MN="" MX=""
 
-out()  { printf '%s\n' "$*"; }
+out()  { if [ "$#" -gt 0 ]; then printf '%s\n' "$*"; fi; }
+outlines() { local l; while IFS= read -r l; do out "$l"; done; }   # `cmd | outlines` — out() alone drops piped stdin
 say()  { printf '%s %s\n' "$(date -Is)" "$*"; if [ -d "$LOGDIR" ]; then printf '%s %s\n' "$(date -Is)" "$*" >> "$LOG"; fi; }
 die()  { say "ERROR: $*"; exit 1; }
 lines() { while IFS= read -r l; do [ -n "$l" ] && say "$l"; done; }
@@ -111,24 +112,24 @@ cmd_snapshot() {
   out "host: $(hostname) | $(pveversion 2>/dev/null) | nvidia $(q driver_version)"
   out "gpu mode: $(mode_get)"
   out "--- containers ---"
-  pct list 2>/dev/null | out
+  pct list 2>/dev/null | outlines
   out "--- GPUs by PCI bus ---"
   for g in /proc/driver/nvidia/gpus/*; do
     i="$g/information"; b=$(basename "$g")
     out "$b | $(sed -n 's/^Model:[[:space:]]*//p' "$i") | $(sed -n 's/^GPU UUID:[[:space:]]*//p' "$i") | VBIOS $(sed -n 's/^Video BIOS:[[:space:]]*//p' "$i") | /dev/nvidia$(sed -n 's/^Device Minor:[[:space:]]*//p' "$i")"
   done
   out "--- RTX 3090 ($UUID) ---"
-  nvidia-smi -i "$UUID" --query-gpu=index,name,uuid,pci.bus_id,pci.device_id,vbios_version,memory.total,power.limit,power.default_limit,power.min_limit,power.max_limit,power.draw,temperature.gpu,clocks.sm,clocks.mem,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max --format=csv | out
+  nvidia-smi -i "$UUID" --query-gpu=index,name,uuid,pci.bus_id,pci.device_id,vbios_version,memory.total,power.limit,power.default_limit,power.min_limit,power.max_limit,power.draw,temperature.gpu,clocks.sm,clocks.mem,pcie.link.gen.current,pcie.link.gen.max,pcie.link.width.current,pcie.link.width.max --format=csv | outlines
   out "processes on it: $(nvidia-smi -i "$UUID" --query-compute-apps=pid,process_name,used_memory --format=csv,noheader 2>/dev/null | tr '\n' ';')"
   for g in $LAB $OWNER; do
     out "--- CT$g config (devices, mounts, hook) ---"
-    pct config "$g" 2>/dev/null | grep -E '^(dev[0-9]*|mp[0-9]*|hookscript|onboot|cores|memory|unprivileged|status)' | out
+    pct config "$g" 2>/dev/null | grep -E '^(dev[0-9]*|mp[0-9]*|hookscript|onboot|cores|memory|unprivileged|status)' | outlines
   done
   hook=$(pct config $LAB 2>/dev/null | sed -n 's/^hookscript:[[:space:]]*//p')
   if [ -n "$hook" ]; then
     f=$VZDIR/${hook#*:}
     out "--- hookscript rules ($f) ---"
-    if [ -r "$f" ]; then grep -nE 'opposite=|expected|\)\)|mode=|pre-start|pre-stop|post-stop' "$f" | cut -c1-200 | out; else out "(file not found)"; fi
+    if [ -r "$f" ]; then grep -nE 'opposite=|expected|\)\)|mode=|pre-start|pre-stop|post-stop' "$f" | cut -c1-200 | outlines; else out "(file not found)"; fi
   fi
   out "--- done ---"
 }
@@ -355,9 +356,9 @@ cmd_status() {
   else
     say "no sweep was started yet"
   fi
-  if [ -f "$LOG" ]; then say "--- last lines of host.log ---"; tail -n 12 "$LOG" | out; fi
+  if [ -f "$LOG" ]; then say "--- last lines of host.log ---"; tail -n 12 "$LOG" | outlines; fi
   if [ "$(ct_state $LAB)" = running ] && pct exec $LAB -- test -f $CTLAB/results/battery.log; then
-    say "--- last lines of CT$LAB:$CTLAB/results/battery.log ---"; pct exec $LAB -- tail -n 12 $CTLAB/results/battery.log | out
+    say "--- last lines of CT$LAB:$CTLAB/results/battery.log ---"; pct exec $LAB -- tail -n 12 $CTLAB/results/battery.log | outlines
   fi
 }
 
