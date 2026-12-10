@@ -47,6 +47,15 @@ CTX = [32768, 65536, 131072, 262144, 360000]
 ABFAST_CTX = [32768, 65536, 131072, 262144, 360000]  # contexts of the two-hour A/B (stage 4, per the assignment)
 PL_CTX = [262144, 360000]                           # main contexts of the Power Limit stages (stages 5-6)
 GEN = 256                                               # generated tokens of a performance run
+OPT_CTX = 360000                                        # main context of the optimization round (TZ 10.12)
+OPT_GEN = 8192                                          # ceiling of a natural-completion run (opt round)
+MIN_GEN = 2048                                          # PASS floor: at least this many naturally generated tokens
+# RAM hygiene of the lab host (owner's instruction 2026-12-10, docs/RAM-GROWTH-RU.md): the KV archive of
+# conversations evicted from VRAM is the growth driver — the default FLASH_KV_ARCHIVE_GB is 48 GiB.
+# The two values below are applied to every variant of the opt round and to the soak; quality is untouched.
+OPT_HYGIENE = {"FLASH_KV_ARCHIVE_GB": "12", "QE_MEM_MARGIN_GB": "16"}
+# one change at a time: A stock 2.1.0, B MTP-only, C dynamic slots off
+OPT_VARIANTS = {"a": {}, "b": {"FLASH_DFLASH": "0"}, "c": {"FLASH_DYN_SLOTS": "0"}}
 
 
 def fenv(name, default):
@@ -205,6 +214,13 @@ def guard(tele=None):
 # generator and the session id in the very first line, so no two variants share a token prefix (cold prefill).
 QUESTION = ("Вопрос: по архиву выше — для инцидента И-4471 назови узел и пароль ротации; для инцидента И-8269 "
             "назови узел, пароль ротации и службу-владельца. Ответ кратко, без пояснений.")
+# long-form sibling of the same task: the opt round measures decode on a naturally completed answer of
+# at least MIN_GEN tokens (finish=stop, never forced), so the short answer is replaced by a report duty
+QUESTION_LONG = ("Вопрос: по архиву выше — для инцидента И-4471 назови узел и пароль ротации; для инцидента И-8269 "
+                 "назови узел, пароль ротации и службу-владельца. Затем подготовь подробный технический отчёт для "
+                 "следующей смены русским языком объёмом от 1500 до 2200 слов: разбор затронутых узлов и сервисов, "
+                 "наиболее частых симптомов и предпринятых действий, рисков на ближайшие сутки и три предложения по "
+                 "улучшению дежурства. Пиши полно, не сокращай.")
 NEEDLES = [("0007", "И-4471", "NU-7741", "СИГМА-КВАДРАТ-4831", "О-19"),
            ("9103", "И-8269", "NU-3186", "ВЕГА-ПРИЗМА-2077", "О-71")]
 DISTRACTORS = [("0199", "И-4471", "NU-2210", "СИГМА-ЛИНИЯ-1180", "О-19"),
@@ -237,7 +253,7 @@ def nonce(vk):
     return hashlib.sha1(("q4:" + vk).encode("utf-8")).hexdigest()[:16]
 
 
-def build(vk, nrec, ndig):
+def build(vk, nrec, ndig, question=None):
     """The prompt of a variant key: the archive with nrec records and a registry line of ndig digits."""
     rng = random.Random("q4:" + vk)
     recs = []
@@ -260,7 +276,7 @@ def build(vk, nrec, ndig):
     rd = random.Random("q4:digits:" + vk)
     user = ("Ниже — архив инцидентов за отчётный период, записи в хронологическом порядке.\n\n" + "\n".join(recs) +
             "\n\nКонтрольная строка реестра: " + "".join(rd.choice("0123456789") for _ in range(ndig)) +
-            "\n\n" + QUESTION)
+            "\n\n" + (question or QUESTION))
     system = ("Ты — дежурный инженер архива инцидентов. Отвечай только по содержимому архива, кратко и точно.\n"
               "Идентификатор сеанса: " + nonce(vk))
     return {"system": system, "user": user}
@@ -300,12 +316,13 @@ def count_tokens(msgs):
     raise Setup("count_tokens: %s" % last)
 
 
-def calibrate(ctx, variant):
-    """(records, digits) so that the prompt of the variant has exactly ctx tokens. Cached in PLAN."""
+def calibrate(ctx, variant, question=None):
+    """(records, digits) so that the prompt of the variant has exactly ctx tokens. Cached in PLAN.
+    A variant belongs to exactly one question family (QUESTION or QUESTION_LONG), so the plan key stays ctx:variant."""
     key = vkey(ctx, variant)
     if key in PLAN:
         return int(PLAN[key][0]), int(PLAN[key][1])
-    cnt = lambda n, d: count_tokens(messages(build(key, n, d)))
+    cnt = lambda n, d: count_tokens(messages(build(key, n, d, question)))
     per = max(1.0, (cnt(100, 0) - 200) / 100.0)              # tokens per record
     nrec = max(12, int((ctx - 200) / per))
     c = cnt(nrec, 0)
@@ -796,18 +813,22 @@ def cooldown(tele, strict):
 
 
 def do_run(tele, ctx, variant, kind, sweep, pl, block=0, max_tokens=GEN, tag=None, extra_body=None,
-           tools=None, ignore_eos=True, prompt=None, raw_msgs=None):
+           tools=None, ignore_eos=True, prompt=None, raw_msgs=None, nat=False, long_q=False):
     """One request through the engine that is currently running. The result line goes to results/runs.jsonl
     immediately, so an interrupted battery does not repeat finished work. kind: boot|settle|warm|measured|replay|
-    quality|extra (only measured and replay are the numbers used for comparison)."""
+    quality|extra (only measured and replay are the numbers used for comparison).
+    nat=True — natural completion (TZ opt round): measured/replay PASS only with finish=stop and at least
+    MIN_GEN generated tokens; quality PASS only with finish=stop|tool_calls. long_q=True asks the long-form
+    report instead of the short answer (used together with nat for the measured runs of the opt round)."""
     guard(tele)
     cur = current_server()
     vk = vkey(ctx, variant)
     if raw_msgs is not None:
         msgs, nrec, ndig = raw_msgs, None, None
     elif prompt is None:
-        nrec, ndig = calibrate(ctx, variant)
-        msgs = messages(build(vk, nrec, ndig))
+        q = QUESTION_LONG if long_q else QUESTION
+        nrec, ndig = calibrate(ctx, variant, q)
+        msgs = messages(build(vk, nrec, ndig, q))
     else:
         nrec = ndig = None
         msgs = messages(prompt)
@@ -861,10 +882,20 @@ def do_run(tele, ctx, variant, kind, sweep, pl, block=0, max_tokens=GEN, tag=Non
     rec.update(s)
     ok = r["error"] is None and pt > 0 and fi(comp) > 0
     if kind in ("measured", "replay"):
-        ok = ok and fi(cached) == 0 and pt == ctx and fi(comp) == max_tokens
+        ok = ok and fi(cached) == 0 and pt == ctx
+        if nat:
+            ok = ok and r["finish"] == "stop" and fi(comp) >= MIN_GEN
+        else:
+            ok = ok and fi(comp) == max_tokens
         if not ok:
-            log("VALIDITY %s: prompt %s (want %d), cached %s, completion %s (want %d), error %s"
-                % (rec["key"], pt, ctx, cached, comp, max_tokens, r["error"]))
+            log("VALIDITY %s: prompt %s (want %d), cached %s, completion %s (want %d/%s, floor %d), finish %s, error %s"
+                % (rec["key"], pt, ctx, cached, comp, ("natural stop" if nat else max_tokens), MIN_GEN,
+                   r["finish"], r["error"]))
+    elif kind == "quality" and nat:
+        ok = ok and r["finish"] in ("stop", "tool_calls")
+        if not ok:
+            log("VALIDITY %s: quality wants a natural finish=stop|tool_calls, got %s (error %s)"
+                % (rec["key"], r["finish"], r["error"]))
     rec["ok"] = ok
     if not ok and kind in ("measured", "replay", "quality"):
         FAILED.append(rec["key"])
@@ -1041,6 +1072,95 @@ def battery_quality(pl, tele, engines=("174", "210")):
         log("=== quality: engine %s" % eng)
         do_run(tele, 8192, alloc(8192, "boot:" + eng), "boot", "qual", pl)
         quality_runs(tele, pl, "qual", eng)
+
+
+# ----------------------------------------------------------------------------- optimization round (TZ 10.12, evening shift)
+def opt_quality(tele, pl, sweep, eng="210"):
+    """Quality battery of the optimization round with natural completion (finish=stop|tool_calls) and
+    max_tokens >= 2048 everywhere. Identical texts across variants: the 360K archive slot and the fixed q-*
+    variants are shared, only the sweep differs; the engine restart between variants resets the prefix cache."""
+    ctx = OPT_CTX
+    v = alloc(ctx, "qual:opt360")
+    if rkey(sweep, pl, 0, eng, ctx, "quality", "ru360k") not in done_keys(sweep):
+        do_run(tele, ctx, v, "quality", sweep, pl, max_tokens=OPT_GEN, tag="ru360k", nat=True)
+    for tag, prompt, mt, tools in (("ru", SMOKE_TASKS[0][1], 2048, None),
+                                   ("prog", SMOKE_TASKS[1][1], 4096, None),
+                                   ("logic", SMOKE_TASKS[2][1], 1024, None),
+                                   ("fc", SMOKE_TASKS[3][1], 1024, FC_TOOLS)):
+        if rkey(sweep, pl, 0, eng, 0, "quality", tag) not in done_keys(sweep):
+            do_run(tele, 0, "q-" + tag, "quality", sweep, pl, max_tokens=mt, tag=tag, prompt=prompt,
+                   tools=tools, ignore_eos=False, nat=True)
+    um = vision_msgs()
+    if um is not None:
+        for tag in ("image1", "image2"):        # image, then the same again: the cached path is visible too
+            if rkey(sweep, pl, 0, eng, 0, "quality", tag) not in done_keys(sweep):
+                do_run(tele, 0, "vision", "quality", sweep, pl, tag=tag, raw_msgs=um, max_tokens=1024,
+                       ignore_eos=False, nat=True)
+    img2 = os.environ.get("Q4_IMAGE2", "")              # the second test image (a photo), "" disables the check
+    um2 = vision_msgs(img2) if img2 else None
+    if um2 is not None and rkey(sweep, pl, 0, eng, 0, "quality", "photo") not in done_keys(sweep):
+        do_run(tele, 0, "vision", "quality", sweep, pl, tag="photo", raw_msgs=um2, max_tokens=1024,
+               ignore_eos=False, nat=True)
+
+
+def battery_opt(pl, tele, variant, reps=3, ctx=OPT_CTX, with_quality=True):
+    """The optimization round (TZ): A stock 2.1.0, B FLASH_DFLASH=0 (MTP-only), C FLASH_DYN_SLOTS=0.
+    Strictly one change at a time: each variant gets its own engine start (restart resets KV/prefix caches).
+    RAM hygiene (OPT_HYGIENE) is common to all variants — it is not a performance knob, only host safety.
+    Per variant: settle, reps cold measurements with natural completion at OPT_CTX (unique prefix per repeat,
+    identical texts across variants), the separate reuse test (cold/again1/again2 on one prompt) and quality."""
+    if variant not in OPT_VARIANTS:
+        raise Setup("unknown opt variant %r (want a|b|c)" % variant)
+    pl_check(pl)
+    sweep = "opt" + variant
+    env = dict(OPT_HYGIENE)
+    env.update(OPT_VARIANTS[variant])
+    server_start("210", env)
+    done = done_keys(sweep)
+    log("=== opt %s: env %s at %.0f W, ctx %d, reps %d" % (variant, json.dumps(env), pl, ctx, reps))
+    do_run(tele, 8192, alloc(8192, "settle:opt"), "settle", sweep, pl)
+    for rep in range(1, reps + 1):
+        v = alloc(ctx, "meas:opt:r%d" % rep)            # same text across variants, unique between repeats
+        if rkey(sweep, pl, rep, "210", ctx, "measured") not in done:
+            do_run(tele, ctx, v, "measured", sweep, pl, block=rep, max_tokens=OPT_GEN, nat=True,
+                   long_q=True, ignore_eos=False)
+    v = alloc(ctx, "reuse:opt")
+    for tag in ("cold", "again1", "again2"):
+        if rkey(sweep, pl, 0, "210", ctx, "reuse", tag) not in done:
+            do_run(tele, ctx, v, "reuse", sweep, pl, tag=tag, max_tokens=OPT_GEN, nat=True,
+                   long_q=True, ignore_eos=False)
+    if with_quality:
+        opt_quality(tele, pl, sweep)
+
+
+def battery_soak(pl, tele, minutes=60, ctx=OPT_CTX, variant="a"):
+    """The 60-minute stability test of the winning configuration: back-to-back traffic, no cooling pauses —
+    short 8K tasks (forced 256 tokens) with a cold long 360K task every tenth request. The guard stops the
+    series at the thermal limit; a summary record is written at the end."""
+    pl_check(pl)
+    env = dict(OPT_HYGIENE)
+    env.update(OPT_VARIANTS.get(variant, {}))
+    server_start("210", env)
+    t_end = time.time() + minutes * 60.0
+    n = 0
+    ok_n = 0
+    bad = []
+    while time.time() < t_end:
+        n += 1
+        if n % 10 == 0:
+            v = alloc(ctx, "soak:L%d" % (n // 10))
+            r = do_run(tele, ctx, v, "soak", "soak", pl, max_tokens=512, tag="L%d" % (n // 10))
+        else:
+            v = alloc(8192, "soak:S%d" % n)
+            r = do_run(tele, 8192, v, "soak", "soak", pl, max_tokens=256, tag="S%d" % n)
+        ok_n += 1 if r.get("ok") else 0
+        if (r.get("status") or 0) != 200:
+            bad.append(r["key"])
+    rec = {"sweep": "soak", "kind": "summary", "variant": variant, "pl": pl, "minutes": minutes,
+           "requests": n, "ok_requests": ok_n, "bad": bad or None,
+           "ts_iso": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    append_jsonl("runs.jsonl", rec)
+    log("SOAK done: %d requests, %d ok, %d non-200" % (n, ok_n, len(bad)))
 
 
 # ----------------------------------------------------------------------------- extra checks (after the main matrix)
@@ -1489,10 +1609,11 @@ def selftest():
     saved = dict(PLAN)
     try:
         PLAN.clear()
-        chk("alloc numbers variants per context", (alloc(32768, "meas:matrix1"), alloc(32768, "meas:matrix2")),
-            ("001", "002"))
-        chk("alloc keeps a slot for a resume", alloc(32768, "meas:matrix1"), "001")
-        chk("alloc is independent per context", alloc(65536, "meas:matrix1"), "001")
+        a1, a2 = alloc(32768, "meas:matrix1"), alloc(32768, "meas:matrix2")
+        chk("alloc numbers variants per context", (a1.split("-")[0], a2.split("-")[0]), ("001", "002"))
+        chk("alloc keeps a slot for a resume", alloc(32768, "meas:matrix1"), a1)
+        chk("alloc salt differs per variant (cold prefix)", a1 != a2 and a1.split("-")[1] != a2.split("-")[1], True)
+        chk("alloc is independent per context", alloc(65536, "meas:matrix1").split("-")[0], "001")
         chk("run key identifies the slot", rkey("matrix1", 300, 0, "210", 32768, "measured"),
             "matrix1|300|0|210|32768|measured|-")
         chk("run key keeps a tag", rkey("qual", 300, 0, "174", 0, "quality", "fc"), "qual|300|0|174|0|quality|fc")
@@ -1566,10 +1687,13 @@ def main(argv=None):
     ps.add_argument("--engine", default="210")
     pb = sub.add_parser("battery", help="what the host helper starts for one Power Limit level")
     pb.add_argument("--pl", type=float, required=True)
-    pb.add_argument("--sweep", required=True, help="ab300 | matrix1 | matrix2 | ctl | qual | extra:<what>")
+    pb.add_argument("--sweep", required=True,
+                    help="ab300 | matrix1 | matrix2 | ctl | qual | opt:<a|b|c> | soak | extra:<what>")
     pb.add_argument("--ctx", default="", help="comma-separated contexts (default: the five of the assignment)")
     pb.add_argument("--blocks", type=int, default=4, help="ABAB blocks for ab300")
-    pb.add_argument("--reps", type=int, default=2, help="repeats for ctl")
+    pb.add_argument("--reps", type=int, default=2, help="repeats for ctl and for the opt batteries")
+    pb.add_argument("--variant", default="a", help="opt/soak engine variant: a stock, b FLASH_DFLASH=0, c FLASH_DYN_SLOTS=0")
+    pb.add_argument("--minutes", type=int, default=60, help="duration of the soak test")
     pe = sub.add_parser("extra", help="the new 2.1.0 mechanisms (run inside CT128, no host involvement)")
     pe.add_argument("--pl", type=float, default=300.0)
     pe.add_argument("--which", default="all", help="dynslots,reuse,agent,parallel,vision")
@@ -1634,6 +1758,13 @@ def main(argv=None):
                     battery_ctl(a.pl, tele, [int(x) for x in (PLAN.get("ctl:ctxs") or ctxs)], reps=a.reps, warm=False)
                 elif a.sweep == "qual":
                     battery_quality(a.pl, tele)
+                elif a.sweep.startswith("opt"):
+                    opt_ctx = int(a.ctx.replace(",", " ").split()[0]) if a.ctx.strip() else OPT_CTX
+                    battery_opt(a.pl, tele, a.sweep.split(":", 1)[1] if ":" in a.sweep else a.variant,
+                                reps=a.reps, ctx=opt_ctx)
+                elif a.sweep == "soak":
+                    opt_ctx = int(a.ctx.replace(",", " ").split()[0]) if a.ctx.strip() else OPT_CTX
+                    battery_soak(a.pl, tele, minutes=a.minutes, ctx=opt_ctx, variant=a.variant)
                 elif a.sweep.startswith("extra"):
                     battery_extra(a.pl, tele, a.sweep.split(":", 1)[1] if ":" in a.sweep else "all", ctxs=ctxs)
                 else:
