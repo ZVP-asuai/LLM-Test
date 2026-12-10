@@ -624,6 +624,7 @@ def server_start(eng, extra=None):
     if cur.get("engine") == eng and cur.get("extra") == extra and server_running() and models():
         return cur
     server_stop()
+    sh(["systemctl", "reset-failed", UNIT + ".service"], 20)     # so systemd-run may reuse the transient unit name
     log("starting engine %s %s" % (eng, json.dumps(extra)))
     rc, out = sh(["systemd-run", "--quiet", "--collect", "--unit=" + UNIT, "--property=WorkingDirectory=" + LAB,
                   "--property=TimeoutStopSec=300", "bash", LAB + "/q4_engine.sh", "start", eng] +
