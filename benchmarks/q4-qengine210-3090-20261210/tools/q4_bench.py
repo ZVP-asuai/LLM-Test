@@ -48,7 +48,10 @@ ABFAST_CTX = [32768, 65536, 131072, 262144, 360000]  # contexts of the two-hour 
 PL_CTX = [262144, 360000]                           # main contexts of the Power Limit stages (stages 5-6)
 GEN = 256                                               # generated tokens of a performance run
 OPT_CTX = 360000                                        # main context of the optimization round (TZ 10.12)
-OPT_GEN = 12288                                         # ceiling of a natural-completion run (opt round)
+OPT_GEN = 16384                                         # ceiling of a natural-completion run (opt round);
+                                                        # 10.12 17:30 хвосты xhigh+длинного отчёта добивались
+                                                        # до 12288 (r1/r3 finish=length) — потолок поднят,
+                                                        # пол MIN_GEN и finish=stop по ТЗ не меняются
 MIN_GEN = 2048                                          # PASS floor: at least this many naturally generated tokens
 # RAM hygiene of the lab host (owner's instruction 2026-12-10, docs/RAM-GROWTH-RU.md): the KV archive of
 # conversations evicted from VRAM is the growth driver — the default FLASH_KV_ARCHIVE_GB is 48 GiB.
@@ -1137,8 +1140,11 @@ def battery_opt(pl, tele, variant, reps=3, ctx=OPT_CTX, with_quality=True):
         # (первые два сожжены промптом v1), а B/C — 001-003, т.е. тексты различались; opt3 гарантирует
         # идентичные промпты всем вариантам и единый термальный протокол (обдув 90 %, стоп 75 °C, 10.12)
         v = alloc(ctx, "meas:opt3:r%d" % rep)           # same text across variants, unique between repeats
-        if rkey(sweep, pl, rep, "210", ctx, "measured") not in done:
-            do_run(tele, ctx, v, "measured", sweep, pl, block=rep, max_tokens=OPT_GEN, nat=True,
+        # opt3-серия живёт в блоках 101-103: rkey не содержит имени слота, и ok-записи старой серии
+        # opt2 с теми же номерами rep глушили пере-замер (A при старте 17:17 прошёл «вхолостую», rc=0)
+        blk = 100 + rep
+        if rkey(sweep, pl, blk, "210", ctx, "measured") not in done:
+            do_run(tele, ctx, v, "measured", sweep, pl, block=blk, max_tokens=OPT_GEN, nat=True,
                    long_q=True, ignore_eos=False)
     v = alloc(ctx, "reuse:opt2")
     for tag in ("cold", "again1", "again2"):
