@@ -1,0 +1,32 @@
+=== INT6 test start 2026-12-11T19:06:25+03:00 ===
+export Q4_MODEL=/mnt/models/qengine-int6
+READY=1 (итераций: 11)
+{"object":"list","data":[{"id":"qwen4-35b-a3b-qengine","object":"model","owned_by":"qengine","input_modalities":["text","image"],"max_model_len":524288,"max_num_seqs":2,"max_prompt_tokens":524284,"max_output_tokens":null,"kv_pool_tokens":524288,"kv_cache":"vram"}]}LOG=results/engine-210-20261211-190635.log
+2026-12-11 19:06:58.293 [flash] GPU1 KV pool: 512 periods = 524288 tokens (the context's; full expert residency leaves no room for more)
+2026-12-11 19:06:59.197 [flash] GPU0 KV pool: 512 periods = 524288 tokens (the context's; full expert residency leaves no room for more)
+2026-12-11 19:06:59.437 [flash] expert budget: 7 MB per card kept for the GPU mappings of 3.5 GB of host memory registered after load (archive + pinned prefixes)
+2026-12-11 19:06:59.437 [flash] expert budget: 256 MB per card for the cached CUDA graphs (FLASH_GRAPH_MB), 128 MB of it on top of FLASH_EC_MARGIN_MB
+2026-12-11 19:07:17.743 [flash] GPU1 expert budget: 13.46 GiB free -> 20480 of 20480 routed groups on the device, 0 host-backed (0.00 GB)
+2026-12-11 19:07:17.771 [flash] GPU0 expert budget: 13.50 GiB free -> 20480 of 20480 routed groups on the device, 0 host-backed (0.00 GB)
+2026-12-11 19:07:17.773 [qflash] GPU0: 18.11 GB weights+state, 0.00 GB cold experts in host memory, 1.88 GiB free
+2026-12-11 19:07:17.773 [qflash] GPU1: 18.11 GB weights+state, 0.00 GB cold experts in host memory, 1.83 GiB free
+2026-12-11 19:07:20.218 [qflash 38s] ready, context 524288, max seats 2, kv vram
+2026-12-11 19:07:20.218 context: requested 524288 tokens, KV pool 524288 tokens, served 524288 tokens per conversation
+=== speed 8K+262K ===
+Traceback (most recent call last):
+  File "/root/q4lab/rsweep.py", line 15, in <module>
+    qb.battery_matrix(pl, tele, sweep, ctxs)
+  File "/root/q4lab/q4_bench.py", line 975, in battery_matrix
+    server_start(eng)
+  File "/root/q4lab/q4_bench.py", line 693, in server_start
+    server_stop()
+  File "/root/q4lab/q4_bench.py", line 682, in server_stop
+    raise Setup("the GPU still has processes after the engine stop: %s" % gpu_pids())
+q4_bench.Setup: the GPU still has processes after the engine stop: ['63353']
+=== host RAM ===
+               total        used        free      shared  buff/cache   available
+Mem:              48          28          17           2           5          19
+=== restore base ===
+export Q4_MODEL=/root/models-dl/q4-akf-v2
+BASE_RESTORED=1
+INT6_TEST_DONE 2026-12-11T19:11:20+03:00

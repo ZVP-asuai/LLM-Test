@@ -1,0 +1,26 @@
+=== INT6 speed test start 2026-12-11T19:19:46+03:00 ===
+unit moved aside
+model now:
+export Q4_MODEL=/mnt/models/qengine-int6
+2026-12-11T19:19:57 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": ""}
+2026-12-11T19:20:43 engine 210 ready in 46 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 524288, "kv_cache": "vram"}
+2026-12-11T19:20:44 calibrated 8192:001-b5a4: 110 records + 141 digits = 8192 tokens
+2026-12-11T19:21:21 int6speed pl=260.0 210 ctx=8192 settle v=001-b5a4 ok=True | ttft 0.812 s | prefill 10086 t/s (0.81 s) | decode 295.5 t/s | P 118 W max 250 W | E 145 J | T 28.44->34.91 C | cached 0
+2026-12-11T19:21:21 calibrated 8192:002-8f84: 110 records + 181 digits = 8192 tokens
+2026-12-11T19:21:59 int6speed pl=260.0 210 ctx=8192 warm v=002-8f84 ok=True | ttft 0.961 s | prefill 8521 t/s (0.96 s) | decode 333.9 t/s | P 127 W max 255 W | E 190 J | T 28.12->35.03 C | cached 0
+2026-12-11T19:21:59 calibrated 8192:003-35a0: 109 records + 116 digits = 8192 tokens
+2026-12-11T19:22:29 int6speed pl=260.0 210 ctx=8192 measured v=003-35a0 ok=True | ttft 0.784 s | prefill 10454 t/s (0.78 s) | decode 301.2 t/s | P 137 W max 256 W | E 207 J | T 27.69->35.31 C | cached 0
+2026-12-11T19:22:34 calibrated 520000:002-8f84: 7197 records + 263 digits = 520000 tokens
+2026-12-11T19:24:18 int6speed pl=260.0 210 ctx=520000 warm v=002-8f84 ok=True | ttft 67.422 s | prefill 7713 t/s (67.42 s) | decode 358.5 t/s | P 253 W max 259 W | E 17181 J | T 27.94->48.28 C | cached 0
+2026-12-11T19:24:23 calibrated 520000:003-35a0: 7193 records + 192 digits = 520000 tokens
+2026-12-11T19:25:59 int6speed pl=260.0 210 ctx=520000 measured v=003-35a0 ok=True | ttft 67.519 s | prefill 7702 t/s (67.52 s) | decode 445.5 t/s | P 253 W max 259 W | E 17132 J | T 32.75->50.78 C | cached 0
+=== int6speed done ===
+=== rsweep rc=0 ===
+=== INT6 speed test end 2026-12-11T19:25:59+03:00 ===
+INT6SPEED_DONE
+=== restore base ===
+model restored:
+export Q4_MODEL=/root/models-dl/q4-akf-v2
+unit file restored
+BASE_RESTORED:
+{"object":"list","data":[{"id":"qwen4-35b-a3b-qengine","object":"model","owned_by":"qengine","input_modalities":["text","image"],"max_model_len":524288,"max_num_seqs":2,"max_prompt_tokens":524284,"max_output_tokens":null,"kv_pool_tokens":1520640,"kv_cache":"vram"}]}INT6SPEED_ALL_DONE

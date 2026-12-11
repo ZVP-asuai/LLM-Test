@@ -1,0 +1,123 @@
+=== kernel sweep start 2026-12-11T20:09:52+03:00 ===
+unit moved aside
+===== CASE ks-base  Q4_ADD={"FLASH_MAX_SEQS": "2"} =====
+2026-12-11T20:10:03 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": ""}
+2026-12-11T20:10:45 engine 210 ready in 42 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:10:45 calibrated 8192:001-49d6: 110 records + 131 digits = 8192 tokens
+2026-12-11T20:11:23 ks-base pl=260.0 210 ctx=8192 settle v=001-49d6 ok=True | ttft 0.799 s | prefill 10248 t/s (0.80 s) | decode 293.3 t/s | P 133 W max 247 W | E 167 J | T 29.19->35.69 C | cached 0
+2026-12-11T20:11:23 calibrated 8192:002-609b: 110 records + 201 digits = 8192 tokens
+2026-12-11T20:12:01 ks-base pl=260.0 210 ctx=8192 warm v=002-609b ok=True | ttft 0.933 s | prefill 8782 t/s (0.93 s) | decode 329.4 t/s | P 137 W max 254 W | E 207 J | T 27.97->35.66 C | cached 0
+2026-12-11T20:12:02 calibrated 131072:002-609b: 1810 records + 147 digits = 131072 tokens
+2026-12-11T20:12:52 ks-base pl=260.0 210 ctx=131072 warm v=002-609b ok=True | ttft 13.219 s | prefill 9915 t/s (13.22 s) | decode 281.3 t/s | P 234 W max 254 W | E 3258 J | T 28.25->41.59 C | cached 0
+=== ks-base done ===
+----- CASE ks-base rc=0 -----
+===== CASE ks-rqta2  Q4_ADD={"FLASH_MAX_SEQS": "2", "FLASH_RQ_TA": "2"} =====
+2026-12-11T20:13:03 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": "", "FLASH_RQ_TA": "2"}
+2026-12-11T20:13:45 engine 210 ready in 42 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:13:45 calibrated 8192:001-2801: 111 records + 37 digits = 8192 tokens
+2026-12-11T20:14:23 ks-rqta2 pl=260.0 210 ctx=8192 settle v=001-2801 ok=True | ttft 0.829 s | prefill 9887 t/s (0.83 s) | decode 273.9 t/s | P 152 W max 246 W | E 234 J | T 30.28->37.25 C | cached 0
+2026-12-11T20:14:23 calibrated 8192:002-c62d: 110 records + 163 digits = 8192 tokens
+2026-12-11T20:15:01 ks-rqta2 pl=260.0 210 ctx=8192 warm v=002-c62d ok=True | ttft 1.104 s | prefill 7422 t/s (1.10 s) | decode 306.0 t/s | P 123 W max 253 W | E 214 J | T 28.97->36.66 C | cached 0
+2026-12-11T20:15:01 calibrated 8192:003-c828: 111 records + 31 digits = 8192 tokens
+2026-12-11T20:15:31 ks-rqta2 pl=260.0 210 ctx=8192 measured v=003-c828 ok=True | ttft 0.819 s | prefill 10006 t/s (0.82 s) | decode 316.3 t/s | P 136 W max 254 W | E 205 J | T 29.06->36.75 C | cached 0
+2026-12-11T20:15:32 calibrated 131072:002-c62d: 1808 records + 219 digits = 131072 tokens
+2026-12-11T20:16:22 ks-rqta2 pl=260.0 210 ctx=131072 warm v=002-c62d ok=True | ttft 13.592 s | prefill 9644 t/s (13.59 s) | decode 246.0 t/s | P 238 W max 259 W | E 3438 J | T 29.06->42.66 C | cached 0
+2026-12-11T20:16:23 calibrated 131072:003-c828: 1808 records + 173 digits = 131072 tokens
+2026-12-11T20:17:06 ks-rqta2 pl=260.0 210 ctx=131072 measured v=003-c828 ok=True | ttft 13.703 s | prefill 9565 t/s (13.70 s) | decode 277.8 t/s | P 238 W max 258 W | E 3442 J | T 30.38->43.66 C | cached 0
+=== ks-rqta2 done ===
+----- CASE ks-rqta2 rc=0 -----
+===== CASE ks-rqta3  Q4_ADD={"FLASH_MAX_SEQS": "2", "FLASH_RQ_TA": "3"} =====
+2026-12-11T20:17:17 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": "", "FLASH_RQ_TA": "3"}
+2026-12-11T20:18:01 engine 210 ready in 44 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:18:01 calibrated 8192:001-66db: 112 records + 40 digits = 8192 tokens
+2026-12-11T20:18:39 ks-rqta3 pl=260.0 210 ctx=8192 settle v=001-66db ok=True | ttft 0.822 s | prefill 9966 t/s (0.82 s) | decode 287.8 t/s | P 115 W max 246 W | E 169 J | T 30.31->37.06 C | cached 0
+2026-12-11T20:18:39 calibrated 8192:002-d83a: 110 records + 141 digits = 8192 tokens
+2026-12-11T20:19:17 ks-rqta3 pl=260.0 210 ctx=8192 warm v=002-d83a ok=True | ttft 0.975 s | prefill 8398 t/s (0.98 s) | decode 323.0 t/s | P 94 W max 241 W | E 133 J | T 29.31->36.59 C | cached 0
+2026-12-11T20:19:17 calibrated 8192:003-f242: 112 records + 57 digits = 8192 tokens
+2026-12-11T20:19:46 ks-rqta3 pl=260.0 210 ctx=8192 measured v=003-f242 ok=True | ttft 0.808 s | prefill 10144 t/s (0.81 s) | decode 290.9 t/s | P 135 W max 254 W | E 203 J | T 29.25->36.88 C | cached 0
+2026-12-11T20:19:48 calibrated 131072:002-d83a: 1811 records + 178 digits = 131072 tokens
+2026-12-11T20:20:38 ks-rqta3 pl=260.0 210 ctx=131072 warm v=002-d83a ok=True | ttft 13.477 s | prefill 9726 t/s (13.48 s) | decode 259.6 t/s | P 237 W max 258 W | E 3428 J | T 29.16->42.78 C | cached 0
+2026-12-11T20:20:39 calibrated 131072:003-f242: 1812 records + 123 digits = 131072 tokens
+2026-12-11T20:21:22 ks-rqta3 pl=260.0 210 ctx=131072 measured v=003-f242 ok=True | ttft 13.598 s | prefill 9639 t/s (13.60 s) | decode 300.7 t/s | P 234 W max 256 W | E 3326 J | T 30.38->43.75 C | cached 0
+=== ks-rqta3 done ===
+----- CASE ks-rqta3 rc=0 -----
+===== CASE ks-rqta4  Q4_ADD={"FLASH_MAX_SEQS": "2", "FLASH_RQ_TA": "4"} =====
+2026-12-11T20:21:32 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": "", "FLASH_RQ_TA": "4"}
+2026-12-11T20:22:15 engine 210 ready in 42 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:22:15 calibrated 8192:001-bcf0: 111 records + 33 digits = 8192 tokens
+2026-12-11T20:22:52 ks-rqta4 pl=260.0 210 ctx=8192 settle v=001-bcf0 ok=True | ttft 0.804 s | prefill 10183 t/s (0.80 s) | decode 265.9 t/s | P 149 W max 247 W | E 228 J | T 31.06->37.44 C | cached 0
+2026-12-11T20:22:53 calibrated 8192:002-785d: 110 records + 168 digits = 8192 tokens
+2026-12-11T20:23:30 ks-rqta4 pl=260.0 210 ctx=8192 warm v=002-785d ok=True | ttft 0.959 s | prefill 8546 t/s (0.96 s) | decode 322.7 t/s | P 123 W max 252 W | E 183 J | T 29.0->36.56 C | cached 0
+2026-12-11T20:23:30 calibrated 8192:003-f0fe: 112 records + 34 digits = 8192 tokens
+2026-12-11T20:24:00 ks-rqta4 pl=260.0 210 ctx=8192 measured v=003-f0fe ok=True | ttft 0.795 s | prefill 10301 t/s (0.80 s) | decode 305.6 t/s | P 136 W max 252 W | E 169 J | T 32.84->36.62 C | cached 0
+2026-12-11T20:24:02 calibrated 131072:002-785d: 1811 records + 175 digits = 131072 tokens
+2026-12-11T20:24:52 ks-rqta4 pl=260.0 210 ctx=131072 warm v=002-785d ok=True | ttft 13.240 s | prefill 9899 t/s (13.24 s) | decode 290.3 t/s | P 237 W max 258 W | E 3307 J | T 28.97->42.34 C | cached 0
+2026-12-11T20:24:53 calibrated 131072:003-f0fe: 1812 records + 232 digits = 131072 tokens
+2026-12-11T20:25:35 ks-rqta4 pl=260.0 210 ctx=131072 measured v=003-f0fe ok=True | ttft 13.356 s | prefill 9814 t/s (13.36 s) | decode 276.1 t/s | P 237 W max 258 W | E 3365 J | T 30.16->43.41 C | cached 0
+=== ks-rqta4 done ===
+----- CASE ks-rqta4 rc=0 -----
+===== CASE ks-jobs8  Q4_ADD={"FLASH_MAX_SEQS": "2", "FLASH_JOBS_NB": "8"} =====
+2026-12-11T20:25:46 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": "", "FLASH_JOBS_NB": "8"}
+2026-12-11T20:26:31 engine 210 ready in 44 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:26:31 calibrated 8192:001-354d: 112 records + 63 digits = 8192 tokens
+2026-12-11T20:27:08 ks-jobs8 pl=260.0 210 ctx=8192 settle v=001-354d ok=True | ttft 0.808 s | prefill 10141 t/s (0.81 s) | decode 280.0 t/s | P 120 W max 247 W | E 178 J | T 30.12->37.06 C | cached 0
+2026-12-11T20:27:09 calibrated 8192:002-5ecd: 111 records + 31 digits = 8192 tokens
+2026-12-11T20:27:46 ks-jobs8 pl=260.0 210 ctx=8192 warm v=002-5ecd ok=True | ttft 0.934 s | prefill 8774 t/s (0.93 s) | decode 299.4 t/s | P 99 W max 240 W | E 143 J | T 29.28->36.5 C | cached 0
+2026-12-11T20:27:46 calibrated 8192:003-2043: 111 records + 60 digits = 8192 tokens
+2026-12-11T20:28:16 ks-jobs8 pl=260.0 210 ctx=8192 measured v=003-2043 ok=True | ttft 0.788 s | prefill 10390 t/s (0.79 s) | decode 321.5 t/s | P 115 W max 249 W | E 139 J | T 29.16->36.44 C | cached 0
+2026-12-11T20:28:17 calibrated 131072:002-5ecd: 1812 records + 184 digits = 131072 tokens
+2026-12-11T20:29:07 ks-jobs8 pl=260.0 210 ctx=131072 warm v=002-5ecd ok=True | ttft 13.233 s | prefill 9905 t/s (13.23 s) | decode 277.2 t/s | P 236 W max 256 W | E 3289 J | T 29.03->42.28 C | cached 0
+2026-12-11T20:29:08 calibrated 131072:003-2043: 1810 records + 208 digits = 131072 tokens
+2026-12-11T20:29:50 ks-jobs8 pl=260.0 210 ctx=131072 measured v=003-2043 ok=True | ttft 13.240 s | prefill 9900 t/s (13.24 s) | decode 287.1 t/s | P 235 W max 257 W | E 3333 J | T 30.22->43.59 C | cached 0
+=== ks-jobs8 done ===
+----- CASE ks-jobs8 rc=0 -----
+===== CASE ks-jobs32  Q4_ADD={"FLASH_MAX_SEQS": "2", "FLASH_JOBS_NB": "32"} =====
+2026-12-11T20:30:01 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": "", "FLASH_JOBS_NB": "32"}
+2026-12-11T20:30:43 engine 210 ready in 42 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:30:43 calibrated 8192:001-2cff: 112 records + 71 digits = 8192 tokens
+2026-12-11T20:31:21 ks-jobs32 pl=260.0 210 ctx=8192 settle v=001-2cff ok=True | ttft 0.811 s | prefill 10099 t/s (0.81 s) | decode 239.4 t/s | P 150 W max 247 W | E 230 J | T 30.56->37.34 C | cached 0
+2026-12-11T20:31:21 calibrated 8192:002-e8fc: 109 records + 140 digits = 8192 tokens
+2026-12-11T20:31:59 ks-jobs32 pl=260.0 210 ctx=8192 warm v=002-e8fc ok=True | ttft 0.967 s | prefill 8473 t/s (0.97 s) | decode 307.1 t/s | P 140 W max 251 W | E 211 J | T 30.16->36.91 C | cached 0
+2026-12-11T20:31:59 calibrated 8192:003-2746: 112 records + 32 digits = 8192 tokens
+2026-12-11T20:32:29 ks-jobs32 pl=260.0 210 ctx=8192 measured v=003-2746 ok=True | ttft 0.805 s | prefill 10174 t/s (0.81 s) | decode 303.4 t/s | P 133 W max 250 W | E 200 J | T 29.16->36.84 C | cached 0
+2026-12-11T20:32:30 calibrated 131072:002-e8fc: 1811 records + 199 digits = 131072 tokens
+2026-12-11T20:33:20 ks-jobs32 pl=260.0 210 ctx=131072 warm v=002-e8fc ok=True | ttft 13.224 s | prefill 9912 t/s (13.22 s) | decode 271.4 t/s | P 235 W max 255 W | E 3342 J | T 29.19->42.47 C | cached 0
+2026-12-11T20:33:21 calibrated 131072:003-2746: 1810 records + 160 digits = 131072 tokens
+2026-12-11T20:34:04 ks-jobs32 pl=260.0 210 ctx=131072 measured v=003-2746 ok=True | ttft 13.260 s | prefill 9885 t/s (13.26 s) | decode 299.5 t/s | P 238 W max 258 W | E 3321 J | T 30.31->43.84 C | cached 0
+=== ks-jobs32 done ===
+----- CASE ks-jobs32 rc=0 -----
+===== CASE ks-qdkv2  Q4_ADD={"FLASH_MAX_SEQS": "2", "FLASH_QD_KV1_DEC": "2"} =====
+2026-12-11T20:34:14 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": "", "FLASH_QD_KV1_DEC": "2"}
+2026-12-11T20:35:18 engine 210 ready in 64 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:35:19 calibrated 8192:001-84a0: 112 records + 55 digits = 8192 tokens
+2026-12-11T20:35:56 ks-qdkv2 pl=260.0 210 ctx=8192 settle v=001-84a0 ok=True | ttft 0.803 s | prefill 10196 t/s (0.80 s) | decode 296.7 t/s | P 103 W max 246 W | E 148 J | T 29.81->36.91 C | cached 0
+2026-12-11T20:35:56 calibrated 8192:002-7d31: 111 records + 45 digits = 8192 tokens
+2026-12-11T20:36:34 ks-qdkv2 pl=260.0 210 ctx=8192 warm v=002-7d31 ok=True | ttft 0.977 s | prefill 8381 t/s (0.98 s) | decode 294.4 t/s | P 112 W max 252 W | E 191 J | T 29.34->37.09 C | cached 0
+2026-12-11T20:36:34 calibrated 8192:003-8ae1: 112 records + 33 digits = 8192 tokens
+2026-12-11T20:37:04 ks-qdkv2 pl=260.0 210 ctx=8192 measured v=003-8ae1 ok=True | ttft 0.788 s | prefill 10400 t/s (0.79 s) | decode 321.2 t/s | P 116 W max 253 W | E 170 J | T 29.22->36.53 C | cached 0
+2026-12-11T20:37:05 calibrated 131072:002-7d31: 1810 records + 160 digits = 131072 tokens
+2026-12-11T20:37:55 ks-qdkv2 pl=260.0 210 ctx=131072 warm v=002-7d31 ok=True | ttft 13.219 s | prefill 9915 t/s (13.22 s) | decode 273.4 t/s | P 234 W max 256 W | E 3260 J | T 29.19->42.56 C | cached 0
+2026-12-11T20:37:56 calibrated 131072:003-8ae1: 1815 records + 237 digits = 131072 tokens
+2026-12-11T20:38:38 ks-qdkv2 pl=260.0 210 ctx=131072 measured v=003-8ae1 ok=True | ttft 13.262 s | prefill 9883 t/s (13.26 s) | decode 293.1 t/s | P 236 W max 257 W | E 3285 J | T 30.38->43.69 C | cached 0
+=== ks-qdkv2 done ===
+----- CASE ks-qdkv2 rc=0 -----
+===== CASE ks-tpf0  Q4_ADD={"FLASH_MAX_SEQS": "2", "FLASH_TAILPF_MB": "0"} =====
+2026-12-11T20:38:49 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": "", "FLASH_TAILPF_MB": "0"}
+2026-12-11T20:39:31 engine 210 ready in 42 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T20:39:31 calibrated 8192:001-ab81: 110 records + 162 digits = 8192 tokens
+2026-12-11T20:40:09 ks-tpf0 pl=260.0 210 ctx=8192 settle v=001-ab81 ok=True | ttft 0.805 s | prefill 10174 t/s (0.81 s) | decode 281.3 t/s | P 116 W max 247 W | E 142 J | T 30.25->37.53 C | cached 0
+2026-12-11T20:40:09 calibrated 8192:002-a4c6: 110 records + 140 digits = 8192 tokens
+2026-12-11T20:40:47 ks-tpf0 pl=260.0 210 ctx=8192 warm v=002-a4c6 ok=True | ttft 0.960 s | prefill 8535 t/s (0.96 s) | decode 309.5 t/s | P 125 W max 251 W | E 188 J | T 30.09->37.84 C | cached 0
+2026-12-11T20:40:47 calibrated 8192:003-46db: 110 records + 141 digits = 8192 tokens
+2026-12-11T20:41:17 ks-tpf0 pl=260.0 210 ctx=8192 measured v=003-46db ok=True | ttft 0.799 s | prefill 10251 t/s (0.80 s) | decode 314.8 t/s | P 146 W max 251 W | E 186 J | T 33.62->38.06 C | cached 0
+2026-12-11T20:41:18 calibrated 131072:002-a4c6: 1809 records + 230 digits = 131072 tokens
+2026-12-11T20:42:08 ks-tpf0 pl=260.0 210 ctx=131072 warm v=002-a4c6 ok=True | ttft 13.240 s | prefill 9900 t/s (13.24 s) | decode 273.4 t/s | P 235 W max 258 W | E 3336 J | T 30.84->44.81 C | cached 0
+2026-12-11T20:42:09 calibrated 131072:003-46db: 1811 records + 245 digits = 131072 tokens
+2026-12-11T20:42:51 ks-tpf0 pl=260.0 210 ctx=131072 measured v=003-46db ok=True | ttft 13.262 s | prefill 9883 t/s (13.26 s) | decode 301.3 t/s | P 237 W max 257 W | E 3311 J | T 32.16->44.88 C | cached 0
+=== ks-tpf0 done ===
+----- CASE ks-tpf0 rc=0 -----
+=== kernel sweep end 2026-12-11T20:43:02+03:00 ===
+=== restore base ===
+unit restored
+BASE_RESTORED:
+{"object":"list","data":[{"id":"qwen4-35b-a3b-qengine","object":"model","owned_by":"qengine","input_modalities":["text","image"],"max_model_len":524288,"max_num_seqs":2,"max_prompt_tokens":524284,"max_output_tokens":null,"kv_pool_tokens":1520640,"kv_cache":"vram"}]}KSWEEP_ALL_DONE

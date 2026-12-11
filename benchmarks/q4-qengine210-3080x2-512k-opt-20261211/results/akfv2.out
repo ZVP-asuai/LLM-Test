@@ -1,0 +1,22 @@
+=== AKF-V2 start 2026-12-11T17:26:58+03:00 ===
+files in v2: 100
+44G	/root/models-dl/q4-akf-v2
+layer sha256 (expect 030c619c... / 7bd8280d...):
+030c619ced3bfeda759bd98d44df037d6dacff1eaece45673a4ba717e7ad3c9e  /root/models-dl/q4-akf-v2/layer-35.safetensors
+7bd8280d4779a70c7839aebd4b76a8bb60d67ceff7c3564cba90b125a1539794  /root/models-dl/q4-akf-v2/layer-39.safetensors
+export Q4_MODEL=/root/models-dl/q4-akf-v2
+2026-12-11T17:27:08 starting engine 210 {"FLASH_PAR": "tp", "QE_DEVICES": "0,1", "FLASH_KV_BITS": "4", "FLASH_MAX_SEQS": "2", "--max-ctx=512K": ""}
+2026-12-11T17:27:50 engine 210 ready in 42 s: {"id": "qwen4-35b-a3b-qengine", "max_model_len": 524288, "max_num_seqs": 2, "kv_pool_tokens": 1520640, "kv_cache": "vram"}
+2026-12-11T17:27:55 calibrated 520000:001-23e5: 7194 records + 248 digits = 520000 tokens
+2026-12-11T17:29:33 qakfv2 pl=260.0 210 ctx=520000 quality v=001-23e5 ok=True | ttft 65.603 s | prefill 7926 t/s (65.60 s) | decode 217.9 t/s | P 253 W max 259 W | E 17497 J | T 32.12->49.66 C | cached 0
+2026-12-11T17:30:04 qakfv2 pl=260.0 210 ctx=0 quality v=q-ru ok=True | ttft 0.103 s | prefill 939 t/s (0.10 s) | decode 230.0 t/s | P 181 W max 259 W | E 512 J | T 34.81->43.41 C | cached 0
+2026-12-11T17:30:39 qakfv2 pl=260.0 210 ctx=0 quality v=q-prog ok=True | ttft 1.337 s | prefill 95 t/s (1.34 s) | decode 354.5 t/s | P 198 W max 260 W | E 1260 J | T 32.59->42.28 C | cached 0
+2026-12-11T17:31:07 qakfv2 pl=260.0 210 ctx=0 quality v=q-logic ok=True | ttft 0.102 s | prefill 719 t/s (0.10 s) | decode 321.0 t/s | P 0 W max 0 W | E 0 J | T 31.69->0.0 C | cached 0
+2026-12-11T17:31:35 qakfv2 pl=260.0 210 ctx=0 quality v=q-fc ok=True | ttft 0.117 s | prefill 2294 t/s (0.12 s) | decode 374.8 t/s | P 0 W max 0 W | E 0 J | T 31.03->0.0 C | cached 0
+2026-12-11T17:31:35 vision: /root/q4lab/assets/ocr.png, 0.0 MB base64
+2026-12-11T17:32:05 qakfv2 pl=260.0 210 ctx=0 quality v=vision ok=True | ttft 1.077 s | prefill 539 t/s (1.08 s) | decode 401.4 t/s | P 63 W max 188 W | E 101 J | T 30.75->37.47 C | cached 0
+2026-12-11T17:32:34 qakfv2 pl=260.0 210 ctx=0 quality v=vision ok=True | ttft 0.187 s | prefill 3096 t/s (0.19 s) | decode 400.7 t/s | P 56 W max 98 W | E 42 J | T 30.56->37.12 C | cached 0
+2026-12-11T17:32:35 vision: /root/q4lab/assets/cat03.jpg, 0.2 MB base64
+2026-12-11T17:33:05 qakfv2 pl=260.0 210 ctx=0 quality v=vision ok=True | ttft 0.430 s | prefill 2252 t/s (0.43 s) | decode 280.4 t/s | P 106 W max 254 W | E 180 J | T 30.5->37.81 C | cached 0
+=== qakfv2 quality done ===
+AKFV2_DONE rc=0 2026-12-11T17:33:05+03:00

@@ -1,0 +1,5 @@
+conc_test: Ks=[1, 2, 3] prompt~3000tok max_tokens=256 reps=5
+K=1: per-agent end-to-end 270.9 tok/s (min 260.9 max 284.4) | TTFT 0.78s | req wall 0.95s | completion ~256 | AGGREGATE 270.6 tok/s (1 reqs)
+K=2: per-agent end-to-end 219.0 tok/s (min 171.7 max 229.8) | TTFT 0.94s | req wall 1.17s | completion ~256 | AGGREGATE 433.0 tok/s (2 reqs)
+K=3: per-agent end-to-end 163.8 tok/s (min 126.8 max 169.5) | TTFT 1.27s | req wall 1.56s | completion ~256 | AGGREGATE 422.2 tok/s (3 reqs)
+=== done ===

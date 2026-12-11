@@ -1,0 +1,14 @@
+[Unit]
+Description=QEngine 2.1.0 Qwen4-35B-A3B permanent base (2x RTX 3080 20GB, CT128)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/q4lab
+ExecStart=/bin/bash /root/q4lab/q4_engine.sh start 210 FLASH_PAR=tp QE_DEVICES=0,1 FLASH_KV_BITS=4 FLASH_MAX_SEQS=2 QE_REASONING_EFFORT=xhigh --max-ctx=512K
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target
