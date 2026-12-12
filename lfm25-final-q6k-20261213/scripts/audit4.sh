@@ -3,7 +3,7 @@
 # Фиксация: GPU/VRAM/RAM/CPU/NUMA, версии, SHA256 бинарников, PCIe link,
 # подтверждение флагов ЗАПУСКОМ (Q4_0 с --fit on явно), moe-cache-tune.py наличие.
 set -uo pipefail
-TZ4=/opt/ct128-lab/tz4; LAB=/opt/ct128-lab; LOG=$LAB/logs
+TZ4=/opt/ct128-lab/tz4; LAB=/opt/ct128-lab; LOG=$LAB/logs; S=$TZ4/scripts
 mkdir -p $TZ4/answers $TZ4/docs $TZ4/tasks
 O=$TZ4/logs/audit4.txt
 {
@@ -21,14 +21,14 @@ cat $O
 # --- подтверждение --fit запуском (Q4_0, известная рабочая конфигурация) ---
 echo "AUDIT: launch probe --fit on"
 LC_FIT=on LC_MODEL=/mnt/models/LFM2.5-24B-A2B-GGUF/LFM2.5-24B-A2B-QAD-Q4_0.gguf \
-  bash $TZ4/start4.sh > "$LOG/tz4-audit-fit.log" 2>&1
+  bash $S/start4.sh > "$LOG/tz4-audit-fit.log" 2>&1
 for i in $(seq 1 60); do curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && break; sleep 3; done
 if curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1; then
   NCTX=$(curl -s http://127.0.0.1:8081/props | python3 -I -c \
     "import json,sys; d=json.load(sys.stdin); g=d.get('default_generation_settings',{}); print(g.get('n_ctx') or d.get('n_ctx'))" 2>/dev/null)
   echo "FIT_ON_PROBE OK n_ctx=$NCTX (131072 сохранён)" | tee -a $O
   TEST=audit-fit CFG=q4_0-fit-on RUN=1 PREFIX=audit_fit MAXTOK=256 \
-    DOCFILE=/opt/ct128-lab/tz3/docs/prompt-NS32.txt bash $TZ4/bench4.sh http://127.0.0.1:8081/v1 2>&1 | tail -1 | head -c 250
+    DOCFILE=/opt/ct128-lab/tz3/docs/prompt-NS32.txt bash $S/bench4.sh http://127.0.0.1:8081/v1 2>&1 | tail -1 | head -c 250
   echo | tee -a $O
 else
   echo "FIT_ON_PROBE FAIL" | tee -a $O; tail -5 "$LOG/tz4-llama.log" | tee -a $O

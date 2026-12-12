@@ -13,7 +13,7 @@ mkdir -p "$TZ4/answers"
 TEST=${TEST:-t}; CFG=${CFG:-c}; RUN=${RUN:-1}; PREFIX=${PREFIX:-bench}
 python3 -I - "$URL" "$TZ4" "$DOCFILE" "$RES" "$TEST" "$CFG" "$RUN" "$MAXTOK" "$TEMP" "$SEED" "$PREFIX" "$CACHEPROMPT" <<'PYB'
 import json, sys, time, datetime, urllib.request, subprocess
-url, tz4, docfile, res, test, cfg, run, maxtok, temp, seed, prefix, cachep = sys.argv[1:12]
+url, tz4, docfile, res, test, cfg, run, maxtok, temp, seed, prefix, cachep = sys.argv[1:13]
 run = int(run); maxtok = int(maxtok); temp = float(temp)
 doc = open(docfile, encoding="utf-8").read()
 body = {"messages": [{"role": "user", "content": doc}],

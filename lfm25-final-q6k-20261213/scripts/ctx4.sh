@@ -3,35 +3,35 @@
 # проверка отсутствия усечения (prompt_n vs /tokenize, лог), повторное использование префикса
 # (cache_prompt=true, счётчик cache_n), параллельные 2 запроса (проба --parallel 2, слоты 65536).
 set -uo pipefail
-TZ4=/opt/ct128-lab/tz4; LOG=/opt/ct128-lab/logs
+TZ4=/opt/ct128-lab/tz4; LOG=/opt/ct128-lab/logs; S=$TZ4/scripts
 M=${1:?model tag}; shift || true
 URL=http://127.0.0.1:8081/v1
 RES=$TZ4/results-cache.jsonl
 tempC() { nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | cut -d. -f1; }
 waitcool() { for i in $(seq 1 24); do [ "$(tempC)" -le 65 ] && return 0; sleep 10; done; }
 waitup() { local i; for i in $(seq 1 140); do
-    curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 0
+    curl -sf -m 3 http://127.0.0.1:8081/health >/dev/null 2>curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 01 && return 0
     kill -0 "$(cat $LOG/tz4-llama.pid 2>/dev/null)" 2>/dev/null || return 1
     sleep 3; done; return 2; }
 
 waitcool
-env "$@" bash $TZ4/start4.sh > "$LOG/tz4-ctx-$M.log" 2>&1
+env "$@" bash $S/start4.sh > "$LOG/tz4-ctx-$M.log" 2>&1
 W=0; waitup || W=$?
 if [ $W -ne 0 ]; then echo "CTX $M START_FAIL w$W"; exit 3; fi
-nohup bash $TZ4/mon4.sh "$(cat $LOG/tz4-llama.pid)" 2 "$TZ4/thermal.csv" "ctx-$M" >/dev/null 2>&1 < /dev/null &
+nohup bash $S/mon4.sh "$(cat $LOG/tz4-llama.pid)" 2 "$TZ4/thermal.csv" "ctx-$M" >/dev/null 2>&1 < /dev/null &
 MP=$!
 CFG=$(echo "$*" | tr ' =' '__' | tr -d '/')
 
 # --- C8 и C128 needle (нет усечения: prompt_n сравниваем с фактом из bench4-строки) ---
 TEST="ctx-C8-$M"  CFG="$M" RUN=1 PREFIX="ctx_${M}_C8"   MAXTOK=2048 DOCFILE=$TZ4/docs/prompt-C8.txt \
-  RESFILE=raw4.jsonl bash $TZ4/bench4.sh $URL 2>&1 | tail -1 > "$LOG/tz4-ctx-C8-$M.json"
-TEST="ctx-C128-$M" CFG="$M" RUN=1 PREFIX="ctx_${M}_C128" MAXTOK=4096 DOCFILE=$TZ4/docs/prompt-C128.txt \
-  RESFILE=raw4.jsonl bash $TZ4/bench4.sh $URL 2>&1 | tail -1 > "$LOG/tz4-ctx-C128-$M.json"
+  RESFILE=raw4.jsonl bash $S/bench4.sh $URL 2>&1 | tail -1 > "$LOG/tz4-ctx-C8-$M.json"
+TEST="ctx-C128-$M" CFG="$M" RUN=1 PREFIX="ctx_${M}_C128" MAXTOK=2048 DOCFILE=$TZ4/docs/prompt-C128.txt \
+  RESFILE=raw4.jsonl bash $S/bench4.sh $URL 2>&1 | tail -1 > "$LOG/tz4-ctx-C128-$M.json"
 
 # --- повторное использование префикса: два одинаковых запроса C8 с cache_prompt=true ---
 for R in 1 2; do
   TEST="ctx-reuse-$M" CFG="$M-cache" RUN=$R PREFIX="ctx_${M}_reuse_r$R" MAXTOK=2048 CACHEPROMPT=true \
-    DOCFILE=$TZ4/docs/prompt-C8.txt RESFILE=raw4.jsonl bash $TZ4/bench4.sh $URL 2>&1 | tail -1 >> "$LOG/tz4-ctx-reuse-$M.jsonl"
+    DOCFILE=$TZ4/docs/prompt-C8.txt RESFILE=raw4.jsonl bash $S/bench4.sh $URL 2>&1 | tail -1 >> "$LOG/tz4-ctx-reuse-$M.jsonl"
 done
 
 kill $MP 2>/dev/null
@@ -71,17 +71,17 @@ PYC
 
 # --- параллельные 2 запроса (проба; --parallel 2 → слоты по 65536) ---
 waitcool
-LC_PARALLEL=2 env "$@" bash $TZ4/start4.sh > "$LOG/tz4-ctx-par-$M.log" 2>&1
+LC_PARALLEL=2 env "$@" bash $S/start4.sh > "$LOG/tz4-ctx-par-$M.log" 2>&1
 W=0; waitup || W=$?
 if [ $W -eq 0 ]; then
   SLOTS=$(curl -s http://127.0.0.1:8081/props | python3 -I -c \
     "import json,sys; d=json.load(sys.stdin); print(json.dumps({'n_ctx':d.get('default_generation_settings',{}).get('n_ctx') or d.get('n_ctx'),'total':d.get('n_ctx_total')}))" 2>/dev/null)
   ( TEST="ctx-par-$M" CFG="$M-par2" RUN=1 PREFIX="ctx_${M}_par_r1" MAXTOK=2048 DOCFILE=$TZ4/docs/prompt-C8.txt \
-      RESFILE=raw4.jsonl bash $TZ4/bench4.sh $URL > "$LOG/tz4-par-r1-$M.json" 2>&1 ) &
+      RESFILE=raw4.jsonl bash $S/bench4.sh $URL > "$LOG/tz4-par-r1-$M.json" 2>&1 ) &
   P1=$!
   sleep 1
   ( TEST="ctx-par-$M" CFG="$M-par2" RUN=2 PREFIX="ctx_${M}_par_r2" MAXTOK=2048 DOCFILE=$TZ4/docs/prompt-C8.txt \
-      RESFILE=raw4.jsonl bash $TZ4/bench4.sh $URL > "$LOG/tz4-par-r2-$M.json" 2>&1 ) &
+      RESFILE=raw4.jsonl bash $S/bench4.sh $URL > "$LOG/tz4-par-r2-$M.json" 2>&1 ) &
   P2=$!
   wait $P1 $P2
   python3 -I - "$TZ4" "$M" "$RES" "$LOG" "$SLOTS" <<'PYP'

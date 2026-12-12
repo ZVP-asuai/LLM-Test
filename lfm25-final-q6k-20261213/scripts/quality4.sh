@@ -5,32 +5,32 @@
 # 7 анализ документа + генерация нового текста (новое), 8 многоходовой диалог (dialog4).
 # temp 0, seed 4242 (воспроизводимость), бюджет 4096. Результаты → results-quality.jsonl.
 set -uo pipefail
-TZ4=/opt/ct128-lab/tz4; LAB=/opt/ct128-lab; LOG=$LAB/logs
+TZ4=/opt/ct128-lab/tz4; LAB=/opt/ct128-lab; LOG=$LAB/logs; S=$TZ4/scripts
 M=${1:?model tag}; shift || true
 URL=http://127.0.0.1:8081/v1
 RES=$TZ4/results-quality.jsonl
 tempC() { nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | cut -d. -f1; }
 waitcool() { for i in $(seq 1 24); do [ "$(tempC)" -le 65 ] && return 0; sleep 10; done; }
 waitup() { local i; for i in $(seq 1 140); do
-    curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 0
+    curl -sf -m 3 http://127.0.0.1:8081/health >/dev/null 2>curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 01 && return 0
     kill -0 "$(cat $LOG/tz4-llama.pid 2>/dev/null)" 2>/dev/null || return 1
     sleep 3; done; return 2; }
 
 waitcool
 T0=$(date +%s)
-env "$@" bash $TZ4/start4.sh > "$LOG/tz4-quality-$M.log" 2>&1
+env "$@" bash $S/start4.sh > "$LOG/tz4-quality-$M.log" 2>&1
 W=0; waitup || W=$?
 if [ $W -ne 0 ]; then echo "QUALITY $M START_FAIL w$W"; exit 3; fi
 LOADS=$(( $(date +%s) - T0 ))
 echo "QUALITY $M up, load=${LOADS}s"
-nohup bash $TZ4/mon4.sh "$(cat $LOG/tz4-llama.pid)" 2 "$TZ4/thermal.csv" "quality-$M" >/dev/null 2>&1 < /dev/null &
+nohup bash $S/mon4.sh "$(cat $LOG/tz4-llama.pid)" 2 "$TZ4/thermal.csv" "quality-$M" >/dev/null 2>&1 < /dev/null &
 MP=$!
 CFG=$(echo "$*" | tr ' =' '__' | tr -d '/')
 
 # --- однотактные задания через bench4 (raw4.jsonl), ответы сохраняются ---
 shot() { # shot <TESTNAME> <DOCFILE> <MAXTOK> <PREFIX>
   TEST="q-$2" CFG="$M-$CFG" RUN=1 PREFIX="$4" MAXTOK=$3 TEMP=0 SEED=4242 \
-    RESFILE=raw4.jsonl DOCFILE=$2 bash $TZ4/bench4.sh $URL 2>&1 | tail -1 > "$LOG/tz4-q-$1.json"
+    RESFILE=raw4.jsonl DOCFILE=$2 bash $S/bench4.sh $URL 2>&1 | tail -1 > "$LOG/tz4-q-$1.json"
   echo "  [$1] $(head -c 200 "$LOG/tz4-q-$1.json")"
 }
 shot asutp  /tmp/tz3-asutp.txt                4096 "quality_${M}_asutp"
@@ -134,7 +134,7 @@ for r in rows:
 PYF
 
 # --- 8) многоходовой диалог ---
-python3 -I "$TZ4/dialog4.py" $URL false "$TZ4/answers/dialog_$M" \
+python3 -I "$S/dialog4.py" $URL false "$TZ4/answers/dialog_$M" \
   /opt/ct128-lab/tz3/docs/answers-key-speed.json NS32 > "$LOG/tz4-q-dialog-$M.json" 2>&1 || true
 python3 -I - "$TZ4" "$M" "$LOG/tz4-q-dialog-$M.json" <<'PYD'
 import json, sys, datetime
