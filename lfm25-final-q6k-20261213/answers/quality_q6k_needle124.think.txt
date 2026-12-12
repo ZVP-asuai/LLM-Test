@@ -1,0 +1,41 @@
+We need to parse the log entries for incidents. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-8949, INC-4641, INC-9747. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+We need to find the entries with [ВАЖНО] and incident codes. The log includes an entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч.
+
+Also earlier there is [ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч.
+
+And also [ВАЖНО] at the start of the log: "ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Wait there is also an entry at the start of the log (2030-03-20) with "ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Thus we have three incident codes: INC-8949, INC-4641, INC-9747.
+
+We need to output exactly one line per code in format "<КОД>: <контрольное значение параметра>", and nothing else besides these three lines. The order? Not specified; but likely any order is okay as long as each appears once. But better to follow the order of appearance: INC-8949 first, then INC-4641, then INC-9747.
+
+We need to extract the control parameter values:
+
+- For INC-8949: "контрольное значение параметра = К-3227-БРАВО". So value is "К-3227-БРАВО".
+
+- For INC-4641: "контрольное значение параметра = К-3227-БРАВО". Same value.
+
+- For INC-9747: "контрольное значение параметра = К-5340-СИГМА". So value is "К-5340-СИГМА".
+
+Thus lines:
+
+INC-8949: К-3227-БРАВО
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+But the format says "<КОД>: <контрольное значение параметра>", i.e., code then colon then space? The example shows a space after colon. We'll follow that.
+
+Thus:
+
+INC-8949: К-3227-БРАВО
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+We must output exactly these three lines, no extra whitespace or lines. Ensure no trailing spaces. Also ensure no other text.
+
+Thus answer.

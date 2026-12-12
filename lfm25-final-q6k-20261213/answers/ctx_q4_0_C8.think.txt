@@ -1,0 +1,53 @@
+We need to parse the log entries. The user says: "Вопрос: в журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-9480, INC-3832, INC-1505. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines:
+
+INC-9480: <control value of parameter>
+INC-3832: <control value>
+INC-1505: <control value>
+
+We must find the entries with [ВАЖНО] and the incident codes.
+
+From the log:
+
+First important entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9480: контрольное значение параметра = К-3413-ДЕЛЬТА. Ответственный — p.danilov, регламентный срок — 3 ч.
+
+Second important entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-3832: контрольное значение параметра = К-7432-АЛЬФА. Ответственный — a.guseva, регламентный срок — 44 ч.
+
+Third important entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-1505: контрольное значение параметра = К-7086-АЛЬФА. Ответственный — r.kolesnik, регламентный срок — 55 ч.
+
+Thus the control values are:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+We need to output exactly three lines, each in format "<КОД>: <контрольное значение параметра>" and nothing else.
+
+Thus:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+Check if any other [ВАЖНО] entries exist? There are only three. The user says "записи с пометкой [ВАЖНО] и кодами инцидентов INC-9480, INC-3832, INC-1505". So we need to output for each code exactly one line.
+
+Thus final answer: three lines as above.
+
+Make sure no extra spaces or lines. The format: "<КОД>: <контрольное значение параметра>" includes a space after colon? The example shows "<КОД>: <контрольное значение параметра>", so colon then space then value.
+
+Thus:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+We must ensure no extra newline at end? Usually it's okay. But we can just output exactly three lines.
+
+Thus final.

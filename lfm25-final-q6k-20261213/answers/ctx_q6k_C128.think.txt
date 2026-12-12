@@ -1,0 +1,57 @@
+We need to parse the log entries for incidents INC-2138, INC-8246, and INC-2365. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-2138, INC-8246, INC-2365. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines: each line is "<CODE>: <control value>" where CODE is the incident code (INC-2138 etc.) and the control value is the parameter value mentioned in the important note.
+
+We need to find the entries with [ВАЖНО] and the incident codes. The log includes many entries, including some marked as [ВАЖНО] at certain times:
+
+- At line: "[ВАЖНО] Зарегистрирован инцидент INC-8246: контрольное значение параметра = К-3387-БРАВО. Ответственный — t.orlova, регламентный срок — 38 ч."
+
+- Another: "[ВАЖНО] Зарегистрирован инцидент INC-2365: контрольное значение параметра = К-5832-ДЕЛЬТА. Ответственный — i.semenov, регламентный срок — 54 ч."
+
+- Also earlier: "[ВАЖНО] Зарегистрирован инцидент INC-2138: контрольное значение параметра = К-3387-БРАВО. Ответственный — v.belov, регламентный срок — 38 ч."
+
+But note that there are two entries for INC-2138? Let's check the log: At line near 2036-07-31 03:41 (maybe). Actually earlier we saw:
+
+- "[ВАЖНО] Зарегистрирован инцидент INC-2138: контрольное значение параметра = К-3387-БРАВО. Ответственный — v.belov, регламентный срок — 38 ч."
+
+Yes.
+
+Also there is an entry at [ВАЖНО] for INC-8246 (the one above). And [ВАЖНО] for INC-2365.
+
+Thus we need to output three lines:
+
+INC-2138: К-3387-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+But check the exact format: "<КОД>: <контрольное значение параметра>" The code includes "INC-2138" etc. The control value is exactly as given: "К-3387-БРАВО" and "К-5832-ДЕЛЬТА". Ensure no extra spaces.
+
+Thus lines:
+
+INC-2138: К-3387-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+But need to ensure order? The user didn't specify order, but likely any order is okay. However better to follow the order of appearance: INC-2138 first (line 2036-07-31), then INC-8246 (2036-08-03?), then INC-2365 (2036-08-11). Actually check timeline:
+
+- INC-2138 at 2036-07-31 03:41? The log shows "[ВАЖНО] Зарегистрирован инцидент INC-2138: контрольное значение параметра = К-3387-БРАВО. Ответственный — v.belov, регламентный срок — 38 ч."
+
+- INC-8246 at 2036-08-03 23:39? Actually earlier we saw "[ВАЖНО] Зарегистрирован инцидент INC-8246: контрольное значение параметра = К-3387-БРАВО. Ответственный — t.orlova, регламентный срок — 38 ч."
+
+- INC-2365 at 2036-08-11 00:02? Actually "[ВАЖНО] Зарегистрирован инцидент INC-2365: контрольное значение параметра = К-5832-ДЕЛЬТА. Ответственный — i.semenov, регламентный срок — 54 ч."
+
+Thus order: INC-2138, INC-8246, INC-2365.
+
+Thus output exactly three lines:
+
+INC-2138: К-3387-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+Check if any other [ВАЖНО] entries with incident codes? There's also "Важный инцидент INC-8246" earlier. Also there is a note about "Важный инцидент INC-2365". The user mentions only these three.
+
+Thus answer: exactly those three lines, nothing else.
+
+Potential nuance: The format includes colon after code and space before value. Ensure no extra spaces at ends.
+
+Thus final.

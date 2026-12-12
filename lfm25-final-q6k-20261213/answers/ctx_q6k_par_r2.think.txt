@@ -1,0 +1,53 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-9480, INC-3832, INC-1505. For each code, we must output exactly one line in format "<КОД>: <контрольное значение параметра>" and nothing else besides these three lines.
+
+Thus we need to extract the control value for each incident:
+
+From log:
+
+First [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-9480: контрольное значение параметра = К-3413-ДЕЛЬТА. Ответственный — p.danilov, регламентный срок — 3 ч."
+
+So for INC-9480: control value = К-3413-ДЕЛЬТА.
+
+Second [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-3832: контрольное значение параметра = К-7432-АЛЬФА. Ответственный — a.guseva, регламентный срок — 44 ч."
+
+Thus INC-3832: control value = К-7432-АЛЬФА.
+
+Third [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-1505: контрольное значение параметра = К-7086-АЛЬФА. Ответственный — r.kolesnik, регламентный срок — 55 ч."
+
+Thus INC-1505: control value = К-7086-АЛЬФА.
+
+We need to output exactly three lines:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+But the format says "<КОД>: <контрольное значение параметра>". The code is presumably the incident code (INC-...). Should we include "INC-9480"? Yes, the code includes the prefix. The problem statement: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>»". The codes are INC-9480, INC-3832, INC-1505. So we output lines like:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+We must ensure no extra whitespace or lines. Also ensure that there are exactly three lines, nothing else.
+
+Check if any other [ВАЖНО] entries exist? There's also maybe more later? The log includes only those three marked with [ВАЖНО]. Let's scan quickly: At start of log after 17:11 there is an important incident. Then later at 10:38 (actually around 10:38? Wait there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-3832..." appears at timestamp 10:38? Actually the log shows:
+
+[ВАЖНО] Зарегистрирован инцидент INC-3832: контрольное значение параметра = К-7432-АЛЬФА. Ответственный — a.guseva, регламентный срок — 44 ч.
+
+Later at around 23:?? There's another [ВАЖНО] for INC-1505. And earlier there was one for INC-9480. So three total.
+
+Thus answer is straightforward.
+
+Potential nuance: The control value includes "К-3413-ДЕЛЬТА". Ensure correct case: In log it's "К-3413-ДЕЛЬТА". Yes uppercase Cyrillic letters. Similarly "К-7432-АЛЬФА", "К-7086-АЛЬФА".
+
+Thus final output:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+Make sure no extra spaces at ends. Provide exactly three lines.
+
+Check if any other formatting needed? The problem says "и ничего, кроме этих трёх строк." So we must not include any additional text like "Answer:" etc.
+
+Thus final.

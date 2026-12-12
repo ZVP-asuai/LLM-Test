@@ -1,0 +1,39 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-9480, INC-3832, INC-1505. For each code, we must output exactly one line in format "<КОД>: <контрольное значение параметра>" and nothing else besides these three lines.
+
+Thus we need to extract the control value for each incident:
+
+From log:
+
+First [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-9480: контрольное значение параметра = К-3413-ДЕЛЬТА. Ответственный — p.danilov, регламентный срок — 3 ч."
+
+So for INC-9480: control value = "К-3413-ДЕЛЬТА". The format required: "<КОД>: <контрольное значение параметра>" i.e., "INC-9480: К-3413-ДЕЛЬТА". Note that the code includes the prefix "INC-". So we output exactly that.
+
+Second [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-3832: контрольное значение параметра = К-7432-АЛЬФА. Ответственный — a.guseva, регламентный срок — 44 ч."
+
+Thus for INC-3832: "К-7432-АЛЬФА". Output: "INC-3832: К-7432-АЛЬФА".
+
+Third [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-1505: контрольное значение параметра = К-7086-АЛЬФА. Ответственный — r.kolesnik, регламентный срок — 55 ч."
+
+Thus for INC-1505: "К-7086-АЛЬФА". Output: "INC-1505: К-7086-АЛЬФА".
+
+We must output exactly three lines, each with the format. No extra spaces? The spec says "<КОД>: <контрольное значение параметра>" and nothing else besides these three lines. So we should not include blank lines or other text.
+
+Thus final answer:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+Check if any other [ВАЖНО] entries? There are exactly three. Ensure no extra lines.
+
+Potential issues: The control value includes "К-3413-ДЕЛЬТА". Should we preserve uppercase letters? Yes.
+
+Thus final output is:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+Make sure no trailing spaces. Provide exactly three lines.
+
+Now produce answer.

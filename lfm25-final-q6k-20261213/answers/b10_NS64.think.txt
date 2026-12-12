@@ -1,0 +1,63 @@
+We need to parse the log entries for incidents with [ВАЖНО] and codes INC-2156, INC-9297, INC-6371.
+
+The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-2156, INC-9297, INC-6371. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines, each line: "<CODE>: <control value>" (the control value is given in the incident entry). The format: code then colon then space? The user wrote «<КОД>: <контрольное значение параметра>». So likely "INC-2156: К-9374-АЛЬФА" etc.
+
+We need to find the entries with [ВАЖНО] and each of those incident codes.
+
+Let's scan the log:
+
+First, there is an entry at 2030-03-19 02:22: "[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч."
+
+Thus INC-2156: control value = К-9374-АЛЬФА.
+
+Second, there is an entry at 2030-03-19 23:39: "[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч."
+
+Thus INC-9297: control value = К-7021-СИГМА.
+
+Third, there is an entry at 2030-03-24 22:11? Actually check: There's an entry at 2030-03-24 22:11: "[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч."
+
+Yes, at 2030-03-29? Wait earlier we saw an entry at 2030-03-29 22:11? Let's locate exactly.
+
+Scrolling the log:
+
+At 2030-03-24 22:11: "wrap-un-08: ..."? No. The important incident appears at 2030-03-29 13:44? Actually there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч."
+
+Let's search the log snippet:
+
+We saw earlier at 2030-03-29 13:44? Actually after the line "ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч."
+
+Scrolling near the end of the log: At 2030-03-29 13:44? Let's find.
+
+The log includes:
+
+"... [ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч."
+
+Yes, that's the one.
+
+Thus we have three incidents:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+We need to output exactly three lines, each line in format "<КОД>: <контрольное значение параметра>", and nothing else.
+
+Thus:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Check order? The user didn't specify order, but likely as listed. We'll output in the order of appearance: INC-2156 first (first in log), then INC-9297, then INC-6371.
+
+Thus final answer:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Make sure no extra spaces or lines. Ensure each line ends with newline but not extra blank lines.
+
+Thus final.

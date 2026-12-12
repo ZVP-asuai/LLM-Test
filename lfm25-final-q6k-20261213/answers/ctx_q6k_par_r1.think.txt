@@ -1,0 +1,51 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-9480, INC-3832, INC-1505. For each code we must output exactly one line in format "<КОД>: <контрольное значение параметра>" and nothing else besides these three lines.
+
+Thus we need to extract the control value for each incident:
+
+From log:
+
+First [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-9480: контрольное значение параметра = К-3413-ДЕЛЬТА. Ответственный — p.danilov, регламентный срок — 3 ч."
+
+So for INC-9480: control value = "К-3413-ДЕЛЬТА". The format required: "<КОД>: <контрольное значение параметра>" i.e., code then colon then space? The spec says exactly one line in format “<КОД>: <контрольное значение параметра>”. So we need something like "INC-9480: К-3413-ДЕЛЬТА". Probably include the code as is (including INC- prefix). The control value includes the prefix "К-3413-ДЕЛЬТА". So line: "INC-9480: К-3413-ДЕЛЬТА".
+
+Second [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-3832: контрольное значение параметра = К-7432-АЛЬФА. Ответственный — a.guseva, регламентный срок — 44 ч."
+
+Thus INC-3832: control value "К-7432-АЛЬФА". So line: "INC-3832: К-7432-АЛЬФА".
+
+Third [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-1505: контрольное значение параметра = К-7086-АЛЬФА. Ответственный — r.kolesnik, регламентный срок — 55 ч."
+
+Thus INC-1505: control value "К-7086-АЛЬФА". So line: "INC-1505: К-7086-АЛЬФА".
+
+We must output exactly three lines, each with the code and control value. No extra spaces or lines.
+
+Check if any other [ВАЖНО] entries? There are only these three. The log includes two [ВАЖНО] entries at 17:11? Actually first is at 17:?? Let's verify:
+
+Scrolling: At timestamp around 17:?? There's a line: "[ВАЖНО] Зарегистрирован инцидент INC-9480: контрольное значение параметра = К-3413-ДЕЛЬТА. Ответственный — p.danilov, регламентный срок — 3 ч."
+
+Later at around 10:?? There's another: "[ВАЖНО] Зарегистрирован инцидент INC-3832: контрольное значение параметра = К-7432-АЛЬФА. Ответственный — a.guseva, регламентный срок — 44 ч."
+
+And near the end: "[ВАЖНО] Зарегистрирован инцидент INC-1505: контрольное значение параметра = К-7086-АЛЬФА. Ответственный — r.kolesnik, регламентный срок — 55 ч."
+
+Thus exactly three.
+
+Now ensure format: "<КОД>: <контрольное значение параметра>" - code includes "INC-xxxx". The control value is after "=" sign. Should we include the "="? No, just the value.
+
+Thus lines:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+Check for any trailing spaces or extra newline. We'll output exactly three lines.
+
+Potential issues: The problem says "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк." Means we must not include any other text. So just three lines.
+
+Thus final answer:
+
+INC-9480: К-3413-ДЕЛЬТА
+INC-3832: К-7432-АЛЬФА
+INC-1505: К-7086-АЛЬФА
+
+Check if the order matters? Probably any order is fine, but better to follow the order they appear in log: INC-9480 first, then INC-3832, then INC-1505. We'll output that.
+
+Thus final.

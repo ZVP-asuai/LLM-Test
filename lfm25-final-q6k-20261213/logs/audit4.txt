@@ -1,0 +1,29 @@
+=== TZ4 AUDIT 2026-12-13T01:51:56+03:00 ===
+--- GPU ---
+name, memory.total [MiB], pci.bus_id, uuid, driver_version, power.limit [W], pcie.link.gen.current, pcie.link.width.current
+NVIDIA GeForce RTX 3080, 20480 MiB, 00000000:01:00.0, GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2, 620.70.06, 300.00 W, 1, 16
+--- CPU/RAM/NUMA ---
+CPU(s):                                  64
+Model name:                              AMD EPYC 7452 32-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      32
+Socket(s):                               1
+CPU(s) scaling MHz:                      87%
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-63
+               total        used        free      shared  buff/cache   available
+Mem:              48           0           0           0          47          47
+online: 0,4,18-20,22,36,42-44,46-50,52-53,56,58-63
+--- engine ---
+version: 1.1.1-dev (build 13171, commit 88405c1af)
+built with GNU 13.3.0 for Linux x86_64
+d45a47b24d10ce26808e3251bb7cff0b6dae4270e5c47ec885e6fca09f715010  /opt/ct128-lab/llamacpp/
+moe-cache-tune.py: NOT IN BUILD DIR
+--- PCIe link (detail) ---
+        GPU Link Info
+            PCIe Generation
+                Max                                    : 4
+                Current                                : 1
+                Device Current                         : 1
+FIT_ON_PROBE OK n_ctx=None (131072 сохранён)
+

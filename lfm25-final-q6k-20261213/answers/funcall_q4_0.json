@@ -1,0 +1,45 @@
+{
+ "model": "q4_0",
+ "ts": "2026-12-13T02:22:56",
+ "rows": [
+  {
+   "task": "funcall-native",
+   "ok": true,
+   "score": {
+    "pass": true,
+    "name": "get_server_status",
+    "arguments": {
+     "host": "db-master-03",
+     "verbose": true
+    },
+    "gen_n": 68
+   },
+   "finish": "tool_calls",
+   "wall_s": 0.53
+  },
+  {
+   "task": "funcall-seq",
+   "ok": true,
+   "score": {
+    "pass": true,
+    "calls": [
+     [
+      0,
+      "get_server_status",
+      {
+       "host": "db-master-03"
+      }
+     ],
+     [
+      1,
+      "restart_service",
+      {
+       "host": "db-master-03",
+       "service": "pgsql"
+      }
+     ]
+    ]
+   }
+  }
+ ]
+}

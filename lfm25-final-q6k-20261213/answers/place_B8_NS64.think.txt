@@ -1,0 +1,85 @@
+We need to parse the log entries for incidents with [ВАЖНО] and codes: INC-2156, INC-9297, INC-6371.
+
+The log includes:
+
+- At [2030-03-19 02:22] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч."
+
+- At [2030-03-19 02:22? Actually earlier we saw at 02:22? Let's locate exactly: The log shows:
+
+```
+[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч.
+```
+
+Yes.
+
+- At [2030-03-19 02:22? Actually the second incident is at [2030-03-19 02:22]?? Let's check: The log includes:
+
+```
+[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+```
+
+Yes.
+
+- At [2030-03-19 02:22? No, that's the same line. The third incident is at [2030-03-24 10:54]?? Actually there is an entry:
+
+```
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+```
+
+But need to verify the exact timestamp: The log includes:
+
+```
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+```
+
+Yes.
+
+Thus we need to output exactly three lines:
+
+- For each code: "<КОД>: <контрольное значение параметра>"
+
+The format: "<КОД>: <контрольное значение параметра>"
+
+So for INC-2156: "INC-2156: К-9374-АЛЬФА"
+
+For INC-9297: "INC-9297: К-7021-СИГМА"
+
+For INC-6371: "INC-6371: К-2420-АЛЬФА"
+
+We must output exactly these three lines, nothing else.
+
+Check if any other [ВАЖНО] entries exist with other incident codes? The log includes also an earlier important incident at [2030-03-19 02:22]? Actually there is also a line:
+
+```
+[ВАЖНО] Зарегистрирован инцидент INC-2156...
+```
+
+and later:
+
+```
+[ВАЖНО] Зарегистрирован инцидент INC-9297...
+```
+
+and later:
+
+```
+[ВАЖНО] Зарегистрирован инцидент INC-6371...
+```
+
+Thus exactly three.
+
+We need to ensure the order? The question says "Для каждого кода выведи ровно одну строку формата ... и ничего, кроме этих трёх строк." It doesn't specify ordering; but typical is to list in order of appearance: INC-2156, INC-9297, INC-6371. We'll follow that.
+
+Thus final answer:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Make sure no extra spaces or lines. Provide exactly three lines.
+
+Check the codes: The first incident's parameter is "К-9374-АЛЬФА". The second: "К-7021-СИГМА". Third: "К-2420-АЛЬФА".
+
+Yes.
+
+Thus final.

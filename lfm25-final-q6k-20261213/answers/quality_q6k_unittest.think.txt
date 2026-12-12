@@ -1,0 +1,142 @@
+We need to write a Python function is_strong_password(p: str) -> bool that checks the given password rules:
+
+- Length >= 10
+- At least one digit
+- At least one uppercase Latin letter (A-Z)
+- At least one lowercase Latin letter (a-z)
+- No spaces
+
+If all conditions satisfied, return True; else False.
+
+We need to output only the function code inside a python block. The user says "Ответ: код в одном блоке ```python ... ``` (только функция, без тестов и без ввода/вывода)." So we must produce just the function definition.
+
+Potential edge cases: spaces detection: any whitespace? The rule says "нет пробелов". Usually means no space characters. We'll check if ' ' in p. But also could be other whitespace like tabs? Probably just spaces. We'll treat any whitespace as not allowed: use p.isspace()? Actually we need to ensure there are no spaces. So we can check if ' ' in p.
+
+Check digits: any(c.isdigit() for c in p)
+
+Uppercase: any(c.isupper() and c.isalpha() for c in p) but isupper works for letters only; but we need Latin uppercase letters A-Z. However .isupper() returns True for other uppercase characters like Greek, etc. But given input likely limited to ASCII. We'll just use c.isupper().
+
+Lowercase: any(c.islower()).
+
+Length >= 10.
+
+No spaces: if ' ' in p: return False.
+
+Thus:
+
+def is_strong_password(p: str) -> bool:
+    if len(p) < 10:
+        return False
+    if ' ' in p:
+        return False
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any(c.isupper() for c in p)
+    has_lower = any(c.islower() for c in p)
+    if not (has_digit and has_upper and has_lower):
+        return False
+    return True
+
+That's it.
+
+But we need to ensure that the function returns bool.
+
+Potential improvements: Use regex? Not needed.
+
+Edge Cases:
+
+- If password contains other whitespace like \t or \n, but rule says "нет пробелов". Usually spaces only. We'll just check ' '.
+
+Testing: Let's test some examples:
+
+- "Abc1234567" length 10? Actually length 10? Let's count: A b c 1 2 3 4 5 6 7 = 10 characters. Contains uppercase A, lowercase bc, digits 1234567. No spaces. So should be True.
+
+- "abc123!" length <10? Not needed.
+
+- "Abcdefghij" missing digit => false.
+
+- "ABCDEFGHIJ1" missing lowercase => false.
+
+- "Abc defgh1" contains space => false.
+
+Thus function works.
+
+Now produce final answer: code block with function only.
+
+Potential import typing? Not needed.
+
+We'll include type hint p: str -> bool.
+
+Thus:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Check length
+    if len(p) < 10:
+        return False
+    # No spaces allowed
+    if ' ' in p:
+        return False
+    # At least one digit, uppercase, lowercase
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any(c.isupper() for c in p)
+    has_lower = any(c.islower() for c in p)
+    if not (has_digit and has_upper and has_lower):
+        return False
+    return True
+```
+
+That's it.
+
+But the user said "Ответ: код в одном блоке ```python ... ``` (только функция, без тестов и без ввода/вывода)." So we must not include any extra text outside the block. Provide only the code block.
+
+Thus final answer:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Length requirement
+    if len(p) < 10:
+        return False
+    # No spaces allowed
+    if ' ' in p:
+        return False
+    # Check presence of required character types
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any(c.isupper() for c in p)
+    has_lower = any(c.islower() for c in p)
+    if not (has_digit and has_upper and has_lower):
+        return False
+    return True
+```
+
+That's final.
+
+But we need to ensure that the function is correct. Let's double-check: The condition "есть хотя бы одна строчная латинская буква" means at least one lowercase Latin letter. .islower() returns True for any lowercase letters, including non-Latin? But input likely ASCII. So fine.
+
+Potential nuance: The password may contain other characters like punctuation; not prohibited. Only spaces are prohibited. So fine.
+
+Thus final answer.
+
+But we need to ensure that the code block is exactly as required: only function definition.
+
+We'll produce:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Length must be at least 10
+    if len(p) < 10:
+        return False
+    # No spaces allowed
+    if ' ' in p:
+        return False
+    # Check for required character types
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any(c.isupper() for c in p)
+    has_lower = any(c.islower() for c in p)
+    if not (has_digit and has_upper and has_lower):
+        return False
+    return True
+```
+
+Yes.
+
+Now produce final answer.

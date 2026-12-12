@@ -1,0 +1,175 @@
+1.  **Analyze the Request:**
+
+    *   **Role:** Automation Engineer (Инженер АСУ ТП).
+    *   **Task:** Describe fault diagnosis on the beverage dispensing section.
+    *   **Technological Process:** Storage tanks -> Pump (with VFD) -> Metering pump (dosator) -> Stopper (ukporushchik) -> Conveyor shipping line.
+    *   **Sensors:**
+        *   Tank level meters (AI).
+        *   Metering pump flow meter (AI/DO).
+        *   Temperature and pressure sensors (AI).
+        *   End switches for valves (DI/NO).
+    *   **Actuators:**
+        *   Pump with VFD (Variable Frequency Drive) (DO/CO).
+        *   Pneumatic valves (DO/DI).
+        *   Conveyor drive (DO/DI).
+    *   **Fault Symptoms:** The metering pump is under-dosing by about 5% periodically. Flow is uneven. No emergency alarms.
+    *   **Requirements:**
+        *   Describe signal distribution (DI/DO/AI/AO) per PLC modules (addresses).
+        *   Describe PLC-SCADA communication (Modbus TCP, OPC UA).
+        *   Analyze at least 5 possible causes for under-dosing.
+        *   Propose a step-by-step diagnostic plan with priorities.
+    *   **Format:** Structured technical text in Russian.
+
+2.  **Structure the Response:**
+
+    *   **Introduction:** Briefly state the role and the problem context.
+    *   **Section 1: Signal Distribution (PLC Logic):** Map the sensors/actuators to PLC modules. This needs to be logical.
+        *   Module 1: Tank Level Control (AI inputs, CO output).
+        *   Module 2: Flow Control (AI input from flow meter, DO for pump speed via VFD).
+        *   Module 3: Valve Status & Safety (DI inputs, DO for shutoff/start).
+        *   Module 4: Conveyor & Process Logic.
+    *   **Section 2: Communication (PLC-SCADA):** Explain how data gets to the HMI.
+        *   Protocols: Modbus TCP (likely for legacy or specific modules), OPC UA (modern integration).
+    *   **Section 3: Root Cause Analysis (5+ causes):**
+        *   Flow meter issues (calibration/clogging).
+        *   Pump/VFD issues (cavitation, speed drift).
+        *   Valve issues (stuck/leaking).
+        *   Pressure/Temperature effects.
+        *   Mechanical wear.
+    *   **Section 4: Diagnostic Plan (Step-by-step):**
+        *   Priority 1: Check obvious things (Safety/Alarms, basic parameters).
+        *   Priority 2: Flow measurement verification.
+        *   Priority 3: Pump/VFD performance.
+        *   Priority 4: Valve integrity.
+        *   Priority 5: Process logic check.
+
+3.  **Drafting Content - Section by Section:**
+
+    *   **Section 1: Signal Distribution (Addressing):**
+        *   Let's assume a standard PLC structure (e.g., Siemens S7 or similar generic naming).
+        *   *Module 1 (Level Control):*
+            *   AI: Tank Level Sensors (X1, X2).
+            *   DO: Stopper Valve Actuator (Y1) - open/close logic.
+        *   *Module 2 (Flow Control - The Core Issue):*
+            *   AI: Flow Meter (Q1) - measures actual dose.
+            *   DI: End switches of the dosing cycle (if applicable, though usually flow is continuous).
+            *   DO: Pump VFD command (Speed/Start). Note: VFD controls speed via analog input (AI) or digital setpoints. Let's say DO for "Pump Run" and AI for "Speed Setpoint".
+        *   *Module 3 (Pressure/Temp & Safety):*
+            *   AI: Pressure Sensor (P1), Temp Sensor (T1).
+            *   DI: Pressure switch status (DI/NO inputs).
+        *   *Module 4 (Conveyor):*
+            *   DO: Conveyor Motor Start.
+            *   DI: End switches (safety interlocks).
+
+    *   **Section 2: Communication:**
+        *   PLC sends data to SCADA.
+        *   Protocols:
+            *   Modbus TCP: Used for reading AI (Level, Flow) from remote I/O or specific sensors.
+            *   OPC UA: Used for high-level integration, tagging, and historical data archiving (Historian). It allows the SCADA to pull specific variables like "Dosing Error" or "Pump Status".
+
+    *   **Section 3: Causes of Under-dosing (5+):**
+        1.  *Flow Meter Error:* Fouling, air bubbles, calibration drift (measuring 95% instead of 100%).
+        2.  *VFD/Pump Speed:* Frequency fluctuation or VFD logic error causing lower speed than commanded.
+        3.  *Valve Sticking:* The dosing valve (if metering) might be partially closed or sticking, reducing flow.
+        4.  *Pressure Drop:* Back pressure in the line affecting the pump's ability to deliver volume (especially if the pump is positive displacement).
+        5.  *Mechanical/Leakage:* Leaks in the suction line or pump wear reducing efficiency.
+        6.  *Sensor Blockage:* Level sensors giving wrong data, causing the PLC to stop the pump too early (though the symptom says "periodic underdosing", implying a process issue).
+
+    *   **Section 4: Diagnostic Plan:**
+        *   *Step 1 (Safety & Basics):* Check alarms (none reported, but verify). Check if the end switches are working. Verify SCADA data vs PLC raw data.
+        *   *Step 2 (Flow Analysis):* Compare Flow Meter AI with VFD setpoint. Is the flow meter reading 95%?
+        *   *Step 3 (Pump/VFD Check):* Check frequency values on the VFD display. Check pump suction pressure.
+        *   *Step 4 (Valve Inspection):* Check pneumatic valve response time and air pressure.
+        *   *Step 5 (Mechanical/Process):* Inspect for leaks, check tank levels (is the volume actually there?).
+
+4.  **Refining the Technical Details (Russian Terminology):**
+    *   Use terms like "Дозатор" (Metering pump), "Укупорщик" (Stopper/Check valve - usually prevents backflow or seals the tank), "Пульс-насос" (maybe not needed, just dosing pump).
+    *   DI = Директивный вход (Discrete Input), DO = Директивный выход (Discrete Output), AI = Аналоговый вход (Analog Input), AO = Аналоговый выход (Analog Output).
+    *   VFD = Частотный преобразователь (ЧП).
+
+5.  **Drafting the Text (Iterative refinement):**
+
+    *   *Intro:* As an automation engineer, I'm addressing the issue.
+    *   *Signal Map:*
+        *   Module 1 (Level): AI: Level sensors (Tank A/B). DO: Stopper valve actuator.
+        *   Module 2 (Flow): AI: Flow meter. DO: VFD frequency command (analog 0-10V or 4-20mA usually mapped to speed).
+        *   Module 3 (Pressure/Temp): AI: Pressure/Temp sensors. DI: Safety switches (e.g., high pressure trip).
+        *   Module 4 (Conveyor): DO: Conveyor motor. DI: End-of-line switches.
+    *   *Communication:* PLC acts as a master or slave. Modbus TCP for I/O modules. OPC UA for SCADA server connection (tag-based access).
+    *   *Causes:*
+        1.  Flow meter drift/air in line.
+        2.  VFD frequency instability or mechanical wear on pump impeller.
+        3.  Pneumatic valve leakage (stuck open? No, underdosing means less flow, so maybe stuck partially closed or pressure drop).
+        4.  Pressure sensor error affecting control loop.
+        5.  End switch logic error (PLC thinks it's done, but it's not? Or vice versa).
+    *   *Plan:*
+        1.  Verify SCADA data vs PLC registers (Remote I/O check).
+        2.  Check raw AI signals (Flow meter vs VFD command).
+        3.  Inspect mechanical state (Pump/VFD).
+        4.  Check pneumatic system pressure.
+        5.  Functional test of the stopper valve.
+
+6.  **Polishing and Formatting:**
+    *   Use bold headings.
+    *   Use bullet points for lists.
+    *   Ensure the tone is professional and engineering-focused.
+
+    *(Self-Correction during drafting)*: The prompt mentions "periodic underdosing". This suggests an intermittent issue.
+    *   *Candidate:* Pneumatic valve leakage or intermittent air in the flow line.
+    *   *Candidate:* VFD frequency fluctuation due to network load (if digital control).
+    *   *Candidate:* Blockage in the flow meter that passes fluid intermittently.
+
+7.  **Final Review against Requirements:**
+    *   Role: Yes.
+    *   Process described: Yes.
+    *   Sensors/Actuators listed: Yes.
+    *   Symptoms: Under-dosing 5%, uneven flow, no alarms.
+    *   Signal distribution (DI/DO/AI/AO + addresses): Need to invent plausible addresses (e.g., I:1, DO:1).
+    *   Communication (Modbus TCP, OPC UA): Included.
+    *   5+ causes: Will list 5-6.
+    *   Step-by-step plan with priorities: Included.
+
+8.  **Writing the Output (Mental Translation to Russian):**
+    *   *Addresses:* Let's use generic PLC addresses like "Module 1: Level", "Module 2: Flow".
+    *   *Communication:* Modbus TCP for reading sensors, OPC UA for SCADA historian/trend.
+
+    *(Drafting the specific content)*:
+    **Distribution:**
+    *   Module 1 (Level Control): AI (Tank Levels), DO (Stopper Valve).
+    *   Module 2 (Dosing Loop): AI (Flow Meter Q), DO (VFD Speed Setpoint).
+    *   Module 3 (Safety/Env): AI (Pressure/Temp), DI (Limit Switches).
+    *   Module 4 (Conveyor): DO (Motor), DI (End switches).
+
+    **Causes:**
+    1.  Flow meter calibration error (measuring less).
+    2.  VFD frequency drop (pump slows down).
+    3.  Pneumatic valve leakage (pressure loss).
+    4.  Blockage in the dosing line.
+    5.  Pressure sensor offset causing wrong pump speed calculation.
+
+    **Plan:**
+    1.  Check SCADA logs vs PLC raw data (verify "no alarms" is true).
+    2.  Analyze AI signal correlation (Flow vs Speed).
+    3.  VFD diagnostics.
+    4.  Pneumatic system check.
+    5.  Mechanical inspection.
+
+    Let's write it out fully.
+
+    *Refining the "No Emergency Messages" aspect:* This is a key point. The system isn't detecting the fault as an error state. This implies the fault is subtle (process deviation) or the logic doesn't have a threshold for "5% deviation". The diagnosis must focus on raw data comparison.
+
+    *Structure:*
+    1.  Введение.
+    2.  Распределение сигналов (Таблица/Список).
+    3.  Взаимодействие ПЛК-СКАДА.
+    4.  Анализ причин (5 пунктов).
+    5.  План диагностики.
+
+    *Addressing specifics:*
+    *   DI/DO/AI/AO mapping:
+        *   AI: Level sensors (Tank), Flow meter.
+        *   DO: Stopper valve, Pump speed command (via VFD analog input or digital output), Conveyor start.
+        *   DI: End switches (valve open/close status), Pressure safety switches.
+        *   AO: Pump motor control (if separate from VFD), maybe flow meter 4-20mA output (rare but possible) or level setpoint output.
+
+    Let's finalize the text generation.

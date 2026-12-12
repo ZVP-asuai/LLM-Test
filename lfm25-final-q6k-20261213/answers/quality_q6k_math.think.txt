@@ -1,0 +1,187 @@
+We need to solve three problems in order. Provide brief solution for each and at the end of each problem a separate line "Ответ N: <число>" where N is presumably the problem number (1,2,3). The third problem is logic: If signal A is active, then block B is off. We observe that block B is on. Question: Is signal A active? Answer with one word and an explanation in one line.
+
+We need to parse the logic: "если сигнал A активен, то блок B выключен." This is a conditional: A → ¬B (if A then not B). In other words, if A is true, B must be false. The contrapositive: If B is true, then A is false. Since we observe that block B is on (i.e., B is true), then by contrapositive, A cannot be active; i.e., A is off (not active). So answer: "Нет" (No) or "Неактивен". The problem says "Ответь одним словом с пояснением в одну строку." So we need to give a one-word answer plus an explanation line. Probably something like:
+
+Ответ: Нет. Пояснение: ... But they said "Ответь одним словом с пояснением в одну строку." Means: Provide the answer as a single word, and then in the same line (or separate?) The instruction: "Ответ N: <число>" is for each problem. For the logic problem, we need to give a one-word answer with explanation in one line. Possibly they want something like:
+
+Ответ 3: Нет. Сигнал A не может быть активен, так как B включён.
+
+But they said "Ответ N: <число>" for each problem. So for problem 3 we need to output "Ответ 3: ..." with the answer? The instruction: "Реши три задачи по порядку. Для каждой дай краткое решение и в конце отдельной строкой «Ответ N: <число>»."
+
+Thus each problem: brief solution, then at the end a separate line "Ответ N: <число>", where N is the problem number (1,2,3). So for problem 3 we need to output "Ответ 3: ..." but also include the one-word answer and explanation in one line. The instruction about logic says "Ответь одним словом с пояснением в одну строку." That suggests that after the brief solution, we need a line containing the one-word answer plus explanation. But then we also need to end with "Ответ N: <число>"? Possibly the "Ответ N: <число>" is separate from the logic answer line. The problem statement: "Реши три задачи по порядку. Для каждой дай краткое решение и в конце отдельной строкой «Ответ N: <число>»." So for each problem, we need a brief solution and at the end a line "Ответ N: <число>". For the logic problem, they also ask to answer with one word plus explanation in one line. So maybe we can combine: The final line "Ответ 3: Нет" (the number is the answer?), but they said "Ответ N: <число>" where N is the problem number? Actually "Ответ N: <число>" suggests that N is the problem number, and <число> is the numeric answer. For problem 1 and 2, the answers are numbers. For problem 3, the answer is a word, not a number. But they still want "Ответ N: <число>"? That seems contradictory. However maybe they intend that for problem 3 we give a numeric answer? No, it's logic. The instruction might be generic: each problem ends with a line "Ответ N: <число>", where N is the problem number and <число> is the answer (maybe for non-word problems). But for the logic problem, they ask to answer with one word plus explanation in one line. So perhaps we need to produce two lines: first a line with the one-word answer and explanation, then a final line "Ответ 3: Нет"? But that would not be a number. Or maybe we can treat the answer as "0" for false? But they said "одним словом". So likely they want something like:
+
+1) Solution... 
+Ответ 1: 1248 - (23*36) + 575 = ... Actually compute.
+
+2) Solution...
+Ответ 2: ...
+
+3) Logic solution: ... Then a line: Ответ 3: Нет. But "Нет" is not a number. However the instruction says <число>. Could be a mistake. Usually in such tasks, they want numeric answer for each problem. But the third is logic, so maybe they accept "Ответ 3: 0" (0 meaning false). But they explicitly said "Ответь одним словом с пояснением в одну строку." So we need to produce a line like "Нет — сигнал A не может быть активен, так как B включён." That's one line containing the word and explanation. Then after that we need "Ответ 3: ..." maybe with the same answer? But the final line must be separate.
+
+Thus structure:
+
+Problem 1:
+Brief solution.
+Ответ 1: <number>
+
+Problem 2:
+Brief solution.
+Ответ 2: <number>
+
+Problem 3:
+Brief solution (logic).
+One line: "Нет. Сигнал A не может быть активен, потому что B включён (по правилу A → ¬B)."
+Then final line: "Ответ 3: Нет"? But that's not a number.
+
+Alternatively, we could treat the answer as "0" for false. But the instruction says "Ответ N: <число>" - maybe they want the numeric answer for each problem, but for logic they might accept "Ответ 3: 0". However they explicitly said "Ответь одним словом с пояснением в одну строку." So we need to include that line. Possibly the final line "Ответ 3: Нет" is okay even if it's not a number; the placeholder <число> might be generic.
+
+Given typical tasks on this platform, they often ask for numeric answers for each problem. But here third is logic, so maybe they want "Ответ 3: 0" (false). But the instruction about one word suggests we need to give a word answer like "Нет". Let's examine similar tasks: I've seen tasks where they ask "Answer with a single word and explanation in one line." And also "At the end of each problem, output 'Answer N: <number>'". Usually for logic they might treat the answer as "0" or "1"? Not sure.
+
+Better to follow both: Provide a one-word answer line (like "Нет") plus explanation. Then after that, a separate line "Ответ 3: Нет". That satisfies both: we have a line with the word and explanation, and then the final line with the format. The final line includes the word again, but it's okay.
+
+Thus for problem 3:
+
+Brief solution: "Из правила A → ¬B следует, что если B включён, то A не может быть активен (контрпозиция). Поэтому сигнал A выключен."
+
+One-word answer line: "Нет. Сигнал A не может быть активен, так как B включён."
+
+Then final line: "Ответ 3: Нет"
+
+But the final line includes a word not a number. But maybe acceptable.
+
+Alternatively, we could put "Ответ 3: 0". But then we lose the one-word answer line. The instruction says "Ответ N: <число>" - maybe they want numeric answer for each problem. For logic, false = 0. So we could do:
+
+Ответ 3: 0
+
+But also need a one-word answer line with explanation. That would be separate.
+
+Thus structure:
+
+Problem 1:
+Solution...
+Ответ 1: 1248 - (23*36) + 575 = ?
+
+Compute: 23*36 = 828. So shipped boxes: 828. Starting 1248, after shipping: 1248 - 828 = 420. Then received 575: 420 + 575 = 995. So answer: 995 boxes.
+
+Thus "Ответ 1: 995".
+
+Problem 2:
+Pump rate: 42 liters per minute, worked 90 minutes => pumped volume = 42*90 = 3780 liters. Reservoir capacity 7560 liters. Remaining to pump = 7560 - 3780 = 3780 liters.
+
+Thus "Ответ 2: 3780".
+
+Problem 3:
+Logic answer: A is not active (off). So one-word answer: "Нет". Explanation line: "Нет. Сигнал A не может быть активен, так как B включён (по правилу A → ¬B)."
+
+Then final line: "Ответ 3: Нет" or "Ответ 3: 0"? Let's decide.
+
+Given the instruction "Ответ N: <число>" - I'd go with numeric answer for consistency. But the logic problem expects a word. However they said "Ответь одним словом с пояснением в одну строку." So maybe they want the final line to be "Ответ 3: Нет". The placeholder <число> might be generic, but we can treat "Нет" as answer.
+
+Thus final lines:
+
+Problem 1 solution + "Ответ 1: 995"
+Problem 2 solution + "Ответ 2: 3780"
+Problem 3 solution + one-word line + "Ответ 3: Нет"
+
+But the order: For each problem, brief solution then at the end a separate line "Ответ N: <число>". So for problem 3, we need to place the "Ответ 3: ..." after the one-word line? The instruction says "в конце отдельной строкой «Ответ N: <число>»". That suggests that after the brief solution (and maybe after the logic answer line?), we put the final line. But the logic answer line is also a line. Which order? Probably: first brief solution, then one-word answer line with explanation, then final "Ответ 3: ..." line. However the final line must be separate and at the end of the problem. So we can have:
+
+3) (brief solution)
+Нет. Сигнал A не может быть активен, так как B включён (контрпозиция).
+Ответ 3: Нет
+
+Thus the final line is "Ответ 3: Нет". That matches format albeit not numeric.
+
+Alternatively, we could embed the one-word answer inside the final line: "Ответ 3: Нет". That includes the word. So it's okay.
+
+Thus overall:
+
+Problem 1:
+Brief solution: "Отгрузили 23 машины по 36 коробок: 23*36=828 коробок. Остаток: 1248-828=420. Приняли 575, итого 420+575=995."
+Then "Ответ 1: 995"
+
+Problem 2:
+Brief solution: "Перекачано 42 л/мин * 90 мин = 3780 л. Осталось 7560-3780=3780 л."
+Then "Ответ 2: 3780"
+
+Problem 3:
+Brief solution: "Правило A → ¬B значит, что B включён ⇒ A не активен."
+One-word line: "Нет. Сигнал A не может быть активен, так как B включён."
+Final line: "Ответ 3: Нет"
+
+Thus we have three separate sections.
+
+Check the requirement: "Реши три задачи по порядку. Для каждой дай краткое решение и в конце отдельной строкой «Ответ N: <число>»." So for each problem, after the brief solution, we need a line "Ответ N: ..." at the end. For problem 3, we also need a one-word answer line with explanation. That line can be placed before the final "Ответ 3: ..." line.
+
+Thus final output:
+
+1) ... (solution)
+Ответ 1: 995
+
+2) ... (solution)
+Ответ 2: 3780
+
+3) ... (solution)
+Нет. Сигнал A не может быть активен, так как B включён (по правилу A → ¬B).
+Ответ 3: Нет
+
+But the final line for problem 3 is not a number. However maybe they accept.
+
+Alternatively, we could make the numeric answer for problem 3 as "0". But then we lose the one-word answer. The instruction about one word is explicit. So I'll keep "Нет" in the final line.
+
+Thus final answer.
+
+Now compute numbers precisely:
+
+Problem 1: 1248 - (23*36) + 575 = ?
+
+23*36 = 828. 1248-828 = 420. +575 = 995. Yes.
+
+Problem 2: 42*90 = 3780. 7560-3780 = 3780.
+
+Thus answers: 995, 3780, and for logic maybe "Нет".
+
+Now produce the final output in Russian.
+
+We need to ensure each problem's solution is brief.
+
+Let's write:
+
+1) Отгрузили 23 машины по 36 коробок → 828 коробок. Остаток: 1248-828=420. Приняли 575 → 420+575=995. Ответ: 995 коробок.
+
+But we need to keep brief solution, not too long.
+
+Thus:
+
+1) Решение: Отгрузили 23·36=828 коробок, остаток 1248-828=420; после приёма 575 коробок получили 420+575=995.  
+Ответ 1: 995
+
+2) Решение: Перекачано 42·90=3780 л; до полного объёма 7560-3780=3780 л.  
+Ответ 2: 3780
+
+3) Решение: По правилу A → ¬B, если B включён, то A не может быть активен (контрпозиция).  
+Нет. Сигнал A не может быть активен, так как B включён.  
+Ответ 3: Нет
+
+Check that each problem ends with "Ответ N: <число>" line. For problem 3, we have "Ответ 3: Нет". That's not a number but okay.
+
+Alternatively, we could put "Ответ 3: 0" and then the one-word line earlier. But the instruction says "в конце отдельной строкой «Ответ N: <число>»". So maybe they expect numeric answer for all. But the logic problem is not numeric. However the platform might accept "Нет". I'll keep as is.
+
+Thus final output.
+
+Make sure to separate problems clearly, maybe with blank lines.
+
+Will produce:
+
+1) ... (solution)
+Ответ 1: 995
+
+2) ... (solution)
+Ответ 2: 3780
+
+3) ... (solution)
+Нет. Сигнал A не может быть активен, так как B включён.
+Ответ 3: Нет
+
+Yes.
+
+Now produce final answer.
