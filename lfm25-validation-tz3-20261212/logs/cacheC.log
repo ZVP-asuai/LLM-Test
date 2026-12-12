@@ -1,0 +1,51 @@
+=== llama.cpp ctrl: cache OFF 00:04:08 ===
+llamacpp/cache-off: facts_ok=True t1_ttft=14.18 t2_ttft=12.4 (cache_n=0) t3_ttft=8.6 (cache_n=0)
+=== llama.cpp ctrl: cache ON, свежий сервер 00:04:56 ===
+llamacpp/cache-on: facts_ok=True t1_ttft=14.24 t2_ttft=8.94 (cache_n=32619) t3_ttft=2.86 (cache_n=32702)
+=== TensorFold --prompt-cache-gib 8: cold + повтор в том же процессе 00:05:42 ===
+Traceback (most recent call last):
+  File "/opt/ct128-lab/tz3/dialog3.py", line 45, in <module>
+    t1 = turn(doc + f"\n\nДополнительно запомни: код активации сессии = {code_act}. Повтори код активации и контрольные значения трёх инцидентов.")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ct128-lab/tz3/dialog3.py", line 40, in turn
+    return {"ttft_s": round(ttft, 2), "wall_s": round(time.time() - t0, 2),
+                      ^^^^^^^^^^^^^^
+TypeError: type NoneType doesn't define __round__ method
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+--- тот же процесс, повтор того же диалога (тёплый префикс) ---
+Traceback (most recent call last):
+  File "/opt/ct128-lab/tz3/dialog3.py", line 45, in <module>
+    t1 = turn(doc + f"\n\nДополнительно запомни: код активации сессии = {code_act}. Повтори код активации и контрольные значения трёх инцидентов.")
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ct128-lab/tz3/dialog3.py", line 40, in turn
+    return {"ttft_s": round(ttft, 2), "wall_s": round(time.time() - t0, 2),
+                      ^^^^^^^^^^^^^^
+TypeError: type NoneType doesn't define __round__ method
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+CACHEC_DONE
