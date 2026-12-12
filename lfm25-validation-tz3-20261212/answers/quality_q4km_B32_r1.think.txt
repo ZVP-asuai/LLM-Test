@@ -1,0 +1,43 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-1240, INC-7656, INC-1052.
+
+The question: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines:
+
+- For INC-1240: "INC-1240: <control value>" where control value is given in the log entry. The log entry says: "[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч."
+
+Thus the control value is "К-2646-СИГМА". So line: "INC-1240: К-2646-СИГМА"
+
+- For INC-7656: The log entry: "[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч."
+
+Thus line: "INC-7656: К-7221-АЛЬФА"
+
+- For INC-1052: The log entry: "[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч."
+
+Thus line: "INC-1052: К-3303-СИГМА"
+
+We must output exactly these three lines and nothing else.
+
+Check that there are no other [ВАЖНО] entries besides those three? The log includes also "[ВАЖНО] Зарегистрирован инцидент INC-1240" at line near start (the first important). Then later "[ВАЖНО] Зарегистрирован инцидент INC-7656". Then later "[ВАЖНО] Зарегистрирован инцидент INC-1052". Also there is a second [ВАЖНО] after that? Let's scan the log: At the start of the log (2030-03-18 00:33) there is "air-cm-04: обновление sec_cert до 4.20.3 завершено..." Not important. The first important appears at [ВАЖНО] after pump-st-00? Actually we saw:
+
+[ВАЖНО] Зарегистрирован инцидент INC-1240: ... (line around 23:??). Let's locate exactly.
+
+Scrolling the log: At line near "23:37" there is "[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч."
+
+Later at "2023-03-21 01:04"? Actually after that there is "[ВАЖНО] Зарегистрирован инцидент INC-7656: ..." around line near 21:?? Let's find.
+
+Scrolling: At [2030-03-21 01:04] there is "pump-st-00: обновление net_cfg до 9.4.5 завершено". Not important. Then at "[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч."
+
+Later near [2030-03-23 15:??], there is "[ВАЖНО] Зарегистрирован инцидент INC-1052: ..." Actually at line "2030-03-23 15:??". Let's locate: At around 15:?? There's a line: "[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч."
+
+Thus exactly three.
+
+We need to output each line in format "<КОД>: <контрольное значение параметра>" where CODE is the incident code (INC-1240 etc). The control value includes "К-2646-СИГМА" etc. So final answer:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Check that there are no extra spaces or lines. Ensure exactly three lines.
+
+Thus answer.

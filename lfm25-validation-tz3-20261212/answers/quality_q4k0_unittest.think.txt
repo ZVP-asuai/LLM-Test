@@ -1,0 +1,100 @@
+We need to write a Python function is_strong_password(p: str) -> bool that checks the password according to the given rules:
+
+- Length >= 10
+- At least one digit (0-9)
+- At least one uppercase Latin letter (A-Z)
+- At least one lowercase Latin letter (a-z)
+- No spaces (i.e., no whitespace characters? The rule says "нет пробелов" - no spaces. So we must ensure that the password does not contain any space characters. Possibly also other whitespace like tabs? Usually just spaces. We'll treat any whitespace as disallowed, but the spec says "нет пробелов". So we can check if ' ' in p.
+
+- If all conditions satisfied, return True; else False.
+
+We need to output only the function code inside a python block, no tests or input/print.
+
+Thus:
+
+def is_strong_password(p: str) -> bool:
+    # Check length
+    if len(p) < 10:
+        return False
+    # Check for digits
+    has_digit = any(c.isdigit() for c in p)
+    # Uppercase Latin letters: c.isupper() and c.isalpha()
+    has_upper = any(c.isupper() for c in p)
+    # Lowercase Latin letters: c.islower() and c.isalpha()
+    has_lower = any(c.islower() for c in p)
+    # No spaces
+    no_spaces = ' ' not in p
+    # Also ensure no whitespace? We'll just check space.
+    return has_digit and has_upper and has_lower and no_spaces
+
+But also need to ensure that characters are Latin letters only? The spec says "есть хотя бы одна заглавная латинская буква; есть хотя бы одна строчная латинская буква". It doesn't forbid other characters like punctuation. But typical strong password rules might allow any characters except spaces. However, the problem statement: "нет пробелов" - no spaces. So we can accept any characters besides spaces.
+
+Thus final function:
+
+def is_strong_password(p: str) -> bool:
+    if len(p) < 10:
+        return False
+    has_digit = any(ch.isdigit() for ch in p)
+    has_upper = any(ch.isupper() for ch in p)
+    has_lower = any(ch.islower() for ch in p)
+    no_spaces = ' ' not in p
+    return has_digit and has_upper and has_lower and no_spaces
+
+But also need to ensure that characters are Latin letters? The spec says "заглавная латинская буква" (uppercase Latin letter) and "строчная латинская буква" (lowercase Latin). If we use .isupper() and .islower(), they will also return True for non-Latin uppercase letters like Cyrillic uppercase. But the spec only mentions Latin letters. However, typical tasks in Russian programming contests often ignore that nuance; they just check .isupper() and .islower(). But to be safe, we could restrict to ascii letters: use 'a' <= ch <= 'z' or 'A' <= ch <= 'Z'. But the problem didn't explicitly forbid other characters. However, typical "strong password" tasks require only digits, uppercase, lowercase, no spaces, length >= 10. So using .isupper() and .islower() is fine.
+
+Thus final code:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Check length
+    if len(p) < 10:
+        return False
+
+    has_digit = any(ch.isdigit() for ch in p)
+    has_upper = any(ch.isupper() for ch in p)
+    has_lower = any(ch.islower() for ch in p)
+    no_spaces = ' ' not in p
+
+    return has_digit and has_upper and has_lower and no_spaces
+```
+
+We need to output only the function inside a code block.
+
+Potential edge cases: If password contains spaces, return False. If length <10, false. If missing any of digit/upper/lower, false.
+
+Thus final answer.
+
+But we must ensure that the code is correct and minimal.
+
+Now, let's think about potential pitfalls: The function signature includes type hint p: str -> bool. We'll keep that.
+
+We need to include docstring? Not required.
+
+Thus final output:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Length requirement
+    if len(p) < 10:
+        return False
+
+    # Check for at least one digit
+    has_digit = any(ch.isdigit() for ch in p)
+
+    # Check for at least one uppercase Latin letter
+    has_upper = any(ch.isupper() for ch in p)
+
+    # Check for at least one lowercase Latin letter
+    has_lower = any(ch.islower() for ch in p)
+
+    # No spaces allowed
+    no_spaces = ' ' not in p
+
+    return has_digit and has_upper and has_lower and no_spaces
+```
+
+That's it.
+
+But the problem says "Ответ: код в одном блоке ```python ... ``` (только функция, без тестов и без ввода/вывода)." So we must output exactly that.
+
+Thus final answer.

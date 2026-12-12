@@ -1,0 +1,51 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-1240, INC-7656, INC-1052.
+
+The log includes:
+
+- At [2030-03-18 00:17] ... Actually earlier there is a [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч."
+
+- At [2030-03-21 01:04] ... Actually there is another [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч."
+
+- At [2030-03-23 16:02] ... Actually there is a [ВАЖНО] entry: "[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч."
+
+We need to output exactly one line per code in format "<КОД>: <контрольное значение параметра>" and nothing else besides these three lines.
+
+Thus:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Check the exact spelling: The log shows "контрольное значение параметра = К-2646-СИГМА." So the value is "К-2646-СИГМА". Similarly for others.
+
+Thus output:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Make sure each line is separate, no extra spaces. The order? Not specified; but likely as given: INC-1240, INC-7656, INC-1052. We'll follow that.
+
+Check if any other [ВАЖНО] entries exist with different codes? There's also maybe earlier at [2030-03-18 00:17]? Actually the first [ВАЖНО] appears at [2030-03-18 00:17]? Let's scan the log snippet. The provided log includes:
+
+- At [2030-03-18 00:17] ... No, that line is "mix-rb-06: ...". The [ВАЖНО] entry appears after some lines: In the snippet near the middle: "[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч."
+
+Later: "[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч."
+
+Later: "[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч."
+
+Thus exactly three.
+
+We need to output exactly three lines, each with the code and value.
+
+Potential issues: The log uses "К-2646-СИГМА" (Cyrillic letters). Ensure correct characters. Also note that there might be spaces after colon? Format: "<КОД>: <контрольное значение параметра>" - colon then space then value. We'll follow.
+
+Thus final answer:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Check if any trailing spaces or extra lines: Should be exactly three lines. We'll not include any other text.
+
+Thus final.

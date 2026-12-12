@@ -1,0 +1,33 @@
+We need to parse the log entries for the three incident codes: INC-8507, INC-8880, INC-7101.
+
+The log includes a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-8507: контрольное значение параметра = К-2730-АЛЬФА. Ответственный — p.danilov, регламентный срок — 51 ч.
+
+Also there is an entry for INC-8880:
+
+[ВАЖНО] Зарегистрирован инцидент INC-8880: контрольное значение параметра = К-7420-БРАВО. Ответственный — v.belov, регламентный срок — 5 ч.
+
+And for INC-7101:
+
+[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч.
+
+We need to output exactly one line per code in format "<КОД>: <контрольное значение параметра>" and nothing else besides these three lines.
+
+Thus:
+
+INC-8507: К-2730-АЛЬФА
+INC-8880: К-7420-БРАВО
+INC-7101: К-2228-ОМЕГА
+
+But need to ensure the order? The question says "Для каждого кода выведи ровно одну строку формата ... и ничего, кроме этих трёх строк." It doesn't specify ordering. Usually we can output in any order but better follow the order of appearance: INC-8507 first, then INC-8880, then INC-7101.
+
+Thus:
+
+INC-8507: К-2730-АЛЬФА
+INC-8880: К-7420-БРАВО
+INC-7101: К-2228-ОМЕГА
+
+Check that there are no extra spaces or lines. Ensure each line ends with newline? Probably fine.
+
+Thus final answer.

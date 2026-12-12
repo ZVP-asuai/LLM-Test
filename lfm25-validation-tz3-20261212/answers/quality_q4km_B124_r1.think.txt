@@ -1,0 +1,77 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-8949, INC-4641, INC-9747. For each code, we need to output a line in format "<CODE>: <control value of parameter>" (in Russian: "КОД: значение"). The question says: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to find the entries with these incident codes. Let's scan the log.
+
+We saw earlier:
+
+- At [2030-03-30 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+So INC-4641 has control value "К-3227-БРАВО". The format required is "<CODE>: <control value>" i.e., "INC-4641: К-3227-БРАВО". But the code includes maybe "INC-4641"? The problem says "кодами инцидентов INC-8949, INC-4641, INC-9747". So we need to output lines for each code. The format is "<КОД>: <контрольное значение параметра>".
+
+Thus:
+
+INC-8949: ... from the log entry at [2030-03-27 22:10] (the one with "ВАЖНО" about control value parameter = К-5340-СИГМА). Actually earlier we saw: "[2030-03-27 22:10] wrap-un-08: аудит доступа — 49 записей, инженер g.lebedev, режим read-only." Wait that's not it.
+
+Let's locate the entry for INC-8949. In the log:
+
+At [2030-03-27 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+But that's INC-4641.
+
+Also at [2030-03-30 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+And at [2030-03-27 22:10] earlier? Actually there is also an entry at [2030-03-30 22:10] for INC-9747.
+
+Also at [2030-03-27 22:10] we saw "ВАЖНО" about INC-4641. There's also a line at [2030-03-27 22:10] maybe not.
+
+Now the entry for INC-8949 appears earlier: At [2030-03-30 00:14] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — p.danilov, регламентный срок — 12 ч."
+
+Wait that's at [2030-03-30 00:14] (the log shows "ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — p.danilov, регламентный срок — 12 ч."
+
+But the code is INC-8949. The control value is "К-5340-СИГМА". So we need to output three lines:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+But note that INC-8949 and INC-9747 have same control value? Actually both are "К-5340-СИГМА". The log shows for INC-9747: "контрольное значение параметра = К-5340-СИГМА". Yes.
+
+Thus the three lines:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+But need to ensure order? The question says "Для каждого кода выведи ровно одну строку формата ... и ничего, кроме этих трёх строк." It doesn't specify ordering. Probably any order is fine but better follow the order of appearance: INC-8949 first (at 00:14), then INC-4641 (at 22:10 on March 30?), then INC-9747 (at 23:59?). Actually chronological order: INC-8949 at 2030-03-30 00:14, INC-4641 at 2030-03-27 22:10? Wait timeline: The log is from March 27 to April 11. Let's check dates:
+
+- At [2030-03-27 22:10] there is a line: "wrap-un-08: аудит доступа — 49 записей, инженер g.lebedev, режим read-only." Not important.
+
+But the entry for INC-4641 appears at [2030-03-30 22:10] (the log shows "[2030-03-30 22:10] wrap-un-08: аудит доступа — 49 записей, инженер g.lebedev, режим read-only." Actually that's not it.
+
+Let's locate exactly:
+
+Scrolling earlier: At [2030-03-27 22:10] there is a line: "wrap-un-08: аудит доступа — 49 записей, инженер g.lebedev, режим read-only." Not relevant.
+
+But we saw at [2030-03-30 22:10] the entry: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+And at [2030-03-27 22:10] there is also "ВАЖНО" for INC-4641? Actually earlier we saw:
+
+At [2030-03-30 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+But also at [2030-03-27 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Wait the log includes both at different dates: The first one at [2030-03-27 22:10] (maybe March 27). Actually earlier we saw:
+
+- At [2030-03-27 22:10] there is a line: "wrap-un-08: аудит доступа — 49 записей, инженер g.lebedev, режим read-only." Not that.
+
+But the log snippet includes at [2030-03-30 22:10] and [2030-03-27 22:10] etc. Let's search memory: The earlier part of the log had:
+
+[2030-03-27 22:10] wrap-un-08: аудит доступа — 49 записей, инженер g.lebedev, режим read-only.
+
+But there is also a line at [2030-03-30 22:10] for INC-9747. And at [2030-03-27 22:10] maybe not.
+
+Nevertheless, the order of appearance in the log: The first incident code appears at [2030-03-27 22:10]? Actually earlier we saw "ВАЖНО] Зарегистрирован инцидент INC-4641" at [2030-03-30 22:10]? Let's re-check the snippet:
+
+Scrolling near the middle of the log (the part after March 27). At [2030-03-30 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+And earlier at [2030-03-27 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-4641:

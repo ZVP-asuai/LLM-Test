@@ -1,0 +1,86 @@
+We need to parse the log entries for incidents with codes INC-8507, INC-8880, INC-7101. The log includes a "ВАЖНО" entry at [2030-03-19 02:18] (INC-8507) and also at [2023? Actually earlier there is an important incident at [2023? No, it's [2023? Let's read the log.
+
+The log starts with:
+
+[2030-03-17 17:59] wrap-un-08: обновление sql_logger до 7.42.14 завершено, простой 86 с.
+[2030-03-17 18:12] fill-st-07: опрос датчиков — 100 каналов, цикл 382 мс, рассинхрон 4 мс.
+...
+There are many entries.
+
+We need to find entries with [ВАЖНО] and incident codes. The log includes:
+
+- At [2023? Actually the first important incident appears at line: "[ВАЖНО] Зарегистрирован инцидент INC-8507: контрольное значение параметра = К-2730-АЛЬФА. Ответственный — p.danilov, регламентный срок — 51 ч."
+
+That's at [2030-03-19 02:18] (the timestamp). Let's locate exactly:
+
+Scrolling near the middle of the log: after some entries we see:
+
+[2023? Actually it's [2030-03-19 02:18] wrap-un-08: ... but the important incident is inserted as a separate line:
+
+"[ВАЖНО] Зарегистрирован инцидент INC-8507: контрольное значение параметра = К-2730-АЛЬФА. Ответственный — p.danilov, регламентный срок — 51 ч."
+
+Yes.
+
+Then later there is another important incident:
+
+"[ВАЖНО] Зарегистрирован инцидент INC-8880: контрольное значение параметра = К-7420-БРАВО. Ответственный — v.belov, регламентный срок — 5 ч."
+
+At [2023? Actually at [2023-03-24 05:45] maybe? Let's find.
+
+Scrolling: after some entries we see:
+
+"[ВАЖНО] Зарегистрирован инцидент INC-8880: контрольное значение параметра = К-7420-БРАВО. Ответственный — v.belov, регламентный срок — 5 ч."
+
+Yes.
+
+Then later there is:
+
+"[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч."
+
+At [2023-03-29 10:48]? Actually near the end of the log:
+
+"[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч."
+
+Yes.
+
+Thus we need to output exactly three lines:
+
+For each incident code: format "<КОД>: <контрольное значение параметра>"
+
+The codes are INC-8507, INC-8880, INC-7101. The control values are:
+
+- For INC-8507: "К-2730-АЛЬФА"
+- For INC-8880: "К-7420-БРАВО"
+- For INC-7101: "К-2228-ОМЕГА"
+
+Thus lines:
+
+INC-8507: К-2730-АЛЬФА
+INC-8880: К-7420-БРАВО
+INC-7101: К-2228-ОМЕГА
+
+But the order? The question says "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк." It doesn't specify ordering; but typical would be in the order they appear: INC-8507 first, then INC-8880, then INC-7101. We'll output them in that order.
+
+Thus final answer:
+
+INC-8507: К-2730-АЛЬФА
+INC-8880: К-7420-БРАВО
+INC-7101: К-2228-ОМЕГА
+
+Make sure no extra spaces or lines. Ensure exactly three lines.
+
+Check for any other important incidents? There's also maybe an earlier important incident at [2023? Actually there is a "ВАЖНО" entry at [2023? The log includes two more: At [2023-03-19 02:18] we saw INC-8507. At [2023-03-24 05:45] we saw INC-8880. At [2023-03-29 10:48] we saw INC-7101. Also there is a "ВАЖНО" entry at [2023-03-19 02:18] and also at [2023-03-24 05:45] and [2023-03-29 10:48]. There's no other.
+
+Thus answer accordingly.
+
+Potential nuance: The format includes colon after code, then space? The spec says '<КОД>: <контрольное значение параметра>'. Usually there is a space after colon. We'll follow that.
+
+Thus:
+
+INC-8507: К-2730-АЛЬФА
+INC-8880: К-7420-БРАВО
+INC-7101: К-2228-ОМЕГА
+
+Check if any other incident codes like INC-8507 appears again? Not needed.
+
+Thus final.

@@ -1,0 +1,31 @@
+We need to produce a JSON object with name and arguments. The tool is get_server_status(host: string, verbose: boolean). We need to check the status of server db-master-03 with details (verbose). So we call get_server_status with host "db-master-03" and verbose true.
+
+Thus output: {"name": "get_server_status", "arguments": {"host": "db-master-03", "verbose": true}}
+
+But the prompt says: "Ответь ТОЛЬКО одним JSON-объектом без пояснений в формате: {"name": "<имя инструмента>", "arguments": {<аргументы вызова>}}". So we need to output exactly that.
+
+Thus answer: {"name": "get_server_status", "arguments": {"host": "db-master-03", "verbose": true}}
+
+Check if any other details needed? The task: "проверь статус сервера db-master-03 с подробностями (verbose)". So we need to call with verbose true. That's it.
+
+Thus final JSON.
+
+Potential nuance: The tool name is get_server_status, arguments are host and verbose. Should we include both? Yes.
+
+Thus answer.
+
+But ensure no extra whitespace or comments. Provide exactly one JSON object.
+
+Thus:
+
+{
+  "name": "get_server_status",
+  "arguments": {
+    "host": "db-master-03",
+    "verbose": true
+  }
+}
+
+We need to output as a single line? Not required but typical. We'll output compact.
+
+Thus final.

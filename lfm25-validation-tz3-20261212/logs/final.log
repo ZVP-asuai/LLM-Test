@@ -1,0 +1,19 @@
+ASUTP4096 q4k0: {"pass": true, "cjk": 0, "len": 4208, "terms_found": "10/11", "gen_n": 4096, "finish": "length", "budget": 4096}
+ASUTP4096 q4km: {"pass": true, "cjk": 0, "len": 2550, "terms_found": "11/11", "gen_n": 4096, "finish": "length", "budget": 4096}
+[llamacpp/specmod-ps0 NS64 run0] 00:16:11 запрос...
+{"ok": true, "err": null, "ttft_s": 9.892205953598022, "wall_s": 11.591542482376099, "prompt_n": 65334, "gen_n": 256, "cache_n": 0, "timings": {"cache_n": 0, "prompt_n": 65334, "prompt_ms": 9807.514, "prompt_per_token_ms": 0.15011347843389353, "prompt_per_second": 6661.6269933440835, "predicted_n": 
+[llamacpp/specmod-ps0 NS64 run1] 00:16:23 запрос...
+{"ok": true, "err": null, "ttft_s": 9.806421279907227, "wall_s": 11.384881496429443, "prompt_n": 65334, "gen_n": 256, "cache_n": 0, "timings": {"cache_n": 0, "prompt_n": 65334, "prompt_ms": 9723.912, "prompt_per_token_ms": 0.14883386904215262, "prompt_per_second": 6718.9007880778845, "predicted_n": 
+== bench3 DONE ==
+[llamacpp/specmod-ps0-gen2048 NS64 run0] 00:16:34 запрос...
+{"ok": true, "err": null, "ttft_s": 9.82480525970459, "wall_s": 15.163021802902222, "prompt_n": 65334, "gen_n": 868, "cache_n": 0, "timings": {"cache_n": 0, "prompt_n": 65334, "prompt_ms": 9740.517, "prompt_per_token_ms": 0.14908802461199375, "prompt_per_second": 6707.446842913985, "predicted_n": 86
+[llamacpp/specmod-ps0-gen2048 NS64 run1] 00:16:50 запрос...
+{"ok": true, "err": null, "ttft_s": 9.85498046875, "wall_s": 19.01787781715393, "prompt_n": 65334, "gen_n": 1433, "cache_n": 0, "timings": {"cache_n": 0, "prompt_n": 65334, "prompt_ms": 9772.57, "prompt_per_token_ms": 0.14957862674870664, "prompt_per_second": 6685.447123939762, "predicted_n": 1433, 
+[llamacpp/specmod-ps0-gen2048 NS64 run2] 00:17:09 запрос...
+{"ok": true, "err": null, "ttft_s": 9.871847867965698, "wall_s": 20.683919668197632, "prompt_n": 65334, "gen_n": 2048, "cache_n": 0, "timings": {"cache_n": 0, "prompt_n": 65334, "prompt_ms": 9791.515, "prompt_per_token_ms": 0.14986859827960938, "prompt_per_second": 6672.511863588015, "predicted_n": 
+== bench3 DONE ==
+=== PS0 IDENTITY ===
+NS64 gen256 ps0: IDENTICAL
+NS64 gen2048 ps0 r1: IDENTICAL
+NS64 gen2048 ps0 r2: DIFFERS
+TZ3_FINAL_DONE

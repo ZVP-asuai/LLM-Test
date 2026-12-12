@@ -1,0 +1,141 @@
+1.  **Analyze the Request:**
+
+    *   **Role:** Automation Engineer (АСУ ТП).
+    *   **Task:** Describe diagnostics of a malfunction on the beverage dispensing section.
+    *   **Technological Process:** Storage Tanks $\rightarrow$ Feed Pump $\rightarrow$ Metering Pump (Dozator) $\rightarrow$ Plug/Capper (Ukporushchik - though usually, this is part of the packaging line, here it's placed between dosing and shipping) $\rightarrow$ Conveyor for shipping.
+    *   **Sensors:**
+        *   Tank level meters.
+        *   Metering pump flow meter.
+        *   Temperature and pressure sensors.
+        *   End switches (limit switches) for valves.
+    *   **Actuators:** Pump with VFD (Variable Frequency Drive), pneumatic valves, conveyor drive.
+    *   **Symptoms:**
+        *   Metering pump periodically under-doses by about 5% of volume.
+        *   Uneven flow rate.
+        *   No error messages (alarms).
+    *   **Requirements:**
+        *   Describe signal distribution (DI/DO/AI/AO) by PLC modules (addresses).
+        *   Describe PLC-SCADA exchange (Modbus TCP, OPC UA).
+        *   Analyze at least 5 possible causes for the under-dosing.
+        *   Propose a step-by-step diagnostic plan with priorities.
+    *   **Format:** Structured technical text in Russian.
+
+2.  **Structure the Response:**
+
+    *   **Introduction:** Briefly state the role and the problem context.
+    *   **Section 1: Signal Distribution (I/O Map):** Define the inputs (DI/DO/AI/AO) and their locations/addresses within the PLC modules. Since specific addresses aren't provided, I need to invent a logical addressing scheme based on standard industrial practices (e.g., Modbus registers or simple digital input points).
+    *   **Section 2: Communication Interface:** Describe SCADA exchange protocols (Modbus TCP/OPC UA).
+    *   **Section 3: Root Cause Analysis (5+ causes):** Brainstorm why the dosing pump is under-dosing by ~5%.
+        *   *Idea 1:* Mechanical/Physical - Clogged nozzle or air lock.
+        *   *Idea 2:* Flow Meter error - Calibration drift or bubble formation in the pipe.
+        *   *Idea 3:* Pump issues - VFD frequency drift, pump wear, cavitation (pressure/temp sensors might be relevant).
+        *   *Idea 4:* Control logic - PID tuning issues, setpoint mismatch.
+        *   *Idea 5:* Valve issues - Pneumatic valve leakage or sticking.
+        *   *Idea 6:* Air in the system (compressor issues).
+    *   **Section 4: Diagnostic Plan:** Step-by-step procedure with priorities (Critical $\rightarrow$ Minor).
+
+3.  **Drafting Content - Section by Section:**
+
+    *   **Section 1: I/O Distribution:**
+        *   *Inputs (AI/AI):*
+            *   Tank levels (Tanks 1, 2...): AI modules.
+            *   End switches on valves (Valve 1, Valve 2...): DI modules.
+            *   Pressure/Temp sensors: AI modules (analog inputs).
+        *   *Outputs (DO/AO):*
+            *   Pump VFD commands (Start/Stop/Frequency): DO module.
+            *   Pneumatic valves (Dosing valve, Check valve): DO module.
+            *   Conveyor start/stop: DO module.
+            *   Flow meter output (if 4-20mA): AI (but usually flow meters are AI inputs to the PLC). Let's stick to the prompt's sensor list. The flow meter is a sensor, so its signal goes to AI.
+        *   *Addressing:* I'll use generic module names like "Module 1 (I/O)", "Module 2 (Digital Input)", etc., or Modbus register ranges if I want to be specific. Let's use a logical mapping:
+            *   DI: Valve status (End switches).
+            *   AI: Flow meter, Pressure, Temp.
+            *   DO: Pump VFD speed command, Valve actuation.
+
+    *   **Section 2: SCADA Exchange:**
+        *   PLC acts as Master or Slave. Usually, in modern setups, the PLC is the master of Modbus TCP for reading, or the SCADA polls registers.
+        *   Protocol: Modbus TCP (standard for read/write) and OPC UA (for advanced data modeling/architecture).
+        *   Data mapping: Setpoints vs. Actual values.
+
+    *   **Section 3: Causes of Under-dosing (5+):**
+        *   *Cause 1: Flow Meter Drift.* The flow meter thinks it's moving more than it is, or the calibration is off. Or bubbles in the line (air).
+        *   *Cause 2: Pump Speed/VFD.* The pump isn't reaching the required frequency. VFD issues or incorrect setpoint.
+        *   *Cause 3: Mechanical Restriction.* Partial clogging of the dosing nozzle or filter. This causes pressure drop, and the pump might be cavitating or just not pushing enough volume against resistance.
+        *   *Cause 4: Air in the line.* Compressor issue or leak. Air bubbles reduce effective liquid volume.
+        *   *Cause 5: Valve Sticking.* The dosing valve (pneumatic) isn't fully opening due to air pressure loss or dirt, causing a flow restriction.
+        *   *Cause 6: Temperature effect.* Viscosity changes? Maybe less likely for beverages, but temperature sensors are there. If the pump is calibrated for cold water and hot water comes through, volume changes (though 5% is a lot for viscosity alone). Let's stick to mechanical/control issues.
+
+    *   **Section 4: Diagnostic Plan:**
+        *   *Priority 1 (Quick Checks):* Visual inspection, check alarms (none exist, so check "hidden" logic), verify flow meter reading vs. pump speed.
+        *   *Priority 2 (Sensor Check):* Calibrate/verify flow meter, check pressure/temp sensors.
+        *   *Priority 3 (Actuator Check):* Test VFD frequency, check pneumatic valve response time and position.
+        *   *Priority 4 (Process Check):* Check tank levels (is the pump running full cycle?).
+        *   *Priority 5 (Deep Dive):* PID tuning analysis.
+
+4.  **Refining the Technical Language (Russian):**
+    *   Use terms like "Исполнительный механизм", "ПИД-регулятор", "Дискретные входы/выходы", "Аналоговые сигналы", "Широкополосный преобразователь", "Кавитация".
+
+5.  **Drafting the Text (Iterative refinement):**
+
+    *   *Intro:* As an automation engineer, I am analyzing...
+    *   *I/O Map:*
+        *   Module 1 (Digital Inputs): End switches of dosing valve, check valves.
+        *   Module 2 (Analog Inputs): Flow meter (AI), Pressure/Temp sensors.
+        *   Module 3 (Digital Outputs): VFD command (DO), Pneumatic valves (DO).
+        *   Module 4 (Analog Outputs): Flow meter signal (if not AI, but usually AI). Let's assume the flow meter outputs a 4-20mA to AI module.
+    *   *Communication:* PLC $\leftrightarrow$ SCADA. Modbus TCP for real-time data (setpoints, actual flow), OPC UA for system integration/trend logging.
+
+    *   *Causes:*
+        1.  **Flow Meter Error:** Bubbles or calibration drift. (5% error fits perfectly with air bubbles).
+        2.  **VFD/Pump Speed:** Frequency set too low, or pump wear reducing displacement.
+        3.  **Air in System:** Compressor failure or leak in the dosing line.
+        4.  **Valve Stiction:** Pneumatic valve not opening fully (end switch doesn't trigger).
+        5.  **Control Logic:** PID parameters causing oscillation or offset.
+
+    *   *Plan:*
+        1.  Check SCADA data history (trends).
+        2.  Verify flow meter reading manually (bucket test) vs PLC reading.
+        3.  Check VFD frequency display.
+        4.  Inspect pneumatic system pressure.
+        5.  Check tank levels.
+
+6.  **Final Polish:** Ensure the tone is professional and structured. Use headings and bullet points.
+
+    *   *Self-Correction during drafting:* The prompt mentions "Ukporushchik" (stopper/capper). In a beverage line, this is usually part of the packaging machine. If the dosing pump under-doses, the final product volume is low. The "conveyor" part suggests the bottles are moving. If the dosing is wrong, the bottle is under-filled.
+    *   *Addressing specifics:* The prompt asks for "distribution of signals DI/DO/AI/AO by PLC modules (addresses)". Since I don't have the actual address map, I will define a logical addressing scheme (e.g., %I1, %DO2) or Modbus register ranges. I will use a standard notation like "Module 1: Digital Inputs (Addresses 10-12)".
+
+7.  **Final Output Generation (Mental Check against requirements):**
+    *   Role: Yes.
+    *   Process described: Yes.
+    *   Sensors/Actuators included: Yes.
+    *   Symptoms addressed: Yes (5% under-dose, uneven flow, no alarms).
+    *   Signal distribution (DI/DO/AI/AO): Yes.
+    *   SCADA exchange (Modbus/OPC UA): Yes.
+    *   5+ causes: Yes.
+    *   Step-by-step plan with priorities: Yes.
+
+    *(Self-Correction on "No Error Messages"):* This is a key point. The system thinks everything is fine, but the product is wrong. This suggests sensor drift or mechanical wear that doesn't trigger a hard fault (e.g., a valve is partially closed but still passing some fluid, or the flow meter is reading low).
+
+    *Let's write the response.*
+
+    **Structure:**
+    1.  **Введение** (Introduction)
+    2.  **Карта входов/выходов ПЛК (I/O Map)** - Distribution of signals.
+    3.  **Взаимодействие ПЛК — SCADA**.
+    4.  **Анализ причин недолива (Root Cause Analysis)** - 5+ causes.
+    5.  **План диагностики**.
+
+    *Drafting the content details:*
+    *   **Cause 1:** Flow meter calibration error or air bubbles (explains the 5% and lack of alarm).
+    *   **Cause 2:** VFD frequency drift or pump wear.
+    *   **Cause 3:** Pneumatic valve leakage or sticking (end switch not detecting open state).
+    *   **Cause 4:** Pressure drop in dosing line (clogged filter/nozzle).
+    *   **Cause 5:** Temperature sensor drift affecting viscosity compensation (if applicable) or just general process variation.
+
+    *Plan:*
+    1.  SCADA Trend Analysis.
+    2.  Physical check of flow meter.
+    3.  VFD parameter check.
+    4.  Pneumatic system check.
+    5.  Mechanical inspection.
+
+    Ready to generate Russian text.

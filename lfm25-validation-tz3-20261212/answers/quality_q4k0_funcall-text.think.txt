@@ -1,0 +1,33 @@
+We need to respond with a JSON object only, no explanations. The tool is get_server_status(host: string, verbose: boolean). We need to check the status of server "db-master-03" with details (verbose). So we call get_server_status with host "db-master-03" and verbose true.
+
+The response format: {"name": "<имя инструмента>", "arguments": {<аргументы вызова>}}
+
+Thus name is "get_server_status". Arguments: host: "db-master-03", verbose: true.
+
+We need to output JSON with those fields. The tool call is not executed by us; we just produce the JSON that presumably will be used to invoke the tool. The instruction says "Ответь ТОЛЬКО одним JSON-объектом без пояснений". So we must output exactly:
+
+{
+  "name": "get_server_status",
+  "arguments": {
+    "host": "db-master-03",
+    "verbose": true
+  }
+}
+
+But need to ensure it's a single line? Not required. But typical JSON.
+
+Thus answer: {"name": "get_server_status", "arguments": {"host": "db-master-03", "verbose": true}}.
+
+We must not include any extra text.
+
+Check language: The user wrote Russian. The tool name is get_server_status. So we keep that.
+
+Thus final output:
+
+{"name": "get_server_status", "arguments": {"host": "db-master-03", "verbose": true}}
+
+Yes.
+
+Potential nuance: The arguments order? Not important.
+
+Thus final.

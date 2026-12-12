@@ -1,0 +1,35 @@
+We need to parse the log entries for incidents with codes INC-8949, INC-4641, INC-9747. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-8949, INC-4641, INC-9747. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to find entries that contain these incident codes and have a "контрольное значение параметра" (control value). The log includes entries like:
+
+- At [ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч.
+
+- Also earlier there is an incident INC-8949 at [ВАЖНО] (the first part of the log). Let's locate that entry: At line near start: "[ВАЖНО] Зарегистрирован инцидент INC-4641: ...". There's also earlier: "Важный инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 12 ч." Actually the first part includes: "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+And later at the end: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+Thus we have three incidents:
+
+- INC-8949: control value "К-5340-СИГМА"
+- INC-4641: control value "К-3227-БРАВО"
+- INC-9747: control value "К-5340-СИГМА"
+
+We need to output exactly one line per code in format "<CODE>: <control value>" and nothing else. So three lines:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+But need to ensure order? The user didn't specify ordering, but likely any order is okay. However better to follow the order of appearance in log: first INC-8949 appears early (line 2030-03-17?), then INC-4641 later (around 2030-03-30?), then INC-9747 near end (2030-04-02?). Actually check: The entry for INC-9747 is at [ВАЖНО] near the end of March 30? Let's locate: At line "Важный инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч." It appears after the entry for INC-4641? The log shows at around 2030-03-30 there is an entry: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+Thus order: INC-8949 first, then INC-4641, then INC-9747.
+
+Thus output lines:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+Make sure no extra spaces or lines. The user said "и ничего, кроме этих трёх строк." So only these three lines.
+
+Thus answer.

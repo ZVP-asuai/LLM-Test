@@ -1,0 +1,81 @@
+We need to parse the log entries for incidents with codes INC-8949, INC-4641, INC-9747. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-8949, INC-4641, INC-9747. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to find entries that contain these incident codes. The log includes many entries; there are some with [ВАЖНО] and incident codes.
+
+We saw earlier:
+
+- At line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+That's INC-4641 with control value "К-3227-БРАВО". So first line: "INC-4641: К-3227-БРАВО".
+
+- Another: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+Thus INC-9747: "К-5340-СИГМА". So second line: "INC-9747: К-5340-СИГМА".
+
+- Also earlier there was "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Wait, check the log: At start of the log (the first entry) there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Yes, near the top after the first entry (the one at 2030-03-17). Let's locate that line: In the provided log snippet:
+
+At around line: "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Thus INC-8949 also has control value "К-5340-СИГМА". So we have three incidents:
+
+- INC-8949: К-5340-СИГМА
+- INC-4641: К-3227-БРАВО
+- INC-9747: К-5340-СИГМА
+
+But note that INC-8949 and INC-9747 share same control value. The user wants exactly one line per code, format "<CODE>: <control value>", nothing else besides these three lines.
+
+Thus output:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+But order? Not specified; any order is okay but likely alphabetical or as listed. The user said "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк." So we must output exactly three lines, each with code and value.
+
+We need to ensure no extra spaces or lines. Also ensure correct characters: control values are in Cyrillic letters: "К-5340-СИГМА", "К-3227-БРАВО". The dash is hyphen. Ensure we keep the same case.
+
+Thus final answer:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+Check if any other entries with these codes? There's also an earlier mention of INC-4641 at line 2030-03-17. Also maybe later there is a note about "ВАЖНО" for INC-8949 again? The log includes multiple [ВАЖНО] entries: At 2030-03-17, 2030-04-02, 2030-04-05? Actually we saw at 2030-04-02 there is a [ВАЖНО] about INC-9747. Also at 2030-03-27? Let's scan quickly.
+
+The log includes:
+
+- At 2030-03-17: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+- At 2030-04-02: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+- At 2030-03-21? Actually earlier there was a note about INC-8949 at line near start of log: "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Yes.
+
+Thus answer as above.
+
+Potential nuance: The user said "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-8949, INC-4641, INC-9747. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we must not include any other text. So just three lines.
+
+Thus final output:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+Check ordering: maybe alphabetical: INC-4641, INC-8949, INC-9747. But not required.
+
+Better to follow order of appearance in log: INC-8949 appears first (line near start), then INC-4641 later, then INC-9747 later. So output in that order:
+
+INC-8949: К-5340-СИГМА
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+That matches.
+
+Thus answer.

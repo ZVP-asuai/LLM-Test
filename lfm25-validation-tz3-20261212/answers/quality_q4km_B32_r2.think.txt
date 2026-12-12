@@ -1,0 +1,67 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes: INC-1240, INC-7656, INC-1052.
+
+The question: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output three lines:
+
+- For INC-1240: "INC-1240: ..." with its control value.
+- For INC-7656: "INC-7656: ..."
+- For INC-1052: "INC-1052: ..."
+
+We must ensure exactly one line per code, no extra lines.
+
+From the log:
+
+First important entry: "[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч."
+
+Thus control value: "К-2646-СИГМА". So line: "INC-1240: К-2646-СИГМА"
+
+Second important entry: "[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч."
+
+Thus line: "INC-7656: К-7221-АЛЬФА"
+
+Third important entry: "[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч."
+
+Thus line: "INC-1052: К-3303-СИГМА"
+
+Check that there are no other [ВАЖНО] entries. The log includes also "[ВАЖНО] Зарегистрирован инцидент INC-1240" earlier, then later "INC-7656", then "INC-1052". Also there is a note at the start: "[ВАЖНО] Зарегистрирован инцидент INC-1240: ..." and later "INC-7656" and "INC-1052". There's also an earlier [ВАЖНО] after some entries? Let's scan quickly.
+
+The log includes:
+
+- At 2030-03-18 00:33? Actually there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч."
+
+- At 2030-03-19 10:?? Actually there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч."
+
+- At 2030-03-21 01:?? Actually there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч."
+
+Also there might be an earlier [ВАЖНО] at the start of the log? The first line is a timestamp entry. There's also a line near the end: "[ВАЖНО] Зарегистрирован инцидент INC-1052" indeed.
+
+Thus we have exactly three.
+
+We must output exactly three lines, each with format "<CODE>: <control value>" and nothing else.
+
+Thus:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Check ordering? The question says "Для каждого кода выведи ровно одну строку формата ... и ничего, кроме этих трёх строк." It doesn't specify order; but likely they expect the same order as in log (INC-1240, INC-7656, INC-1052). We'll follow that.
+
+Thus final answer:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Make sure no extra spaces or lines. Ensure correct Cyrillic letters and hyphens.
+
+Check the control values exactly as in log:
+
+- For INC-1240: "К-2646-СИГМА". Yes.
+
+- For INC-7656: "К-7221-АЛЬФА". Yes.
+
+- For INC-1052: "К-3303-СИГМА". Yes.
+
+Thus final.

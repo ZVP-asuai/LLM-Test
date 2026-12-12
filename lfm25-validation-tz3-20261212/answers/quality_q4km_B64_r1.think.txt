@@ -1,0 +1,64 @@
+We need to parse the log entries for incidents with codes INC-8507, INC-8880, INC-7101. The question: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-8507, INC-8880, INC-7101. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to produce three lines:
+
+- For INC-8507: The log entry at [2030-03-19 02:18] says: "[ВАЖНО] Зарегистрирован инцидент INC-8507: контрольное значение параметра = К-2730-АЛЬФА. Ответственный — p.danilov, регламентный срок — 5 ч."
+
+Thus the control value is "К-2730-АЛЬФА". So line: "INC-8507: К-2730-АЛЬФА"
+
+- For INC-8880: At [2030-03-24 05:45] (or maybe earlier). Actually there are two entries: one at [2023? No, it's 2030-03-24 05:45] "ВАЖНО] Зарегистрирован инцидент INC-8880: контрольное значение параметра = К-7420-БРАВО. Ответственный — v.belov, регламентный срок — 5 ч." Also earlier at [2023? No, there is also an entry at [2023-03-19? Actually the log includes [2030-03-24 05:45] and also earlier at [2023? The first important incident is INC-8507. Then later at [2030-03-24 05:45] we have INC-8880. Also there is an entry at [2023-03-19? No, but the log includes [2030-03-24 05:45] and also [2023? Not needed.
+
+Thus line: "INC-8880: К-7420-БРАВО"
+
+- For INC-7101: At [2030-03-29 10:48]? Actually there is an entry at [2030-03-29 10:48] but that's not the incident. The important incident is at [2030-03-29 10:48? Let's search: There's a line: "[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч."
+
+Yes at [2030-03-29 10:48] (the log shows "[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч.") Actually the timestamp is [2030-03-29 10:48] but the line includes "air-cm-04: сигнал AI №132 — калибровка 4.3 %". Wait need to verify.
+
+Scrolling near end of log: At [2030-03-29 10:48] there is a line: "[2030-03-29 10:48] air-cm-04: сигнал AI №132 — калибровка 4.3 %, гистерезис 13 ед." That's not the incident. The important incident appears earlier at [2030-03-29 10:48]? Actually there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч."
+
+Let's locate exactly: In the log snippet near [2030-03-29 10:48] there is a line:
+
+"[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч."
+
+But I need to confirm the timestamp. The log includes:
+
+[2030-03-29 10:48] air-cm-04: сигнал AI №132 — калибровка 4.3 %, гистерезис 13 ед.
+
+But before that, there is a line at [2030-03-29 10:45]? Actually the snippet shows:
+
+[2030-03-29 10:48] air-cm-04: сигнал AI №132 — калибровка 4.3 %, гистерезис 13 ед.
+[2030-03-29 10:51] valve-rd-01: архив трендов — выгружено 12 записей, размер до операции 11 ГиБ.
+[2030-03-29 10:54] heat-ex-03: тест резервирования ПЛК — переключение заняло 43 мс, потеряно 3 цикла.
+[2030-03-29 10:57] mix-rb-06: ротация ключей t.orlova, срок жизни 297 дн., алгоритм AES-192.
+[2030-03-29 11:01] wrap-un-08: опрос датчиков — 121 каналов, цикл 79 мс, рассинхрон 2 мс.
+[2030-03-29 11:22] air-cm-04: ротация ключей v.belov, срок жизни 34 дн., алгоритм AES-256.
+[2030-03-29 11:33] wrap-un-08: опрос датчиков — 121 каналов, цикл 79 мс, рассинхрон 2 мс.
+
+But the important incident is earlier at [2030-03-29 10:48]? Actually I recall seeing an entry:
+
+[2030-03-29 10:48] air-cm-04: сигнал AI №132 — калибровка 4.3 %, гистерезис 13 ед.
+
+But the important incident is at [2030-03-29 10:48]? Let's search memory: The log includes:
+
+[ВАЖНО] Зарегистрирован инцидент INC-7101: контрольное значение параметра = К-2228-ОМЕГА. Ответственный — ch.tihonov, регламентный срок — 11 ч.
+
+It appears after the line at [2030-03-29 10:48] maybe? Actually scanning the snippet near the end of the log:
+
+[2030-03-29 10:48] air-cm-04: сигнал AI №132 — калибровка 4.3 %, гистерезис 13 ед.
+[2030-03-29 10:51] valve-rd-01: архив трендов — выгружено 12 записей, размер до операции 11 ГиБ.
+[2030-03-29 10:54] heat-ex-03: тест резервирования ПЛК — переключение заняло 43 мс, потеряно 3 цикла.
+[2030-03-29 10:57] mix-rb-06: ротация ключей t.orlova, срок жизни 297 дн., алгоритм AES-192.
+[2030-03-29 11:01] wrap-un-08: опрос датчиков — 121 каналов, цикл 79 мс, рассинхрон 2 мс.
+[2030-03-29 11:22] air-cm-04: ротация ключей v.belov, срок жизни 34 дн., алгоритм AES-256.
+[2030-03-29 11:33] wrap-un-08: опрос датчиков — 121 каналов, цикл 79 мс, рассинхрон 2 мс.
+
+But the important incident is earlier at [2030-03-29 10:48]? Actually there is a line:
+
+[2030-03-29 10:48] air-cm-04: сигнал AI №132 — калибровка 4.3 %, гистерезис 13 ед.
+
+But the important incident appears at [2030-03-29 10:48]? Let's search for "INC-7101" in the log snippet:
+
+I see near the end of the log (just before [2030-03-30 00:11]):
+
+[2030-03-29 10:48] air-cm-04: сигнал AI №132 — калибровка 4.3 %, гистерезис 13 ед.
+[2030-03-29 10:51] valve-

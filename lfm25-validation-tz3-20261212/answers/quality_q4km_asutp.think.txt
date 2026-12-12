@@ -1,0 +1,135 @@
+We need to produce a structured technical text in Russian, describing diagnostics of a fault: dosing line (dosing section) underfilling about 5% of volume, uneven flow, no alarm messages. The system: storage tanks, pump (with frequency converter), dosing pump, stopcock (укупорщик?), conveyor for loading/unloading? Actually "укупорщик" maybe a valve that seals the line. The process: tanks → pump → dosing unit → stopcock → conveyor for shipment.
+
+Sensors: level meters of tanks, flow meter of dosing pump, temperature and pressure sensors, end switches (limit switches) for valves.
+
+Actuators: pump with frequency converter, pneumatic valves, conveyor drive.
+
+Symptoms: dosing pump periodically underfills about 5% of volume, flow is uneven, no alarm messages.
+
+Requirements: describe distribution of DI/DO/AI/AO signals across PLC modules (addresses), exchange between PLC and SCADA (Modbus TCP, OPC UA), analyze at least five possible causes of underfilling, propose step-by-step diagnostic plan with priorities.
+
+We need to produce a structured technical text. Should include:
+
+- Overview of system architecture: modules (PLC1 for tank level control, PLC2 for dosing pump control, PLC3 for conveyor). Or maybe one PLC controlling all but separate I/O.
+
+- Signal distribution: DI (discrete input) sensors: end switches of valves (stopcock open/closed), pump status (run/stop), pressure switch, flow alarm? DO (discrete output): valve actuation (pneumatic valve open/close), pump speed command (frequency converter analog?), conveyor start/stop. AI (analog input): level meters (tank levels), flow meter reading (dosing pump flow), temperature sensor, pressure sensor. AO (analog output): pump frequency (VFD output to motor), valve position (pneumatic valve control), conveyor speed (motor speed). Provide addresses: e.g., PLC1: AI0-AI15, DI0-DI7, AO0-AO15, DO0-DO7. Or typical Modbus mapping.
+
+- Communication: PLC ↔ SCADA via Modbus TCP (for AI/DO) and OPC UA (for discrete I/O). Provide details: SCADA server polls AI registers 30001-30010 for level, flow; DO registers for valve positions; DI registers for limit switches; etc. Use Modbus TCP addresses: 50001-50100 etc. OPC UA nodes: ProcessId "TankLevel", "DosingFlow", "PumpSpeed", "ValveStatus". Provide mapping.
+
+- Analysis of five possible causes:
+
+1. Mechanical wear or blockage in dosing pump (pump impeller, check valve) causing underfill.
+2. Inaccurate flow measurement due to sensor drift or fouling of flow meter.
+3. Pneumatic valve not fully opening (air supply pressure low, valve sticking) leading to reduced flow.
+4. Frequency converter set incorrectly (frequency too low for required flow) or VFD parameter mismatch.
+5. Control logic error: dosing algorithm expects certain volume but actual tank level variation due to level sensor inaccuracy (level meter offset) causing underfill.
+6. Uneven flow distribution due to air bubbles or cavitation in pump.
+7. Lack of synchronization between pump start/stop and conveyor movement causing timing mismatch.
+
+We need at least five; we can list six.
+
+- Step-by-step diagnostic plan with priorities:
+
+Priority 1: Verify sensor readings (level meters, flow meter) vs actual values using handheld instruments; calibrate if needed.
+
+Priority 2: Check end switches and valve positions for correct operation; ensure stopcock open.
+
+Priority 3: Inspect pump performance: run pump at nominal frequency, measure flow, check for leaks, wear.
+
+Priority 4: Test pneumatic valve actuation: verify air pressure, valve response time, replace if stuck.
+
+Priority 5: Check VFD settings: frequency, ramp rates, torque; adjust if needed.
+
+Priority 6: Review control logic in PLC: compare setpoints, timing sequences, alarm thresholds; adjust dosing algorithm.
+
+Priority 7: Verify communication: Modbus TCP/OPC UA data integrity; check for packet loss.
+
+- Provide diagnostic steps: visual inspection, functional tests, data logging.
+
+- Provide recommended actions based on cause.
+
+We need to describe distribution of DI/DO/AI/AO signals across PLC modules (addresses). Let's propose a modular architecture:
+
+- PLC1 (Control of tank levels & level measurement): AI0-AI3 for level sensors (tank1, tank2, tank3, tank4). DI0-DI1 for end switches (stopcock open/close). DO0-DO1 for pump run command (digital output to VFD enable?). AO0 for pump speed reference? Actually analog output for VFD setpoint maybe.
+
+- PLC2 (Dosing pump control): AI4-AI6 for temperature sensor, pressure sensor, flow meter (maybe not needed). DI2-DI3 for valve status (pneumatic valve open/close). DO2-DO3 for valve actuation (open/close). AO2 for frequency reference to VFD (analog output). DO4-DO5 for pump speed command? Actually analog output for VFD.
+
+- PLC3 (Conveyor & auxiliary): AI7-DI? etc. DO for conveyor start/stop.
+
+But we need to keep it simple: Provide a table of signal distribution.
+
+We'll produce a structured document:
+
+1. Overview of system and modules.
+2. Signal list with addresses (Modbus register numbers).
+3. Communication architecture.
+4. Potential causes (≥5) with brief description.
+5. Diagnostic plan (stepwise, prioritized).
+6. Recommendations for corrective actions.
+
+Make sure to mention that no alarm messages are generated; thus detection relies on manual observation.
+
+We need to be thorough: include typical Modbus mapping: e.g., AI registers 0x0001-0x0010 correspond to level sensors; DO registers 0x00F0-0x00FF for valve positions.
+
+Also OPC UA nodes: "TankLevel1", "TankLevel2", "DosingFlow", "PumpSpeed", "ValveStatus".
+
+We need to describe distribution of DI/DO/AI/AO across PLC modules:
+
+- PLC1 (Main plant controller): AI0-AI3 (tank level sensors), DI0 (stopcock open limit switch), DI1 (pump run status), DO0 (pump enable digital output), AO0 (pump speed reference analog? maybe not). Actually VFD analog output is AO.
+
+- PLC2 (Dosing unit): AI4 (temperature), AI5 (pressure), AI6 (flow meter), DI2 (pneumatic valve position sensor), DI3 (check valve status), DO1 (valve open/close command), DO2 (pump speed analog output to VFD), AO1 (frequency reference? Actually analog output for VFD is separate). Let's define:
+
+   - AI4: Temperature sensor (RTD)
+   - AI5: Pressure sensor
+   - AI6: Dosing pump flow meter reading (AI)
+   - DI2: Pneumatic valve position (solenoid feedback)
+   - DI3: Stopcock open/closed limit switch
+   - DO1: Valve command (open/close)
+   - AO1: Frequency reference to VFD (0-10V)
+
+- PLC3 (Conveyor): AI7 (conveyor speed sensor), DI4 (emergency stop limit switch), DO3 (conveyor start), DO4 (conveyor stop), AO2 (motor speed analog output).
+
+But we need to keep consistent.
+
+Better: Use a single PLC with distributed I/O modules, but still map addresses.
+
+Simplify: Provide a table:
+
+| Module | Signal Type | Description | Address (Modbus) |
+|---|---|---|---|
+| PLC1 | AI0 | Tank 1 level | 30001 |
+| ... etc.
+
+But we need to include DI/DO/AI/AO.
+
+Let's propose:
+
+- PLC1 (Tank Level Control):
+   - AI0-AI3: Level sensors of tanks T1-T4.
+   - DI0: Stopcock open limit switch (closed = stopcock closed).
+   - DI1: Pump run status (digital contact from VFD).
+   - DO0: Pump enable (digital output to VFD enable).
+   - AO0: Pump speed reference (0-100% analog) – maybe not needed.
+
+- PLC2 (Dosing Unit):
+   - AI4: Temperature sensor of pump.
+   - AI5: Pressure sensor of pump.
+   - AI6: Dosing pump flow meter (AI).
+   - DI2: Pneumatic valve position feedback (open/closed).
+   - DI3: Check valve status (closed/open).
+   - DO1: Valve open command (pneumatic valve to open).
+   - DO2: Frequency reference to VFD (analog output 0-10V) – AO1.
+   - AO1: Frequency setpoint (0-10V) from PLC to VFD.
+
+- PLC3 (Conveyor):
+   - AI7: Conveyor speed sensor.
+   - DI4: Emergency stop limit switch.
+   - DO3: Conveyor start command.
+   - DO4: Conveyor stop command.
+   - AO2: Motor speed analog output.
+
+But we need to keep the mapping consistent with Modbus registers.
+
+We'll define:
+
+- Modbus addresses (starting at 40001 for AI, 40100 for DO etc). Or typical: AI registers start at 0x0000, but

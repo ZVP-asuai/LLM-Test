@@ -1,0 +1,87 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-1240, INC-7656, INC-1052. The question: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output three lines:
+
+INC-1240: ... (control value)
+INC-7656: ...
+INC-1052: ...
+
+We must find the control values for each incident.
+
+From the log:
+
+First important entry: "[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч."
+
+So for INC-1240: control value is "К-2646-СИГМА". The format: "<КОД>: <контрольное значение параметра>" - presumably just the code and then colon and the value. So line: "INC-1240: К-2646-СИГМА"
+
+Second important entry: "[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч."
+
+Thus INC-7656: "К-7221-АЛЬФА". So line: "INC-7656: К-7221-АЛЬФА"
+
+Third important entry: "[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч."
+
+Thus INC-1052: "К-3303-СИГМА". So line: "INC-1052: К-3303-СИГМА"
+
+We must output exactly three lines, nothing else.
+
+Check if any other [ВАЖНО] entries exist? The log includes also "[ВАЖНО] Зарегистрирован инцидент INC-1240 ..." and later "INC-7656", "INC-1052". There might be more important entries earlier: At the start of the log, there is a line at [2030-03-17 17:55] etc. But only three are marked with [ВАЖНО]. Let's verify.
+
+Scrolling through the provided log:
+
+- At timestamp [2030-03-18 00:??], there is no [ВАЖНО].
+- At [2030-03-19 ...], there is a line "ВАЖНО" at [202?] Actually I saw "[ВАЖНО] Зарегистрирован инцидент INC-7656..." appears near the middle of the log: after 21:?? Actually it's around [202?]. Let's locate.
+
+The snippet includes:
+
+[ВАЖНО] Зарегистрирован инцидент INC-1240: контрольное значение параметра = К-2646-СИГМА. Ответственный — p.danilov, регламентный срок — 59 ч.
+[2030-03-18 00:??] Actually the line appears after some entries.
+
+Later:
+
+[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч.
+[2030-03-21 00:??] Actually appears near [2030-03-21 00:??]. The snippet shows:
+
+[ВАЖНО] Зарегистрирован инцидент INC-7656: контрольное значение параметра = К-7221-АЛЬФА. Ответственный — t.orlova, регламентный срок — 14 ч.
+
+And later:
+
+[ВАЖНО] Зарегистрирован инцидент INC-1052: контрольное значение параметра = К-3303-СИГМА. Ответственный — ch.tihonov, регламентный срок — 34 ч.
+[2030-03-23 16:02] ... Actually the line appears near [2030-03-23 16:02] but preceded by [ВАЖНО] earlier.
+
+Thus exactly three incidents.
+
+We need to output each line with code and control value. Ensure no extra spaces beyond needed? Format: "<КОД>: <контрольное значение параметра>"
+
+Thus:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Check if any trailing spaces or newline after last line? Probably fine.
+
+Thus answer is three lines.
+
+Potential nuance: The control value includes hyphen and letters. Ensure correct characters: In the log, they are "К-2646-СИГМА", "К-7221-АЛЬФА", "К-3303-СИГМА". Note that the second uses Cyrillic "АЛЬФА" (with capital letters). The third also "СИГМА". So we must preserve exactly.
+
+Thus final output:
+
+INC-1240: К-2646-СИГМА
+INC-7656: К-7221-АЛЬФА
+INC-1052: К-3303-СИГМА
+
+Check if any other [ВАЖНО] entries exist with different codes? There's also maybe an earlier "ВАЖНО" at the start of the log? Let's scan quickly.
+
+The log begins with entries without [ВАЖНО]. Then around [2030-03-18 00:??], there is a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-1240 ... That's one.
+
+Later after some time, there is "[ВАЖНО] Зарегистрирован инцидент INC-7656 ..." around [2030-03-21 00:??]. Then later "[ВАЖНО] Зарегистрирован инцидент INC-1052 ..." around [2030-03-23 16:02? Actually appears near [2030-03-23 16:02] but preceded by [ВАЖНО] earlier.
+
+Thus exactly three.
+
+Thus answer.
+
+Potential tricky: The question says "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк." Means we must not include any other text. So just three lines.
+
+Thus final answer.

@@ -1,0 +1,33 @@
+**1. Общая схема АСУ‑ТП участка розлива напитков**  
+
+| Элемент | Функция | Ключевые датчики / исполнительные механизмы |
+|---------|---------|--------------------------------------------|
+| **Танки хранения** | Соблюдение объёма, подача в дозатор | Уровнемеры (AI) – танки A, B |
+| **Насос подачи (VFD)** | Регулирование расхода дозатора | Частотный преобразователь (AO) – частота вращения, давление всасываемой жидкости (DI/DO) |
+| **Дозатор (методический насос)** | Непосредственное дозирование напитка | Расходомер (AI), концевой выключатель (DI) |
+| **Укупорщик** | Герметизация/упаковка тары | Датчики температуры и давления (DI/DO) |
+| **Конвейер отгрузки** | Транспортировка готовой тары к погрузке | Концевые выключатели (DI), привод (DO) |
+| **Пневматические клапаны** | Управление потоком, запуск/останов | Датчики давления (DI), выходные сигналы (DO) |
+
+**2. Распределение сигналов DI/DO/AI/AO по модулям ПЛК**  
+
+| Модуль ПЛК | Тип сигнала | Имя сигнала | Адрес в Modbus‑TCP (слово) | Название в OPC UA (Namespace) |
+|------------|-------------|--------------|---------------------------|------------------------------|
+| **PLC‑1 (Основной)** | **AI** | TankA_Level | 40001 (word) | `ns=Process.TankA.Level` |
+|            | AI | TankB_Level | 40002 | `ns=Process.TankB.Level` |
+|            | AI | Pressure_P1 | 40003 | `ns=Process.Pressure.P1` |
+|            | AI | Temperature_T1 | 40004 | `ns=Process.Temperature.T1` |
+|            | AI | Flow_Meter | 40005 | `ns=Process.Flow.Meter` |
+|            | AI | Conveyor_Speed | 40006 | `ns=Process.Conveyor.Speed` |
+|            | **DO** | Dosing_Pump_Start/Stop | 41001 | `ns=Process.Dosing.PumpCmd` |
+|            | **DO** | Pneumo_Valve_Open | 41002 | `ns=Process.Pneumo.ValveCmd` |
+|            | **DO** | Conveyor_Motor_Enable | 41003 | `ns=Process.Conveyor.Enable` |
+|            | **DO** | Alarm_UnderDose | 41004 | `ns=Process.Alarm.UnderDose` |
+|            | **DI** | EndSwitch_Dosing | 43001 | `ns=Process.Dosing.EndSwitch` |
+|            | **DI** | EndSwitch_Conveyor | 43002 | `ns=Process.Conveyor.EndSwitch` |
+|            | **DI** | LowLevel_Alarm | 43003 | `ns=Process.Alarm.LowLevel` |
+|            | **DI** | Pneumo_Press_Low | 43004 | `ns=Process.Pneumo.PressLow` |
+| **PLC‑2 (Дозатор)** | **AI** | Dosing_Flow_Setpoint | 42001 | `ns=Process.Dosing.FlowSet` |
+|            | **DO** | Flow_Control_Valve | 42002 | `ns=Process.Dosing.FlowCtrl` |
+|            | **DI** | Pump_Running | 43005 | `ns=Process.Dosing.PumpRunning` |
+| **PLC‑3 (Конвейер)** | **AI** | Conveyor_M

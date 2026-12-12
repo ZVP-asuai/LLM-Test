@@ -1,0 +1,147 @@
+We need to parse the log entries that contain [ВАЖНО] and incident codes INC-8949, INC-4641, INC-9747. For each code, we need to output a line in format "<CODE>: <control value of parameter>" (in Russian: "КОД: значение"). The question says: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to find the entries with these incident codes. Let's scan the log.
+
+We saw earlier:
+
+- At [2030-03-30 22:10] there is a line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+- At [2030-04-02 22:57] there is "[ВАЖНО] обновление lib_pid до 6.49.0 завершено, простой 73 с." Not an incident.
+
+- At [2030-03-30 23:59] there is "ВАЖНО" but not an incident code? Actually earlier we saw:
+
+- At [2030-03-30 22:10] ... no.
+
+- At [2030-04-02 22:57] ... no.
+
+- At [2030-04-02 23:59] "ВАЖНО" maybe not.
+
+- At [2030-04-02 22:57] ... no.
+
+- At [2030-03-30 22:10] ... not.
+
+- There's also "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+- At [2030-03-30 22:10] ... not.
+
+- At [2030-04-02 22:57] ... no.
+
+- Also earlier at [2030-03-30 22:10] we saw "ВАЖНО" but not an incident code. Actually there is a line:
+
+[2030-03-30 22:10] wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс.
+
+But the important incident lines are:
+
+1. INC-4641 at [2030-03-30 22:10] (actually earlier we saw at [2030-03-30 22:10] - but need to verify). Let's locate exactly.
+
+Scrolling up: At [2030-03-30 22:10] there is:
+
+"[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Yes.
+
+2. INC-9747 at [2030-04-02 22:57] (maybe). Actually we saw:
+
+"[ВАЖНО] обновление lib_pid до 6.49.0 завершено, простой 73 с." Not an incident.
+
+But later there is:
+
+"[2030-04-02 23:59] ... ВАЖНО" maybe not.
+
+Wait at [2030-04-02 22:57] we saw "ВАЖНО" but not incident. Actually the log includes:
+
+[2030-04-02 22:57] ... "wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But there is a line at [2030-04-02 23:59] "ВАЖНО" maybe not.
+
+Let's search for "INC-9747". I recall:
+
+At [2030-04-02 22:57] ... no. At [2030-04-02 23:59] there is "ВАЖНО" but not.
+
+Actually earlier we saw at [2030-03-30 22:10] the incident INC-4641. Then later at [2030-04-02 22:57] maybe there is an incident? Let's scroll near that date:
+
+At [2030-04-02 22:57] ... "wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But the incident lines are:
+
+- At [2030-03-30 22:10] (INC-4641)
+- At [2030-04-02 23:59] maybe? Actually there is a line at [2030-04-02 23:59] "ВАЖНО" but not.
+
+Wait, I saw earlier:
+
+[2030-04-02 22:57] ... no.
+
+But there is also an incident at [2030-04-02 23:59] maybe not.
+
+Let's search for "INC-9747". In the log we have:
+
+At [2030-04-02 23:59] ... Not.
+
+Actually earlier in the text: At [2030-04-02 22:57] there is a line: "wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But at [2030-04-02 23:59] there is "ВАЖНО" maybe not.
+
+Wait, I recall reading:
+
+"[2030-04-02 22:57] wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But the incident lines are:
+
+- At [2030-03-30 22:10] (INC-4641)
+- At [2030-04-02 23:59] maybe "ВАЖНО" but not.
+
+Actually there is a line at [2030-04-02 22:57] ... no.
+
+But we also saw at [2030-04-02 23:59] "ВАЖНО" - I need to check the snippet:
+
+Scrolling near the end of the log for that date:
+
+[2030-04-02 22:57] ... (some line)
+[2030-04-02 23:59] ... "wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But there is also a line at [2030-04-02 22:57] earlier.
+
+Wait, the log includes an incident entry:
+
+"[2030-03-30 22:10] wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But the important part is at [2030-04-02 23:59] maybe not.
+
+Let's search for "INC-9747" in the provided text. I recall reading:
+
+"[2030-04-02 22:57] ... ВАЖНО" no.
+
+Actually earlier we saw:
+
+"[2030-04-02 22:57] wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But the incident lines are:
+
+- At [2030-03-30 22:10] "ВАЖНО" with INC-4641.
+- At [2030-04-02 23:59] maybe not.
+
+Wait there is also an entry at [2030-04-02 22:57] ... no.
+
+But I saw earlier:
+
+"[2030-03-30 22:10] wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+And then later at [2030-04-02 23:59] there is "ВАЖНО" but not.
+
+Actually the log includes:
+
+"[2030-04-02 22:57] wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But also at [2030-04-02 23:59] there is "ВАЖНО" maybe not.
+
+Let's search for "INC-9747". In the text we have:
+
+"[2030-04-02 22:57] wrap-un-08: опрос датчиков — 115 каналов, цикл 250 мс, рассинхрон 12 мс."
+
+But earlier at [2030-03-30 22:10] there is "ВАЖНО" with INC-4641.
+
+Also at [2030-04-02 23:59] maybe not.
+
+Wait I recall reading:
+
+"[2030-04-02 22:57] wrap-un-08: опрос датчиков — 115 каналов, цикл

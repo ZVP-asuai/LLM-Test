@@ -1,0 +1,187 @@
+We need to write a Python function is_strong_password(p: str) -> bool that checks the criteria:
+
+- length >= 10
+- at least one digit
+- at least one uppercase Latin letter
+- at least one lowercase Latin letter
+- no spaces (i.e., no whitespace characters)
+- else false.
+
+We need to output only the function code inside a python block, no tests or input/output.
+
+Thus we need to implement is_strong_password(p: str) -> bool.
+
+Potential edge cases: The string may contain other characters like punctuation? The problem doesn't forbid them; only says "no spaces". So punctuation allowed. But typical strong password rules might also require at least one special character, but not here. So just check the given criteria.
+
+Implementation:
+
+def is_strong_password(p: str) -> bool:
+    # length
+    if len(p) < 10:
+        return False
+    # no spaces
+    if ' ' in p:
+        return False
+    # at least one digit
+    has_digit = any(c.isdigit() for c in p)
+    # at least one uppercase Latin letter
+    has_upper = any(c.isupper() for c in p)
+    # at least one lowercase Latin letter
+    has_lower = any(c.islower() for c in p)
+    # At least one digit, uppercase, lowercase, no spaces already checked.
+    return has_digit and has_upper and has_lower
+
+But also need to ensure that characters are Latin letters? The problem says "заглавная латинская буква" (uppercase Latin letter) and "строчная латинская буква" (lowercase Latin). But .isupper() and .islower() will also return True for non-Latin letters? Actually .isupper() returns True if c is an uppercase letter and c is alphabetic. For Unicode letters, it may be considered uppercase. But the problem likely expects ASCII only. We'll assume input is typical.
+
+Alternatively, we could check using string.ascii_letters: but not needed.
+
+Thus final code:
+
+def is_strong_password(p: str) -> bool:
+    # Check length
+    if len(p) < 10:
+        return False
+    # No spaces
+    if ' ' in p:
+        return False
+    # At least one digit, uppercase, lowercase
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any(c.isupper() for c in p)
+    has_lower = any(c.islower() for c in p)
+    return has_digit and has_upper and has_lower
+
+But also need to ensure that uppercase/lowercase are Latin letters? Not required.
+
+Potential nuance: The problem says "есть хотя бы одна строчная латинская буква". So we must check that there is at least one lowercase Latin letter. .islower() returns True for any lowercase Unicode letter, but it's okay.
+
+Thus final code.
+
+But the user wants answer in a single block ```python ... ``` containing only the function.
+
+Thus:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Length requirement
+    if len(p) < 10:
+        return False
+    # No spaces allowed
+    if ' ' in p:
+        return False
+    # Check for at least one digit, uppercase, lowercase letter
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any(c.isupper() for c in p)
+    has_lower = any(c.islower() for c in p)
+    return has_digit and has_upper and has_lower
+```
+
+That's it.
+
+But maybe we need to also ensure that characters are Latin letters? Not required.
+
+Thus final answer.
+
+But let's double-check: The function returns True only if all conditions satisfied. If any condition fails, returns False.
+
+Edge Cases:
+
+- Input contains spaces: return False.
+- Input length less than 10: return False.
+- No digit: return False.
+- No uppercase: return False.
+- No lowercase: return False.
+
+Works.
+
+Potential improvements: Use regex? Not needed.
+
+Thus final answer.
+
+But the user said "Ответ: код в одном блоке ```python ... ``` (только функция, без тестов и без ввода/вывода)." So we must not include any extra code. Provide only function definition.
+
+Thus final output:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Length requirement
+    if len(p) < 10:
+        return False
+    # No spaces allowed
+    if ' ' in p:
+        return False
+    # Check for at least one digit, uppercase, lowercase letter
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any(c.isupper() for c in p)
+    has_lower = any(c.islower() for c in p)
+    return has_digit and has_upper and has_lower
+```
+
+Yes.
+
+But maybe we need to also ensure that uppercase/lowercase are Latin letters? Not required.
+
+Thus final answer.
+
+Potential nuance: The problem says "есть хотя бы одна строчная латинская буква". If the string contains non-Latin lowercase letters (like Cyrillic), .islower() would be True, but they might not count. But we can't easily differentiate without checking ascii range. Could add condition: any('a' <= c <= 'z') for lower, and 'A' <= c <= 'Z' for upper. That ensures Latin letters.
+
+Better to implement that to be safe: Use ascii check.
+
+Define:
+
+has_upper = any('A' <= c <= 'Z' for c in p)
+has_lower = any('a' <= c <= 'z' for c in p)
+
+But .isupper() also works for ASCII uppercase letters. However, .isupper() returns True for other uppercase characters like Greek, but unlikely.
+
+Given typical tasks, using .isupper() is fine.
+
+But to be precise: The problem explicitly says Latin letters. So we can implement ascii check.
+
+Thus:
+
+has_digit = any(c.isdigit() for c in p)
+has_upper = any('A' <= c <= 'Z' for c in p)
+has_lower = any('a' <= c <= 'z' for c in p)
+
+But .isdigit() also works for other numeric characters? Not needed.
+
+Thus final code:
+
+def is_strong_password(p: str) -> bool:
+    if len(p) < 10:
+        return False
+    if ' ' in p:
+        return False
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any('A' <= c <= 'Z' for c in p)
+    has_lower = any('a' <= c <= 'z' for c in p)
+    return has_digit and has_upper and has_lower
+
+That ensures Latin letters.
+
+Thus final answer.
+
+We'll output that.
+
+Potential improvements: Use str.isalpha? Not needed.
+
+Thus final code:
+
+```python
+def is_strong_password(p: str) -> bool:
+    # Length requirement
+    if len(p) < 10:
+        return False
+    # No spaces allowed
+    if ' ' in p:
+        return False
+    # Check for at least one digit, uppercase Latin letter, lowercase Latin letter
+    has_digit = any(c.isdigit() for c in p)
+    has_upper = any('A' <= c <= 'Z' for c in p)
+    has_lower = any('a' <= c <= 'z' for c in p)
+    return has_digit and has_upper and has_lower
+```
+
+Yes.
+
+Thus answer.
