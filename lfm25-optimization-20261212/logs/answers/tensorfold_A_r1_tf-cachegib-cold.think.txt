@@ -1,0 +1,7 @@
+We need to understand the task: The user says "Ты инженер по тестированию локальных LLM. Ниже идёт длинный служебный текст. В самом конце будет вопрос."
+
+The text is a long list of paragraphs (Abzaц 1 through Abzaц 200? Actually up to 345). The user says "В самом конце будет вопрос." So at the end there should be a question. But the provided text ends with "Абзац 31: ...". Wait, the text includes many repeated paragraphs (the same content repeated). At the end of the provided text, after "Абзац 345: ..." it's cut off? Actually the last line is:
+
+"Абзац 345: локальный стенд измеряет скорость prefill и decode на контекстах 32K/64K/128K. Сервер размещает веса и KV-cache в VRAM 20 ГБ без CPU offload. Замер выполняется дважды, первый прогон прогревочный. Учитываются TTFT, пиковая память и температура карты."
+
+But the user

@@ -1,0 +1,61 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-5179, INC-7504, INC-9893. The question: "Вопрос: в журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-5179, INC-7504, INC-9893. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines:
+
+INC-5179: <control value>
+INC-7504: <control value>
+INC-9893: <control value>
+
+We must find the control values for each incident from the log entries.
+
+From the log snippet:
+
+First important entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-5179: контрольное значение параметра = К-6259-АЛЬФА. Ответственный — k.zaytsev, регламентный срок — 25 ч.
+
+So for INC-5179: control value is "К-6259-АЛЬФА". The format: <КОД>: <контрольное значение параметра>. So line: INC-5179: К-6259-АЛЬФА
+
+Second important entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-7504: контрольное значение параметра = К-2465-АЛЬФА. Ответственный — e.morozova, регламентный срок — 2 ч.
+
+Thus INC-7504: К-2465-АЛЬФА
+
+Third important entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9893: контрольное значение параметра = К-4545-БРАВО. Ответственный — k.zaytsev, регламентный срок — 31 ч.
+
+Thus INC-9893: К-4545-БРАВО
+
+We need to output exactly three lines, nothing else.
+
+Check if any other [ВАЖНО] entries exist? There are also maybe others like "Важное" but only those three have incident codes. The log includes two more important entries: at 2023-11-15 14:57? Actually there is a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-5179: ... (we captured)
+[ВАЖНО] Зарегистрирован инцидент INC-7504: ...
+[ВАЖНО] Зарегистрирован инцидент INC-9893: ...
+
+Thus exactly three.
+
+We must ensure no extra spaces or lines. Format: "<КОД>: <контрольное значение параметра>"
+
+Thus:
+
+INC-5179: К-6259-АЛЬФА
+INC-7504: К-2465-АЛЬФА
+INC-9893: К-4545-БРАВО
+
+Check that the control values are exactly as given: "К-6259-АЛЬФА", "К-2465-АЛЬФА", "К-4545-БРАВО". Yes.
+
+Potential issues: The log uses Cyrillic letters for "АЛЬФА" and "БРАВО". Ensure correct case. The first is uppercase АЛЬФА, second also uppercase, third uppercase.
+
+Thus final answer lines:
+
+INC-5179: К-6259-АЛЬФА
+INC-7504: К-2465-АЛЬФА
+INC-9893: К-4545-БРАВО
+
+Make sure no trailing spaces. Provide exactly three lines.
+
+Now produce final.

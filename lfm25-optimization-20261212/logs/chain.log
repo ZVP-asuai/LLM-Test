@@ -1,0 +1,268 @@
+=== BLOCK1 quality-llamacpp 23:07:52 ===
+Q32: prompt_n=32545 codes=['INC-5179', 'INC-7504', 'INC-9893'] values=['К-6259-АЛЬФА', 'К-2465-АЛЬФА', 'К-4545-БРАВО']
+Q64: prompt_n=65382 codes=['INC-4044', 'INC-8262', 'INC-4317'] values=['К-5598-ДЕЛЬТА', 'К-4012-ДЕЛЬТА', 'К-3992-ОМЕГА']
+Q128: prompt_n=127610 codes=['INC-9571', 'INC-3412', 'INC-2009'] values=['К-6598-СИГМА', 'К-6642-СИГМА', 'К-2785-ДЕЛЬТА']
+KEYS_WRITTEN
+[llamacpp/Q32] 23:08:05 запрос...
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 6 (char 5)
+Traceback (most recent call last):
+  File "/opt/ct128-lab/lab/q2score.py", line 7, in <module>
+    out = json.load(open(outf, encoding="utf-8"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  -> Q32: 
+[llamacpp/Q64] 23:08:07 запрос...
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 6 (char 5)
+Traceback (most recent call last):
+  File "/opt/ct128-lab/lab/q2score.py", line 7, in <module>
+    out = json.load(open(outf, encoding="utf-8"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  -> Q64: 
+[llamacpp/Q128] 23:08:09 запрос...
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 353, in raw_decode
+    obj, end = self.scan_once(s, idx)
+               ^^^^^^^^^^^^^^^^^^^^^^
+json.decoder.JSONDecodeError: Expecting ',' delimiter: line 1 column 6 (char 5)
+Traceback (most recent call last):
+  File "/opt/ct128-lab/lab/q2score.py", line 7, in <module>
+    out = json.load(open(outf, encoding="utf-8"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  -> Q128: 
+[llamacpp/funcall-text] 23:08:11 запрос...
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "/opt/ct128-lab/lab/q2score.py", line 7, in <module>
+    out = json.load(open(outf, encoding="utf-8"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  -> funcall-text: 
+[llamacpp/funcall-native] 23:08:11 запрос...
+  -> funcall-native: {"pass": false, "detail": "{\"name\": \"get_server_status\", \"arguments\": \"{\"}"}
+[llamacpp/unittest] 23:08:12 запрос...
+Traceback (most recent call last):
+  File "<stdin>", line 2, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "/opt/ct128-lab/lab/q2runtest.py", line 6, in <module>
+    out = json.load(open(outf, encoding="utf-8"))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+Traceback (most recent call last):
+  File "<stdin>", line 3, in <module>
+  File "/usr/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+  -> unittest: 
+== quality2 DONE ==
+[llamacpp/ctrl-gen512 A run1] 23:08:12 запрос...
+{"ok": true, "err": null, "ttft_s": 4.063432931900024, "wall_s": 7.095357418060303, "prompt_n": 32512, "gen_n": 512, "timings": {"cache_n": 0, "prompt_n": 32512, "prompt_ms": 3994.956, "prompt_per_token_ms": 0.12287635334645669, "prompt_per_second": 8138.262348821864, "predicted_n": 512, "predicted_ms": 3030.963, "predicted_per_token_ms": 5.931434442270059, "predicted_per_second": 168.593282069098
+== bench DONE ==
+[llamacpp/ctrl-gen1024 A run1] 23:08:19 запрос...
+{"ok": true, "err": null, "ttft_s": 4.069932699203491, "wall_s": 10.086757898330688, "prompt_n": 32512, "gen_n": 1024, "timings": {"cache_n": 0, "prompt_n": 32512, "prompt_ms": 4003.902, "prompt_per_token_ms": 0.12315151328740158, "prompt_per_second": 8120.078863069076, "predicted_n": 1024, "predicted_ms": 6015.443, "predicted_per_token_ms": 5.88019843597263, "predicted_per_second": 170.0622880143
+== bench DONE ==
+=== BLOCK2 q4km 23:08:32 ===
+=== CFG q4km: VRAM после загрузки ===
+17519 MiB, 20480 MiB, 52.78
+[llamacpp/q4km A run0] 23:08:45 запрос...
+{"ok": true, "err": null, "ttft_s": 4.424476861953735, "wall_s": 5.972482681274414, "prompt_n": 32512, "gen_n": 256, "timings": {"cache_n": 0, "prompt_n": 32512, "prompt_ms": 4360.638, "prompt_per_token_ms": 0.13412395423228346, "prompt_per_second": 7455.78972618227, "predicted_n": 256, "predicted_ms": 1547.071, "predicted_per_token_ms": 6.0669450980392154, "predicted_per_second": 164.827600026113
+[llamacpp/q4km A run1] 23:08:51 запрос...
+{"ok": true, "err": null, "ttft_s": 4.3123862743377686, "wall_s": 5.896639347076416, "prompt_n": 32512, "gen_n": 256, "timings": {"cache_n": 0, "prompt_n": 32512, "prompt_ms": 4248.92, "prompt_per_token_ms": 0.13068774606299213, "prompt_per_second": 7651.826817167656, "predicted_n": 256, "predicted_ms": 1582.987, "predicted_per_token_ms": 6.207792156862745, "predicted_per_second": 161.087867430370
+[llamacpp/q4km A run2] 23:08:57 запрос...
+{"ok": true, "err": null, "ttft_s": 4.335624933242798, "wall_s": 5.909569501876831, "prompt_n": 32512, "gen_n": 256, "timings": {"cache_n": 0, "prompt_n": 32512, "prompt_ms": 4255.414, "prompt_per_token_ms": 0.13088748769685038, "prompt_per_second": 7640.149701063164, "predicted_n": 256, "predicted_ms": 1572.896, "predicted_per_token_ms": 6.168219607843137, "predicted_per_second": 162.121335422049
+[llamacpp/q4km C run0] 23:09:03 запрос...
+{"ok": true, "err": null, "ttft_s": 26.716548919677734, "wall_s": 29.053308725357056, "prompt_n": 130816, "gen_n": 256, "timings": {"cache_n": 0, "prompt_n": 130816, "prompt_ms": 26545.578, "prompt_per_token_ms": 0.202923021648728, "prompt_per_second": 4927.977081531244, "predicted_n": 256, "predicted_ms": 2332.589, "predicted_per_token_ms": 9.147407843137255, "predicted_per_second": 109.320587553
+[llamacpp/q4km C run1] 23:09:32 запрос...
+{"ok": true, "err": null, "ttft_s": 26.802430152893066, "wall_s": 29.162586212158203, "prompt_n": 130816, "gen_n": 256, "timings": {"cache_n": 0, "prompt_n": 130816, "prompt_ms": 26627.213, "prompt_per_token_ms": 0.20354706610812132, "prompt_per_second": 4912.86865057939, "predicted_n": 256, "predicted_ms": 2357.018, "predicted_per_token_ms": 9.243207843137254, "predicted_per_second": 108.18754884
+[llamacpp/q4km C run2] 23:10:01 запрос...
+{"ok": true, "err": null, "ttft_s": 26.885828971862793, "wall_s": 29.22579550743103, "prompt_n": 130816, "gen_n": 256, "timings": {"cache_n": 0, "prompt_n": 130816, "prompt_ms": 26705.983, "prompt_per_token_ms": 0.20414920957681018, "prompt_per_second": 4898.378015143648, "predicted_n": 256, "predicted_ms": 2336.646, "predicted_per_token_ms": 9.163317647058824, "predicted_per_second": 109.13077975
+== bench DONE ==
+Q4KM_DONE
+=== BLOCK3 tensorfold 23:10:30 ===
+=== TF cold start 23:10:30 ===
+TF_START_FAIL
+CHAIN_DONE

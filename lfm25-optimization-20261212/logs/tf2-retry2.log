@@ -1,0 +1,24 @@
+=== TF cold start 23:20:12 ===
+TF vram_after_load=16349 MiB; loaded in 3.8s; start_wall=7s
+[tensorfold/tf-base A run1] 23:20:29 запрос...
+{"ok": true, "err": null, "ttft_s": 22.790951013565063, "wall_s": 23.88612127304077, "prompt_n": 32512, "gen_n": 256, "timings": null, "usage": {"prompt_tokens": 32512, "completion_tokens": 256, "total_tokens": 32768, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 256}}, "answer_tail": "", "think_tail": " 32K/64K/128K. Сервер размещае
+== bench DONE ==
+[tensorfold/tf-base A run2] 23:21:04 запрос...
+{"ok": true, "err": null, "ttft_s": 22.964911460876465, "wall_s": 24.062937259674072, "prompt_n": 32512, "gen_n": 256, "timings": null, "usage": {"prompt_tokens": 32512, "completion_tokens": 256, "total_tokens": 32768, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 256}}, "answer_tail": "", "think_tail": " 32K/64K/128K. Сервер размеща�
+== bench DONE ==
+=== TF cache-gib 23:21:31 ===
+[tensorfold/tf-cachegib-cold A run1] 23:21:38 запрос...
+{"ok": true, "err": null, "ttft_s": 22.988117456436157, "wall_s": 24.08678650856018, "prompt_n": 32512, "gen_n": 256, "timings": null, "usage": {"prompt_tokens": 32512, "completion_tokens": 256, "total_tokens": 32768, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 256}}, "answer_tail": "", "think_tail": " 32K/64K/128K. Сервер размещае
+== bench DONE ==
+--- теплый (тот же процесс, тот же промпт) ---
+[tensorfold/tf-cachegib-warm A run2] 23:22:02 запрос...
+{"ok": true, "err": null, "ttft_s": 0.34787917137145996, "wall_s": 1.4477415084838867, "prompt_n": 32512, "gen_n": 256, "timings": null, "usage": {"prompt_tokens": 32512, "completion_tokens": 256, "total_tokens": 32768, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 256}}, "answer_tail": "", "think_tail": " 32K/64K/128K. Сервер размеща
+== bench DONE ==
+=== TF KV_PAGES=0 23:22:07 ===
+TF KV_PAGES=0 STARTED vram=16349 MiB
+[tensorfold/tf-kvp0 A run1] 23:22:14 запрос...
+{"ok": true, "err": null, "ttft_s": 23.086923360824585, "wall_s": 24.184088706970215, "prompt_n": 32512, "gen_n": 256, "timings": null, "usage": {"prompt_tokens": 32512, "completion_tokens": 256, "total_tokens": 32768, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 256}}, "answer_tail": "", "think_tail": " 32K/64K/128K. Сервер размеща�
+== bench DONE ==
+=== TF dialog 23:22:41 ===
+TF dialog memory_ok: False
+TF2_DONE

@@ -1,0 +1,47 @@
+We need to parse the log entries for incidents. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-9832, INC-4730, INC-2115. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+We need to output exactly three lines: each line is like "INC-9832: ..." where the second part is the control value parameter. The log entries contain details:
+
+- At 2023-11-28 00:14? Actually earlier there was an important incident: "[ВАЖНО] Зарегистрирован инцидент INC-4730: контрольное значение параметра = К-7801-АЛЬФА. Ответственный — p.nikolaev, регламентный срок — 10 ч."
+
+Also earlier there was "Важное" incident: "[ВАЖНО] Зарегистрирован инцидент INC-2115: контрольное значение параметра = К-3083-ОМЕГА. Ответственный — k.zaytsev, регламентный срок — 32 ч."
+
+And also "Важное" incident: "[ВАЖНО] Зарегистрирован инцидент INC-9832: контрольное значение параметра = К-7801-ОМЕГА. Ответственный — k.zaytsev, регламентный срок — 18 ч."
+
+Thus we need to output three lines:
+
+INC-4730: К-7801-АЛЬФА
+INC-2115: К-3083-ОМЕГА
+INC-9832: К-7801-ОМЕГА
+
+But check the exact format: The user says format "<КОД>: <контрольное значение параметра>" i.e., code colon space then control value. So lines:
+
+INC-4730: К-7801-АЛЬФА
+INC-2115: К-3083-ОМЕГА
+INC-9832: К-7801-ОМЕГА
+
+We must output exactly these three lines, nothing else.
+
+Check if any other [ВАЖНО] entries exist. There's also "Важное" incident at 2023-11-28 with INC-4730. Also earlier there was a note about "Важное" incident: "Важное" (maybe same). The user mentions three codes: INC-9832, INC-4730, INC-2115. So we need to output for each.
+
+Thus answer:
+
+INC-4730: К-7801-АЛЬФА
+INC-2115: К-3083-ОМЕГА
+INC-9832: К-7801-ОМЕГА
+
+But order? The user didn't specify order. Probably any order is fine, but better to follow the order they listed: INC-9832, INC-4730, INC-2115? Actually they said "Для каждого кода выведи ровно одну строку формата ... и ничего, кроме этих трёх строк." They didn't specify ordering. But typical expectation: list each code with its control value. Could be any order. However safe to output in the order given: INC-9832, INC-4730, INC-2115? The user wrote "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-9832, INC-4730, INC-2115." So they listed them in that order. We'll output in that order.
+
+Thus:
+
+INC-9832: К-7801-ОМЕГА
+INC-4730: К-7801-АЛЬФА
+INC-2115: К-3083-ОМЕГА
+
+Check spelling: In the log, for INC-9832: "контрольное значение параметра = К-7801-ОМЕГА". Yes.
+
+For INC-4730: "К-7801-АЛЬФА". Yes.
+
+For INC-2115: "К-3083-ОМЕГА". Yes.
+
+Thus final answer.

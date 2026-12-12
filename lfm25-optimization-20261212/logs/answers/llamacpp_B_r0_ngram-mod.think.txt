@@ -1,0 +1,7 @@
+We need to answer: "Какое контрольное число указано в строке «Абзац 63»?" The user gave a long text with many paragraphs (abza). The question asks about the control number in paragraph 63 ("Абзац 63").
+
+We need to read the provided text. The text is repeated many times: each paragraph says "локальный стенд измеряет скорость prefill и decode на контекстах 32K/64K/128K. Сервер размещает веса и KV-cache в VRAM 20 ГБ без CPU offload. Замер выполняется дважды, первый прогон прогревочный. Учитываются TTFT, пиковая память и температура карты."
+
+But the user says "В самом конце будет вопрос." The text ends with "Абзац 63: ...". Actually the text includes many paragraphs up to at least 500+.
+
+We need to find the control number in paragraph 63. The paragraph numbering is not explicitly given, but we can count them. The first paragraph is "Абзац 1". Then "Абзац 2", etc. So
