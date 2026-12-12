@@ -1,0 +1,100 @@
+We need to parse the log entries for incidents with codes INC-2156, INC-9297, INC-6371. The log includes a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч.
+
+That's at [2030-03-19 02:29] (the earlier part). Actually the first important incident is INC-2156 with control value К-9374-АЛЬФА.
+
+Next: [ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+That's at [2023? Actually it's [2023? No, it's [2023? The log shows [2023? Wait the date is 2023-03-19? Actually the timestamp: [2023? The log entries are from 2030-03-17 to 2030-03-29. So INC-9297 at [2023? No, it's [2023? Let's locate: In the provided text near the middle: "[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч."
+
+Yes that's at [2023? Actually it's [2023? The timestamp is [2023? No, it's [2023? The log shows [2023? Let's scroll: At line around "[2023-03-19 02:29]" earlier. But the actual entry appears after some entries: It says:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+The timestamp is [2023? Actually the line preceding it: "[2023-03-19 02:29]" is not present; but we saw earlier at [2023-03-19 02:29] there was an entry for fill-st-07. The important incident appears after that. Let's find exact timestamp: In the provided snippet:
+
+... [2023? Actually it's [2023-03-19 02:29] ... but not sure.
+
+Scrolling up: At around line: "[2023-03-19 02:29]" is not there; earlier we saw:
+
+[2030-03-19 02:29] fill-st-07: опрос датчиков — 34 каналов, цикл 323 мс, рассинхрон 8 мс.
+
+Then after that:
+
+[2023? Actually the important incident appears later: "[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч."
+
+The timestamp preceding that is [2023? The line before is:
+
+[2023-03-19 02:51] pump-st-00: опрос датчиков — 93 каналов, цикл 323 мс, рассинхрон 12 мс.
+
+But the important incident appears after that. Actually in the snippet we saw:
+
+[2023-03-19 02:51] ... then [2023-03-19 02:55] etc. Then later:
+
+[2023-03-19 02:59] ... Not sure.
+
+Anyway, the important incident INC-9297 is recorded with control value К-7021-СИГМА.
+
+Third: [ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+That's at [2023-03-29 13:44]? Actually the line is:
+
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+The timestamp is [2023-03-29 13:44]? Let's check: The snippet shows:
+
+[2023-03-29 13:44] pump-st-00: сигнал DI №265 — калибровка 43.4 %, гистерезис 15 ед.
+
+But the important incident appears after that? Actually earlier we saw:
+
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+It appears after the entry at [2023-03-29 13:44] maybe? Let's locate exactly:
+
+Scrolling near the end of the log: At line:
+
+[2023-03-29 13:44] pump-st-00: сигнал DI №265 — калибровка 43.4 %, гистерезис 15 ед.
+
+But before that there is a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+Yes it's placed after the pump-st entry? Actually the snippet shows:
+
+... [2023-03-29 13:44] pump-st-00: сигнал DI №265 — калибровка 43.4 %, гистерезис 15 ед.
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+But the timestamp for that important incident is not shown? The log entries have timestamps like [2030-03-29 13:44] etc. The important incident line may be missing a timestamp? In the provided text it's:
+
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+It appears after [2023-03-29 13:44] but without a timestamp? Actually the line before is:
+
+[2023-03-29 13:44] pump-st-00: сигнал DI №265 — калибровка 43.4 %, гистерезис 15 ед.
+
+Then next line is [ВАЖНО] ... So maybe the important incident has no timestamp? But we need to output exactly three lines with format "<CODE>: <control value>".
+
+Thus we need:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+But ensure order? The question says "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк." It doesn't specify order; but likely they expect each line for each code. Could be any order but better follow the order of appearance in log: INC-2156 first (at 2023-03-19 02:29), then INC-9297 (around 2023-03-19? Actually earlier than INC-6371?), then INC-6371 (2023-03-29). So output:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Check spelling: The control values are given as "К-9374-АЛЬФА", "К-7021-СИГМА", "К-2420-АЛЬФА". Ensure correct characters: In Russian, "АЛЬФА" capital letters with accent? It's "АЛЬФА". Use same.
+
+Thus final answer lines exactly three lines. No extra spaces or blank lines.
+
+Potential nuance: The log includes "контрольное значение параметра = К-9374-АЛЬФА." So we need just the value after equals sign, without period? The format expects "<КОД>: <контрольное значение параметра>" - likely include the value exactly as given (without trailing period). So output:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Make sure no extra spaces after colon? Usually format includes a space after colon. The spec says "<КОД>: <контрольное значение парамет

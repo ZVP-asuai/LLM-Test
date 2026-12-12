@@ -1,0 +1,41 @@
+We need to parse the log entries for incidents with codes INC-2156, INC-9297, INC-6371. The log includes a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч.
+
+That's at [2030-03-19 02:29] (the earlier part). Actually the first important incident is INC-2156 with control value К-9374-АЛЬФА.
+
+Next: [ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+That's at [2023? Actually it's [2030-03-24 10:54] maybe? Let's locate: The log shows:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+Yes at [2030-03-24 10:54] (the entry after fill-st-07). So INC-9297 has control value К-7021-СИГМА.
+
+Third: [ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+That's at [2030-03-29 13:44]? Actually the log shows:
+
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+Yes at [2030-03-29 13:44] (the line after fill-st-07). So INC-6371 has control value К-2420-АЛЬФА.
+
+Thus we need to output exactly three lines:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+But the order? The question says "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк." It doesn't specify ordering; but likely they want each line for each code. Usually list in order of appearance: INC-2156, INC-9297, INC-6371.
+
+Thus output:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Check that there are no extra spaces or lines. Ensure exactly three lines.
+
+Potential issues: The control values have hyphens and uppercase letters. Should preserve exactly as in log: "К-9374-АЛЬФА", "К-7021-СИГМА", "К-2420-АЛЬФА". Yes.
+
+Thus final answer.

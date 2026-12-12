@@ -1,0 +1,11 @@
+We need to parse the log entries for incidents with codes INC-2763, INC-5026, INC-3831. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-2763, INC-5026, INC-3831. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to extract the control value for each incident code from the log entries.
+
+We have a long log. Let's locate entries with [ВАЖНО] and incident codes.
+
+From the provided text:
+
+- There is an entry: "[ВАЖНО] Зарегистрирован инцидент INC-2763: контрольное значение параметра = К-8597-БРАВО. Ответственный — r.kolesnik, регламентный срок — 33 ч."
+
+That's at line near March 30? Actually earlier: "[ВАЖНО] Зарегистрирован инцидент INC-2763: контрольное значение параметра = К-

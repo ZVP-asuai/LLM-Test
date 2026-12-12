@@ -1,0 +1,65 @@
+We need to parse the log entries for incidents with codes INC-2156, INC-9297, INC-6371. The log includes a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч.
+
+That's at [2030-03-19 02:29] (the earlier part). Actually the first important incident is INC-2156 with control value К-9374-АЛЬФА.
+
+Next: [ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+That's at [2023? Actually it's [2023? No, it's [2023? The log shows [2023? Wait the date is 2023-03-19? Actually the timestamp: [2023? The log entries are from 2030-03-17 to 2030-03-29. So INC-9297 at [2023? No, it's [2023? Let's locate: In the provided text near the middle: "[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч."
+
+Yes that's at [2023? Actually it's [2023? The timestamp is [2023? No, it's [2023? The log shows "[2023-03-19 02:29]"? Let's scroll: In the snippet:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+The timestamp preceding it is [2023? Actually the line before that is "pump-st-00: ..." but not needed. The log includes "[2023-03-19 02:29]"? Let's check earlier: At [2023-03-19 02:29] there was a pump-st-00 entry. But the important incident appears after that? Actually the snippet shows:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+It appears after [2023-03-19 02:29]? The log snippet includes:
+
+[2023-03-19 02:29] pump-st-00: ... (some line). Then next line is the important incident. But anyway.
+
+Third: [ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+That's at [2023-03-29 13:44]? Actually the line is:
+
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+It appears after [2023-03-29 13:44] maybe? The log includes that line at around 13:44? Let's locate: In the provided text near the end of March 29:
+
+[ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+Yes.
+
+Thus we need to output exactly three lines:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+But the format: "<КОД>: <контрольное значение параметра>" where CODE is the incident code (INC-2156 etc). The control value includes the "=" sign? In the log it's "контрольное значение параметра = К-9374-АЛЬФА". So we need to output just the value after "=". The question: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus each line: INC-2156: К-9374-АЛЬФА
+
+But note that the code includes "INC-" prefix. The format says <КОД>. Probably include the full code like "INC-2156". So we output:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Check if any other important incidents? There's also [ВАЖНО] earlier at [2023? Actually there is also an incident at [2023-03-19 02:29]? Wait the first important incident is INC-2156. Then later INC-9297, then INC-6371.
+
+Thus answer must be exactly three lines, no extra spaces or blank lines.
+
+Potential nuance: The control values have hyphens and uppercase letters. Ensure correct characters: "К-9374-АЛЬФА", "К-7021-СИГМА", "К-2420-АЛЬФА". Note that the second uses "СИГМА" (Cyrillic). Third also "АЛЬФА". Good.
+
+Thus final answer:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Check ordering? Not specified. Could be any order but better follow the order of appearance: INC-2156 first, then INC-9297, then INC-6371.
+
+Thus final.

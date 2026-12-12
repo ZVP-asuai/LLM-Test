@@ -1,0 +1,13 @@
+We need to parse the log entries for incidents with codes INC-2156, INC-9297, INC-6371. The log includes a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч.
+
+That's at timestamp [2030-03-19 02:29] (the line after the earlier incident). Actually check: The first important incident is at 02:29? Let's locate exactly:
+
+Scrolling up: At around 02:29 there is a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч.
+
+Yes.
+
+Second important incident: [ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 

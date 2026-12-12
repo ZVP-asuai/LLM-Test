@@ -1,0 +1,9 @@
+We need to parse the log entries for incidents with codes INC-2763, INC-5026, INC-3831. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-2763, INC-5026, INC-3831. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines: each line is "<CODE>: <control value>" for each incident code. The control values are given in the log entries:
+
+- INC-2763: "контрольное значение параметра = К-8597-БРАВО". So control value is "К-8597-БРАВО".
+- INC-5026: "контрольное значение параметра = К-3147-БРАВО". So "К-3147-БРАВО".
+- INC-3831: "контрольное значение параметра = К-8097-БРАВО". So "К-8097-БРАВО".
+
+We

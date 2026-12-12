@@ -1,0 +1,49 @@
+We need to parse the log entries for incidents with codes INC-2156, INC-9297, INC-6371. The log includes a line:
+
+[ВАЖНО] Зарегистрирован инцидент INC-2156: контрольное значение параметра = К-9374-АЛЬФА. Ответственный — a.guseva, регламентный срок — 5 ч.
+
+That's at [2030-03-19 02:29] (the earlier part). Actually the first important incident is INC-2156 with control value К-9374-АЛЬФА.
+
+Next: [ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+That's at [2023? Actually it's [2023? No, it's [2023? The log shows [2023? Wait the date is 2023-03-19? Actually the timestamp is 2023? The log entries are from 2030-03-17 to 2030-03-29. So INC-9297 at [2023? No, it's [2023? Let's locate: In the provided text near the middle: "[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч."
+
+Yes that's at [2023? Actually it's [2023? The timestamp is [2023? No, it's [2023? The log shows "[2023-03-19 02:29]"? Let's scroll: In the snippet:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+The timestamp preceding it is [2023? Actually the line before that is "pump-st-00: ..." but not needed. The log entry appears after some entries around 02:29 on March 19? Let's find exact location: In the provided text, after "[2023-03-19 02:29]"? Actually earlier there was a line:
+
+[2023-03-19 02:29] ... but not sure. The snippet shows:
+
+[ВАЖНО] Зарегистрирован инцидент INC-9297: контрольное значение параметра = К-7021-СИГМА. Ответственный — a.guseva, регламентный срок — 21 ч.
+
+We need to extract the control value: "К-7021-СИГМА". The format required: "<КОД>: <контрольное значение параметра>" i.e., "INC-9297: К-7021-СИГМА". The question says: "Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need three lines:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Check the third incident: [ВАЖНО] Зарегистрирован инцидент INC-6371: контрольное значение параметра = К-2420-АЛЬФА. Ответственный — m.gavrilova, регламентный срок — 25 ч.
+
+Thus control value is "К-2420-АЛЬФА". So lines:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+We must output exactly these three lines, nothing else. Ensure no extra spaces or blank lines? Probably each line separated by newline.
+
+Thus final answer:
+
+INC-2156: К-9374-АЛЬФА
+INC-9297: К-7021-СИГМА
+INC-6371: К-2420-АЛЬФА
+
+Check if any other incident codes appear? The question mentions only these three. So done.
+
+Potential nuance: The format includes colon after code, then space? The example: "<КОД>: <контрольное значение параметра>" includes a space after colon. We'll follow that.
+
+Thus final.
