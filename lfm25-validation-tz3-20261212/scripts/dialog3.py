@@ -32,12 +32,16 @@ def turn(user):
             if isinstance(obj.get("timings"), dict): timings = obj["timings"]
             for ch in (obj.get("choices") or []):
                 d = ch.get("delta") or {}
-                if d.get("content"):
+                piece = d.get("content")
+                if piece:
                     if ttft is None: ttft = time.time() - t0
-                    text.append(d["content"])
+                    text.append(piece)
+                if d.get("reasoning_content") and ttft is None:
+                    ttft = time.time() - t0
     a = "".join(text)
     hist.append({"role": "assistant", "content": a})
-    return {"ttft_s": round(ttft, 2), "wall_s": round(time.time() - t0, 2),
+    return {"ttft_s": round(ttft, 2) if ttft is not None else None,
+            "wall_s": round(time.time() - t0, 2),
             "prompt_n": (usage or {}).get("prompt_tokens") or (timings or {}).get("prompt_n"),
             "cache_n": (timings or {}).get("cache_n"), "gen_n": (usage or {}).get("completion_tokens"),
             "answer_tail": a[-400:], "answer": a}
