@@ -9,9 +9,9 @@ URL=http://127.0.0.1:8081/v1
 RES=$TZ4/results-cache.jsonl
 tempC() { nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | cut -d. -f1; }
 waitcool() { for i in $(seq 1 24); do [ "$(tempC)" -le 65 ] && return 0; sleep 10; done; }
-waitup() { local i; for i in $(seq 1 140); do
-    curl -sf -m 3 http://127.0.0.1:8081/health >/dev/null 2>curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 01 && return 0
-    kill -0 "$(cat $LOG/tz4-llama.pid 2>/dev/null)" 2>/dev/null || return 1
+waitup() { local i; sleep 5; for i in $(seq 1 140); do
+    curl -sf -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 0
+    ps aux | grep 'llama-serve[r]' >/dev/null 2>&1 || return 1
     sleep 3; done; return 2; }
 
 waitcool

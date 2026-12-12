@@ -11,9 +11,9 @@ URL=http://127.0.0.1:8081/v1
 RES=$TZ4/results-quality.jsonl
 tempC() { nvidia-smi --query-gpu=temperature.gpu --format=csv,noheader,nounits | cut -d. -f1; }
 waitcool() { for i in $(seq 1 24); do [ "$(tempC)" -le 65 ] && return 0; sleep 10; done; }
-waitup() { local i; for i in $(seq 1 140); do
-    curl -sf -m 3 http://127.0.0.1:8081/health >/dev/null 2>curl -s -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 01 && return 0
-    kill -0 "$(cat $LOG/tz4-llama.pid 2>/dev/null)" 2>/dev/null || return 1
+waitup() { local i; sleep 5; for i in $(seq 1 140); do
+    curl -sf -m 3 http://127.0.0.1:8081/health >/dev/null 2>&1 && return 0
+    ps aux | grep 'llama-serve[r]' >/dev/null 2>&1 || return 1
     sleep 3; done; return 2; }
 
 waitcool
@@ -41,11 +41,12 @@ shot needle124 /opt/ct128-lab/tz3/docs/prompt-B124.txt 4096 "quality_${M}_needle
 
 # --- unittest: реальное исполнение (тот же q2runtest.py ТЗ №2, не изменялся) ---
 mkdir -p /tmp/qunit4
-python3 -I "$LAB/lab/q2runtest.py" "$LOG/tz4-q-unittest.json" /tmp/qunit4 > "$LOG/tz4-q-unittest-score.json" 2>&1 || true
+printf '{"answer": %s}' "$(python3 -c "import json,sys; print(json.dumps(open(sys.argv[1],encoding='utf-8').read()))" "/opt/ct128-lab/tz4/answers/quality_${M}_unittest.answer.txt" 2>/dev/null)" > /tmp/tz4-uni-$M.json
+python3 -I "$LAB/lab/q2runtest.py" "/tmp/tz4-uni-$M.json" /tmp/qunit4 > "$LOG/tz4-q-unittest-score.json" 2>&1 || true
 
 # --- funcall native (reuse ТЗ№3 тела запроса) + последовательный (новый) ---
 python3 -I - "$TZ4" "$M" "$URL" <<'PYF'
-import json, sys, datetime, urllib.request
+import json, sys, datetime, time, urllib.request
 tz4, M, url = sys.argv[1], sys.argv[2], sys.argv[3]
 def chat(body, timeout=600):
     body.update({"stream": True, "stream_options": {"include_usage": True},
