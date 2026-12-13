@@ -1,0 +1,34 @@
+TZ6_T_CLOCK_START 2026-12-13T08:19:23+03:00
+TZ6_ARGS -m /mnt/models/LFM2.5-24B-A2B-GGUF/LFM2.5-24B-A2B-QAD-Q4_0.gguf -ngl 99 -c 131072 -fa on -b 4096 -ub 4096 -ctk f16 -ctv f16 --parallel 1 --load-mode mlock --fit off --cache-ram 8192 --ctx-checkpoints 32 --checkpoint-min-step 8192 --cache-idle-slots --host 127.0.0.1 --port 8081
+TZ6_STARTED pid=79256
+TZ6 UP load=5s
+TZ6_PROPS n_ctx 131072 n_ctx_slot None
+TZ6 COLD NS32: prefill 8640.848617265305 decode 171.3 wall 5.319 nonempty False
+TZ6 ELAPSED 10s
+TZ6 COLD NS64: prefill 7426.343548240428 decode 145.7 wall 11.052 nonempty False
+TZ6 ELAPSED 22s
+TZ6 COLD B124: prefill 5659.367712177616 decode 115.1 wall 25.186 nonempty False
+TZ6 ELAPSED 47s
+TZ6 VRAM_MB 17531
+TZ6 ELAPSED 98s after s1-NS32
+TZ6 ELAPSED 130s after s1-B124
+TZ6 ELAPSED 203s after s4
+  [asutp] {"engine": "llamacpp", "cfg": "a6", "test": "q-/tmp/tz3-asutp.txt", "run": 1, "max_tokens": 4096, "ok_http": true, "err": null, "finish": "length", "first_reaso
+  [unittest] {"engine": "llamacpp", "cfg": "a6", "test": "q-/opt/ct128-lab/tz4/tasks/unittest.txt", "run": 1, "max_tokens": 4096, "ok_http": true, "err": null, "finish": "st
+  [docgen] {"engine": "llamacpp", "cfg": "a6", "test": "q-/opt/ct128-lab/tz4/tasks/docgen-B32.txt", "run": 1, "max_tokens": 4096, "ok_http": true, "err": null, "finish": "
+  FC funcall-native: ok=True
+  FC funcall-seq: ok=True
+DIALOG ok True recall True
+A6 C128: prompt_n 127988 nonempty True finish stop wall 33.371
+  SCORED asutp: ok=True {"kw_hits": 10, "causes": 7, "chars": 4222}
+  SCORED docgen: ok=True {"cjk": 0, "chars": 2336, "kw_hits": 3}
+  SCORED unittest: ok=True {"raw": "SCORE 10 / 10"}
+Q6 DONE
+TZ6 ELAPSED 327s after q6 (dialog=1)
+Mem:           49152        7506        2742        1369       40272       41645
+TZ6 LOG_ERRORS 0
+TZ6 VRAM_MB 17531
+TZ6 STOPPED pid=79256
+TZ6 GPU_FINAL 48.53, 86.26 W, 300.00 W, 1 MiB
+TZ6_T_CLOCK_END 2026-12-13T08:24:54+03:00 elapsed=331s
+TZ6_ACCEPT_DONE
