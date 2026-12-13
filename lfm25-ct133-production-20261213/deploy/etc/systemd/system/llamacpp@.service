@@ -1,0 +1,30 @@
+# /etc/systemd/system/llamacpp@.service — ТЗ №6 §8: шаблон службы llama.cpp в CT133.
+# Экземпляр: llamacpp@lfm25.service (имя входит в whitelist engine-agent-ct133, :8100).
+# Автозапуск после старта контейнера, автоперезапуск после аварии (Restart=on-failure),
+# журналирование в journald, фактическая готовность — через API (ExecStartPost wait-health.sh).
+[Unit]
+Description=llama.cpp b13171 (88405c1af) engine instance %i (final config TZ5/TZ6)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+LimitMEMLOCK=infinity
+Type=simple
+EnvironmentFile=/etc/llamacpp/%i.env
+ExecStart=/etc/llamacpp/start-llamacpp.sh
+ExecStartPost=/opt/llamacpp/bin/wait-health.sh
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300
+TimeoutStopSec=120
+KillSignal=SIGINT
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=llamacpp-%i
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadOnlyPaths=/mnt/models /opt/nvidia-host
+
+[Install]
+WantedBy=multi-user.target

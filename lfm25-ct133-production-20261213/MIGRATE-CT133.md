@@ -4,6 +4,21 @@
 Основание: ТЗ №6 §5–§8. Разрешения: перенос движка и удаление старого — владелец (в тексте ТЗ №6);
 операции на Proxmox HOST — **только из консоли владельца** (§7).
 
+> **СТАТУС: ВЫПОЛНЕНО 13.12.2026.** Этап E выполнен агентом по явному разрешению владельца
+> («Выполни все сам» — снята оговорка §7 «из консоли владельца»). Отклонения от плана:
+> 1. **hookscript CT128 (фаза D):** файл `/etc/pve/lxc/128.conf` хранит ключи в URL-кодировке
+>    (`#hookscript%3A local%3Asnippets/...`), sed из фазы D не сработал бы — применено
+>    `s/^#hookscript%3A/hookscript:/` + раскодирование значения; валидировано `pct config 128`.
+> 2. **CUDA-runtime (Этап D):** RUNPATH libggml-cuda.so = только `$ORIGIN` — в чистом контейнере
+>    cudart из подкаталога поставки не резолвится (первый старт прошёл на CPU). Фикс:
+>    `/etc/ld.so.conf.d/llamacpp-cudart.conf` + ldconfig → VRAM 18960 МиБ (веса на GPU).
+> 3. **PL-инцидент (Этап G):** ~05:56 UTC `power.limit` был 260 Вт (источник не установлен —
+>    из unprivileged LXC установка невозможна, журналы чисты); восстановлено до 300 Вт
+>    с HOST (`nvidia-smi -i 0000:01:00.0 -pl 300`), стабильно при наблюдении 90+ с.
+> 4. **Stash `/root/tz6-engine-ct128.tgz`** (679 МБ) удалён с HOST после сверки SHA256
+>    (`1d78043c…`); бэкап старой конфигурации CT133 `/root/tz6-ct133-backup-20261213.tgz`
+>    (`e6a9b082…`) СОХРАНЁН вне CT133 (§5, §10).
+
 ## 0. Сверка инструкции возврата GPU (RETURN-GPU-CT133.md, ветка lfm25-engines-20261212)
 
 | Пункт инструкции | Состояние 13.12.2026 | Вердикт |
@@ -85,17 +100,21 @@ NVIDIA-библиотеки, RAM/диск → `audit-ct133.md`.
 в CT133 = `d45a47b2…` (§6), тест-комплект → `/opt/tz6-kit` (испытания §9), затем ldd, права,
 CUDA-совместимость. Модель — из mp0 `/mnt/models/...` (общий склад, не дублируется).
 
-## 4. Этап F — systemd
+## 4. Этап F — systemd (выполнено: юнит-шаблон `llamacpp@lfm25`, порт 8082)
 
-Файлы в `deploy/`: `etc/systemd/system/llamacpp-lfm25.service`, `llamacpp-mon.service`,
-`etc/llamacpp/{llamacpp.env,start-llamacpp.sh}`, `opt/llamacpp/bin/{wait-health.sh,mon-llamacpp.sh}`.
+Файлы в `deploy/`: `etc/systemd/system/llamacpp@.service` (ШАБЛОН — имя экземпляра `lfm25`
+входит в whitelist engine-agent `^llamacpp@[A-Za-z0-9_.-]+\.service$`, управление супервизором
+через :8100), `llamacpp-mon.service`, `etc/llamacpp/{lfm25.env,start-llamacpp.sh}`,
+`etc/sudoers.d/91-engine-agent-llamacpp`, `etc/ld.so.conf.d/llamacpp-cudart.conf`,
+`opt/llamacpp/bin/{wait-health.sh,mon-llamacpp.sh}`.
 Готовность — через API (wait-health.sh); Restart=on-failure; журнал — journald.
-Порт: **не 8081** (занят pplx_embed_app); финал — по аудиту портов, черновик 8082.
+Порт: **8082** (аудит: 8080/8081 pplx-embed, 8090 OCR, 8100 engine-agent заняты; ufw
+8080:8090 от 192.168.1.135 уже разрешал, доп. правило не требуется).
 
 ## 5. Откат
 
-- Конфигурация CT133: бэкап старого состояния делается ДО изменений (§5) и хранится ВНЕ CT133
-  (HOST `/root/tz6-ct133-backup-20261213/`); откат = восстановление каталогов + отключение
-  новых юнитов (`systemctl disable --now llamacpp-lfm25 llamacpp-mon`).
+- Конфигурация CT133: бэкап старого состояния снят ДО изменений (§5) и хранится ВНЕ CT133
+  (HOST `/root/tz6-ct133-backup-20261213.tgz`, SHA256 `e6a9b082…`); откат = восстановление
+  каталогов + отключение новых юнитов (`systemctl disable --now llamacpp@lfm25 llamacpp-mon`).
 - GPU: обратный возврат в CT128 — те же шаги §1 в обратную сторону (бэкапы уже на HOST).
 - Служба llama.cpp: `rollback-ct133.md` (конфигурация запуска — CTRL ТЗ №4).

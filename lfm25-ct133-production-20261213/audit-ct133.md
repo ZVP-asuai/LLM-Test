@@ -19,6 +19,29 @@
 Ограничение: контейнер остановлен → инспекция rootfs (старый движок, службы, порты, RAM/диск)
 возможна только после старта владельцем (host-операции — консоль владельца, §7 ТЗ №6).
 
-## Часть 2 (заполняется после старта CT133)
+## Часть 2 (выполнена 13.12 после старта CT133, `pct exec 133`)
 
-(будет добавлено)
+| Пункт §5 | Факт |
+|---|---|
+| ОС / init | Ubuntu 24.04 LTS, systemd, unprivileged LXC |
+| RAM | 24 576 МиБ; до установки: used 842 МиБ; с llama-server: RSS ~1.9 ГиБ (веса на GPU), system used ~7.3 ГиБ |
+| Диск / | 32G, после установки 24G used, **5.8G свободно** |
+| Установленные движки/модели | **Старый LLM-движок ОТСУТСТВУЕТ** (поиск по /opt, /usr/local, /srv: бинарников llama*/tensorfold* нет; юнитов strata@/llamacpp@/llama-vision/comfyui/speech-api нет; /etc/llamacpp нет). Движок, обслуживаемый ранее, был удалён ранее 13.12 |
+| Действующие сервисы (НЕ тронуты) | aux-ocr (:8090, PaddleOCR-VL), aux-pplx-9b (:8081), aux-pplx-embed (:8080, ColBERT 0.6b, **держит 1426 МиБ VRAM**), engine-agent-ct133 (:8100, управление для Model Supervisor с CT135, bearer-токен, ufw: только с 192.168.1.135) |
+| Модели в rootfs | /opt/aux-models: PaddleOCR-VL-1.8 (1.8G), pplx-embed-0.6b (2.3G), pplx-9b конфиг (22M) — принадлежат aux-сервисам, не старому движку (не удалялись) |
+| NVIDIA userspace | /opt/nvidia-host (mp1): libcuda.so.620.70.06, libnvidia-ml, nvvm, ptxjitcompiler ✓ |
+| Автозагрузка | aux-* + engine-agent enabled; + добавлены llamacpp@lfm25, llamacpp-mon (ТЗ №6) |
+| Порты | 8080/8081/8090/8100 заняты действующими; **8082 свободен** → выбран для API (не в конфликтe; ufw 8080:8090 от .135 уже разрешал) |
+| Firewall | ufw active: 22 от .5/.2; 8100 только от .135; **8080:8090 только от .135**; остальное default-deny → API 8082 доступен только супервизору (защита API §8) |
+| sudoers | 90-engine-agent: agent управляет только aux-*; добавлен 91-engine-agent-llamacpp (точные команды для llamacpp@lfm25.service, visudo OK) |
+| CRON | только e2scrub/sysstat, кастомного нет |
+| Бэкап до изменений | HOST `/root/tz6-ct133-backup-20261213.tgz` (юниты aux-*+engine-agent, sudoers 90, /etc/engine-agent, aux env, app.py; SHA256 `e6a9b082…`) |
+
+Замечания по ходу установки: (1) CUDA-бэкенд не поднимался, пока каталог cudart поставки
+не зарегистрирован в ldconfig (`/etc/ld.so.conf.d/llamacpp-cudart.conf`); (2) mlock
+ограничен потолком контейнера 8 МиБ (unprivileged LXC, нет CAP_SYS_RESOURCE) — флаг
+`--load-mode mlock` установлен по §2, фактическая блокировка хост-буферов ограничена
+политикой контейнера (веса на GPU, влияние минимально; поднять: `lxc.prlimit.memlock`
+в конфиге CT133 — host-операция); (3) инцидент PL: ~08:56 МСК power.limit был 260 Вт
+(источник не идентифицирован — из контейнера установка невозможна, журналы чисты),
+восстановлен до 300 Вт с HOST ~09:00 МСК, стабилен.

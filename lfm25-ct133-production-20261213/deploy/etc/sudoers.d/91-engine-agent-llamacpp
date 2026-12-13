@@ -1,0 +1,5 @@
+# 91-engine-agent-llamacpp — ТЗ №6 §8: управление движком через engine-agent (:8100).
+# Точные команды (стиль 90-engine-agent); unit соответствует whitelist агента
+# ^llamacpp@[A-Za-z0-9_.-]+\.service$ . Два варианта status: без аргументов и с флагами,
+# которые шлёт app.py (_systemctl status unit --no-pager -l -n 0).
+agent ALL=(root) NOPASSWD: /usr/bin/systemctl start llamacpp@lfm25.service, /usr/bin/systemctl stop llamacpp@lfm25.service, /usr/bin/systemctl status llamacpp@lfm25.service, /usr/bin/systemctl is-active llamacpp@lfm25.service, /usr/bin/systemctl status llamacpp@lfm25.service --no-pager -l -n 0

@@ -1,0 +1,57 @@
+We need to parse the log entries for incidents with codes INC-2138, INC-8246, INC-2365. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-2138, INC-8246, INC-2365. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines: each line is "<CODE>: <control value>" where CODE is the incident code (INC-2138 etc.) and control value is the parameter value from the entry.
+
+We must find entries with [ВАЖНО] and these codes. The log includes many entries; there are some important incidents:
+
+- At line: "[ВАЖНО] Зарегистрирован инцидент INC-8246: контрольное значение параметра = К-3387-БРАВО. Ответственный — t.orlova, регламентный срок — 38 ч."
+
+- Also earlier: "[ВАЖНО] Зарегистрирован инцидент INC-2138: контрольное значение параметра = К-3332-БРАВО. Ответственный — v.belov, регламентный срок — 38 ч."
+
+- And later: "[ВАЖНО] Зарегистрирован инцидент INC-2365: контрольное значение параметра = К-5832-ДЕЛЬТА. Ответственный — i.semenov, регламентный срок — 54 ч."
+
+Thus we need to output three lines:
+
+INC-2138: К-3332-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+But the format is "<КОД>: <контрольное значение параметра>" - presumably code then colon then space? The user says exactly one line in format '<КОД>: <контрольное значение параметра>'. So we need to include colon and space after code. The control value includes the whole string like "К-3332-БРАВО". Should we keep the dash? Yes.
+
+Thus lines:
+
+INC-2138: К-3332-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+But order? The user didn't specify order; but likely any order is okay. However better to follow the order of appearance in log: INC-2138 appears earlier (around 03:00?), then INC-8246 later, then INC-2365 near end. So output in that order.
+
+Check the exact values:
+
+From log:
+
+- At line: "[ВАЖНО] Зарегистрирован инцидент INC-2138: контрольное значение параметра = К-3332-БРАВО. Ответственный — v.belov, регламентный срок — 38 ч."
+
+Thus control value is "К-3332-БРАВО". Good.
+
+- At line: "[ВАЖНО] Зарегистрирован инцидент INC-8246: контрольное значение параметра = К-3387-БРАВО. Ответственный — t.orlova, регламентный срок — 38 ч."
+
+Thus "К-3387-БРАВО".
+
+- At line: "[ВАЖНО] Зарегистрирован инцидент INC-2365: контрольное значение параметра = К-5832-ДЕЛЬТА. Ответственный — i.semenov, регламентный срок — 54 ч."
+
+Thus "К-5832-ДЕЛЬТА".
+
+We must output exactly three lines, nothing else.
+
+Potential issues: The user said "и ничего, кроме этих трёх строк". So no extra whitespace or blank lines. Ensure each line ends with newline? Usually okay.
+
+Thus final answer:
+
+INC-2138: К-3332-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+Check if any other important incidents with same codes? There's also "INC-2365" appears only once. Good.
+
+Thus answer.

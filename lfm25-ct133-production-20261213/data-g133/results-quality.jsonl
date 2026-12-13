@@ -1,0 +1,9 @@
+{"engine": "llamacpp", "model": "dialog5", "cfg": "a6", "task": "dialog-multi", "run": 1, "ok": false, "ts": "2026-12-13T05:45:39", "score": {"ok": false, "turns": {}, "t2_recall_t1": null}}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "task": "asutp", "run": 1, "ok": false, "score": {"kw_hits": 0, "causes": 0, "chars": 0}, "ts": "2026-12-13T05:45:39", "rescored": true}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "task": "docgen", "run": 1, "ok": false, "score": {"cjk": 0, "chars": 0, "kw_hits": 0}, "ts": "2026-12-13T05:45:39", "rescored": true}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "task": "unittest", "run": 1, "ok": false, "score": {"err": "[Errno 2] No such file or directory: '/opt/tz6-kit"}, "ts": "2026-12-13T05:45:39", "rescored": true}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "run": 1, "ts": "2026-12-13T05:47:53", "task": "funcall-native", "ok": true, "score": {"pass": true, "name": "get_server_status", "arguments": {"host": "db-master-03", "verbose": true}}, "finish": "tool_calls", "wall_s": 0.87}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "run": 1, "ts": "2026-12-13T05:47:53", "task": "funcall-seq", "ok": true, "score": {"pass": true, "calls": [[0, "get_server_status", {"host": "db-master-03"}], [1, "restart_service", {"host": "db-master-03", "service": "pgsql"}]]}}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "task": "asutp", "run": 1, "ok": true, "score": {"kw_hits": 10, "causes": 7, "chars": 4222}, "ts": "2026-12-13T05:48:26", "rescored": true}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "task": "docgen", "run": 1, "ok": true, "score": {"cjk": 0, "chars": 2336, "kw_hits": 3}, "ts": "2026-12-13T05:48:26", "rescored": true}
+{"engine": "llamacpp", "model": "a6", "cfg": "a6", "task": "unittest", "run": 1, "ok": true, "score": {"raw": "SCORE 10 / 10"}, "ts": "2026-12-13T05:48:26", "rescored": true}

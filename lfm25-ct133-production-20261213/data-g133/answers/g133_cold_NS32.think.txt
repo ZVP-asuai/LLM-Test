@@ -1,0 +1,19 @@
+We need to parse the log entries that have [ВАЖНО] and incident codes INC-7848, INC-1290, INC-5627.
+
+The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-7848, INC-1290, INC-5627. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines:
+
+INC-7848: <control value of parameter>
+INC-1290: <control value of parameter>
+INC-5627: <control value of parameter>
+
+We must find the entries with [ВАЖНО] and the incident codes.
+
+From the log snippet:
+
+First important entry:
+
+[ВАЖНО] Зарегистрирован инцидент INC-7848: контрольное значение параметра = К-2345-СИГМА. Ответственный — m.gavrilova, регламентный срок — 51 ч.
+
+So for INC-7848: control value is "К
