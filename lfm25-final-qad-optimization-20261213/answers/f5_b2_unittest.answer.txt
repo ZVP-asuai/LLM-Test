@@ -1,0 +1,16 @@
+```python
+def is_strong_password(p: str) -> bool:
+    # Length must be at least 10
+    if len(p) < 10:
+        return False
+    # No spaces allowed
+    if ' ' in p:
+        return False
+    # Check for at least one digit
+    has_digit = any(c.isdigit() for c in p)
+    # Check for at least one uppercase Latin letter
+    has_upper = any('A' <= c <= 'Z' for c in p)
+    # Check for at least one lowercase Latin letter
+    has_lower = any('a' <= c <= 'z' for c in p)
+    return has_digit and has_upper and has_lower
+```

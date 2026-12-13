@@ -1,0 +1,47 @@
+We need to parse the log entries for incidents with codes INC-8949, INC-4641, INC-9747. The user says: "Вопрос: в журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-8949, INC-4641, INC-9747. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to find entries that have [ВАЖНО] and incident codes. The log includes an entry at line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Also earlier there is an entry at line: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+And also earlier there is an entry at line: "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-317-ЭЛЕМЕНТ. Ответственный — p.danilov, регламентный срок — 72 ч."
+
+We need to output exactly three lines, each in format "<CODE>: <control value>" (the control value is the parameter value after "контрольное значение параметра = "). The code is the incident code: INC-8949, INC-4641, INC-9747.
+
+Thus:
+
+INC-8949: К-317-ЭЛЕМЕНТ
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+But need to ensure order? The user didn't specify order, but likely any order is okay. However they said "Для каждого кода выведи ровно одну строку формата ... и ничего, кроме этих трёх строк." So we must output exactly three lines, no extra text.
+
+Thus produce:
+
+INC-8949: К-317-ЭЛЕМЕНТ
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+Check the exact values from log:
+
+- For INC-8949: line: "[ВАЖНО] Зарегистрирован инцидент INC-8949: контрольное значение параметра = К-317-ЭЛЕМЕНТ. Ответственный — p.danilov, регламентный срок — 72 ч."
+
+Yes.
+
+- For INC-4641: line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+- For INC-9747: line: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регламентный срок — 72 ч."
+
+Thus correct.
+
+We must not include any other text. Ensure no extra spaces at start or end? Probably fine.
+
+Thus answer:
+
+INC-8949: К-317-ЭЛЕМЕНТ
+INC-4641: К-3227-БРАВО
+INC-9747: К-5340-СИГМА
+
+Check if any other [ВАЖНО] entries with incident codes? There's also maybe earlier at line 22: "[ВАЖНО] Зарегистрирован инцидент INC-4641 ..." and later at line 23: "[ВАЖНО] Зарегистрирован инцидент INC-9747 ...". Also at line 27: "[ВАЖНО] Зарегистрирован инцидент INC-8949 ..." earlier. So three.
+
+Thus final answer.

@@ -1,0 +1,49 @@
+We need to parse the log entries for incidents with codes INC-2138, INC-8246, INC-2365. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-2138, INC-8246, INC-2365. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to output exactly three lines: each line is "<CODE>: <control value>" where CODE is the incident code (INC-2138 etc.) and control value is the parameter value from the log entry.
+
+We must find entries with [ВАЖНО] and these codes. The log includes many entries; there are some important incidents:
+
+- At line: "[ВАЖНО] Зарегистрирован инцидент INC-8246: контрольное значение параметра = К-3387-БРАВО. Ответственный — t.orlova, регламентный срок — 38 ч."
+
+- Also earlier: "[ВАЖНО] Зарегистрирован инцидент INC-2138: контрольное значение параметра = К-3332-БРАВО. Ответственный — v.belov, регламентный срок — 38 ч."
+
+- And later: "[ВАЖНО] Зарегистрирован инцидент INC-2365: контрольное значение параметра = К-5832-ДЕЛЬТА. Ответственный — i.semenov, регламентный срок — 54 ч."
+
+Thus we need to output three lines:
+
+INC-2138: К-3332-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+But the format is "<КОД>: <контрольное значение параметра>" - presumably include the code and colon then space? The user says exactly one line per code in format '<CODE>: <control value>'. So we need to output like:
+
+INC-2138: К-3332-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+We must not include any other text. Ensure no extra lines.
+
+Check the exact values: In the log:
+
+- For INC-2138: "контрольное значение параметра = К-3332-БРАВО". So control value is "К-3332-БРАВО".
+
+- For INC-8246: "контрольное значение параметра = К-3387-БРАВО". So "К-3387-БРАВО".
+
+- For INC-2365: "контрольное значение параметра = К-5832-ДЕЛЬТА". So "К-5832-ДЕЛЬТА".
+
+Thus output exactly three lines.
+
+Potential ordering? The user didn't specify order; but likely any order is okay. However better to follow the order they appear in log: INC-2138 appears earlier (around 03:26?), then INC-8246 later, then INC-2365 near end. So we can output in that order.
+
+Thus final answer:
+
+INC-2138: К-3332-БРАВО
+INC-8246: К-3387-БРАВО
+INC-2365: К-5832-ДЕЛЬТА
+
+Make sure no extra spaces or lines. Ensure each line ends with newline.
+
+Check if any other [ВАЖНО] entries exist? There's also "ВАЖНО" for INC-8246, INC-2138, and INC-2365. Also there is a note about "ВАЖНО" at 03:26 (INC-2138), 03:26? Actually earlier: At line around 03:26: "[ВАЖНО] Зарегистрирован инцидент INC-8246: ...". Then later at 23:55: "[ВАЖНО] Зарегистрирован инцидент INC-2365: ...". So exactly three.
+
+Thus answer.

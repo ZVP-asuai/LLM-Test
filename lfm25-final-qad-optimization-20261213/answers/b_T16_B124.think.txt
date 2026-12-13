@@ -1,0 +1,5 @@
+We need to parse the log entries for incidents with codes INC-8949, INC-4641, INC-9747. The user says: "В журнале есть записи с пометкой [ВАЖНО] и кодами инцидентов INC-8949, INC-4641, INC-9747. Для каждого кода выведи ровно одну строку формата «<КОД>: <контрольное значение параметра>» и ничего, кроме этих трёх строк."
+
+Thus we need to find entries that contain these incident codes and have a [ВАЖНО] tag. The log includes an entry at line: "[ВАЖНО] Зарегистрирован инцидент INC-4641: контрольное значение параметра = К-3227-БРАВО. Ответственный — m.gavrilova, регламентный срок — 12 ч."
+
+Also earlier there is an entry at line: "[ВАЖНО] Зарегистрирован инцидент INC-9747: контрольное значение параметра = К-5340-СИГМА. Ответственный — m.gavrilova, регла
