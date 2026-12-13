@@ -20,42 +20,44 @@
 
 ## 1. ПАКЕТ КОМАНД ДЛЯ КОНСОЛИ ВЛАДЕЛЬЦА (Proxmox HOST, Этап E + старт CT133)
 
-Выполняется после сообщения «ТЗ №6: Этапы A–B завершены, приёмка CT128 пройдена» (этого сообщения).
+Выполняется ПОСЛЕ сообщения «ТЗ №6: Этапы A–B завершены, push подтверждён» (отправлено 13.12).
+Порядок важен: комплект движка снимается с CT128, ПОКА он работает; старт CT133 hookscript
+разрешает только при остановленных CT127+CT128.
 
 ```bash
-# 0) Кратко остановить CT127 (оговорка п.2 RETURN-документа); вернуть после старта CT133.
-pct status 127          # зафиксировать состояние
-# pct stop 127          # если running
+# --- Фаза A: снять комплект с работающего CT128 в HOST /root ---
+pct exec 128 -- tar czf - -C /opt/ct128-lab llamacpp tz6-kit > /root/tz6-engine-ct128.tgz
+ls -la /root/tz6-engine-ct128.tgz
 
-# 1) Остановить лабораторию CT128 (испытания ТЗ №6 завершены)
+# --- Фаза B: остановки (оговорка п.2 RETURN-документа: hookscript CT133 требует CT127+CT128) ---
+pct status 127                       # зафиксировать; если running — pct stop 127
 pct stop 128
 
-# 2) Device Minor карты слота 6 — ПЕРЕПРОВЕРКА (§7: не применять вслепую)
+# --- Фаза C: Device Minor — ПЕРЕПРОВЕРКА (§7 ТЗ №6: не применять вслепую) ---
 MINOR=$(sed -n 's/^Device Minor:[[:space:]]*//p' /proc/driver/nvidia/gpus/0000:01:00.0/information)
 echo "Minor=$MINOR UUID=$(grep GPU-UUID /proc/driver/nvidia/gpus/0000:01:00.0/information)"
-# Ожидается: Minor=3, UUID GPU-367a0837-...  Если Minor != 3 — использовать фактический MINOR ниже.
+# Ожидается: Minor=3, UUID GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2
 
-# 3) Вернуть GPU-устройства в CT133 (как в бэкапе /root/gpu-move-20261212/ct133.conf.bak)
+# --- Фаза D: GPU-устройства → CT133 (как в бэкапе /root/gpu-move-20261212/ct133.conf.bak) ---
 pct set 133 --dev0 path=/dev/nvidia${MINOR},mode=0666
 pct set 133 --dev1 path=/dev/nvidiactl,mode=0666
 pct set 133 --dev2 path=/dev/nvidia-uvm,mode=0666
 pct set 133 --dev3 path=/dev/nvidia-uvm-tools,mode=0666
-
-# 4) Снять карту с CT128, вернуть строку hookscript (исходное состояние контейнера)
 pct set 128 --delete dev0
 sed -i 's/^#hookscript:/hookscript:/' /etc/pve/lxc/128.conf
 
-# 5) Запустить CT133 и проверить карту (одна карта, UUID 367a0837..., 01:00.0, 20480 MiB)
+# --- Фаза E: старт CT133 и проверка карты ---
 pct start 133
 pct exec 133 -- nvidia-smi --query-gpu=index,uuid,name,pci.bus_id,memory.total,power.limit --format=csv
-# Если power.limit != 300.00:  nvidia-smi -pm 1 && nvidia-smi -pl 300   (PL 300 Вт — неизменяемый параметр ТЗ)
+# Ожидается: одна карта, UUID 367a0837..., 01:00.0, 20480 MiB.
+# Если power.limit != 300.00: nvidia-smi -pm 1 && nvidia-smi -pl 300  (PL 300 Вт — параметр ТЗ)
 
-# 6) Вернуть CT127, если останавливался
+# --- Фаза F: вернуть CT127, если останавливался ---
 # pct start 127
 ```
 
-После этого дальнейшая работа (аудит внутрь CT133, перенос движка, systemd, испытания,
-очистка) выполняется агентом через `pct exec 133` без host-операций.
+После фазы E дальнейшая работа выполняется агентом через `pct exec 133` без host-операций:
+распаковка комплекта из `/root/tz6-engine-ct128.tgz` в CT133, аудит, systemd, испытания, очистка.
 
 ## 2. Этап C — аудит CT133 (двухчастный)
 
@@ -75,17 +77,13 @@ NVIDIA-библиотеки, RAM/диск → `audit-ct133.md`.
 ## 3. Этап D — перенос движка (после старта CT133)
 
 Источник в CT128: `/opt/ct128-lab/llamacpp` (llama-server + libggml*/libllama* + cudart; ldd —
-только системные libstdc++/libgcc/libc/libssl/libcrypto/libm/libgomp, остальные — из каталога).
-Канал: host-конвейер между контейнерами (данные идут по HOST, состояние HOST не меняется):
-
-```
-pct exec 128 -- tar czf - -C /opt/ct128-lab llamacpp | pct exec 133 -- tar xzf - -C /opt --no-same-owner
-```
-
-(выполняется владельцем одной строкой вместе с пакетом §1 ИЛИ агентом через host.sh --stdin —
-как согласует владелец; команда не меняет состояние HOST). Контроль: `sha256sum` бинарника
-на обеих сторонах = `d45a47b2…` (§6); тест-комплект для приёмочных испытаний (§9) переносится
-тем же способом из `/opt/ct128-lab/tz6` + доков tz3/tz4. Затем ldd, права, CUDA-совместимость.
+только системные libstdc++/libgcc/libc/libssl/libcrypto/libm/libgomp, остальные — из каталога,
+размещение плоское — переносится как есть в `/opt/llamacpp`). Канал: комплект снимается
+владельцем в `/root/tz6-engine-ct128.tgz` (фаза A пакета §1), распаковка в CT133 —
+`tar xzf - -C /opt` из этого файла (владелец или агент через host.sh --stdin — по выбору
+владельца; состояние HOST команда не меняет). Контроль: `sha256sum /opt/llamacpp/llama-server`
+в CT133 = `d45a47b2…` (§6), тест-комплект → `/opt/tz6-kit` (испытания §9), затем ldd, права,
+CUDA-совместимость. Модель — из mp0 `/mnt/models/...` (общий склад, не дублируется).
 
 ## 4. Этап F — systemd
 
