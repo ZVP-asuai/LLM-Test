@@ -1,0 +1,16 @@
+# /etc/systemd/system/llamacpp-mon.service — ТЗ №6 §8: непрерывный температурный мониторинг
+# (исправленная схема ТЗ №5: hotspot/memory опрашиваются отдельным запросом).
+[Unit]
+Description=GPU temperature/power monitor for llamacpp (TZ6 fixed scheme)
+
+[Service]
+Type=simple
+ExecStart=/opt/llamacpp/bin/mon-llamacpp.sh
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=llamacpp-mon
+
+[Install]
+WantedBy=multi-user.target

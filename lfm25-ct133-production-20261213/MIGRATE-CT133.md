@@ -1,0 +1,103 @@
+# Перенос LFM2.5 (llama.cpp b13171) из CT128 в CT133 — ТЗ №6
+
+Дата: 2026-12-13. Ветка: `lfm25-ct133-production` (от `b7e8027`).
+Основание: ТЗ №6 §5–§8. Разрешения: перенос движка и удаление старого — владелец (в тексте ТЗ №6);
+операции на Proxmox HOST — **только из консоли владельца** (§7).
+
+## 0. Сверка инструкции возврата GPU (RETURN-GPU-CT133.md, ветка lfm25-engines-20261212)
+
+| Пункт инструкции | Состояние 13.12.2026 | Вердикт |
+|---|---|---|
+| Карта слота 6: PCIe 0000:01:00.0, UUID GPU-367a0837-21e4-64b8-d522-5cc3cf7297b2 | подтверждено изнутри CT128 (`/proc/driver/nvidia/gpus/*/information`) | совпадает |
+| Device Minor карты | **3** (на 12.12 был 3) → `/dev/nvidia3` | совпадает; перед `pct set 133` ПЕРЕПРОВЕРИТЬ по формуле из шага 1 |
+| CT128 `dev0: path=/dev/nvidia3,mode=0666` | да; `hookscript:` у CT128 закомментирован | совпадает |
+| CT133 без dev0–dev3, остановлен | да (`pct config 133` без dev-строк, `pct status 133`: stopped) | совпадает |
+| Бэкапы HOST `/root/gpu-move-20261212/{ct128,ct133}.conf.bak` | на месте | совпадает |
+| CT127 работает, hookscript CT133 требует остановленных CT127+CT128 (оговорка п.2) | CT127: running | шаг 0 ниже обязателен |
+| Power Limit | 300.00 Вт (установлен владельцем 12.12, заводской 320) | после старта CT133 проверить `power.limit`; если сбился — владелец: `nvidia-smi -pm 1 && nvidia-smi -pl 300` на HOST |
+
+Инструкция применяется НЕ вслепую: Minor и UUID перепроверяются в шаге 1 (§7 ТЗ №6).
+
+## 1. ПАКЕТ КОМАНД ДЛЯ КОНСОЛИ ВЛАДЕЛЬЦА (Proxmox HOST, Этап E + старт CT133)
+
+Выполняется после сообщения «ТЗ №6: Этапы A–B завершены, приёмка CT128 пройдена» (этого сообщения).
+
+```bash
+# 0) Кратко остановить CT127 (оговорка п.2 RETURN-документа); вернуть после старта CT133.
+pct status 127          # зафиксировать состояние
+# pct stop 127          # если running
+
+# 1) Остановить лабораторию CT128 (испытания ТЗ №6 завершены)
+pct stop 128
+
+# 2) Device Minor карты слота 6 — ПЕРЕПРОВЕРКА (§7: не применять вслепую)
+MINOR=$(sed -n 's/^Device Minor:[[:space:]]*//p' /proc/driver/nvidia/gpus/0000:01:00.0/information)
+echo "Minor=$MINOR UUID=$(grep GPU-UUID /proc/driver/nvidia/gpus/0000:01:00.0/information)"
+# Ожидается: Minor=3, UUID GPU-367a0837-...  Если Minor != 3 — использовать фактический MINOR ниже.
+
+# 3) Вернуть GPU-устройства в CT133 (как в бэкапе /root/gpu-move-20261212/ct133.conf.bak)
+pct set 133 --dev0 path=/dev/nvidia${MINOR},mode=0666
+pct set 133 --dev1 path=/dev/nvidiactl,mode=0666
+pct set 133 --dev2 path=/dev/nvidia-uvm,mode=0666
+pct set 133 --dev3 path=/dev/nvidia-uvm-tools,mode=0666
+
+# 4) Снять карту с CT128, вернуть строку hookscript (исходное состояние контейнера)
+pct set 128 --delete dev0
+sed -i 's/^#hookscript:/hookscript:/' /etc/pve/lxc/128.conf
+
+# 5) Запустить CT133 и проверить карту (одна карта, UUID 367a0837..., 01:00.0, 20480 MiB)
+pct start 133
+pct exec 133 -- nvidia-smi --query-gpu=index,uuid,name,pci.bus_id,memory.total,power.limit --format=csv
+# Если power.limit != 300.00:  nvidia-smi -pm 1 && nvidia-smi -pl 300   (PL 300 Вт — неизменяемый параметр ТЗ)
+
+# 6) Вернуть CT127, если останавливался
+# pct start 127
+```
+
+После этого дальнейшая работа (аудит внутрь CT133, перенос движка, systemd, испытания,
+очистка) выполняется агентом через `pct exec 133` без host-операций.
+
+## 2. Этап C — аудит CT133 (двухчастный)
+
+Часть 1 (выполнена 13.12 до изменений, `pct status/config` — чтение):
+- статус: **stopped**; конфиг: cores 4, memory **24576 MiB**, rootfs NVME-AI 32G, swap **0**, onboot 1;
+- **mp0** `/mnt/ai-models/models → /mnt/models (ro)` — общий склад моделей УЖЕ смонтирован,
+  путь модели совпадает с CT128: `/mnt/models/LFM2.5-24B-A2B-GGUF/LFM2.5-24B-A2B-QAD-Q4_0.gguf` —
+  дублирование в rootfs не требуется (§6);
+- **mp1** `/opt/nvidia-libs/620.70.06 → /opt/nvidia-host (ro)` — userspace-библиотеки драйвера;
+- **mp2** `/mnt/pve/hdd2/aux-staging/pplx9b → /mnt/pplx9-staging (ro)`;
+- hookscript `gpu-mode-guard-20261206.sh` активен; net0 192.168.1.133/24.
+
+Часть 2 (после старта CT133, `pct exec 133`, только чтение): службы/процессы, автозагрузка,
+порты (8081 pplx_embed_app, 8090 OCR — из RETURN-документа), старый движок и его файлы,
+NVIDIA-библиотеки, RAM/диск → `audit-ct133.md`.
+
+## 3. Этап D — перенос движка (после старта CT133)
+
+Источник в CT128: `/opt/ct128-lab/llamacpp` (llama-server + libggml*/libllama* + cudart; ldd —
+только системные libstdc++/libgcc/libc/libssl/libcrypto/libm/libgomp, остальные — из каталога).
+Канал: host-конвейер между контейнерами (данные идут по HOST, состояние HOST не меняется):
+
+```
+pct exec 128 -- tar czf - -C /opt/ct128-lab llamacpp | pct exec 133 -- tar xzf - -C /opt --no-same-owner
+```
+
+(выполняется владельцем одной строкой вместе с пакетом §1 ИЛИ агентом через host.sh --stdin —
+как согласует владелец; команда не меняет состояние HOST). Контроль: `sha256sum` бинарника
+на обеих сторонах = `d45a47b2…` (§6); тест-комплект для приёмочных испытаний (§9) переносится
+тем же способом из `/opt/ct128-lab/tz6` + доков tz3/tz4. Затем ldd, права, CUDA-совместимость.
+
+## 4. Этап F — systemd
+
+Файлы в `deploy/`: `etc/systemd/system/llamacpp-lfm25.service`, `llamacpp-mon.service`,
+`etc/llamacpp/{llamacpp.env,start-llamacpp.sh}`, `opt/llamacpp/bin/{wait-health.sh,mon-llamacpp.sh}`.
+Готовность — через API (wait-health.sh); Restart=on-failure; журнал — journald.
+Порт: **не 8081** (занят pplx_embed_app); финал — по аудиту портов, черновик 8082.
+
+## 5. Откат
+
+- Конфигурация CT133: бэкап старого состояния делается ДО изменений (§5) и хранится ВНЕ CT133
+  (HOST `/root/tz6-ct133-backup-20261213/`); откат = восстановление каталогов + отключение
+  новых юнитов (`systemctl disable --now llamacpp-lfm25 llamacpp-mon`).
+- GPU: обратный возврат в CT128 — те же шаги §1 в обратную сторону (бэкапы уже на HOST).
+- Служба llama.cpp: `rollback-ct133.md` (конфигурация запуска — CTRL ТЗ №4).
