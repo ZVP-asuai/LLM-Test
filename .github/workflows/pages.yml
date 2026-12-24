@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ct150]
     permissions:
       contents: write
       pages: write
@@ -93,7 +93,7 @@ jobs:
           path: docs
   deploy:
     needs: build
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ct150]
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
